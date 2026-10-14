@@ -11,7 +11,6 @@ import {
 	useRef,
 	useState,
 	type CSSProperties,
-	type ReactNode,
 	type Ref,
 	type RefCallback,
 } from 'react';
@@ -23,6 +22,7 @@ import {
 	positionArea,
 	showPopover,
 } from '../../core/utils/popover';
+import {renderChildren} from '../../core/utils/renderChildren';
 import styles from './Tooltip.module.css';
 
 /**
@@ -53,27 +53,6 @@ function assignRef(ref: Ref<HTMLElement> | undefined, node: HTMLElement | null) 
 	}
 }
 
-function renderTrigger(
-	children: TooltipProps['children'],
-	props: TooltipTriggerProps,
-	contentRef: Ref<HTMLElement> | undefined,
-	fallback: 'span' | 'fragment',
-): ReactNode {
-	if (typeof children === 'function') {
-		const refCallback: RefCallback<HTMLElement> = (node) => {
-			assignRef(contentRef, node);
-		};
-		return children(props, refCallback);
-	}
-
-	if (fallback === 'fragment') return (<>
-		{children}
-	</>);
-	return (<span {...props}>
-		{children}
-	</span>);
-}
-
 /**
  * Текстовая подсказка при наведении или фокусе.
  * Пузырь — `popover="manual"` в top layer, его не режет `overflow` предка.
@@ -82,7 +61,8 @@ function renderTrigger(
  * пузырь переоткрывается на `toggle`, чтобы якорь посчитался уже по видимой кнопке.
  * Стрелка после flip берётся из фактической стороны пузыря.
  *
- * Триггер: render-prop `(props, ref) => …` или любой children (оборачивается в `span`).
+ * Хост оборачивает триггер и пузырь (CSS-hover, в т.ч. над disabled).
+ * Триггер: элемент-child (slot) или render-prop — без второй обёртки.
  *
  * @component
  * @example
@@ -114,9 +94,18 @@ export const Tooltip = ({
 	const tipId = popoverDomId(useId());
 	const anchorName = anchorNameFor(tipId);
 	const hostRef = useRef<HTMLSpanElement | null>(null);
+	const anchorRef = useRef<HTMLElement | null>(null);
 	const bubbleRef = useRef<HTMLSpanElement>(null);
 	const [arrow, setArrow] = useState<TooltipSide>(side);
 	const hidden = disabled || content == null || content === '';
+
+	const assignAnchor = (node: HTMLElement | null) => {
+		if (anchorRef.current && anchorRef.current !== node) {
+			anchorRef.current.style.removeProperty('anchor-name');
+		}
+		anchorRef.current = node;
+		node?.style.setProperty('anchor-name', anchorName);
+	};
 
 	useLayoutEffect(() => {
 		if (hidden) return;
@@ -126,7 +115,8 @@ export const Tooltip = ({
 		showPopover(bubble);
 
 		const sync = () => {
-			const next = placedSide(bubble.getBoundingClientRect(), host.getBoundingClientRect());
+			const box = (anchorRef.current ?? host).getBoundingClientRect();
+			const next = placedSide(bubble.getBoundingClientRect(), box);
 			setArrow((current) => (current === next ? current : next));
 		};
 
@@ -144,7 +134,8 @@ export const Tooltip = ({
 		sync();
 		const frame = requestAnimationFrame(sync);
 		const observer = new ResizeObserver(sync);
-		observer.observe(host);
+		const observed = anchorRef.current ?? host;
+		observer.observe(observed);
 		window.addEventListener('resize', sync);
 		window.addEventListener('scroll', sync, true);
 		return () => {
@@ -155,14 +146,17 @@ export const Tooltip = ({
 			window.removeEventListener('scroll', sync, true);
 			hidePopover(bubble);
 		};
-	}, [hidden, side]);
+	}, [hidden, side, anchorName]);
 
 	if (hidden) {
-		return renderTrigger(children, {}, rootRef, 'fragment');
+		return renderChildren({
+			children,
+			props: {} as TooltipTriggerProps,
+			contentRef: rootRef,
+		});
 	}
 
 	const hostStyle = {
-		anchorName,
 		'--altum-tooltip-anchor': anchorName,
 		'--altum-tooltip-area': positionArea(side, 'center'),
 		'--altum-tooltip-open-delay': `${openDelay}ms`,
@@ -179,12 +173,11 @@ export const Tooltip = ({
 			style={hostStyle}
 			data-open={open || defaultOpen ? '' : undefined}
 		>
-			{renderTrigger(
+			{renderChildren({
 				children,
-				{'aria-describedby': tipId},
-				undefined,
-				'span',
-			)}
+				props: {'aria-describedby': tipId},
+				contentRef: assignAnchor,
+			})}
 			<span
 				ref={bubbleRef}
 				id={tipId}

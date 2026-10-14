@@ -97,6 +97,30 @@ test.describe('Fieldset', () => {
 	});
 });
 
+test.describe('FormSection', () => {
+	test('связывает секцию с заголовком через aria-labelledby', async ({page}) => {
+		await visitStory(page, 'altum-components-formsection--playground');
+
+		const heading = page.getByRole('heading', {name: 'Уведомления'});
+		await expect(heading).toBeVisible();
+		const titleId = await heading.getAttribute('id');
+		expect(titleId).toBeTruthy();
+		const section = page.locator('section').first();
+		await expect(section).toHaveAttribute('aria-labelledby', titleId!);
+	});
+});
+
+test.describe('FormSection.Group.Action', () => {
+	test('кнопка строки и aria-expanded при аккордеоне', async ({page}) => {
+		await visitStory(page, 'altum-components-formsection--rows-and-actions');
+
+		const row = page.getByRole('button', {name: /Часовой пояс/});
+		await expect(row).toHaveAttribute('aria-expanded', 'true');
+		await row.click();
+		await expect(row).toHaveAttribute('aria-expanded', 'false');
+	});
+});
+
 test.describe('FieldLabel', () => {
 	test('рендерит лейбл и контент в вертикальной раскладке', async ({page}) => {
 		await visitStory(page, 'altum-components-fieldlabel--playground');

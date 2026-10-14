@@ -9,6 +9,7 @@ import {Title} from '../Title/Title';
 import {IconDocument} from '../../icons/icons/IconDocument';
 import {IconCross} from '../../icons/icons/IconCross';
 import {IconDownload} from '../../icons/icons/IconDownload';
+import {demoThumb} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
@@ -57,6 +58,13 @@ export default {
 				],
 			},
 			description: 'Состояние загрузки / ошибки',
+		},
+		variant: {
+			control: {
+				type: 'select',
+				options: ['file', 'preview'],
+			},
+			description: 'Строка файла или квадратное превью',
 		},
 		title: {
 			control: 'text',
@@ -153,6 +161,47 @@ export const OverflowText: Story<AttachmentProps> = {
 		</div>
 	),
 	parameters: story('Длинное имя файла и описание в узкой карточке.'),
+};
+
+export const Preview: Story<AttachmentProps> = {
+	render: () => (
+		<Inline gap='md' wrap>
+			<Attachment
+				variant='preview'
+				title='photo.jpg'
+				description='1,2 МБ'
+				media={<img src={demoThumb(1)} alt='' />}
+				actions={<RemoveAction />}
+			/>
+			<Attachment
+				variant='preview'
+				size='sm'
+				status='uploading'
+				title='mockup.png'
+				description='PNG · 840 КБ'
+				media={<img src={demoThumb(2)} alt='' />}
+				actions={<RemoveAction />}
+			/>
+			<Attachment
+				variant='preview'
+				size='sm'
+				status='error'
+				title='scan.jpg'
+				description='Ошибка загрузки'
+				media={<img src={demoThumb(3)} alt='' />}
+				actions={<RemoveAction />}
+			/>
+			<Attachment
+				variant='preview'
+				size='xs'
+				title='thumb.webp'
+				description='96 КБ'
+				media={<img src={demoThumb(4)} alt='' />}
+				actions={<RemoveAction />}
+			/>
+		</Inline>
+	),
+	parameters: story('Квадратное превью: подпись снизу, крестик в углу, статусы uploading / error.'),
 };
 
 export const Interaction: Story<AttachmentProps> = {

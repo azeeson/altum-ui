@@ -108,4 +108,19 @@ test.describe('Tooltip', () => {
 		await expect(page.getByRole('tooltip')).toHaveCount(1);
 		await expect(page.getByRole('tooltip')).toContainText('Настройки');
 	});
+
+	/** Вложенный Tooltip: курсор на крестике не показывает пузырь пилюли. */
+	test('во вложенном якоре виден только один пузырь', async ({page}) => {
+		await visitStory(page, 'altum-components-tooltip--nested-clear-in-pill');
+
+		const clear = page.getByRole('button', {name: 'Сбросить'});
+		await clear.hover();
+		await expect(page.getByRole('tooltip')).toHaveCount(1, {timeout: 3000});
+		await expect(page.getByRole('tooltip')).toHaveText('Сбросить');
+
+		const pill = page.getByRole('button', {name: 'Сегодня'});
+		await pill.hover();
+		await expect(page.getByRole('tooltip')).toHaveCount(1, {timeout: 3000});
+		await expect(page.getByRole('tooltip')).toHaveText('Дата');
+	});
 });

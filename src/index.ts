@@ -48,6 +48,17 @@ export type {
 	FieldsetVariant,
 } from './components/Fieldset';
 
+export {FormSection} from './components/FormSection';
+export type {
+	FormSectionVariant,
+	FormSectionRowAlign,
+	FormSectionActionStatusTone,
+	FormSectionProps,
+	FormSectionGroupProps,
+	FormSectionRowProps,
+	FormSectionActionProps,
+} from './components/FormSection';
+
 export {FieldLabel} from './components/FieldLabel';
 export type {
 	FieldLabelProps,
@@ -347,6 +358,7 @@ export type {
 	AttachmentProps,
 	AttachmentSize,
 	AttachmentStatus,
+	AttachmentVariant,
 } from './components/Attachment';
 
 export {Bubble} from './components/Bubble';

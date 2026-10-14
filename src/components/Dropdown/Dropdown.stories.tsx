@@ -6,6 +6,10 @@ import {Text} from '../Text/Text';
 import {Stack} from '../Layout';
 import {ActionList} from '../ActionList/ActionList';
 import type {ActionListItem} from '../ActionList/ActionList.types';
+import {FieldGroup} from '../FieldGroup/FieldGroup';
+import {NumberField} from '../NumberField/NumberField';
+import {PopupSwitch} from '../PopupSwitch/PopupSwitch';
+import {Select} from '../Select/Select';
 import {componentParameters, story, Story} from '../../storybook/meta';
 
 const MENU_ITEMS: ActionListItem[] = [
@@ -22,6 +26,36 @@ const MENU_ITEMS: ActionListItem[] = [
 		id: 'delete',
 		label: 'Удалить',
 		shortcut: '⌫',
+	},
+];
+
+const DURATION_UNITS = [
+	{
+		value: 'minutes',
+		label: 'мин'
+	},
+	{
+		value: 'hours',
+		label: 'ч'
+	},
+	{
+		value: 'days',
+		label: 'дн'
+	},
+];
+
+const TIMEZONES = [
+	{
+		value: 'Europe/Moscow',
+		label: 'Москва'
+	},
+	{
+		value: 'Europe/London',
+		label: 'Лондон'
+	},
+	{
+		value: 'UTC',
+		label: 'UTC'
 	},
 ];
 
@@ -311,6 +345,102 @@ export const UsageExample: Story<DropdownProps> = {
 		);
 	},
 	parameters: story('Dropdown + ActionList — типичное меню действий.'),
+};
+
+export const NestedPopupSwitch: Story<DropdownProps> = {
+	render: function NestedPopupSwitchRender() {
+		const [amount, setAmount] = useState(30);
+		const [unit, setUnit] = useState('minutes');
+		return (
+			<Dropdown
+				widthMode='content'
+				mobileTitle='Длительность'
+				trigger={(props, ref) => (
+					<Button
+						variant='secondary'
+						{...props}
+						rootRef={ref}
+					>
+						Длительность
+					</Button>
+				)}
+			>
+				<div style={{
+					padding: 12,
+					minWidth: 220,
+				}}
+				>
+					<Text size='sm'>
+						Панель длительности открыта
+					</Text>
+					<FieldGroup width='full' style={{marginTop: 12}}>
+						<NumberField
+							size='sm'
+							width='full'
+							min={1}
+							aria-label='Число'
+							value={amount}
+							onChange={(next) => {
+								if (next !== undefined) setAmount(next);
+							}}
+						/>
+						<PopupSwitch
+							size='sm'
+							width='options'
+							variant='secondary'
+							aria-label='Единица'
+							value={unit}
+							onChange={setUnit}
+							options={DURATION_UNITS}
+						/>
+					</FieldGroup>
+				</div>
+			</Dropdown>
+		);
+	},
+	parameters: story('PopupSwitch внутри Dropdown: выбор единицы не закрывает родителя.'),
+};
+
+export const NestedSelect: Story<DropdownProps> = {
+	render: function NestedSelectRender() {
+		const [zone, setZone] = useState('Europe/Moscow');
+		return (
+			<Dropdown
+				widthMode='content'
+				mobileTitle='Время'
+				trigger={(props, ref) => (
+					<Button
+						variant='secondary'
+						{...props}
+						rootRef={ref}
+					>
+						Время
+					</Button>
+				)}
+			>
+				<div style={{
+					padding: 12,
+					minWidth: 240,
+				}}
+				>
+					<Text size='sm'>
+						Панель времени открыта
+					</Text>
+					<div style={{marginTop: 12}}>
+						<Select
+							size='sm'
+							width='full'
+							label='Часовой пояс'
+							options={TIMEZONES}
+							value={zone}
+							onChange={(next) => setZone(next as string)}
+						/>
+					</div>
+				</div>
+			</Dropdown>
+		);
+	},
+	parameters: story('Select внутри Dropdown: выбор зоны не закрывает родителя.'),
 };
 
 export const Interaction: Story<DropdownProps> = {

@@ -65,11 +65,12 @@
 
     cursor: not-allowed;
 
+    /* В FieldGroup сегмент остаётся в рамке поля. Снаружи — своя disabled-плашка. */
     &:not([data-variant='ghost'], [data-variant='link']) {
-      border-color: var(--altum-color-disabled-border);
+      border-color: var(--altum-field-group-stroke, var(--altum-color-disabled-border));
 
-      background: var(--altum-color-disabled-bg);
-      box-shadow: none;
+      background: var(--altum-field-group-fill, var(--altum-color-disabled-bg));
+      box-shadow: var(--altum-field-group-shadow, none);
     }
   }
 

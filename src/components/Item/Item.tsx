@@ -42,6 +42,7 @@ export function Item({
 	titleClassName,
 	description,
 	descriptionClassName,
+	bodyClassName,
 	actions,
 	actionsClassName,
 	className,
@@ -75,7 +76,7 @@ export function Item({
 					</div>
 				) : null}
 				{title != null || description != null ? (
-					<div className={cn(utilities.fColumn, flexChild.grow, styles.body)}>
+					<div className={cn(utilities.fColumn, flexChild.grow, styles.body, bodyClassName)}>
 						{title != null ? (
 							<Text
 								as='div'

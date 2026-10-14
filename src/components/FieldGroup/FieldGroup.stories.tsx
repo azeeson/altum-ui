@@ -206,6 +206,24 @@ export const ThreeSegments: Story<FieldGroupProps> = {
 	parameters: story('Средний сегмент без скругления с обеих сторон.'),
 };
 
+export const DisabledButton: Story<FieldGroupProps> = {
+	render: () => (
+		<FieldGroup>
+			<TextField
+				aria-label='Своё значение'
+				placeholder='Своё значение'
+			/>
+			<Button
+				variant='secondary'
+				disabled
+			>
+				Добавить
+			</Button>
+		</FieldGroup>
+	),
+	parameters: story('Заблокированная кнопка остаётся в общей рамке и заливке ряда, текст приглушён.'),
+};
+
 export const Circle: Story<FieldGroupProps> = {
 	render: () => (
 		<FieldGroup>

@@ -2,6 +2,7 @@ import type {AttachmentProps} from './Attachment.types';
 export type {
 	AttachmentSize,
 	AttachmentStatus,
+	AttachmentVariant,
 	AttachmentProps,
 } from './Attachment.types';
 
@@ -13,6 +14,7 @@ import {cn} from '../../core/utils/cn';
 
 /**
  * Карточка файла: `Item` + статус загрузки (`idle` / `uploading` / `error` / `done`).
+ * Вариант `preview` — квадратное изображение с подписью и действиями поверх фото.
  *
  * @component
  * @example
@@ -22,9 +24,18 @@ import {cn} from '../../core/utils/cn';
  *   media={<IconDocument />}
  *   title="report.pdf"
  * />
+ * @example
+ * <Attachment
+ *   variant="preview"
+ *   media={<img src="/photo.jpg" alt="" />}
+ *   title="photo.jpg"
+ *   description="1,2 МБ"
+ *   actions={<ButtonIcon aria-label="Удалить" icon={<IconCross />} />}
+ * />
  */
 export function Attachment({
 	size = 'md',
+	variant = 'file',
 	status = 'idle',
 	media,
 	className,
@@ -32,6 +43,7 @@ export function Attachment({
 	...rest
 }: AttachmentProps) {
 	const isUploading = status === 'uploading';
+	const isPreview = variant === 'preview';
 
 	return (
 		<Item
@@ -39,9 +51,12 @@ export function Attachment({
 			{...rest}
 			size={size === 'xs' ? 'sm' : size}
 			variant='outlined'
+			mediaVariant={isPreview ? 'image' : undefined}
 			mediaClassName={styles.media}
+			bodyClassName={isPreview ? styles.body : undefined}
 			titleClassName={styles.title}
 			descriptionClassName={styles.description}
+			actionsClassName={isPreview ? styles.actions : undefined}
 			media={isUploading && media != null ? (
 				<>
 					{media}
@@ -51,6 +66,7 @@ export function Attachment({
 				</>
 			) : media}
 			className={cn(styles.attachment, className)}
+			data-variant={isPreview ? 'preview' : undefined}
 			data-status={status}
 			data-size={size !== 'md' ? size : undefined}
 			aria-busy={isUploading || undefined}

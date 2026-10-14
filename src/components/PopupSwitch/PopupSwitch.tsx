@@ -286,10 +286,11 @@ export function PopupSwitch<T extends string | number = string>({
 				aria-orientation='vertical'
 				aria-label={ariaLabel}
 				aria-labelledby={ariaLabel ? undefined : triggerId}
-				className={cn(utilities.scrollport, styles.panel)}
+				className={styles.panel}
 				style={panelStyle}
 				data-size={size === 'md' ? undefined : size}
 				data-align={align === 'start' ? undefined : align}
+				data-scroll={options.length > 8 ? ('' as const) : undefined}
 				onKeyDown={onListKeyDown}
 				onClick={onOptionClick}
 			>

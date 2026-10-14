@@ -1,6 +1,7 @@
 .root {
-  /* Одна обводка на весь ряд. Тень кнопки иначе ложится на соседнее поле. */
+  /* Одна обводка и заливка на весь ряд. Тень кнопки иначе ложится на соседнее поле. */
   --altum-field-group-stroke: var(--altum-color-field-border);
+  --altum-field-group-fill: var(--altum-color-field-bg);
   --altum-field-group-shadow: 0 0 0 0 transparent;
 
   display: inline-flex;
@@ -42,6 +43,7 @@
   /* Кнопки внутри поля (степпер, очистка) остаются со своей рамкой. */
   & :global([data-field]) {
     --altum-field-group-stroke: initial;
+    --altum-field-group-fill: initial;
     --altum-field-group-shadow: initial;
   }
 

@@ -52,6 +52,8 @@ export interface ItemProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'
 	titleClassName?: string;
 	description?: ReactNode;
 	descriptionClassName?: string;
+	/** Класс колонки title / description. */
+	bodyClassName?: string;
 	actions?: ReactNode;
 	actionsClassName?: string;
 	/** DOM-узел строки. */

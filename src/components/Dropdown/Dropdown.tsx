@@ -40,6 +40,7 @@ const ITEM_SELECTOR = '[role="option"], [role="menuitem"], [role="menuitemcheckb
 /**
  * Список или меню у кнопки: выбрать значение или одну команду.
  * Панель — `Popover` (`popover="auto"`): клик снаружи и Escape закрывает браузер.
+ * Выбор пункта закрывает панель, только если пункт принадлежит ей, а не вложенному поповеру.
  * На узком экране та же панель становится нижней шторкой силами CSS.
  * На широком вход идёт от стороны, с которой панель реально открылась.
  * Стрелки по пунктам ходят у списка внутри (`Listbox`, `ActionList`).
@@ -118,10 +119,14 @@ export function Dropdown({
 		onMouseDown: boxOnMouseDown,
 		...boxRest
 	} = boxProps ?? {};
+	/** Свой Listbox/Menu — закрыть; вложенный PopupSwitch или портал чужого Select — нет. */
 	const closeOnItem = (event: ReactMouseEvent) => {
-		if (event.target instanceof Element && event.target.closest(ITEM_SELECTOR)) {
-			hidePopover(panelRef.current);
-		}
+		const panel = panelRef.current;
+		if (!(event.target instanceof Element) || !panel) return;
+		const item = event.target.closest(ITEM_SELECTOR);
+		if (!(item instanceof Element) || !panel.contains(item)) return;
+		if (item.closest('[popover]') !== panel) return;
+		hidePopover(panel);
 	};
 	const keepComboboxFocus = (event: ReactMouseEvent) => {
 		if (isCombobox) event.preventDefault();

@@ -41,11 +41,18 @@
 
   text-align: left;
   white-space: nowrap;
+
+  /* Панель накрывает триггер: не светим вторую рамку из-под option. */
+  &[aria-expanded='true'] {
+    border-color: transparent;
+
+    box-shadow: none;
+  }
 }
 
 .panel[popover] {
-  --altum-field-group-radius-start: initial;
-  --altum-field-group-radius-end: initial;
+  /* Радиусы FieldGroup наследуем: выбранный option совпадает с триггером. */
+  --altum-field-group-fill: initial;
   --altum-popup-switch-row: var(--altum-control-height-md);
 
   position: fixed;
@@ -57,6 +64,9 @@
   z-index: var(--altum-g-z-dropdown);
 
   box-sizing: border-box;
+
+  /* visible: иначе overflow+radius клипает рамку option на углах (FieldGroup). */
+  overflow: visible;
 
   flex-direction: column;
   align-items: stretch;
@@ -87,6 +97,12 @@
     opacity var(--altum-motion-overlay) cubic-bezier(0.16, 1, 0.3, 1),
     display var(--altum-motion-overlay) allow-discrete,
     overlay var(--altum-motion-overlay) allow-discrete;
+
+  &[data-scroll] {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 
   &[data-size='sm'] {
     --altum-popup-switch-row: var(--altum-control-height-sm);
@@ -141,6 +157,17 @@
 
     transition: none;
 
+    /* Край панели, если пункт не выбран (выбранный берёт радиус триггера). */
+    &:first-child:not([aria-selected='true']) {
+      border-start-start-radius: var(--altum-g-radius);
+      border-start-end-radius: var(--altum-g-radius);
+    }
+
+    &:last-child:not([aria-selected='true']) {
+      border-end-start-radius: var(--altum-g-radius);
+      border-end-end-radius: var(--altum-g-radius);
+    }
+
     &:not([aria-selected='true']) {
       border-color: transparent;
 
@@ -151,6 +178,19 @@
       &:not(:hover, :active, :focus-visible) {
         background: transparent;
       }
+    }
+
+    /* Как .trigger: в FieldGroup — start/end, иначе shape кнопки.
+       z-index: скругление поверх соседнего option, иначе верхний угол прячется под ним. */
+    &[aria-selected='true'] {
+      position: relative;
+      z-index: 1;
+
+      border-radius:
+        var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-g-radius)))
+        var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-g-radius)))
+        var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-g-radius)))
+        var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-g-radius)));
     }
 
     &[aria-selected='true']:is(:hover, :active) {

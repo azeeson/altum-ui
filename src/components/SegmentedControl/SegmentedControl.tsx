@@ -12,7 +12,7 @@ import type {ButtonGroupVariant} from '../ButtonGroup/ButtonGroup.types';
 import {cn} from '../../core/utils/cn';
 import styles from './SegmentedControl.module.css';
 
-/** `pill` / `secondary` / `primary` → нейтральная плашка, не заливка CTA. `plain` → ghost. */
+/** `pill` / `secondary` / `primary` → трек как поле, не заливка CTA. `plain` → ghost. */
 function trackSurfaceVariant(
 	variant: NonNullable<SegmentedControlProps['variant']>,
 ): ButtonGroupVariant {

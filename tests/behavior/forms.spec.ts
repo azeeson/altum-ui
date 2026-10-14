@@ -33,6 +33,80 @@ test.describe('Dropdown', () => {
 		await page.mouse.click(8, 8);
 		await expect(page.getByText('Содержимое выпадающей панели')).toBeHidden();
 	});
+
+	test('выбор в PopupSwitch не закрывает родителя', async ({page}) => {
+		await visitStory(page, 'altum-components-dropdown--nested-popup-switch');
+
+		await page.getByRole('button', {name: 'Длительность'}).click();
+		const panelOpen = page.getByText('Панель длительности открыта');
+		await expect(panelOpen).toBeVisible();
+
+		const unit = page.getByRole('button', {name: 'Единица'});
+		await unit.click();
+		await page.getByRole('option', {
+			name: 'ч',
+			exact: true
+		}).click();
+
+		await expect(unit).toContainText('ч');
+		await expect(panelOpen).toBeVisible();
+		await expect(page.getByRole('listbox')).toBeHidden();
+	});
+
+	test('клавиатура в PopupSwitch не закрывает родителя', async ({page}) => {
+		await visitStory(page, 'altum-components-dropdown--nested-popup-switch');
+
+		await page.getByRole('button', {name: 'Длительность'}).click();
+		const panelOpen = page.getByText('Панель длительности открыта');
+		await expect(panelOpen).toBeVisible();
+
+		const unit = page.getByRole('button', {name: 'Единица'});
+		await unit.focus();
+		await page.keyboard.press('ArrowDown');
+		await expect(page.getByRole('listbox')).toBeVisible();
+		await page.keyboard.press('ArrowDown');
+		await page.keyboard.press('Enter');
+
+		await expect(unit).toContainText('ч');
+		await expect(panelOpen).toBeVisible();
+	});
+
+	test('выбор в Select не закрывает родителя', async ({page}) => {
+		await visitStory(page, 'altum-components-dropdown--nested-select');
+
+		await page.getByRole('button', {name: 'Время'}).click();
+		const panelOpen = page.getByText('Панель времени открыта');
+		await expect(panelOpen).toBeVisible();
+
+		const select = page.getByRole('button', {name: /Часовой пояс/i});
+		await select.click();
+		await page.getByRole('option', {name: 'Лондон'}).click();
+
+		await expect(select).toContainText('Лондон');
+		await expect(panelOpen).toBeVisible();
+		await expect(page.getByRole('listbox')).toBeHidden();
+	});
+
+	test('клик снаружи закрывает родителя с вложенным PopupSwitch', async ({page}) => {
+		await visitStory(page, 'altum-components-dropdown--nested-popup-switch');
+
+		await page.getByRole('button', {name: 'Длительность'}).click();
+		await expect(page.getByText('Панель длительности открыта')).toBeVisible();
+
+		await page.mouse.click(8, 8);
+		await expect(page.getByText('Панель длительности открыта')).toBeHidden();
+	});
+
+	test('выбор пункта меню закрывает панель', async ({page}) => {
+		await visitStory(page, 'altum-components-dropdown--usage-example');
+
+		await page.getByRole('button', {name: 'Действия'}).click();
+		await expect(page.getByRole('option', {name: 'Переименовать'})).toBeVisible();
+		await page.getByRole('option', {name: 'Переименовать'}).click();
+
+		await expect(page.getByText('Выбрано: Переименовать')).toBeVisible();
+		await expect(page.getByRole('option', {name: 'Переименовать'})).toBeHidden();
+	});
 });
 
 test.describe('Select', () => {

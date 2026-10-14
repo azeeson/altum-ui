@@ -2,7 +2,7 @@
 
 Краткий справочник публичного API. Установка и точки входа — [README](../README.md). Токены — [THEMING.md](./THEMING.md). Раскладка — [LAYOUT.md](./LAYOUT.md). Иконки — [ICONS.md](./ICONS.md).
 
-**Link:** единственный элемент-потомок получает стили через Slot (роутерный `Link`). Смена HTML-тега у кнопок — `as` (`button` | `a`). **`Dropdown`**: якорь — `trigger` (элемент или render-prop, через `renderChildren`). **`Popover`**: якорь — `trigger` (элемент или render-prop, через `renderChildren`). **`Tooltip`**: элемент-child или render-prop. Без пропа `asChild`.
+**Link:** единственный элемент-потомок получает стили через Slot (роутерный `Link`). Смена HTML-тега у кнопок — `as` (`button` | `a`). **`Dropdown`**: якорь — `trigger` (элемент или render-prop, через `renderChildren`). **`Popover`**: якорь — `trigger` (элемент или render-prop, через `renderChildren`). **`Tooltip`**: элемент-child или render-prop (slot через `renderChildren`); хост только для CSS-hover. Без пропа `asChild`.
 
 Оверлеи: кнопки — в `Modal.Footer` / `Sheet.Footer`, sibling к `Body`, не внутри скролла. Статус и кнопки в одном ряду — `ControlRow` внутри футера.
 
@@ -86,6 +86,7 @@
 | **UploadZone** | Зона перетаскивания файлов для загрузки. |
 | **FieldGroup** | Ряд без своего визуала: поля и `Button` / `ButtonGroup` / `PopupSwitch` стыкуются одной рамкой, скругление снимается со стороны касания. `width="full"` растягивает поля. |
 | **Fieldset** | Группа полей: `legend` / `description` / `hint` / `footer` / `gap`; содержимое — `children`. Варианты `default` / `card` / `plain`. |
+| **FormSection** | Секция настроек: `<section aria-labelledby>`, uppercase-заголовок, `description`, `footer`. Слоты `Group` / `Group.Row` / `Group.Action`. На корне `variant` (`plain` / `card`), `divided`, `flush` (только `plain` — отрицательный margin у `Group`). У `Group.Action` — `status` / `statusTone`. |
 
 ---
 
@@ -99,7 +100,7 @@
 | **ImageLightbox** | Полноэкранный просмотр; `open` / `onOpenChange`. |
 | **Dropdown** | Список или меню у кнопки, на базе **`Popover`** (`popover="auto"`). Якорь — `trigger`. Выбор пункта закрывает панель, клик снаружи и Escape — браузер. Стрелки — у списка внутри. `align`, `widthMode`, `triggerMode` `toggle` \| `combobox`. На узком экране та же панель — нижняя шторка на CSS. Анимация открытия идёт от фактической стороны, в том числе когда панель переворачивается из‑за нехватки места. Узел — `rootRef`. Форма и календарь — **`Popover`**. |
 | **Menu** | Меню действий: клик по `trigger` (**`Dropdown`** + **`ActionList`**) или `trigger="context"` (ПКМ / Shift+F10 у курсора). Пункты — **`ActionListItem`** (`id`) и `{ type: 'separator' }`, как в **`Listbox`**. Программный показ — `popupRef`. |
-| **Tooltip** | Текстовая подсказка. Ховер и клавиатурный фокус — CSS (`:hover`, `:focus-visible`), позиция — CSS Anchor. Пузырь — `popover="manual"` в top layer, `overflow` предка не режет. Клик мышью не оставляет подсказку. `side`, `openDelay` / `closeDelay` как задержки CSS, без JS-таймера. |
+| **Tooltip** | Текстовая подсказка. Ховер и клавиатурный фокус — CSS (`:hover`, `:focus-visible`), позиция — CSS Anchor. Пузырь — `popover="manual"` в top layer, `overflow` предка не режет. Вложенный Tooltip: виден только пузырь активного якоря (предок молчит). Клик мышью не оставляет подсказку. `side`, `openDelay` / `closeDelay` как задержки CSS, без JS-таймера. |
 | **Popover** | Немодальная панель: текст, форма, фильтры, календарь. Открытие — `popovertarget`, закрытие по клику снаружи и Escape — `popover="auto"`. Клик внутри не закрывает, фокус не запирается. Якорь — `trigger`. Позиция — CSS Anchor (`side` / `align`, `positionArea()`). Подсказки — **Tooltip**. |
 | **CommandPalette** | Палитра Cmd+K: поверхность **`Box`**, подпись **`Text`**. `items` / `groups`, фильтр — **`ActionList`** с `filterable`. Ширина как у **`Modal`** `md`. |
 
@@ -193,8 +194,8 @@
 |-----------|----------|
 | **ImageGallery** | Галерея: `images`, chrome `default` \| `none`, `showNav` / `showThumbnails` / `showCounter`. |
 | **ImageCrop** | Обрезка изображения. Шапка и кнопки — разметка компонента, заголовок — **`Title`**. |
-| **FileList** | Список загрузок на **`Item`**: progress / retry / remove через `FileList.Item`. |
-| **Attachment** | Карточка файла: `Item` + статус загрузки (`idle` / `uploading` / `error` / `done`). Действия в слоте — icon-only **`Button`**. |
+| **FileList** | Список загрузок на **`Attachment`**: progress / retry / remove через `FileList.Item`; `previewUrl` — квадратная плитка рядом со строками файлов. |
+| **Attachment** | Карточка файла: `Item` + статус загрузки (`idle` / `uploading` / `error` / `done`). Вариант `preview` — квадратное изображение с подписью и действиями поверх фото. Действия в слоте — icon-only **`Button`**. |
 
 ---
 

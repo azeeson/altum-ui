@@ -7,6 +7,7 @@ import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {UploadZone} from '../UploadZone/UploadZone';
 import {EmptyState} from '../EmptyState/EmptyState';
+import {demoThumb} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
 
 const STATUS_ITEMS: FileListItemProps[] = [
@@ -188,6 +189,80 @@ export const OverflowText: Story<Record<string, never>> = {
 		</div>
 	),
 	parameters: story('Длинное имя файла и текст ошибки в узкой колонке.'),
+};
+
+const MIXED_ITEMS: FileListItemProps[] = [
+	{
+		id: 'p1',
+		name: 'facade.jpg',
+		size: 1_248_000,
+		status: 'done',
+		previewUrl: demoThumb(1),
+	},
+	{
+		id: 'p2',
+		name: 'detail.png',
+		size: 890_000,
+		status: 'uploading',
+		progress: 48,
+		previewUrl: demoThumb(2),
+	},
+	{
+		id: 'd1',
+		name: 'spec.pdf',
+		size: 412_000,
+		status: 'done',
+	},
+	{
+		id: 'p3',
+		name: 'moodboard.webp',
+		size: 2_100_000,
+		status: 'error',
+		error: 'Превышен лимит',
+		previewUrl: demoThumb(3),
+	},
+	{
+		id: 'd2',
+		name: 'notes.docx',
+		size: 56_000,
+		status: 'idle',
+	},
+];
+
+export const MixedPreview: Story<Record<string, never>> = {
+	render: function MixedPreviewRender() {
+		const [items, setItems] = useState(MIXED_ITEMS);
+
+		return (
+			<div style={{maxWidth: 480}}>
+				<FileList.Root>
+					{items.map((item) => (
+						<FileList.Item
+							key={item.id}
+							{...item}
+							attachmentSize='sm'
+							onRemove={(id) => {
+								setItems((prev) => prev.filter((row) => row.id !== id));
+							}}
+							onRetry={(id) => {
+								setItems((prev) => prev.map((row) => (
+									row.id === id
+										? {
+											...row,
+											status: 'uploading' as const,
+											progress: 10,
+											error: undefined,
+										}
+										: row
+								)));
+							}}
+						/>
+					))}
+				</FileList.Root>
+			</div>
+		);
+	},
+	parameters: story('Плитки с previewUrl рядом со строками файлов: wrap, remove и retry.'),
 };
 
 export const UsageExample: Story<Record<string, never>> = {

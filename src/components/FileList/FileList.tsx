@@ -49,6 +49,7 @@ export function FileListItem({
 	const formattedSize = typeof size === 'string' ? size : size != null ? formatBytes(size) : undefined;
 	const progressPercent = status === 'uploading' && progress != null ? `${Math.round(progress)}%` : undefined;
 	const retry = status === 'error' && onRetry;
+	const isPreview = Boolean(previewUrl);
 	const showMeta = Boolean(formattedSize || progressPercent || (status === 'error' && error));
 
 	return (
@@ -63,13 +64,15 @@ export function FileListItem({
 			{...rest}
 			className={cn(styles.item, className)}
 			data-status={status}
+			data-preview={isPreview ? '' : undefined}
 			data-file-id={id}
 		>
 			<Attachment
 				size={attachmentSize}
+				variant={isPreview ? 'preview' : 'file'}
 				status={status}
 				className={styles.attachment}
-				media={previewUrl ? <img src={previewUrl} alt='' /> : (
+				media={isPreview ? <img src={previewUrl} alt='' /> : (
 					<IconDocument
 						size={attachmentSize === 'xs'
 							? 'var(--altum-control-icon-size-sm)'
@@ -119,6 +122,7 @@ export function FileListItem({
 					percentage={progress ?? 0}
 					indeterminate={progress == null}
 					showValueText={false}
+					size={isPreview ? 'sm' : 'md'}
 					className={styles.progress}
 				/>
 			)}
@@ -129,6 +133,7 @@ export function FileListItem({
 /**
  * Список файлов на базе **Attachment**: статус загрузки, retry и удаление.
  * Плоский `items` и compound `FileList.Item` можно смешивать.
+ * Строки с `previewUrl` рендерятся квадратными плитками рядом с обычными карточками.
  *
  * @component
  * @example

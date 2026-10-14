@@ -1,8 +1,9 @@
 .list {
   display: flex;
 
-  flex-direction: column;
-  flex-wrap: nowrap;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--altum-g-space-3);
 
   margin: 0;
@@ -15,6 +16,7 @@
   display: flex;
   overflow: hidden;
 
+  flex: 1 1 100%;
   flex-direction: column;
 
   min-width: 0;
@@ -25,7 +27,7 @@
   background-color: var(--altum-color-panel-bg);
 
   /* Row owns chrome; nested Attachment is content-only. */
-  & .attachment {
+  &:not([data-preview]) .attachment {
     width: 100%;
     max-width: none;
 
@@ -43,14 +45,46 @@
     }
   }
 
-  &:hover:not([data-status='error']) {
+  &:hover:not([data-status='error']):not([data-preview]) {
     background-color: var(--altum-color-panel-bg-hover);
   }
 
-  &[data-status='error'] {
+  &[data-status='error']:not([data-preview]) {
     border-color: color-mix(in srgb, var(--altum-color-status-error) 40%, var(--altum-color-panel-border));
 
     background-color: color-mix(in srgb, var(--altum-color-status-error) 8%, var(--altum-color-panel-bg));
+  }
+
+  /* Квадратная плитка: хром у Attachment, li без второй рамки */
+  &[data-preview] {
+    position: relative;
+
+    overflow: hidden;
+
+    flex: 0 0 auto;
+
+    width: auto;
+
+    border: none;
+    border-radius: var(--altum-g-radius);
+
+    background: transparent;
+
+    & .progress {
+      position: absolute;
+      right: var(--altum-g-space-2);
+      bottom: var(--altum-g-space-2);
+      left: var(--altum-g-space-2);
+      z-index: 2;
+
+      width: auto;
+
+      padding: 0;
+    }
+
+    & .metaContainer span + span::before {
+      color: inherit;
+    }
   }
 }
 

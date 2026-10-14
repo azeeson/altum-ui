@@ -1,9 +1,6 @@
 .host {
   display: inline-flex;
 
-  align-self: flex-start;
-
-  width: fit-content;
   max-width: 100%;
 
   vertical-align: middle;
@@ -110,8 +107,13 @@
   }
 }
 
-/* Клик мышью фокусирует кнопку, но не :focus-visible — подсказка не залипает. */
-.host:is(:hover, :has(:focus-visible), [data-open]) .bubble {
+/*
+ * Прямой пузырь; предок молчит, пока курсор/фокус на вложенном Tooltip.
+ * Клик мышью фокусирует кнопку, но не :focus-visible — подсказка не залипает.
+ */
+.host:is(:hover, :has(:focus-visible), [data-open]):not(
+  :has(.host:is(:hover, :has(:focus-visible)))
+) > .bubble {
   visibility: visible;
 
   opacity: 1;

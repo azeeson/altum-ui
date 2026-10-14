@@ -1,0 +1,244 @@
+.root {
+  --altum-form-section-row-pad-inline: var(--altum-g-space-4);
+  --altum-form-section-radius: var(--altum-g-radius-lg);
+
+  width: 100%;
+  min-width: 0;
+
+  &[data-variant='card'] .group {
+    border-radius: var(--altum-form-section-radius);
+
+    background-color: var(--altum-color-surface-elevated);
+
+    & .action {
+      border-radius: 0;
+    }
+  }
+
+  &[data-divided] .group > :is(.row, .action):not(:last-child) {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+
+      content: '';
+
+      height: 1px;
+
+      background-color: var(--altum-color-border);
+    }
+  }
+
+  /* Только plain: выравнивает строки с краем родителя секции. */
+  &[data-flush] .group {
+    margin-inline: calc(-1 * var(--altum-form-section-row-pad-inline));
+  }
+
+  & .title {
+    margin: 0;
+
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  & .lede {
+    margin: 0;
+  }
+
+  & .group {
+    box-sizing: border-box;
+    overflow: hidden;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  & :is(.row, .action) {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: var(--altum-form-row-min-height, 44px);
+
+    padding-block: var(--altum-g-space-2);
+    padding-inline: var(--altum-form-section-row-pad-inline);
+  }
+
+  & .row {
+    /* Inline по умолчанию wrap — держим одну линию; на узком экране колонка. */
+    @media (max-width: 768px) {
+      &[data-direction='row'][data-justify='between'] {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        align-items: stretch;
+      }
+
+      & .control {
+        justify-content: flex-start;
+
+        width: 100%;
+        max-width: none;
+      }
+    }
+
+    & .labelBlock {
+      display: flex;
+
+      flex: 1 1 0;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--altum-control-inset);
+
+      min-width: 0;
+    }
+
+    & .label {
+      overflow: hidden;
+
+      margin: 0;
+
+      font-size: var(--altum-g-font-size-sm);
+      font-weight: var(--altum-g-font-weight-medium);
+      line-height: var(--altum-g-line-height-sm);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      color: var(--altum-color-input-text);
+    }
+
+    & .hint {
+      overflow: hidden;
+
+      margin: 0;
+
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .control {
+      display: flex;
+
+      flex: 0 1 auto;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      align-items: center;
+
+      min-width: 0;
+      max-width: 65%;
+    }
+
+    &:not(:has(.labelBlock)) .control {
+      flex: 1 1 auto;
+
+      max-width: none;
+    }
+  }
+
+  & .action {
+
+    /* Сбрасывает muted/ellipsis у Item.description — цвет задают .status / .hintMeta. */
+    & .meta {
+      display: flex;
+      overflow: visible;
+
+      flex-direction: column;
+      gap: var(--altum-control-inset);
+
+      text-overflow: unset;
+      white-space: normal;
+
+      color: inherit;
+    }
+
+    & .status {
+      display: inline-flex;
+
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: var(--altum-g-space-1);
+
+      min-width: 0;
+
+      font-size: var(--altum-g-font-size-2xs);
+      font-weight: var(--altum-g-font-weight-medium);
+      line-height: var(--altum-g-line-height-2xs);
+
+      color: var(--altum-color-status-warning);
+
+      &[data-tone='info'] {
+        color: var(--altum-color-status-info);
+      }
+
+      &[data-tone='success'] {
+        color: var(--altum-color-status-success);
+      }
+
+      &[data-tone='error'] {
+        color: var(--altum-color-status-error);
+      }
+
+      &[data-tone='muted'] {
+        color: var(--altum-color-muted);
+      }
+    }
+
+    & .statusDot {
+      flex-shrink: 0;
+
+      width: 6px;
+      height: 6px;
+
+      border-radius: 50%;
+
+      background: currentColor;
+    }
+
+    & .hintMeta {
+      margin: 0;
+
+      font-size: var(--altum-g-font-size-2xs);
+      line-height: var(--altum-g-line-height-2xs);
+
+      color: var(--altum-color-ink-muted);
+    }
+
+    & .actionTrail {
+      display: flex;
+
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: var(--altum-g-space-2);
+
+      min-width: 0;
+    }
+
+    & .value {
+      overflow: hidden;
+
+      min-width: 0;
+
+      text-align: end;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & .chevron {
+      flex-shrink: 0;
+
+      color: var(--altum-color-muted);
+
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+
+      &[data-expanded] {
+        transform: rotate(90deg);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
+    }
+  }
+}

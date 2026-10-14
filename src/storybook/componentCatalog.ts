@@ -12,17 +12,17 @@ export const componentCatalog = [
 	},
 	{
 		name: 'ActionList',
-		bytes: 6632,
+		bytes: 6648,
 		description: 'Список действий с поиском, группами и клавиатурной навигацией.',
 	},
 	{
 		name: 'ActionSheetTrigger',
-		bytes: 3687,
+		bytes: 3753,
 		description: 'Обёртка: long-press открывает вложенный Overflow.',
 	},
 	{
 		name: 'Alert',
-		bytes: 3594,
+		bytes: 4887,
 		description: 'Inline status-блок: info / success / warning / error.',
 	},
 	{
@@ -32,7 +32,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Attachment',
-		bytes: 2219,
+		bytes: 5311,
 		description: 'Карточка файла: Item + статус загрузки (idle / uploading / error / done).',
 	},
 	{
@@ -47,7 +47,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Badge',
-		bytes: 4174,
+		bytes: 4311,
 		description: 'Индикатор: overlay на children или standalone; размеры sm/md.',
 	},
 	{
@@ -67,12 +67,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Button',
-		bytes: 8255,
+		bytes: 8399,
 		description: 'Кнопка действия с вариантами оформления и loading-состоянием.',
 	},
 	{
 		name: 'ButtonGroup',
-		bytes: 7883,
+		bytes: 8504,
 		description: 'Коробка для независимых кнопок: склейка и orientation. Варианты как у Button, кроме link.',
 	},
 	{
@@ -92,7 +92,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Card',
-		bytes: 2365,
+		bytes: 2292,
 		description: 'Карточка на базе Box: variant, header / media / children / actions, loading.',
 	},
 	{
@@ -102,7 +102,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Chip',
-		bytes: 9865,
+		bytes: 9967,
 		description: 'Компактная метка: чип, тег или toggle-фильтр (mode).',
 	},
 	{
@@ -122,7 +122,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'ConfirmDialog',
-		bytes: 1263,
+		bytes: 1237,
 		description: 'Модальное окно подтверждения критического или необратимого действия.',
 	},
 	{
@@ -152,12 +152,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'DonutChart',
-		bytes: 3919,
+		bytes: 3903,
 		description: 'Кольцевая (donut) диаграмма без внешних зависимостей.',
 	},
 	{
 		name: 'Dropdown',
-		bytes: 3472,
+		bytes: 3570,
 		description: 'Список или меню у кнопки: выбрать значение или одну команду.',
 	},
 	{
@@ -167,7 +167,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'FieldGroup',
-		bytes: 1363,
+		bytes: 1451,
 		description: 'Ряд без своего визуала: поля и кнопки стыкуются, скругление снимается со стороны касания.',
 	},
 	{
@@ -182,7 +182,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'FileList',
-		bytes: 3787,
+		bytes: 4297,
 		description: 'Список файлов на базе **Item**: статус загрузки, retry и удаление.',
 	},
 	{
@@ -196,6 +196,11 @@ export const componentCatalog = [
 		description: 'Inline-сообщение под полем или над формой: подсказка, ошибка, успех.',
 	},
 	{
+		name: 'FormSection',
+		bytes: 4272,
+		description: 'Секция настроек: Group / Row / Action; variant и divided на корне через data-*.',
+	},
+	{
 		name: 'Gap',
 		bytes: 557,
 		description: 'Пустой зазор фиксированного размера.',
@@ -207,12 +212,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Header',
-		bytes: 989,
+		bytes: 926,
 		description: 'Шапка страницы: заголовок, подзаголовок и вкладки в одной колонке.',
 	},
 	{
 		name: 'ImageCrop',
-		bytes: 9359,
+		bytes: 9368,
 		description: 'Модальное окно обрезки изображения с pan/zoom и экспортом в файл.',
 	},
 	{
@@ -222,12 +227,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'ImageLightbox',
-		bytes: 2263,
+		bytes: 2264,
 		description: 'Полноэкранный просмотр галереи поверх затемнённого backdrop.',
 	},
 	{
 		name: 'Item',
-		bytes: 3890,
+		bytes: 3908,
 		description: 'Строка списка: media, title, description, actions.',
 	},
 	{
@@ -237,7 +242,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Layout',
-		bytes: 4470,
+		bytes: 4286,
 		description: 'Корневая колонка панели: Header / Content / Footer.',
 	},
 	{
@@ -252,7 +257,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Listbox',
-		bytes: 8497,
+		bytes: 8863,
 		description: 'Примитив списка внутри Select и Menu, не поле выбора.',
 	},
 	{
@@ -287,17 +292,17 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Modal',
-		bytes: 1611,
+		bytes: 1799,
 		description: 'Модальное окно на базе Overlay (variant="modal").',
 	},
 	{
 		name: 'MultiSelect',
-		bytes: 2573,
+		bytes: 3319,
 		description: 'Multiple-выбор с chips в триггере (декоратор над Select).',
 	},
 	{
 		name: 'Notification',
-		bytes: 12754,
+		bytes: 12755,
 		description: 'Тост / баннер: title, description, actions.',
 	},
 	{
@@ -312,12 +317,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Overlay',
-		bytes: 3571,
+		bytes: 4128,
 		description: 'Модальный, плавающий и sheet-слой.',
 	},
 	{
 		name: 'Pagination',
-		bytes: 4732,
+		bytes: 4683,
 		description: 'Постраничная навигация (составной API).',
 	},
 	{
@@ -332,12 +337,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Popover',
-		bytes: 3599,
+		bytes: 5549,
 		description: 'Немодальная панель у триггера для произвольного контента: текст, форма, фильтры, календарь.',
 	},
 	{
 		name: 'PopupSwitch',
-		bytes: 7300,
+		bytes: 8478,
 		description: 'Тулбар: кнопка показывает текущее значение и открывает список поверх себя.',
 	},
 	{
@@ -382,7 +387,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'SegmentedControl',
-		bytes: 1443,
+		bytes: 1781,
 		description: 'Один сегмент: SelectionGroup, выбранный пункт — заливка кнопки.',
 	},
 	{
@@ -397,12 +402,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Sheet',
-		bytes: 5354,
+		bytes: 5355,
 		description: 'Выезжающая панель с шапкой, телом и футером.',
 	},
 	{
 		name: 'Sidebar',
-		bytes: 7926,
+		bytes: 8359,
 		description: 'Навигационный сайдбар: collapsed, mobile drawer, value / onChange.',
 	},
 	{
@@ -432,12 +437,12 @@ export const componentCatalog = [
 	},
 	{
 		name: 'StatBadge',
-		bytes: 2407,
+		bytes: 2238,
 		description: 'Компактный блок метрики «подпись + значение» для дашбордов и профилей.',
 	},
 	{
 		name: 'Steps',
-		bytes: 4593,
+		bytes: 4653,
 		description: 'Пошаговый индикатор: horizontal/vertical, error/complete, кликабельные шаги.',
 	},
 	{
@@ -452,17 +457,17 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Switch',
-		bytes: 3349,
+		bytes: 3558,
 		description: 'Переключатель: size, labelSide.',
 	},
 	{
 		name: 'Table',
-		bytes: 15059,
+		bytes: 15093,
 		description: 'Таблица: columns, data, опционально toolbar, loading, empty, footer.',
 	},
 	{
 		name: 'Tabs',
-		bytes: 3869,
+		bytes: 4692,
 		description: 'Вкладки: список SegmentedControl (line или pill) и панели через rootRef.',
 	},
 	{
@@ -472,7 +477,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'TextField',
-		bytes: 13460,
+		bytes: 14014,
 		description: 'Поле ввода с плавающим лейблом, подсказкой и слотами по краям.',
 	},
 	{
@@ -482,7 +487,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'ThemeProvider',
-		bytes: 28809,
+		bytes: 31128,
 		description: 'Провайдер светлой и тёмной темы: CSS-переменные на обёртку или на document.',
 	},
 	{
@@ -497,17 +502,17 @@ export const componentCatalog = [
 	},
 	{
 		name: 'Title',
-		bytes: 839,
+		bytes: 841,
 		description: 'Заголовок страницы или секции с семантическим уровнем h1–h4.',
 	},
 	{
 		name: 'Tooltip',
-		bytes: 2474,
+		bytes: 4220,
 		description: 'Текстовая подсказка: ховер и фокус через CSS, позиция через CSS Anchor Positioning.',
 	},
 	{
 		name: 'Type',
-		bytes: 0,
+		bytes: 1435,
 		description: 'Роль текста: Title или Text с фиксированным кеглем для экрана, диалога, секции и карточки.',
 	},
 	{
@@ -517,7 +522,7 @@ export const componentCatalog = [
 	},
 	{
 		name: 'VirtualList',
-		bytes: 9446,
+		bytes: 9575,
 		description: 'Виртуализированный список с динамической высотой строк и внешним scroll-контейнером.',
 	},
 	{
@@ -527,9 +532,9 @@ export const componentCatalog = [
 	},
 	{
 		name: 'WheelTimePicker',
-		bytes: 4551,
+		bytes: 5346,
 		description: 'Попап времени из двух барабанов: часы 00–23 и минуты 00–59.',
 	},
 ] as const;
 
-export const componentCatalogBytes = 445507;
+export const componentCatalogBytes = 469258;

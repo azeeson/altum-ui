@@ -37,6 +37,7 @@
   & > * {
     --altum-field-group-radius-start: initial;
     --altum-field-group-radius-end: initial;
+    --altum-field-group-fill: initial;
   }
 
   &[data-variant='primary'] {

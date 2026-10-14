@@ -10,7 +10,7 @@ function isEventHandlerKey(key: string): boolean {
 /**
  * Мержит slot-пропсы в единственный React-элемент.
  * `className` — инлайн-склейка строк; `on*` — {@link uEvMerge} (child → slot);
- * `ref` / `rootRef` — {@link uRef} (нативные элементы и Altum-хосты). Без `Object.keys`.
+ * `ref` у DOM-хоста, `rootRef` у компонента. Без `Object.keys`.
  */
 export function mergeSlotProps<P extends AnyProps>(
 	slotProps: P,
@@ -44,9 +44,22 @@ export function mergeSlotProps<P extends AnyProps>(
 		};
 	}
 
-	/* Altum-хосты читают `rootRef`; нативные / forwardRef — `ref`. Слот пишет оба. */
-	out.rootRef = uRef(ref, childProps.rootRef as Ref<HTMLElement> | null | undefined);
-	out.ref = uRef(ref, childProps.ref as Ref<HTMLElement> | null | undefined);
+	/*
+	 * Хост (button, a) читает `ref`. Компонент Altum читает `rootRef`.
+	 * Оба сразу нельзя: React 18 ругается на `ref` у функции, DOM — на `rootRef`.
+	 */
+	const host = typeof child.type === 'string';
+	const mergedRef = uRef(
+		ref,
+		(host ? childProps.ref : childProps.rootRef) as Ref<HTMLElement> | null | undefined,
+	);
+	if (host) {
+		out.ref = mergedRef;
+		delete out.rootRef;
+	} else {
+		out.rootRef = mergedRef;
+		delete out.ref;
+	}
 
 	for (const key in slotProps) {
 		if (!isEventHandlerKey(key)) continue;

@@ -1,6 +1,17 @@
 .track {
   --altum-button-group-gap: var(--altum-control-inset);
 
+  /* Плашка выбора темнее поля. Трек берёт заливку и рамку TextField, пункт светлее. */
+  &.track[data-variant='pill'] {
+    --altum-bg-thumb: color-mix(in srgb, var(--altum-color-text) 12%, var(--altum-color-field-bg));
+    --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
+    --altum-fg-item-on: var(--altum-color-text);
+
+    border-color: var(--altum-color-field-border);
+
+    background-color: var(--altum-color-field-bg);
+  }
+
   &[data-variant='plain'] {
     padding: 0;
 

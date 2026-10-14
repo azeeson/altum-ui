@@ -51,6 +51,7 @@ const ICONS: Record<string, FC<IconProps>> = {
 	FileList: icons.IconDocument,
 	FileUploader: icons.IconBox,
 	FormMessage: icons.IconInformation,
+	FormSection: icons.IconFolder,
 	Gap: icons.IconMove,
 	Grid: icons.IconViewThumb,
 	Header: icons.IconBox,

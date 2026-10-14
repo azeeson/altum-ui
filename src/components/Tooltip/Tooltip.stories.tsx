@@ -11,6 +11,7 @@ import {IconHome} from '../../icons/icons/IconHome';
 import {IconSearch} from '../../icons/icons/IconSearch';
 import {IconGear} from '../../icons/icons/IconGear';
 import {IconHelp} from '../../icons/icons/IconHelp';
+import {IconCross} from '../../icons/icons/IconCross';
 import {componentParameters, story} from '../../storybook/meta';
 import {playFocus} from '../../storybook/play';
 
@@ -42,7 +43,7 @@ export default {
 		},
 		wrap: {
 			control: 'boolean',
-			description: 'Обернуть триггер в span (для disabled-кнопок)',
+			description: 'Совместимость: хост и так оборачивает (hover над disabled)',
 		},
 		openDelay: {
 			control: 'number',
@@ -198,7 +199,7 @@ export const DisabledTrigger: TooltipStory = {
 			</Tooltip>
 		</div>
 	),
-	parameters: story('`wrap` — подсказка на disabled-кнопке без pointer-events.'),
+	parameters: story('Хост ловит hover над disabled-кнопкой (`pointer-events: none`).'),
 };
 
 export const OverflowText: TooltipStory = {
@@ -256,6 +257,118 @@ export const InsideOverflowCard: TooltipStory = {
 		</div>
 	),
 	parameters: story('Пузырь в top layer: карточка с `overflow: auto` его не обрезает.'),
+};
+
+/** Хост не раздувает flex-wrap ряд и не сбивает вертикальное выравнивание. */
+export const FlexWrapPills: TooltipStory = {
+	render: () => (
+		<div
+			style={{
+				display: 'flex',
+				flexWrap: 'wrap',
+				alignItems: 'center',
+				gap: 'var(--altum-g-space-2)',
+				maxWidth: 320,
+				padding: 'var(--altum-g-space-6)',
+				border: '1px solid var(--altum-color-border)',
+				borderRadius: 'var(--altum-g-radius)',
+			}}
+			data-testid='tooltip-flex-wrap'
+		>
+			{(
+				[
+					['Сегодня', 'Дата'],
+					['2 ч', 'Длительность'],
+					['Напомнить', 'Напоминание'],
+					['Работа', 'Список'],
+					['Каждую неделю', 'Повтор'],
+				] as const
+			).map(([label, tip]) => (
+				<Tooltip
+					key={label}
+					content={tip}
+					side='top'
+					openDelay={0}
+				>
+					<Button
+						variant='secondary'
+						size='sm'
+					>
+						{label}
+					</Button>
+				</Tooltip>
+			))}
+			<Tooltip
+				content='Вложения'
+				side='top'
+				openDelay={0}
+			>
+				<ButtonIcon
+					variant='ghost'
+					size='sm'
+					icon={<IconHelp size={16}/>}
+					aria-label='Вложения'
+				/>
+			</Tooltip>
+		</div>
+	),
+	parameters: story(
+		'Flex-wrap ряд пилюль: хост равен триггеру, без `align-self` и раздувания.',
+	),
+};
+
+/** Вложенный Tooltip на крестике: виден только пузырь активного якоря. */
+export const NestedClearInPill: TooltipStory = {
+	render: () => (
+		<div
+			style={{
+				display: 'flex',
+				justifyContent: 'center',
+				padding: 'var(--altum-g-space-8)',
+			}}
+			data-testid='tooltip-nested-clear'
+		>
+			<Tooltip
+				content='Дата'
+				side='top'
+				openDelay={0}
+			>
+				<span
+					style={{
+						display: 'inline-flex',
+						alignItems: 'center',
+						gap: 'var(--altum-g-space-1)',
+						padding: '0 var(--altum-g-space-1) 0 var(--altum-g-space-3)',
+						border: '1px solid var(--altum-color-border)',
+						borderRadius: 'var(--altum-g-radius-full)',
+						background: 'var(--altum-color-surface)',
+					}}
+				>
+					<Button
+						variant='ghost'
+						size='sm'
+					>
+						Сегодня
+					</Button>
+					<Tooltip
+						content='Сбросить'
+						side='top'
+						openDelay={0}
+					>
+						<ButtonIcon
+							variant='ghost'
+							size='sm'
+							icon={<IconCross size={14}/>}
+							aria-label='Сбросить'
+						/>
+					</Tooltip>
+				</span>
+			</Tooltip>
+		</div>
+	),
+	parameters: story(
+		'Крестик во вложенном Tooltip: при hover только «Сбросить», без пузыря «Дата».',
+	),
 };
 
 /** Не больше одной подсказки при наведении на плотный вертикальный стек иконок. */
