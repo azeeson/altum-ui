@@ -9,6 +9,7 @@
     "declaration": false,
     "noEmit": true,
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "strict": true,
     "skipLibCheck": true
   },

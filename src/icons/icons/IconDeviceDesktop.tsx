@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconDeviceDesktop = (p: IconProps) => <IconBase d={ICON_PATHS.deviceDesktop} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M84.4 7H7.6C3.4 7 0 10.4 0 14.6v44.3C0 63.1 3.4 67 7.6 67H33v4.1l-7.6 6.1c-1.4 1.1-2 3.2-1.4 4.8s2.1 3 3.8 3h36c1.7 0 3.3-1.4 3.9-3s.1-3.6-1.2-4.7L59 71.1V67h25.4c4.2 0 7.6-3.9 7.6-8.1V14.6c0-4.2-3.4-7.6-7.6-7.6M53.2 75.8l2.4 2.2H36l2.6-2.3c.8-.7 1.4-1.9 1.4-3V67h12v5.8c0 1 .4 2.3 1.2 3M84 59H8V15h76z';
+
+export const IconDeviceDesktop = icon(PATH);

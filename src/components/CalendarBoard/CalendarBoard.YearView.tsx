@@ -1,19 +1,17 @@
 import {useMemo, type MouseEvent} from 'react';
+import {addDays, startOfDay} from '../Calendar/Calendar.utils';
 import {
-	addDays,
-	isToday,
-	startOfDay,
+	buildCalendarGrid,
+	calendarDateKey,
 	weekdayLabels,
-} from '../Calendar/Calendar.utils';
+} from '../internal/CalendarGrid/CalendarGrid';
 import {
 	useCalendarBoard,
 	type CalendarBoardTask,
 	type CalendarBoardYearMonthRenderProps,
 } from './CalendarBoard.context';
-import {buildMonthWeeks, calendarDateKey} from './CalendarBoard.utils';
 import styles from './CalendarBoard.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
 import type {CalendarBoardYearProps} from './CalendarBoard.types';
@@ -66,6 +64,10 @@ export const CalendarBoardYear = ({
 		return map;
 	}, [tasks, year]);
 
+	const taskDates = useMemo(() => (
+		renderYearMonth ? new Set(tasksByDay.keys()) : undefined
+	), [renderYearMonth, tasksByDay]);
+
 	const labels = weekdayLabels(weekdaysShort, weekStartsOn).map((name) => name[0] ?? '');
 
 	const openTarget = (event: MouseEvent<HTMLDivElement>) => {
@@ -83,6 +85,8 @@ export const CalendarBoardYear = ({
 		setView('day');
 	};
 
+	const today = new Date();
+
 	return (
 		<div
 			{...rest}
@@ -92,19 +96,23 @@ export const CalendarBoardYear = ({
 		>
 			{Array.from({length: 12}, (_, monthIndex) => {
 				const monthDate = new Date(year, monthIndex, 1);
-				const weeks = buildMonthWeeks(monthDate, weekStartsOn);
-				const isCurrentMonth = new Date().getFullYear() === year
-					&& new Date().getMonth() === monthIndex;
+				const weeks = buildCalendarGrid({
+					viewDate: monthDate,
+					weekStartsOn,
+					outside: 'disabled',
+				});
+				const isCurrentMonth = today.getFullYear() === year
+					&& today.getMonth() === monthIndex;
 
-				const props: CalendarBoardYearMonthRenderProps = {
-					date: monthDate,
-					monthIndex,
-					label: months[monthIndex] ?? '',
-					isCurrentMonth,
-					taskDates: new Set(tasksByDay.keys()),
-				};
+				if (renderYearMonth && taskDates) {
+					const props: CalendarBoardYearMonthRenderProps = {
+						date: monthDate,
+						monthIndex,
+						label: months[monthIndex] ?? '',
+						isCurrentMonth,
+						taskDates,
+					};
 
-				if (renderYearMonth) {
 					return (
 						<div key={monthIndex} className={styles.yearMonth}>
 							{renderYearMonth(props)}
@@ -134,40 +142,40 @@ export const CalendarBoardYear = ({
 						</div>
 						<div className={styles.yearWeeks}>
 							{weeks.map((week) => (
-								<div key={week[0]!.toISOString()} className={styles.yearCols}>
-									{week.map((date) => {
-										const inMonth = date.getMonth() === monthIndex;
-										const dayTasks = tasksByDay.get(calendarDateKey(date)) ?? [];
+								<div key={week[0]?.dateValue} className={styles.yearCols}>
+									{week.map((cell) => {
+										const {date} = cell;
+										if (!date) return null;
+										const dayTasks = tasksByDay.get(cell.key) ?? [];
 										const hasTask = dayTasks.length > 0;
-										const today = isToday(date);
 
 										return (
 											<button
-												key={date.toISOString()}
+												key={cell.dateValue}
 												type='button'
-												disabled={!inMonth}
-												className={cn(unstyled.control, utilities.fCenter, styles.yearDay)}
-												data-date={inMonth ? date.toISOString() : undefined}
-												data-outside={!inMonth ? '' : undefined}
-												data-today={today ? '' : undefined}
+												disabled={cell.disabled}
+												className={cn(unstyled.control, styles.yearDay)}
+												data-date={cell.inMonth ? cell.dateValue : undefined}
+												data-outside={!cell.inMonth ? '' : undefined}
+												data-today={cell.isToday ? '' : undefined}
 												data-has-task={hasTask ? '' : undefined}
-												title={inMonth && hasTask
+												title={cell.inMonth && hasTask
 													? dayTasks.map((task) => task.title).join('\n')
 													: undefined}
-												aria-label={inMonth
+												aria-label={cell.inMonth
 													? hasTask
 														? t('calendarBoard.dayWithTasks', {
-															day: date.getDate(),
+															day: cell.day,
 															month: months[monthIndex] ?? '',
 															count: dayTasks.length,
 														})
 														: t('calendarBoard.dayWithoutTasks', {
-															day: date.getDate(),
+															day: cell.day,
 															month: months[monthIndex] ?? '',
 														})
 													: undefined}
 											>
-												{inMonth ? date.getDate() : ''}
+												{cell.inMonth ? cell.day : ''}
 											</button>
 										);
 									})}

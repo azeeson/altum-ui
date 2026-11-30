@@ -1,3 +1,6 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconBatteryLow = (p: IconProps) => <IconBase d={ICON_PATHS.batteryLow} {...p} />;
+import {icon} from '../createIcon';
+import {BATTERY_EMPTY_PATH, BATTERY_LOW_EXTRA} from '../geometry/battery';
+
+const PATH = BATTERY_EMPTY_PATH + BATTERY_LOW_EXTRA;
+
+export const IconBatteryLow = icon(PATH);

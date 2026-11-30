@@ -2,6 +2,7 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
+import type {ControlSize} from '../../types';
 
 /**
  * Свойства `ColorSwatchGroup`.
@@ -10,7 +11,10 @@ export interface ColorSwatchGroupProps extends Omit<ComponentPropsWithoutRef<'di
 	colors: string[];
 	value?: string;
 	onChange: (color: string) => void;
-	size?: 'sm' | 'md';
+	size?: ControlSize;
+	/** Показывать контрастную галочку на выбранном цвете. */
+	showCheckmark?: boolean;
+	/** Доступное имя группы; стандартный `aria-label` имеет приоритет. */
 	label?: string;
 	readOnly?: boolean;
 	disabled?: boolean;

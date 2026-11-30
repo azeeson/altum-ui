@@ -4,21 +4,25 @@ export type {
 	DayStripCalendarProps,
 } from './DayStripCalendar.types';
 
-import {useId} from 'react';
+import {
+	useCallback,
+	useId,
+	type KeyboardEvent,
+	type MouseEvent,
+} from 'react';
 import {
 	addDays,
-	buildDayStrip,
 	formatMonthYear,
-	isSameDay,
-	isToday,
 	startOfDay,
 	getWeekStart,
-	weekdayLabelFor,
 } from '../Calendar/Calendar.utils';
+import {
+	buildCalendarGrid,
+	handleCalendarGridKeyDown,
+	weekdayLabelFor,
+} from '../internal/CalendarGrid/CalendarGrid';
 import {PeriodHeader} from '../../base/PeriodHeader';
-import {handleRovingFocusKeyDown} from '../../core/utils/keyboard';
 import unstyled from '../../styles/unstyledControl.module.css';
-import utilities from '../../styles/utilities.module.css';
 import styles from './DayStripCalendar.module.css';
 import {cn} from '../../core/utils/cn';
 import {useControlledStateWithCallback} from '../../hooks/useControlledState';
@@ -64,17 +68,34 @@ export function DayStripCalendar({
 		getWeekStart(anchor, weekStartsOn),
 		onViewDateChange,
 	);
-	const days = buildDayStrip(viewDate, daysCount);
-	const shiftView = (direction: -1 | 1) => {
+	const days = buildCalendarGrid({
+		viewDate,
+		daysCount,
+		selected,
+		roving: true,
+	})[0] ?? [];
+	const shiftView = useCallback((direction: -1 | 1) => {
 		setViewDate(startOfDay(addDays(viewDate, direction * daysCount)));
-	};
+	}, [daysCount, setViewDate, viewDate]);
+	const handlePrev = useCallback(() => shiftView(-1), [shiftView]);
+	const handleNext = useCallback(() => shiftView(1), [shiftView]);
+	const handleDayClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+		const option = (event.target as Element).closest('[role="option"]');
+		if (!(option instanceof HTMLElement) || !event.currentTarget.contains(option)) return;
+		const time = Number(option.dataset.time);
+		if (!Number.isFinite(time)) return;
+		onChange(startOfDay(new Date(time)));
+	}, [onChange]);
+	const handleDayKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+		handleCalendarGridKeyDown(event, 'strip');
+	}, []);
 
 	return (
 		<div
 			ref={rootRef}
 			className={cn(styles.root, className)}
 			role='group'
-			aria-label={ariaLabel ?? messages.dayStrip.ariaLabel}
+			aria-label={showHeader ? undefined : (ariaLabel ?? messages.dayStrip.ariaLabel)}
 			aria-labelledby={showHeader ? labelId : undefined}
 			{...rest}
 		>
@@ -83,8 +104,8 @@ export function DayStripCalendar({
 				titleId={labelId}
 				showTitle={showHeader}
 				showNav={showNav}
-				onPrev={() => shiftView(-1)}
-				onNext={() => shiftView(1)}
+				onPrev={handlePrev}
+				onNext={handleNext}
 				prevLabel={messages.dayStrip.prev}
 				nextLabel={messages.dayStrip.next}
 			/>
@@ -94,39 +115,15 @@ export function DayStripCalendar({
 				role='listbox'
 				aria-label={messages.dayStrip.days}
 				aria-orientation='horizontal'
-				onClick={(event) => {
-					const option = (event.target as Element).closest('[role="option"]');
-					if (!(option instanceof HTMLElement) || !event.currentTarget.contains(option)) return;
-					const time = Number(option.dataset.time);
-					if (!Number.isFinite(time)) return;
-					onChange(startOfDay(new Date(time)));
-				}}
-				onKeyDown={(event) => {
-					const list = Array.from(
-						event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'),
-					);
-					const index = list.indexOf(document.activeElement as HTMLElement);
-					handleRovingFocusKeyDown(event, {
-						currentIndex: index,
-						length: list.length,
-						orientation: 'horizontal',
-						onMove: (nextIndex) => {
-							const current = list[index];
-							const next = list[nextIndex];
-							if (!current || !next) return;
-							current.tabIndex = -1;
-							next.tabIndex = 0;
-							next.focus();
-						},
-					});
-				}}
+				onClick={handleDayClick}
+				onKeyDown={handleDayKeyDown}
 			>
-				{days.map((date, index) => {
-					const isSelected = selected ? isSameDay(date, selected) : false;
-					const today = isToday(date);
+				{days.map((cell) => {
+					const {date} = cell;
+					if (!date) return null;
 					const weekday = weekdayLabelFor(date, weekStartsOn, weekdaysShort);
-					const dayOfMonth = date.getDate();
-					const optionId = `${labelId}-day-${date.getFullYear()}-${date.getMonth()}-${dayOfMonth}`;
+					const dayOfMonth = cell.day;
+					const optionId = `${labelId}-day-${cell.key}`;
 
 					return (
 						<button
@@ -134,22 +131,22 @@ export function DayStripCalendar({
 							id={optionId}
 							type='button'
 							role='option'
-							aria-selected={isSelected}
-							aria-current={today ? 'date' : undefined}
+							aria-selected={cell.isSelected}
+							aria-current={cell.isToday ? 'date' : undefined}
 							aria-label={`${weekday}, ${dayOfMonth} ${formatMonthYear(date, months)}`}
-							data-selected={isSelected ? '' : undefined}
-							data-today={today ? '' : undefined}
+							data-selected={cell.isSelected ? '' : undefined}
+							data-today={cell.isToday ? '' : undefined}
 							data-time={date.getTime()}
-							tabIndex={isSelected || (!selected && index === 0) ? 0 : -1}
-							className={cn(unstyled.control, utilities.fCenter, styles.day)}
+							tabIndex={cell.tabIndex}
+							className={cn(unstyled.control, styles.day)}
 						>
 							{renderDay
 								? renderDay({
 									date,
 									dayOfMonth,
 									weekdayLabel: weekday,
-									isSelected,
-									isToday: today,
+									isSelected: cell.isSelected,
+									isToday: cell.isToday,
 								})
 								: (
 									<>

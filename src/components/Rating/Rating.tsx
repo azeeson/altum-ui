@@ -5,7 +5,6 @@ export type {RatingProps} from './Rating.types';
 import {useId, useRef} from 'react';
 import {useControlledState} from '../../hooks/useControlledState';
 import styles from './Rating.module.css';
-import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_rating} from '../../locales/slices/rating.ru';
@@ -49,11 +48,9 @@ export const Rating = ({
 		onChangeRef.current?.(next);
 	};
 
-	const handleChange = (event: ChangeEvent<HTMLDivElement>) => {
+	const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
 		if (!interactive) return;
-		const target = event.target;
-		if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
-		const nextScore = Number(target.value);
+		const nextScore = Number(event.target.value);
 		if (!Number.isFinite(nextScore)) return;
 		if (allowClear && nextScore === value) return;
 		commit(nextScore);
@@ -84,7 +81,6 @@ export const Rating = ({
 			data-size={size !== 'md' ? size : undefined}
 			data-readonly={readOnly ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
-			onChange={handleChange}
 			onClick={handleClick}
 		>
 			{Array.from({length: max}, (_, index) => {
@@ -97,7 +93,9 @@ export const Rating = ({
 							value={score}
 							checked={value === score}
 							disabled={!interactive}
-							className={unstyled.control}
+							readOnly={!interactive || undefined}
+							onChange={handleInputChange}
+							aria-label={t('rating.star', {count: score})}
 						/>
 					</label>
 				);

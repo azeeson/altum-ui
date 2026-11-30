@@ -14,8 +14,8 @@ export type ButtonGroupOrientation = 'horizontal' | 'vertical';
  */
 export type ButtonGroupItemFit = 'equal' | 'content';
 
-/** Заливка трека: те же варианты, что у `Button`, кроме `link`; `pill` — алиас скруглённого `secondary`. */
-export type ButtonGroupVariant = Exclude<ButtonVariant, 'link'> | 'pill';
+/** Заливка трека: те же варианты, что у `Button`, кроме `link`. */
+export type ButtonGroupVariant = Exclude<ButtonVariant, 'link'>;
 
 /**
  * Свойства корня `ButtonGroup`.
@@ -28,9 +28,11 @@ export interface ButtonGroupRootProps extends Omit<
 	children: ReactNode;
 	/** @default 'secondary' */
 	variant?: ButtonGroupVariant;
+	'data-variant'?: string;
 	/** @default 'md' */
 	size?: ControlSize;
 	disabled?: boolean;
+	readOnly?: boolean;
 	/**
 	 * Roving tabindex внутри группы (по умолчанию true).
 	 * `false` — кнопки не в tab-порядке; так делает `SegmentedControl`, у него свой roving.

@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconSwap = (p: IconProps) => <IconBase d={ICON_PATHS.swap} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M92 55.5C92 56.6 91.6 57.6 90.8 58.3L72.2 76.9C71.4 77.7 70.4 78 69.4 78S67.3 77.5 66.6 76.8C65 75.2 65 72.6 66.6 71L78.3 59H39.2C37 59 35.2 57.2 35.2 55S37 51 39.2 51H78.3L66.6 39.5C65 37.9 65 35.6 66.6 34.1 68.2 32.5 70.7 32.5 72.3 34.1L90.9 52.7C91.6 53.4 92 54.4 92 55.5M13.7 41H52.8C55 41 56.8 39.2 56.8 37S55 33 52.8 33H13.7L25.4 21C27 19.4 27 16.8 25.4 15.2S21.3 13.6 19.7 15.1L1.2 33.7C.4 34.4 0 35.4 0 36.5S.4 38.6 1.2 39.3L19.8 57.9C20.6 58.7 21.6 59.1 22.6 59.1S24.7 58.7 25.4 57.9C27 56.3 27 54 25.4 52.5z';
+
+export const IconSwap = icon(PATH);

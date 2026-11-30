@@ -129,7 +129,7 @@ export const Disabled: Story<NumberFieldProps> = {
 			/>
 		</div>
 	),
-	parameters: story('Заблокированное поле — ± недоступны.'),
+	parameters: story('Заблокированное поле — степперы скрыты.'),
 };
 
 export const Error: Story<NumberFieldProps> = {
@@ -185,7 +185,7 @@ export const OverflowText: Story<NumberFieldProps> = {
 			</div>
 		);
 	},
-	parameters: story('Длинный floating label рядом со степперами.'),
+	parameters: story('Длинная статическая подпись рядом со степперами.'),
 };
 
 /** Степперы / нативные стрелки никогда не должны уходить ниже min. */

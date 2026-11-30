@@ -2,11 +2,13 @@ import type {
 	ComponentPropsWithoutRef,
 	ReactNode,
 	Ref,
+	RefObject,
 } from 'react';
 import type {ControlSize} from '../../types';
+import type {LayoutFooterAlign} from '../Layout/Layout.types';
 
 /** Выравнивание действий в `Modal.Footer`. */
-export type ModalFooterAlign = 'start' | 'center' | 'end' | 'space-between';
+export type ModalFooterAlign = LayoutFooterAlign;
 
 /** Свойства корня `Modal`. */
 export interface ModalRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title' | 'children'> {
@@ -30,6 +32,8 @@ export interface ModalRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 't
 	'aria-describedby'?: string;
 	/** Поверхность диалога (`DialogLayout`). */
 	rootRef?: Ref<HTMLElement>;
+	/** Элемент, который получает фокус сразу после открытия. */
+	initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /** Свойства шапки `Modal.Header`. */

@@ -1,7 +1,7 @@
 import type {TypeName, TypeProps} from './Type.types';
 export type {TypeName, TypeProps} from './Type.types';
 
-import type {ElementType, Ref} from 'react';
+import type {ElementType} from 'react';
 import {Text} from '../Text/Text';
 import type {TextProps} from '../Text/Text.types';
 import {Title} from '../Title/Title';
@@ -91,7 +91,7 @@ export const Type = ({
 				{...rest}
 				level={HEADING_LEVEL[type]}
 				weight='medium'
-				rootRef={rootRef as Ref<HTMLHeadingElement> | undefined}
+				rootRef={rootRef}
 				className={cn(styles.role, className)}
 				data-type={type}
 			/>
@@ -107,7 +107,7 @@ export const Type = ({
 			weight={recipe.weight}
 			color={recipe.color}
 			rootRef={rootRef}
-			className={cn(styles.role, className)}
+			className={className}
 			data-type={type}
 		/>
 	);

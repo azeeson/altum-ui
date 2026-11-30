@@ -13,15 +13,14 @@ export type {
 	ModalProps,
 } from './Modal.types';
 
+import {useCallback} from 'react';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_modal} from '../../locales/slices/modal.ru';
 import {DialogLayout} from '../internal/DialogLayout/DialogLayout';
 import {Header} from '../Header/Header';
 import {Layout} from '../Layout/Layout';
-import {Overlay} from '../Overlay/Overlay';
 import styles from './Modal.module.css';
-import overlayScrim from '../../styles/overlayScrim.module.css';
 
 const localeFallback = {
 	modal: ru_modal,
@@ -72,34 +71,34 @@ const ModalRoot = ({
 	'aria-label': ariaLabel,
 	'aria-describedby': ariaDescribedBy,
 	rootRef,
+	initialFocusRef,
 	...rest
 }: ModalRootProps) => {
 	const {t} = useLocale(localeFallback);
+	const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
 	return (
-		<Overlay
-			variant='modal'
-			open={open}
-			onOpenChange={onOpenChange}
-			hostClassName={overlayScrim.host}
-			aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
-			aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t('modal.ariaLabel'))}
-			aria-describedby={ariaDescribedBy}
+		<DialogLayout
+			rootRef={rootRef}
+			{...rest}
+			variant='floating'
+			radius='lg'
+			className={cn(styles.modalContent, className)}
+			data-size={size !== 'md' ? size : undefined}
+			onClose={close}
+			overlay={{
+				open,
+				onOpenChange,
+				initialFocusRef,
+				'aria-labelledby': ariaLabel ? undefined : ariaLabelledBy,
+				'aria-label': ariaLabel ?? (ariaLabelledBy ? undefined : t('modal.ariaLabel')),
+				'aria-describedby': ariaDescribedBy,
+			}}
 		>
-			<DialogLayout
-				rootRef={rootRef}
-				{...rest}
-				variant='floating'
-				radius='lg'
-				className={cn(styles.modalContent, className)}
-				data-size={size !== 'md' ? size : undefined}
-				onClose={() => onOpenChange(false)}
-			>
-				<Layout padding='md' gap='lg'>
-					{children}
-				</Layout>
-			</DialogLayout>
-		</Overlay>
+			<Layout padding='md' gap='lg'>
+				{children}
+			</Layout>
+		</DialogLayout>
 	);
 };
 

@@ -1,2 +1,2 @@
-export {PeriodHeader} from './PeriodHeader';
+export {PeriodHeader, PeriodHeaderNavButton} from './PeriodHeader';
 export type {PeriodHeaderProps} from './PeriodHeader';

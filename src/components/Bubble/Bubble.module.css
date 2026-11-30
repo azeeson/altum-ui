@@ -57,13 +57,13 @@
   }
 
   /* Group chrome: link adjacent corners on the tail side */
+  &:is([data-align='start'], [data-align='end'])[data-group='middle'] .bubble {
+    border-radius: var(--altum-g-radius-sm);
+  }
+
   &[data-align='start'] {
     &[data-group='first'] .bubble {
       border-bottom-left-radius: var(--altum-g-radius-sm);
-    }
-
-    &[data-group='middle'] .bubble {
-      border-radius: var(--altum-g-radius-sm);
     }
 
     &[data-group='last'] .bubble {
@@ -74,10 +74,6 @@
   &[data-align='end'] {
     &[data-group='first'] .bubble {
       border-bottom-right-radius: var(--altum-g-radius-sm);
-    }
-
-    &[data-group='middle'] .bubble {
-      border-radius: var(--altum-g-radius-sm);
     }
 
     &[data-group='last'] .bubble {

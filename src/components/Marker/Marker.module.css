@@ -1,6 +1,9 @@
 .marker {
+  display: flex;
   box-sizing: border-box;
 
+  justify-content: center;
+  align-items: center;
   gap: var(--altum-g-space-2);
 
   width: fit-content;
@@ -16,7 +19,8 @@
 
   color: var(--altum-color-muted);
 
-  &:is([data-variant='default'], [data-variant='note']) {
+  &:not([data-variant]),
+  &[data-variant='note'] {
     padding: var(--altum-g-space-1) var(--altum-g-space-2);
 
     border-radius: var(--altum-g-radius);
@@ -63,7 +67,12 @@
   }
 
   & .icon {
+    display: flex;
+    box-sizing: border-box;
+
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 
     color: inherit;
   }

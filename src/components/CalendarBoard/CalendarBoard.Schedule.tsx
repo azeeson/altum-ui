@@ -28,7 +28,6 @@ import {CalendarBoardEvent} from './CalendarBoard.Event';
 import {PeriodHeader} from '../../base/PeriodHeader';
 import unstyled from '../../styles/unstyledControl.module.css';
 import chrome from '../../styles/calendarChrome.module.css';
-import utilities from '../../styles/utilities.module.css';
 import styles from './CalendarBoard.Schedule.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
@@ -244,7 +243,7 @@ export const CalendarSchedule = ({
 							<button
 								key={date.toISOString()}
 								type='button'
-								className={cn(unstyled.control, utilities.fCenter, chrome.cell, styles.dayHeader)}
+								className={cn(unstyled.control, chrome.cell, styles.dayHeader)}
 								data-date={date.toISOString()}
 								data-selected={isSelected ? '' : undefined}
 								data-today={today ? '' : undefined}
@@ -344,13 +343,6 @@ export const CalendarSchedule = ({
 								role='gridcell'
 								aria-label={`${weekdayLabelFor(date, weekStartsOn, weekdaysShort)} ${date.getDate()}`}
 							>
-								{hours.map((hour) => (
-									<div
-										key={`${date.toISOString()}-${hour}`}
-										className={styles.hourLine}
-									/>
-								))}
-
 								<div className={styles.eventsLayer}>
 									{packed.map(({item, layout, lane, laneCount}) => {
 										const width = 100 / laneCount;

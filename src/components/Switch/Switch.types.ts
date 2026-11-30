@@ -1,21 +1,17 @@
+import type React from 'react';
 import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
 import type {ControlSize, LabelSide} from '../../types';
 
-/** Алиас `LabelSide`. */
-export type SwitchLabelSide = LabelSide;
-
 /**
  * Свойства `Switch`.
  */
-export interface SwitchProps extends Omit<ComponentPropsWithoutRef<'input'>, 'onChange' | 'size'> {
-	label?: string;
-	checked: boolean;
-	onChange: (checked: boolean) => void;
+export interface SwitchProps extends Omit<ComponentPropsWithoutRef<'input'>, 'size'> {
+	label?: React.ReactNode;
 	/**
-	 * Алиас `onChange(checked)` — тот же контракт, что у `Checkbox.onCheckedChange`.
+	 * Значение без native event — как `Checkbox.onCheckedChange`.
 	 */
 	onCheckedChange?: (checked: boolean) => void;
 	className?: string;
@@ -23,7 +19,7 @@ export interface SwitchProps extends Omit<ComponentPropsWithoutRef<'input'>, 'on
 	/** @default 'md' */
 	size?: ControlSize;
 	/** @default 'end' */
-	labelSide?: SwitchLabelSide;
+	labelSide?: LabelSide;
 	/** Нативный input переключателя. */
 	inputRef?: Ref<HTMLInputElement>;
 }

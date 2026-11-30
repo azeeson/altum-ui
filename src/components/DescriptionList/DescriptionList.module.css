@@ -9,6 +9,11 @@
   margin: 0;
 
   & .row {
+    display: flex;
+
+    flex-direction: column;
+    gap: var(--altum-control-inset);
+
     min-width: 0;
 
     padding: var(--altum-g-space-2) 0;
@@ -18,13 +23,6 @@
     &:last-child {
       border-bottom: none;
     }
-  }
-
-  &[data-layout='stacked'] .row {
-    display: flex;
-
-    flex-direction: column;
-    gap: var(--altum-control-inset);
   }
 
   &[data-layout='inline'] .row {

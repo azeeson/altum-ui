@@ -1,13 +1,12 @@
 .chip {
-  /* Нет data-variant — явный primary. Дефолт компонента — secondary. */
-  --altum-chip-border: color-mix(in srgb, var(--altum-color-brand-text) 28%, var(--altum-color-brand));
-  --altum-chip-fg: var(--altum-color-fill-primary-fg);
-  --altum-chip-bg: var(--altum-color-fill-primary-bg);
-  --altum-chip-border-hover: color-mix(in srgb, var(--altum-color-brand-text) 40%, var(--altum-color-brand-hover));
-  --altum-chip-bg-hover: var(--altum-color-brand-hover);
-  --altum-chip-border-active: color-mix(in srgb, var(--altum-color-brand-text) 55%, var(--altum-color-brand));
-  --altum-chip-fg-active: var(--altum-color-selection-fill-fg);
-  --altum-chip-bg-active: var(--altum-color-selection-fill-emphasis);
+  --altum-chip-border: var(--altum-color-chip-secondary-border);
+  --altum-chip-fg: var(--altum-color-chip-secondary-text);
+  --altum-chip-bg: var(--altum-color-chip-secondary-bg);
+  --altum-chip-border-hover: var(--altum-color-chip-secondary-border-hover);
+  --altum-chip-bg-hover: var(--altum-color-chip-secondary-bg-hover);
+  --altum-chip-border-active: var(--altum-color-selection-neutral-border);
+  --altum-chip-fg-active: var(--altum-color-field-text);
+  --altum-chip-bg-active: var(--altum-color-selection-neutral-fill);
   --altum-chip-remove-icon: 10px;
 
   display: inline-flex;
@@ -110,26 +109,10 @@
     --altum-chip-bg-active: var(--altum-color-selection-fill);
   }
 
-  &[data-variant='secondary'] {
-    --altum-chip-border: var(--altum-color-chip-secondary-border);
-    --altum-chip-fg: var(--altum-color-chip-secondary-text);
-    --altum-chip-bg: var(--altum-color-chip-secondary-bg);
-    --altum-chip-border-hover: var(--altum-color-chip-secondary-border-hover);
-    --altum-chip-bg-hover: var(--altum-color-chip-secondary-bg-hover);
-    --altum-chip-border-active: var(--altum-color-selection-neutral-border);
-    --altum-chip-fg-active: var(--altum-color-field-text);
-    --altum-chip-bg-active: var(--altum-color-selection-neutral-fill);
-  }
-
   &[data-variant='success'],
   &[data-variant='info'],
   &[data-variant='warning'],
   &[data-variant='error'] {
-    --altum-status-bg: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-bg-amt, 16%), var(--altum-status-bg-base, transparent));
-    --altum-status-border: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-border-amt, 34%), transparent);
-    --altum-status-bg-hover: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-bg-hover-amt, 18%), var(--altum-status-bg-base, transparent));
-    --altum-status-border-hover: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-border-hover-amt, 46%), transparent);
-
     --altum-chip-border: var(--altum-status-border);
     --altum-chip-fg: var(--altum-status-fg);
     --altum-chip-bg: var(--altum-status-bg);
@@ -137,43 +120,8 @@
     --altum-chip-bg-hover: var(--altum-status-bg-hover);
   }
 
-  &[data-variant='success'] {
-    --altum-status-fill: var(--altum-color-status-success);
-    --altum-status-strong: var(--altum-color-status-success-strong);
-    --altum-status-fg: var(--altum-status-strong);
-  }
-
-  &[data-variant='info'] {
-    --altum-status-fill: var(--altum-color-status-info);
-    --altum-status-strong: var(--altum-color-status-info);
-    --altum-status-fg: var(--altum-status-fill);
-  }
-
-  &[data-variant='warning'] {
-    --altum-status-fill: var(--altum-color-status-warning);
-    --altum-status-strong: var(--altum-color-status-warning-strong);
-    --altum-status-fg: var(--altum-status-strong);
-    --altum-status-bg-amt: var(--altum-status-warning-bg-amt, 16%);
-    --altum-status-border-amt: var(--altum-status-warning-border-amt, 36%);
-    --altum-status-bg-hover-amt: var(--altum-status-warning-bg-hover-amt, 20%);
-    --altum-status-border-hover-amt: var(--altum-status-warning-border-hover-amt, 48%);
-  }
-
-  &[data-variant='error'] {
-    --altum-status-fill: var(--altum-color-status-error);
-    --altum-status-strong: var(--altum-color-danger-text-secondary);
-    --altum-status-fg: var(--altum-status-fill);
-    --altum-status-bg-hover-amt: var(--altum-status-danger-bg-hover-amt, 18%);
-    --altum-status-border-hover-amt: var(--altum-status-danger-border-hover-amt, 46%);
-  }
-
   &[data-interactive] {
     cursor: pointer;
-
-    &:focus-visible {
-      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-      outline-offset: var(--altum-focus-ring-offset);
-    }
   }
 
   &[data-mode='toggle']:not(
@@ -217,8 +165,11 @@
 
   & .icon {
     display: inline-flex;
+    box-sizing: border-box;
 
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 
     line-height: 0;
   }
@@ -234,8 +185,11 @@
 
   & .removeBtn {
     display: inline-flex;
+    box-sizing: border-box;
 
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 
     width: var(--altum-chip-remove-size, var(--altum-g-space-5));
     height: var(--altum-chip-remove-size, var(--altum-g-space-5));

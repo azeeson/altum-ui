@@ -77,6 +77,15 @@
     content: attr(data-label-refreshing);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    & .indicator,
+    &[data-ptr-state] .indicator,
+    &[data-refreshing] .indicator,
+    & .arrow {
+      transition: none;
+    }
+  }
+
   & .content {
     min-height: 100%;
   }

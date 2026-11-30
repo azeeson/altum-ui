@@ -156,6 +156,14 @@
     cursor: default;
     pointer-events: none;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .calendarTitleButton,
+    & .periodCell,
+    & .dayCell {
+      transition: none;
+    }
+  }
 }
 
 @media (max-width: 768px) {

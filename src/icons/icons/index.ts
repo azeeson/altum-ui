@@ -162,6 +162,7 @@ export {IconRocket} from './IconRocket';
 export {IconScale} from './IconScale';
 export {IconSearch} from './IconSearch';
 export {IconShoppingBag} from './IconShoppingBag';
+export {IconSidebar} from './IconSidebar';
 export {IconSkip} from './IconSkip';
 export {IconStack} from './IconStack';
 export {IconStar} from './IconStar';

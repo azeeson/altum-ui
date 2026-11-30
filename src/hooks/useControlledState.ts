@@ -1,4 +1,4 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 
 /**
  * Контролируемое / неконтролируемое состояние для компонентов с опциональными `value` + `defaultValue`.
@@ -33,13 +33,15 @@ export function useControlledStateWithCallback<T>(
 	const isControlled = controlled !== undefined;
 	const [uncontrolled, setUncontrolled] = useState(defaultValue);
 	const value = isControlled ? controlled! : uncontrolled;
+	const onChangeRef = useRef(onChange);
+	onChangeRef.current = onChange;
 
 	const setValue = useCallback((next: T) => {
 		if (!isControlled) {
 			setUncontrolled(next);
 		}
-		onChange?.(next);
-	}, [isControlled, onChange]);
+		onChangeRef.current?.(next);
+	}, [isControlled]);
 
 	return [value, setValue, isControlled];
 }

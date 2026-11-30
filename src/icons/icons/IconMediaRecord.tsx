@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconMediaRecord = (p: IconProps) => <IconBase d={ICON_PATHS.mediaRecord} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M46 84.5C24.8 84.5 7.5 67.2 7.5 46S24.8 7.5 46 7.5 84.5 24.8 84.5 46 67.2 84.5 46 84.5m0-68c-16.3 0-29.5 13.2-29.5 29.5S29.7 75.5 46 75.5 75.5 62.3 75.5 46 62.3 16.5 46 16.5';
+
+export const IconMediaRecord = icon(PATH);

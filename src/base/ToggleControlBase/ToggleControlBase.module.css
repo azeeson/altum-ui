@@ -51,8 +51,7 @@
 
     cursor: not-allowed;
 
-    & .box,
-    & .switchTrack {
+    & .box {
       border-color: var(--altum-color-disabled-border);
 
       background-color: var(--altum-color-disabled-bg);

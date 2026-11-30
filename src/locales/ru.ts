@@ -2,6 +2,8 @@
  * Встроенный словарь русского языка (эталон для типа {@link Messages}).
  */
 import {ruSlice as common} from './slices/common.ru';
+import {ruSlice as avatar} from './slices/avatar.ru';
+import {ruSlice as chart} from './slices/chart.ru';
 import {ruSlice as calendar} from './slices/calendar.ru';
 import {ruSlice as calendarBoard} from './slices/calendarBoard.ru';
 import {ruSlice as dayStrip} from './slices/dayStrip.ru';
@@ -44,6 +46,8 @@ import {ruSlice as menu} from './slices/menu.ru';
 
 export const ru = {
 	common,
+	avatar,
+	chart,
 	calendar,
 	calendarBoard,
 	dayStrip,

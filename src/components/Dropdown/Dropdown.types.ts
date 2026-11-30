@@ -18,9 +18,8 @@ export type DropdownTriggerMode = 'toggle' | 'combobox';
 /**
  * Выравнивание панели относительно триггера.
  * `start` / `center` / `end` — вдоль стороны; `auto` — старт с flip.
- * `left` / `right` — алиасы `start` / `end`.
  */
-export type DropdownAlign = AnchorAlign | 'auto' | 'left' | 'right';
+export type DropdownAlign = AnchorAlign | 'auto';
 /** Ширина панели относительно триггера. */
 export type DropdownWidthMode = 'trigger' | 'content' | 'trigger-fit';
 /** Кто скроллит панель: оболочка или контент. */
@@ -65,6 +64,8 @@ export interface DropdownProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	trigger: React.ReactElement | RenderChildrenFn<DropdownTriggerSlotProps>;
 	/** Показать панель после монтирования. */
 	defaultOpen?: boolean;
+	/** Закрывать панель после выбора пункта без `data-keep-open`. @default true */
+	closeOnSelect?: boolean;
 	/** Нативное `toggle`. Не источник видимости. */
 	onOpenChange?: (open: boolean) => void;
 	/** `show` / `hide` без React-стейта. */

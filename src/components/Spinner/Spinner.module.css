@@ -9,7 +9,16 @@
   display: inline-block;
   box-sizing: border-box;
 
+  width: var(--altum-spinner-size);
+  height: var(--altum-spinner-size);
+
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+
   vertical-align: middle;
+
+  animation: spin 0.75s linear infinite;
 
   &[data-size='sm'] {
     --altum-spinner-size: 16px;
@@ -29,18 +38,7 @@
     --altum-spinner-label: var(--altum-g-font-size-base);
   }
 
-  &[data-variant='spin'] {
-    width: var(--altum-spinner-size);
-    height: var(--altum-spinner-size);
-
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-
-    animation: spin 0.75s linear infinite;
-  }
-
-  &[data-variant='spin'][data-size='lg'] {
+  &:is(:not([data-variant]), [data-variant='spin'])[data-size='lg'] {
     border-width: var(--altum-button-focus-outer);
   }
 
@@ -48,6 +46,7 @@
     width: var(--altum-spinner-pulse);
     height: var(--altum-spinner-pulse);
 
+    border: none;
     border-radius: 50%;
 
     background-color: currentColor;
@@ -62,7 +61,14 @@
     align-items: center;
     gap: var(--altum-g-space-2);
 
+    width: auto;
+    height: auto;
+
+    border: none;
+
     color: var(--altum-color-muted);
+
+    animation: none;
   }
 
   & .mark {
@@ -114,7 +120,7 @@
   @media (prefers-reduced-motion: reduce) {
     animation: none;
 
-    &[data-variant='spin'] {
+    &:is(:not([data-variant]), [data-variant='spin']) {
       border-right-color: currentColor;
 
       opacity: 0.55;

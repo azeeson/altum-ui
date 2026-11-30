@@ -9,6 +9,7 @@ import autoprefixer from 'autoprefixer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname);
+const cssShrinkCore = JSON.parse(fs.readFileSync(path.join(root, 'src/core/utils/cssShrinkTokens.json'), 'utf8'));
 const distDir = path.join(root, 'dist');
 
 const externals = ['react', 'react-dom', 'react/jsx-runtime'];
@@ -21,40 +22,9 @@ const entryInputs = {
 	'entries/locales': path.join(root, 'src/entries/locales.ts'),
 };
 
-/** Ядро symbol-shrink — дублирует [`src/core/utils/cssShrinkTokens.ts`](src/core/utils/cssShrinkTokens.ts). */
+/** Ядро symbol-shrink — общий словарь из `src/core/utils/cssShrinkTokens.json`. */
 const CSS_SHRINK_MAX_TOKENS = 30;
-const CSS_SHRINK_CORE = [
-	'var(--altum-color-',
-	'var(--altum-g-space-',
-	'var(--altum-g-font-size-',
-	'var(--altum-g-font-weight-',
-	'var(--altum-g-radius',
-	'var(--altum-field-',
-	'background-color:var(--altum-',
-	'border-radius:var(--altum-',
-	'box-shadow:var(--altum-',
-	'border-color:var(--altum-',
-	'1px solid var(--altum-',
-	'font-size:var(--altum-',
-	'font-weight:var(--altum-',
-	'color:var(--altum-',
-	'height:var(--altum-',
-	'padding:var(--altum-',
-	'gap:var(--altum-',
-	'color-mix(in srgb,',
-	'var(--altum-',
-	'--altum-',
-	'[data-orientation=',
-	'[data-variant=',
-	'[data-layout=',
-	'[data-status=',
-	'[data-state=',
-	'[data-size=',
-	'[data-side=',
-	'[data-mode=',
-	'[data-disabled',
-	'box-sizing:border-box',
-];
+const CSS_SHRINK_CORE = cssShrinkCore;
 
 function compressCssWithSymbols(css, tokens) {
 	const indexed = tokens.map((token, i) => ({
@@ -159,8 +129,15 @@ const config = {
 				return null;
 			},
 		},
+		{
+			name: 'css-shrink-json',
+			transform(code, id) {
+				if (!id.replace(/\\/g, '/').endsWith('/src/core/utils/cssShrinkTokens.json')) return null;
+				return {code: `export default ${code};`, map: null};
+			},
+		},
 		esbuild({
-			include: /\.[jt]sx?$/,
+			include: /\.(?:[jt]sx?|json)$/,
 			exclude: /node_modules/,
 			target: 'es2020',
 			jsx: 'automatic',
@@ -215,7 +192,6 @@ const config = {
 				|| name.startsWith('components/')
 				|| name.startsWith('base/')
 				|| name.startsWith('hooks/')
-				|| name.startsWith('styles/')
 			) {
 				return '\'use client\';';
 			}

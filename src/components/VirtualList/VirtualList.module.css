@@ -30,6 +30,11 @@
     top: 0;
     left: 0;
 
+    display: flex;
+    box-sizing: border-box;
+
+    flex-direction: column;
+
     width: 100%;
 
     pointer-events: auto;

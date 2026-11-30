@@ -84,29 +84,23 @@ export default {
 	},
 	argTypes: {
 		padding: {
-			control: {
-				type: 'select',
-				options: SPACING,
-			},
+			control: 'select',
+			options: [...SPACING],
 			description: 'Отступ панели: `sm` 12px, `md` 20px, `lg` 28px',
 		},
 		gap: {
-			control: {
-				type: 'select',
-				options: SPACING,
-			},
+			control: 'select',
+			options: [...SPACING],
 			description: 'Промежуток между Header, Content и Footer',
 		},
 		as: {
-			control: {
-				type: 'select',
-				options: [
-					'div',
-					'section',
-					'article',
-					'main'
-				],
-			},
+			control: 'select',
+			options: [
+				'div',
+				'section',
+				'article',
+				'main',
+			],
 			description: 'HTML-тег корня панели',
 		},
 	},
@@ -218,7 +212,7 @@ export const FooterAlign: Story<LayoutRootProps> = {
 				'start',
 				'center',
 				'end',
-				'space-between'
+				'between'
 			] as const).map((align) => (
 				<div
 					key={align}

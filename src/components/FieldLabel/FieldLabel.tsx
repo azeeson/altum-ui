@@ -6,7 +6,7 @@ export type {
 	FieldLabelProps,
 } from './FieldLabel.types';
 
-import type {CSSProperties} from 'react';
+import type {CSSProperties, ElementType} from 'react';
 import {toCssSize} from '../../core/utils/cssSize';
 import {useFallbackId} from '../../hooks/useFallbackId';
 import styles from './FieldLabel.module.css';
@@ -38,8 +38,9 @@ export function FieldLabel({
 	rootRef,
 	...rest
 }: FieldLabelProps) {
-	const uid = useFallbackId(providedId);
+	const uid = useFallbackId(htmlFor ? undefined : providedId);
 	const labelledBy = htmlFor ? undefined : uid;
+	const Element = (htmlFor ? 'label' : 'span') as ElementType;
 
 	return (
 		<div
@@ -51,28 +52,21 @@ export function FieldLabel({
 			data-align={align !== 'center' ? align : undefined}
 			data-justify={justify !== 'start' ? justify : undefined}
 			data-fixed={labelWidth !== undefined ? '' : undefined}
-			style={{
-				...(labelWidth !== undefined
-					? {'--altum-field-label-width': toCssSize(labelWidth)}
-					: null),
-				...style,
-			} as CSSProperties}
+			style={labelWidth !== undefined
+				? ({
+					'--altum-field-label-width': toCssSize(labelWidth),
+					...style,
+				} as CSSProperties)
+				: style}
 		>
-			{htmlFor ? (
-				<label
-					htmlFor={htmlFor}
-					className={cn(styles.label, labelClassName)}
-				>
-					{label}
-				</label>
-			) : (
-				<span
-					id={labelledBy}
-					className={cn(styles.label, labelClassName)}
-				>
-					{label}
-				</span>
-			)}
+			<Element
+				className={cn(styles.label, labelClassName)}
+				{...(htmlFor
+					? {htmlFor}
+					: {id: labelledBy})}
+			>
+				{label}
+			</Element>
 			<div
 				className={cn(styles.content, contentClassName)}
 				aria-labelledby={labelledBy}

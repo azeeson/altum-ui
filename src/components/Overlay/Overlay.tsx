@@ -1,4 +1,4 @@
-import {createContext, useEffect, useLayoutEffect, useRef, useState, type RefObject, type MouseEvent, type SyntheticEvent, useContext,} from 'react';
+import {createContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject, type MouseEvent, type SyntheticEvent, useContext,} from 'react';
 import {createPortal} from 'react-dom';
 import {cn} from '../../core/utils/cn';
 import {uRef} from '../../core/utils/bundle';
@@ -25,11 +25,10 @@ const PortalNode = createContext<RefObject<HTMLElement | null> | null>(null)
  */
 function overlayPortalParent(from: HTMLElement | null): HTMLElement | null {
 	if (typeof document === 'undefined') return null;
-	const dialog = from?.closest('dialog');
-	if (dialog) return dialog;
-	const themed = from?.closest('[data-theme]');
-	if (themed instanceof HTMLElement && themed.tagName !== 'HTML') return themed;
-	return document.body;
+	const themed = from?.closest('[data-theme]:not(html)');
+	return from?.closest('dialog')
+		?? (themed instanceof HTMLElement ? themed : null)
+		?? document.body;
 }
 
 /**
@@ -60,14 +59,18 @@ export function Overlay(props: OverlayProps) {
 		style,
 		role = 'dialog',
 		rootRef,
+		initialFocusRef,
 		'aria-label': ariaLabel,
 		'aria-labelledby': ariaLabelledBy,
 		'aria-describedby': ariaDescribedBy,
 	} = props;
 	const nodeRef = useRef<HTMLElement | null>(null);
+	const composedRootRef = useMemo(() => uRef(rootRef, nodeRef), [rootRef]);
 	const anchorRef = useRef<HTMLSpanElement>(null);
-	const contextNode = useContext(PortalNode) 
-	const [portalParent, setPortalParent] = useState<HTMLElement | null>(() => contextNode?.current ?? null);
+	const contextNode = useContext(PortalNode)
+	const [portalParent, setPortalParent] = useState<HTMLElement | null>(
+		() => contextNode?.current ?? overlayPortalParent(anchorRef.current),
+	);
 	const onOpenChangeRef = useRef(onOpenChange);
 	onOpenChangeRef.current = onOpenChange;
 	const side = props.variant === 'sheet' ? (props.side ?? 'bottom') : undefined;
@@ -76,18 +79,31 @@ export function Overlay(props: OverlayProps) {
 	const floatingDataWidthMode = props.variant === 'floating' ? props['data-width-mode'] : undefined;
 
 	useLayoutEffect(() => {
-		if (portalParent) return;
-		setPortalParent(contextNode?.current || overlayPortalParent(anchorRef.current));
+		if (portalParent !== null && contextNode === null) return;
+		const resolvedParent = contextNode?.current ?? overlayPortalParent(anchorRef.current);
+		if (resolvedParent !== portalParent) setPortalParent(resolvedParent);
 	}, [portalParent, contextNode]);
 
 	useLayoutEffect(() => {
 		const node = nodeRef.current;
-		if (!node || !portalParent) return;
+		if (!node) return;
 
 		if (node instanceof HTMLDialogElement) {
 			// showModal(): native focus move into dialog, focus restore on close, Escape, top layer.
 			if (open) {
-				if (!node.open) node.showModal();
+				if (!node.open) {
+					node.showModal();
+					const initialFocus = initialFocusRef?.current;
+					if (initialFocus) {
+						initialFocus.focus({preventScroll: true});
+					} else if (!node.querySelector('[autofocus]')) {
+						const panel = node.querySelector<HTMLElement>(`:scope > [data-kind='${variant}']`);
+						if (panel) {
+							panel.tabIndex = -1;
+							panel.focus({preventScroll: true});
+						}
+					}
+				}
 			} else if (node.open) {
 				node.close();
 			}
@@ -102,12 +118,17 @@ export function Overlay(props: OverlayProps) {
 		} else if (node.matches(':popover-open')) {
 			node.hidePopover();
 		}
-	}, [open, variant, portalParent]);
+	}, [
+		open,
+		variant,
+		portalParent,
+		initialFocusRef
+	]);
 
 	const hasOpenChange = onOpenChange != null;
 
 	useEffect(() => {
-		if (variant !== 'floating' || !hasOpenChange || !portalParent) return;
+		if (variant !== 'floating' || !hasOpenChange) return;
 		const node = nodeRef.current;
 		if (!node) return;
 		const onToggle = (event: Event) => {
@@ -130,7 +151,7 @@ export function Overlay(props: OverlayProps) {
 	const layer = variant === 'floating' ? (
 		<div
 			id={floatingId}
-			ref={uRef(rootRef, nodeRef)}
+			ref={composedRootRef}
 			popover='auto'
 			className={cn(styles.panel, overlayTransition.fadeScale, hostClassName, className)}
 			style={style}
@@ -147,7 +168,7 @@ export function Overlay(props: OverlayProps) {
 	) : (
 		<PortalNode.Provider value={nodeRef}>
 			<dialog
-				ref={uRef(rootRef, nodeRef)}
+				ref={composedRootRef}
 				className={cn(styles.scrim, hostClassName)}
 				data-kind={variant}
 				data-side={side}

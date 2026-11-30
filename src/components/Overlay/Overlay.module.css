@@ -12,12 +12,10 @@
  * Sheet slide — translate на `.scrim` ниже.
  */
 
-.scrim {
-  --altum-overlay-ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 /* --- platform: dialog host --- */
 .scrim {
+  --altum-overlay-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
   display: none;
   overflow: hidden;
 
@@ -109,6 +107,10 @@
 /* geometry only; surface fill/radius/shadow — у потребителей; motion — fadeScale / sheet translate */
 .panel {
   pointer-events: auto;
+
+  &[tabindex='-1'] {
+    outline: none;
+  }
 
   &[data-kind='modal'] {
     position: relative;

@@ -55,6 +55,17 @@
     background-color: var(--altum-overlay-content-bg);
   }
 
+  & :is(.imageLayer, .handleLayer) {
+    width: var(--local-crop-w);
+    height: var(--local-crop-h);
+
+    transform: translate3d(
+      calc(-50% + var(--local-crop-x, 0px)),
+      calc(-50% + var(--local-crop-y, 0px)),
+      0
+    );
+  }
+
   & .imageLayer {
     position: absolute;
     top: 50%;
@@ -62,9 +73,14 @@
 
     cursor: grab;
 
-    transform: translate3d(-50%, -50%, 0);
-
     will-change: transform;
+
+    /* display:none до onLoad откладывает декодирование */
+    &[data-loading] {
+      opacity: 0;
+
+      pointer-events: none;
+    }
 
     &:active {
       cursor: grabbing;
@@ -117,8 +133,6 @@
     z-index: calc(var(--altum-g-z-raised) + 1);
 
     pointer-events: none;
-
-    transform: translate3d(-50%, -50%, 0);
 
     will-change: transform;
   }

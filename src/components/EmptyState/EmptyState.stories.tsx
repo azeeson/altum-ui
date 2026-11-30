@@ -86,7 +86,16 @@ export const Minimal: Story<EmptyStateProps> = {
 export const WithoutIcon: Story<EmptyStateProps> = {
 	args: {
 		title: 'Ничего не найдено',
-		description: 'Попробуйте изменить фильтры или поисковый запрос.',
+		description: (
+			<>
+				Попробуйте изменить фильтры или
+				{' '}
+				<strong>
+					поисковый запрос
+				</strong>
+				.
+			</>
+		),
 		action: (
 			<Button variant='primary' size='sm'>
 				Сбросить фильтры

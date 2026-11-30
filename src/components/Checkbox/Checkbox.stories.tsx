@@ -122,6 +122,43 @@ export const Group: Story<CheckboxProps> = {
 	parameters: story('Группа флажков с множественным выбором.'),
 };
 
+export const UncontrolledGroup: Story<CheckboxProps> = {
+	render: () => (
+		<CheckboxGroup
+			label={(
+				<strong>
+					Каналы связи
+				</strong>
+			)}
+			defaultValue={['email']}
+			options={[
+				{
+					label: (
+						<span>
+							Email
+							{' '}
+							<Text size='sm' color='muted'>
+								ежедневно
+							</Text>
+						</span>
+					),
+					value: 'email',
+				},
+				{
+					label: 'SMS (недоступно)',
+					value: 'sms',
+					disabled: true,
+				},
+				{
+					label: 'Push',
+					value: 'push',
+				},
+			]}
+		/>
+	),
+	parameters: story('`defaultValue`, ReactNode в подписях и `option.disabled`.'),
+};
+
 export const Horizontal: Story<CheckboxProps> = {
 	render: function HorizontalRender() {
 		const [val, setVal] = useState<string[]>(['a']);

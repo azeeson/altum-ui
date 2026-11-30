@@ -51,13 +51,13 @@ export const Playground: Story<FormSectionProps> = {
 						<FormSection.Group.Row label='Пуш'>
 							<Switch
 								checked={push}
-								onChange={setPush}
+								onCheckedChange={setPush}
 							/>
 						</FormSection.Group.Row>
 						<FormSection.Group.Row label='Эл. почта'>
 							<Switch
 								checked={mail}
-								onChange={setMail}
+								onCheckedChange={setMail}
 							/>
 						</FormSection.Group.Row>
 					</FormSection.Group>
@@ -98,10 +98,10 @@ export const Variants: Story<FormSectionProps> = {
 				>
 					<FormSection.Group>
 						<FormSection.Group.Row label='Пуш'>
-							<Switch checked={a} onChange={setA} />
+							<Switch checked={a} onCheckedChange={setA} />
 						</FormSection.Group.Row>
 						<FormSection.Group.Row label='Эл. почта'>
-							<Switch checked={b} onChange={setB} />
+							<Switch checked={b} onCheckedChange={setB} />
 						</FormSection.Group.Row>
 					</FormSection.Group>
 				</FormSection>
@@ -113,10 +113,10 @@ export const Variants: Story<FormSectionProps> = {
 				>
 					<FormSection.Group>
 						<FormSection.Group.Row label='Пуш'>
-							<Switch checked={a} onChange={setA} />
+							<Switch checked={a} onCheckedChange={setA} />
 						</FormSection.Group.Row>
 						<FormSection.Group.Row label='Эл. почта'>
-							<Switch checked={b} onChange={setB} />
+							<Switch checked={b} onCheckedChange={setB} />
 						</FormSection.Group.Row>
 					</FormSection.Group>
 				</FormSection>
@@ -149,7 +149,7 @@ export const RowsAndActions: Story<FormSectionProps> = {
 							<Switch
 								id={id}
 								checked={on}
-								onChange={setOn}
+								onCheckedChange={setOn}
 							/>
 						</FormSection.Group.Row>
 						<FormSection.Group.Row label='Режим'>
@@ -187,7 +187,7 @@ export const RowsAndActions: Story<FormSectionProps> = {
 								]}
 							/>
 						</FormSection.Group.Row>
-						<FormSection.Group.Row label='Имя' align='top'>
+						<FormSection.Group.Row label='Имя' align='start'>
 							<TextField
 								size='sm'
 								width='md'
@@ -228,6 +228,136 @@ export const RowsAndActions: Story<FormSectionProps> = {
 	parameters: story('`Group.Row` с контролами и `Group.Action` с аккордеоном.'),
 };
 
+export const EqualControlWidth: Story<FormSectionProps> = {
+	render: function EqualControlWidthRender() {
+		const [theme, setTheme] = useState('system');
+		const [lang, setLang] = useState('ru');
+		const [voice, setVoice] = useState('hold');
+		const CONTROL = 200;
+		return (
+			<div style={{maxWidth: 420}}>
+				<FormSection
+					variant='card'
+					divided
+					title='Интерфейс'
+				>
+					<FormSection.Group>
+						<FormSection.Group.Row
+							label='Тема оформления'
+							hint='Применяется сразу'
+							controlWidth={CONTROL}
+						>
+							<SegmentedControl
+								size='sm'
+								value={theme}
+								onChange={setTheme}
+								options={[
+									{
+										label: 'Светлая',
+										value: 'light'
+									},
+									{
+										label: 'Тёмная',
+										value: 'dark'
+									},
+									{
+										label: 'Система',
+										value: 'system'
+									},
+								]}
+							/>
+						</FormSection.Group.Row>
+						<FormSection.Group.Row
+							label='Язык'
+							controlWidth={CONTROL}
+						>
+							<Select
+								size='sm'
+								width='full'
+								value={lang}
+								onChange={(next) => setLang(String(next))}
+								options={[
+									{
+										label: 'Русский',
+										value: 'ru'
+									},
+									{
+										label: 'English',
+										value: 'en'
+									},
+								]}
+							/>
+						</FormSection.Group.Row>
+						<FormSection.Group.Row
+							label='Голосовой ввод'
+							hint='Удержание или переключение'
+							controlWidth={CONTROL}
+						>
+							<SegmentedControl
+								size='sm'
+								value={voice}
+								onChange={setVoice}
+								options={[
+									{
+										label: 'Удержание',
+										value: 'hold'
+									},
+									{
+										label: 'Переключение',
+										value: 'toggle'
+									},
+								]}
+							/>
+						</FormSection.Group.Row>
+						<FormSection.Group.Row
+							label='Скрывать выполненные через'
+							hint='После выполнения задача скрывается из списков и появляется в архиве по таймеру.'
+							align='start'
+							controlWidth={CONTROL}
+						>
+							<TextField
+								size='sm'
+								width='full'
+								defaultValue='60'
+								aria-label='Минуты'
+							/>
+						</FormSection.Group.Row>
+					</FormSection.Group>
+				</FormSection>
+			</div>
+		);
+	},
+	parameters: story('`controlWidth` выравнивает правый слот; `hint` переносится без ellipsis.'),
+};
+
+export const StackedRows: Story<FormSectionProps> = {
+	render: () => (
+		<div style={{maxWidth: 560}}>
+			<FormSection
+				variant='card'
+				divided
+				title='Описание проекта'
+				description='Широкий контрол расположен под подписью.'
+			>
+				<FormSection.Group>
+					<FormSection.Group.Row
+						layout='stacked'
+						label='Публичное описание'
+						hint='Текст виден всем участникам проекта.'
+					>
+						<TextField
+							width='full'
+							defaultValue='Дизайн-система и библиотека интерфейсных компонентов продукта.'
+							aria-label='Публичное описание'
+						/>
+					</FormSection.Group.Row>
+				</FormSection.Group>
+			</FormSection>
+		</div>
+	),
+	parameters: story('`layout="stacked"`: подпись сверху, контрол занимает всю доступную ширину.'),
+};
+
 export const WithoutLabel: Story<FormSectionProps> = {
 	render: function WithoutLabelRender() {
 		const [note, setNote] = useState('Комментарий к настройкам');
@@ -252,7 +382,6 @@ export const WithoutLabel: Story<FormSectionProps> = {
 						<FormSection.Group.Row label='С подписью'>
 							<Switch
 								checked
-								onChange={() => {}}
 							/>
 						</FormSection.Group.Row>
 					</FormSection.Group>
@@ -291,7 +420,7 @@ export const SettingsForm: Story<FormSectionProps> = {
 								<Switch
 									id={pushId}
 									checked={push}
-									onChange={setPush}
+									onCheckedChange={setPush}
 								/>
 							</FormSection.Group.Row>
 							<FormSection.Group.Row label='Плотность'>

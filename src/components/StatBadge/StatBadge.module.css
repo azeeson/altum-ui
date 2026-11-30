@@ -31,41 +31,14 @@
 
     border-radius: var(--altum-g-radius-sm);
 
-    &::after {
+    .label {
       font-weight: var(--altum-g-font-weight-semibold);
       white-space: nowrap;
     }
   }
-
-  &[data-variant='success'],
-  &[data-variant='warning'],
-  &[data-variant='error'] {
-    background-color: transparent;
-  }
-
-  &[data-variant='success'] {
-    --altum-status-fill: var(--altum-color-status-success);
-    --altum-status-strong: var(--altum-color-status-success-strong);
-  }
-
-  &[data-variant='warning'] {
-    --altum-status-fill: var(--altum-color-status-warning);
-    --altum-status-strong: var(--altum-color-status-warning-strong);
-    --altum-status-bg-amt: var(--altum-status-warning-bg-amt, 12%);
-  }
-
-  &[data-variant='error'] {
-    --altum-status-fill: var(--altum-color-status-error);
-    --altum-status-strong: var(--altum-color-danger-text-secondary);
-  }
 }
 
-.statBadge::before,
-.statBadge::after {
-  content: attr(data-value);
-}
-
-.statBadge::before {
+.value {
   font-size: var(--altum-stat-value-size);
   font-weight: var(--altum-g-font-weight-bold);
   line-height: 1.2;
@@ -73,9 +46,7 @@
   color: var(--altum-status-strong, var(--altum-color-input-text));
 }
 
-.statBadge::after {
-  content: attr(data-label);
-
+.label {
   font-size: var(--altum-stat-label-size);
   font-weight: var(--altum-g-font-weight-medium);
   letter-spacing: 0.04em;

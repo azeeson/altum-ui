@@ -100,7 +100,7 @@ export const LabelPlacement: Story<SearchFieldProps> = {
 			</Stack>
 		);
 	},
-	parameters: story('С `label` — floating-лейбл; без `label` — тулбарный вид с placeholder.'),
+	parameters: story('С `label` — статическая подпись; без `label` — тулбарный вид с placeholder.'),
 };
 
 export const Disabled: Story<SearchFieldProps> = {

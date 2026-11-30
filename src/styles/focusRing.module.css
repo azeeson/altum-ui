@@ -1,0 +1,8 @@
+/* Кольцо :focus-visible на том же узле. Сосед и ::before остаются в компоненте. */
+
+.ring {
+  &:focus-visible {
+    outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
+    outline-offset: var(--altum-focus-ring-offset);
+  }
+}

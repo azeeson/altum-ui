@@ -5,16 +5,17 @@
   --altum-button-group-item-min: var(--altum-button-group-item-min-md);
   --altum-button-group-item-pad: var(--altum-g-space-2);
   --altum-button-group-icon-size: var(--altum-control-icon-size-md);
-  --altum-bg-thumb: var(--altum-color-surface-active);
-  --altum-bg-thumb-shadow: var(--altum-color-segmented-slider-shadow);
+  --altum-bg-thumb: var(--altum-color-selection-thumb-bg);
+  --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
   --altum-fg-item: var(--altum-color-type-secondary);
-  --altum-fg-item-on: var(--altum-color-type);
-  --altum-bg-item-hover: var(--altum-color-surface-hover);
+  --altum-fg-item-on: var(--altum-color-selection-thumb-fg);
+  --altum-bg-item-hover: color-mix(in srgb, var(--altum-color-text-secondary) 8%, transparent);
   position: relative;
 
   display: inline-flex;
   box-sizing: border-box;
 
+  flex-direction: row;
   align-items: stretch;
   gap: var(--altum-button-group-gap, var(--altum-g-space-1));
 
@@ -23,6 +24,7 @@
 
   padding: var(--altum-button-group-pad);
 
+  border: 1px solid var(--altum-field-group-stroke, transparent);
   border-radius:
     var(--altum-field-group-radius-start, var(--altum-g-radius))
     var(--altum-field-group-radius-end, var(--altum-g-radius))
@@ -32,6 +34,9 @@
   font-size: var(--altum-button-group-font-size);
   vertical-align: middle;
 
+  background-color: var(--altum-color-selection-plate-bg);
+  box-shadow: none;
+
   transition: var(--altum-transition-smooth);
 
   & > * {
@@ -40,11 +45,12 @@
     --altum-field-group-fill: initial;
   }
 
+  /* Общие --altum-btn-* задаёт buttonVariants на том же узле. Здесь только отличия трека. */
   &[data-variant='primary'] {
-    --altum-fg-item: var(--altum-color-brand);
-    --altum-fg-item-on: var(--altum-color-brand-text);
+    --altum-fg-item: var(--altum-btn-bg);
+    --altum-fg-item-on: var(--altum-btn-text);
     --altum-bg-item-hover: color-mix(in srgb, var(--altum-color-brand) 12%, transparent);
-    --altum-bg-thumb: var(--altum-color-brand);
+    --altum-bg-thumb: var(--altum-btn-bg);
     --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
 
     border: 1px solid var(--altum-field-group-stroke, var(--altum-color-button-border-tinted));
@@ -53,37 +59,32 @@
     box-shadow: none;
   }
 
-  &[data-variant='tinted'] {
-    --altum-fg-item: var(--altum-color-button-tinted-text);
-    --altum-fg-item-on: var(--altum-color-button-tinted-text-hover, var(--altum-color-button-tinted-text));
-    --altum-bg-item-hover: var(--altum-color-button-tinted-bg-hover);
-    --altum-bg-thumb: var(--altum-color-button-tinted-bg-active);
-    --altum-bg-thumb-shadow: inset 0 0 0 1px var(--altum-color-button-tinted-border);
+  &:is([data-variant='tinted'], [data-variant='danger_tinted']) {
+    --altum-fg-item: var(--altum-btn-text);
+    --altum-fg-item-on: var(--altum-btn-text-hover);
+    --altum-bg-item-hover: var(--altum-btn-bg-hover);
+    --altum-bg-thumb: var(--altum-btn-bg-active);
 
-    border: 1px solid var(--altum-field-group-stroke, var(--altum-color-button-tinted-border));
+    border: 1px solid var(--altum-btn-border);
 
-    background-color: var(--altum-color-button-tinted-bg);
+    background-color: var(--altum-btn-bg);
     box-shadow: none;
   }
 
-  &[data-variant='secondary'],
-  &[data-variant='pill'] {
-    --altum-fg-item-on: var(--altum-color-selection-thumb-fg);
-    --altum-bg-item-hover: color-mix(in srgb, var(--altum-color-text-secondary) 8%, transparent);
-    --altum-bg-thumb: var(--altum-color-selection-thumb-bg);
-    --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
+  &[data-variant='tinted'] {
+    --altum-bg-thumb-shadow: inset 0 0 0 1px var(--altum-color-button-tinted-border);
+  }
 
-    border: 1px solid var(--altum-field-group-stroke, transparent);
-
-    background-color: var(--altum-color-selection-plate-bg);
-    box-shadow: none;
+  &[data-variant='danger_tinted'] {
+    --altum-bg-thumb-shadow: inset 0 0 0 1px var(--altum-color-button-border-danger-tinted);
   }
 
   &[data-variant='ghost'] {
-    --altum-fg-item: var(--altum-color-button-ghost-text);
-    --altum-fg-item-on: var(--altum-color-button-ghost-text-hover);
-    --altum-bg-item-hover: var(--altum-color-button-ghost-hover-bg);
+    --altum-fg-item: var(--altum-btn-text);
+    --altum-fg-item-on: var(--altum-btn-text-hover);
+    --altum-bg-item-hover: var(--altum-btn-bg-hover);
     --altum-bg-thumb: var(--altum-color-segmented-ghost-slider-bg);
+    --altum-bg-thumb-shadow: var(--altum-color-segmented-slider-shadow);
 
     border: 1px solid var(--altum-field-group-stroke, var(--altum-color-button-secondary-border));
 
@@ -92,34 +93,21 @@
   }
 
   &[data-variant='danger'] {
-    --altum-fg-item: var(--altum-color-danger-text);
-    --altum-fg-item-on: var(--altum-color-danger-text);
-    --altum-bg-item-hover: var(--altum-color-danger-bg-hover);
-    --altum-bg-thumb: var(--altum-color-danger-bg-active);
+    --altum-fg-item: var(--altum-btn-text);
+    --altum-fg-item-on: var(--altum-btn-text);
+    --altum-bg-item-hover: var(--altum-btn-bg-hover);
+    --altum-bg-thumb: var(--altum-btn-bg-active);
     --altum-bg-thumb-shadow: var(--altum-color-danger-shadow);
 
     border: 1px solid var(--altum-field-group-stroke, transparent);
 
-    background-color: var(--altum-color-danger-bg-solid);
-    box-shadow: var(--altum-field-group-shadow, var(--altum-color-danger-shadow));
+    background-color: var(--altum-btn-bg);
+    box-shadow: var(--altum-btn-shadow);
   }
 
-  &[data-variant='danger_tinted'] {
-    --altum-fg-item: var(--altum-color-danger-tint-text);
-    --altum-fg-item-on: var(--altum-color-danger-text-secondary-hover);
-    --altum-bg-item-hover: var(--altum-color-danger-tint-bg-hover);
-    --altum-bg-thumb: var(--altum-color-danger-tint-bg-active);
-    --altum-bg-thumb-shadow: inset 0 0 0 1px var(--altum-color-button-border-danger-tinted);
-
-    border: 1px solid var(--altum-field-group-stroke, var(--altum-color-button-border-danger-tinted));
-
-    background-color: var(--altum-color-danger-tint-bg);
-    box-shadow: none;
-  }
-
-  & button,
-  & a,
-  & [role='button'] {
+  /* :where не даёт [role='button'] поднять button/a до (0, 2, 0):
+     сброс (0, 1, 1) проигрывает [data-variant] кнопки, но бьёт дефолтный .primary. */
+  & :is(button, a, :where([role='button'])) {
     --altum-btn-border: transparent;
     --altum-btn-text: var(--altum-fg-item);
     --altum-btn-text-hover: var(--altum-fg-item-on);
@@ -136,8 +124,6 @@
     position: relative;
     z-index: var(--altum-g-z-raised-above);
 
-    display: inline-flex;
-
     justify-content: center;
     align-items: center;
     align-self: stretch;
@@ -147,24 +133,11 @@
     height: 100%;
     min-height: 0;
 
-    padding: 0 var(--altum-button-group-item-pad);
-
-    border: none;
     border-radius: calc(var(--altum-g-radius) - var(--altum-control-inset));
 
-    font-size: var(--altum-button-group-font-size);
     font-weight: var(--altum-g-font-weight-medium, 500);
     line-height: 1;
     white-space: nowrap;
-
-    color: var(--altum-fg-item);
-    background: transparent;
-    box-shadow: none;
-
-    &:hover:not(:disabled) {
-      color: var(--altum-fg-item-on);
-      background-color: var(--altum-bg-item-hover);
-    }
 
     /* Зажатие темнее hover: та же заливка, что у выбранного пункта трека. */
     &:active:not(:disabled) {
@@ -206,9 +179,7 @@
     width: 100%;
 
     /* equal: равные доли. `data-fit=content` — отдельно (`flex-basis: auto`). */
-    &:not([data-orientation='vertical']):not([data-fit='content']) > button,
-    &:not([data-orientation='vertical']):not([data-fit='content']) > a,
-    &:not([data-orientation='vertical']):not([data-fit='content']) > [role='button'] {
+    &:not([data-orientation='vertical']):not([data-fit='content']) > :is(button, a, :where([role='button'])) {
       flex: 1 1 0;
 
       min-width: 0;
@@ -220,9 +191,7 @@
 
     height: auto;
 
-    & > button,
-    & > a,
-    & > [role='button'] {
+    & > :is(button, a, :where([role='button'])) {
       width: 100%;
       height: var(--altum-button-group-height);
     }
@@ -251,9 +220,7 @@
     cursor: not-allowed;
   }
 
-  &[data-fit='content'] > button,
-  &[data-fit='content'] > a,
-  &[data-fit='content'] > [role='button'] {
+  &[data-fit='content'] > :is(button, a, :where([role='button'])) {
     overflow: hidden;
 
     flex: 1 1 auto;
@@ -267,7 +234,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .group :is(button, a, [role='button']):active {
+  /* Та же специфичность, что у :active:not(:disabled) выше, и позже — scale снимается. */
+  .group :is(button, a, :where([role='button'])):active:not(:disabled) {
     transform: none;
   }
 }

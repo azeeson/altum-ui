@@ -1,4 +1,4 @@
-import type {TooltipProps, TooltipSide, TooltipTriggerProps} from './Tooltip.types';
+import type {TooltipProps, TooltipTriggerProps} from './Tooltip.types';
 export type {
 	TooltipSide,
 	TooltipTriggerProps,
@@ -6,60 +6,34 @@ export type {
 } from './Tooltip.types';
 
 import {
+	useCallback,
 	useId,
 	useLayoutEffect,
+	useMemo,
 	useRef,
-	useState,
 	type CSSProperties,
-	type Ref,
-	type RefCallback,
+	type FocusEvent,
 } from 'react';
+import {useAnchor} from '../../hooks/useAnchor';
 import {cn} from '../../core/utils/cn';
+import {uRef} from '../../core/utils/bundle';
+import {readTransitionMs} from '../../core/utils/duration';
 import {
 	anchorNameFor,
 	hidePopover,
 	popoverDomId,
 	positionArea,
+	readPlacedSide,
 	showPopover,
 } from '../../core/utils/popover';
 import {renderChildren} from '../../core/utils/renderChildren';
 import styles from './Tooltip.module.css';
 
 /**
- * Сторона, которой пузырь реально прижат к якорю после `position-try` flip.
- * Меньший неотрицательный зазор — грань со стрелкой.
- */
-function placedSide(bubble: DOMRect, anchor: DOMRect): TooltipSide {
-	const gaps: Array<[TooltipSide, number]> = [
-		['top', anchor.top - bubble.bottom],
-		['bottom', bubble.top - anchor.bottom],
-		['left', anchor.left - bubble.right],
-		['right', bubble.left - anchor.right],
-	];
-	const touching = gaps
-		.filter(([, gap]) => gap >= -2)
-		.sort((a, b) => a[1] - b[1]);
-	if (touching.length > 0) return touching[0][0];
-	return gaps.sort((a, b) => b[1] - a[1])[0][0];
-}
-
-function assignRef(ref: Ref<HTMLElement> | undefined, node: HTMLElement | null) {
-	if (typeof ref === 'function') {
-		(ref as RefCallback<HTMLElement | null>)(node);
-		return;
-	}
-	if (ref != null) {
-		(ref as {current: HTMLElement | null}).current = node;
-	}
-}
-
-/**
  * Текстовая подсказка при наведении или фокусе.
  * Пузырь — `popover="manual"` в top layer, его не режет `overflow` предка.
- * Показ — CSS `:hover` и `:has(:focus-visible)`. Позиция — CSS Anchor Positioning.
- * Popover открыт с маунта, видимость решает CSS. Если триггер внутри закрытого диалога,
- * пузырь переоткрывается на `toggle`, чтобы якорь посчитался уже по видимой кнопке.
- * Стрелка после flip берётся из фактической стороны пузыря.
+ * Popover лениво открывается на hover/focus; `open` / `defaultOpen` открывают его в layout effect.
+ * Видимость и задержки решает CSS. Позиция — CSS Anchor Positioning, стрелка — фактическая сторона после flip.
  *
  * Хост оборачивает триггер и пузырь (CSS-hover, в т.ч. над disabled).
  * Триггер: элемент-child (slot) или render-prop — без второй обёртки.
@@ -88,65 +62,110 @@ export const Tooltip = ({
 	defaultOpen,
 	openDelay = 200,
 	closeDelay = 100,
-	wrap: _wrap,
 	rootRef,
 }: TooltipProps) => {
 	const tipId = popoverDomId(useId());
 	const anchorName = anchorNameFor(tipId);
-	const hostRef = useRef<HTMLSpanElement | null>(null);
+	const hostRef = useRef<HTMLElement | null>(null);
 	const anchorRef = useRef<HTMLElement | null>(null);
 	const bubbleRef = useRef<HTMLSpanElement>(null);
-	const [arrow, setArrow] = useState<TooltipSide>(side);
+	const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	const hidden = disabled || content == null || content === '';
+	const forcedOpen = Boolean(open || defaultOpen);
+	const forcedOpenRef = useRef(forcedOpen);
+	forcedOpenRef.current = forcedOpen;
+	const setHostRefs = useMemo(() => uRef<HTMLElement>(hostRef, rootRef), [rootRef]);
 
-	const assignAnchor = (node: HTMLElement | null) => {
-		if (anchorRef.current && anchorRef.current !== node) {
-			anchorRef.current.style.removeProperty('anchor-name');
-		}
-		anchorRef.current = node;
-		node?.style.setProperty('anchor-name', anchorName);
-	};
+	const assignAnchor = useAnchor(anchorName, anchorRef);
 
-	useLayoutEffect(() => {
-		if (hidden) return;
+	const cancelClose = useCallback(() => {
+		if (closeTimerRef.current == null) return;
+		clearTimeout(closeTimerRef.current);
+		closeTimerRef.current = null;
+	}, []);
+	const syncPlacement = useCallback(() => {
 		const host = hostRef.current;
 		const bubble = bubbleRef.current;
 		if (!host || !bubble) return;
+		const box = (anchorRef.current ?? host).getBoundingClientRect();
+		const next = readPlacedSide(bubble, side, box);
+		bubble.dataset.arrow = next;
+	}, [side]);
+	const showTooltip = useCallback(() => {
+		cancelClose();
+		const bubble = bubbleRef.current;
+		if (!bubble) return;
 		showPopover(bubble);
+		syncPlacement();
+	}, [cancelClose, syncPlacement]);
+	const hideIfInactive = useCallback((bubble: HTMLElement) => {
+		const host = hostRef.current;
+		if (forcedOpenRef.current || host?.matches(':hover, :has(:focus-visible)')) return;
+		if (bubbleRef.current === bubble) hidePopover(bubble);
+	}, []);
+	const scheduleClose = useCallback(() => {
+		cancelClose();
+		if (forcedOpenRef.current) return;
+		const bubble = bubbleRef.current;
+		if (!bubble || !bubble.matches(':popover-open')) return;
+		const style = getComputedStyle(bubble);
+		const duration = readTransitionMs(style.transitionDuration);
+		if (duration <= 0) {
+			hideIfInactive(bubble);
+			return;
+		}
+		const delay = readTransitionMs(style.transitionDelay);
+		closeTimerRef.current = setTimeout(() => {
+			closeTimerRef.current = null;
+			hideIfInactive(bubble);
+		}, duration + delay + 40);
+	}, [cancelClose, hideIfInactive]);
 
-		const sync = () => {
-			const box = (anchorRef.current ?? host).getBoundingClientRect();
-			const next = placedSide(bubble.getBoundingClientRect(), box);
-			setArrow((current) => (current === next ? current : next));
-		};
+	const onMouseEnter = useCallback(() => {
+		showTooltip();
+	}, [showTooltip]);
+	const onFocus = useCallback(() => {
+		showTooltip();
+	}, [showTooltip]);
+	const onMouseLeave = useCallback(() => {
+		scheduleClose();
+	}, [scheduleClose]);
+	const onBlur = useCallback((event: FocusEvent<HTMLSpanElement>) => {
+		const next = event.relatedTarget;
+		if (next instanceof Node && event.currentTarget.contains(next)) return;
+		scheduleClose();
+	}, [scheduleClose]);
 
-		// Показ с маунта, пока `<dialog>` ещё закрыт, якорит пузырь в пустоту.
-		// `toggle` приходит, когда предок уже открыт — тогда якорь есть, и popover считают заново.
-		const dialog = host.closest('dialog');
-		const reshow = (event: Event) => {
-			if ((event as ToggleEvent).newState !== 'open') return;
-			hidePopover(bubble);
-			showPopover(bubble);
-			sync();
-		};
-		dialog?.addEventListener('toggle', reshow);
+	useLayoutEffect(() => {
+		if (hidden) {
+			cancelClose();
+			hidePopover(bubbleRef.current);
+			return;
+		}
+		if (forcedOpen) {
+			showTooltip();
+			return;
+		}
+		const host = hostRef.current;
+		if (!host?.matches(':hover, :has(:focus-visible)')) {
+			cancelClose();
+			hidePopover(bubbleRef.current);
+		}
+	}, [
+		cancelClose,
+		forcedOpen,
+		hidden,
+		showTooltip,
+		side
+	]);
 
-		sync();
-		const frame = requestAnimationFrame(sync);
-		const observer = new ResizeObserver(sync);
-		const observed = anchorRef.current ?? host;
-		observer.observe(observed);
-		window.addEventListener('resize', sync);
-		window.addEventListener('scroll', sync, true);
+	useLayoutEffect(() => {
+		const bubble = bubbleRef.current;
 		return () => {
-			cancelAnimationFrame(frame);
-			observer.disconnect();
-			dialog?.removeEventListener('toggle', reshow);
-			window.removeEventListener('resize', sync);
-			window.removeEventListener('scroll', sync, true);
+			cancelClose();
 			hidePopover(bubble);
 		};
-	}, [hidden, side, anchorName]);
+	}, [cancelClose]);
 
 	if (hidden) {
 		return renderChildren({
@@ -165,13 +184,14 @@ export const Tooltip = ({
 
 	return (
 		<span
-			ref={(node) => {
-				hostRef.current = node;
-				assignRef(rootRef, node);
-			}}
+			ref={setHostRefs}
 			className={styles.host}
 			style={hostStyle}
-			data-open={open || defaultOpen ? '' : undefined}
+			data-open={forcedOpen ? '' : undefined}
+			onMouseEnter={onMouseEnter}
+			onMouseLeave={onMouseLeave}
+			onFocus={onFocus}
+			onBlur={onBlur}
 		>
 			{renderChildren({
 				children,
@@ -185,7 +205,7 @@ export const Tooltip = ({
 				role='tooltip'
 				className={cn(styles.bubble, className)}
 				data-side={side}
-				data-arrow={arrow}
+				data-arrow={side}
 			>
 				{content}
 			</span>

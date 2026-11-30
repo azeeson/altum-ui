@@ -11,14 +11,14 @@ import type {ToggleControlBaseProps} from '../../base/ToggleControlBase';
  * Свойства `Radio`.
  */
 export interface RadioProps extends Omit<ComponentPropsWithoutRef<'input'>, 'size'> {
-	label: React.ReactNode;
+	label?: React.ReactNode;
 	readOnly?: boolean;
 	/** @default 'md' */
 	size?: ControlSize;
 	/** Сторона лейбла. @default 'end' */
 	labelSide?: LabelSide;
 	/**
-	 * Значение, без native event — как `Switch.onChange`.
+	 * Значение без native event. Native `onChange` сохраняется.
 	 */
 	onCheckedChange?: (checked: boolean) => void;
 	/** Нативный `<input type="radio">`. */
@@ -31,15 +31,16 @@ export interface RadioProps extends Omit<ComponentPropsWithoutRef<'input'>, 'siz
  * Свойства `RadioGroup`.
  */
 export interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'onChange' | 'defaultValue'> {
-	name: string;
-	label?: string;
+	name?: string;
+	label?: React.ReactNode;
 	options: {
-		label: string;
+		label: React.ReactNode;
 		value: string;
 		disabled?: boolean;
 	}[];
-	value: string;
-	onChange: (value: string) => void;
+	value?: string;
+	defaultValue?: string;
+	onChange?: (value: string) => void;
 	orientation?: 'vertical' | 'horizontal';
 	className?: string;
 	readOnly?: boolean;
@@ -48,6 +49,6 @@ export interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset
 	size?: ControlSize;
 	/** Сторона лейбла у каждого `Radio`. @default 'end' */
 	labelSide?: LabelSide;
-	/** Корень группы (`SelectionGroup` / `<fieldset>`). */
+	/** Корень группы (`<fieldset>`). */
 	rootRef?: Ref<HTMLFieldSetElement>;
 }

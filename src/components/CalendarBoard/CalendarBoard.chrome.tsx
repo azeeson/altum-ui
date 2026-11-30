@@ -1,4 +1,11 @@
-import {useMemo, type Ref} from 'react';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	type PointerEvent,
+	type Ref,
+} from 'react';
 import {Text} from '../Text/Text';
 import {
 	addDays,
@@ -6,16 +13,16 @@ import {
 	getWeekStart,
 	weekdayLabelFor,
 } from '../Calendar/Calendar.utils';
-import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
-import {IconChevronLeft} from '../../icons/icons/IconChevronLeft';
-import {IconChevronRight} from '../../icons/icons/IconChevronRight';
+import {PeriodHeader} from '../../base/PeriodHeader';
 import {SegmentedControl} from '../SegmentedControl/SegmentedControl';
 import {
 	useCalendarBoard,
+	useCalendarBoardHoverStore,
 	type CalendarBoardView,
 } from './CalendarBoard.context';
 import styles from './CalendarBoard.module.css';
 import {cn} from '../../core/utils/cn';
+import {uEvMerge, uRef} from '../../core/utils/bundle';
 import {useLocale} from '../../locales/localeContext';
 import type {
 	CalendarBoardViewSwitchProps,
@@ -39,27 +46,112 @@ export type {
 	CalendarBoardNavProps,
 } from './CalendarBoard.types';
 
+function taskFromTarget(target: EventTarget | null, root: HTMLElement): HTMLElement | null {
+	const node = target instanceof Element ? target.closest('[data-task-id]') : null;
+	return node instanceof HTMLElement && root.contains(node) ? node : null;
+}
+
 export const CalendarBoardRoot = ({
 	children,
 	className,
 	style,
 	rootRef,
+	onPointerOver,
+	onPointerOut,
 	'aria-label': ariaLabel,
 	...rest
 }: CalendarBoardRootProps) => {
 	const {messages} = useLocale(localeFallback);
+	const hoverStore = useCalendarBoardHoverStore('CalendarBoard.Root');
+	const root = useRef<HTMLDivElement>(null);
+	const highlightedNodes = useRef<Set<HTMLElement>>(new Set());
+	const hoveredTask = useRef<HTMLElement | null>(null);
+	const hoveredTaskId = useRef<string | null>(null);
+	const setRootRef = useMemo(() => uRef(rootRef, root), [rootRef]);
+
+	const updateHighlight = useCallback((taskId: string | null) => {
+		const previous = highlightedNodes.current;
+		const next = new Set<HTMLElement>();
+		if (taskId !== null && root.current) {
+			root.current.querySelectorAll<HTMLElement>('[data-task-id][data-task-hover=""]').forEach((node) => {
+				if (node.dataset.taskId === taskId) next.add(node);
+			});
+		}
+		previous.forEach((node) => {
+			if (!next.has(node) && node.getAttribute('data-task-hover') !== 'controlled') {
+				node.removeAttribute('data-highlighted');
+			}
+		});
+		next.forEach((node) => {
+			if (!previous.has(node)) node.setAttribute('data-highlighted', '');
+		});
+		highlightedNodes.current = next;
+	}, []);
+
+	const clearHover = () => {
+		hoveredTask.current = null;
+		hoveredTaskId.current = null;
+		updateHighlight(null);
+		hoverStore.setHovered(null);
+	};
+	const hoverTask = (target: EventTarget | null, pointerOut = false) => {
+		const rootNode = root.current;
+		if (!rootNode) return;
+		const node = taskFromTarget(target, rootNode);
+		if (node) {
+			const taskId = node.dataset.taskId ?? null;
+			hoveredTask.current = node;
+			hoveredTaskId.current = taskId;
+			updateHighlight(taskId);
+			hoverStore.setHovered(taskId);
+			return;
+		}
+		if (hoveredTask.current) {
+			clearHover();
+			return;
+		}
+		if (pointerOut && (!(target instanceof Node) || !rootNode.contains(target))) {
+			updateHighlight(null);
+			hoverStore.setHovered(null);
+		}
+	};
+	const handlePointerOver = (event: PointerEvent<HTMLDivElement>) => hoverTask(event.target);
+	const handlePointerOut = (event: PointerEvent<HTMLDivElement>) => {
+		hoverTask(event.relatedTarget, true);
+	};
+
+	useEffect(() => {
+		const node = hoveredTask.current;
+		const taskId = hoveredTaskId.current;
+		if (node && (!root.current?.contains(node) || (node.dataset.taskId ?? null) !== taskId)) {
+			hoveredTask.current = null;
+			hoveredTaskId.current = null;
+			updateHighlight(null);
+			if (hoverStore.getSnapshot() === taskId) hoverStore.setHovered(null);
+			return;
+		}
+		updateHighlight(hoverStore.getSnapshot());
+	});
+	useEffect(() => hoverStore.subscribe(() => {
+		updateHighlight(hoverStore.getSnapshot());
+	}), [hoverStore, updateHighlight]);
+	useEffect(() => () => {
+		hoveredTask.current = null;
+		hoveredTaskId.current = null;
+		updateHighlight(null);
+		hoverStore.setHovered(null);
+	}, [hoverStore, updateHighlight]);
 
 	return (
 		<div
 			{...rest}
-			ref={rootRef}
+			ref={setRootRef}
 			className={cn(styles.root, className)}
-			style={{
-				color: 'var(--altum-color-input-text)',
-				...style,
-			}}
+			style={style}
 			role='region'
 			aria-label={ariaLabel ?? messages.calendarBoard.ariaLabel}
+			onPointerOver={uEvMerge(onPointerOver, handlePointerOver)}
+			onPointerOut={uEvMerge(onPointerOut, handlePointerOut)}
 		>
 			{children}
 		</div>
@@ -70,15 +162,17 @@ export const CalendarBoardHeader = ({
 	children,
 	className,
 	rootRef,
+	title,
 	...rest
 }: CalendarBoardHeaderProps) => (
-	<div
+	<PeriodHeader
 		{...rest}
-		ref={rootRef}
+		rootRef={rootRef}
+		rootTitle={title}
 		className={cn(styles.header, className)}
 	>
-		{children}
-	</div>
+		{children ?? null}
+	</PeriodHeader>
 );
 
 export const CalendarBoardTitle = ({
@@ -118,6 +212,8 @@ export const CalendarBoardTitle = ({
 		<Text
 			{...rest}
 			as='div'
+			size='lg'
+			weight='semibold'
 			rootRef={rootRef as Ref<HTMLElement>}
 			className={cn(styles.title, className)}
 		>
@@ -127,8 +223,10 @@ export const CalendarBoardTitle = ({
 };
 
 export const CalendarBoardNav = ({
+	children: _children,
 	className,
 	rootRef,
+	title,
 	...rest
 }: CalendarBoardNavProps) => {
 	const {view, viewDate, setViewDate} = useCalendarBoard('CalendarBoard.Nav');
@@ -154,26 +252,19 @@ export const CalendarBoardNav = ({
 	const goNext = () => shift(1);
 
 	return (
-		<div
+		<PeriodHeader
 			{...rest}
-			ref={rootRef}
+			rootRef={rootRef}
+			rootTitle={title}
 			className={cn(styles.nav, className)}
-		>
-			<ButtonIcon
-				variant='secondary'
-				size='sm'
-				icon={<IconChevronLeft size={16} aria-hidden />}
-				aria-label={messages.calendarBoard.prevPeriod}
-				onClick={goPrev}
-			/>
-			<ButtonIcon
-				variant='secondary'
-				size='sm'
-				icon={<IconChevronRight size={16} aria-hidden />}
-				aria-label={messages.calendarBoard.nextPeriod}
-				onClick={goNext}
-			/>
-		</div>
+			showTitle={false}
+			showTitleSpacer={false}
+			navVariant='secondary'
+			onPrev={goPrev}
+			onNext={goNext}
+			prevLabel={messages.calendarBoard.prevPeriod}
+			nextLabel={messages.calendarBoard.nextPeriod}
+		/>
 	);
 };
 
@@ -186,10 +277,10 @@ export const CalendarBoardViewSwitch = ({
 }: CalendarBoardViewSwitchProps) => {
 	const {view, setView} = useCalendarBoard('CalendarBoard.ViewSwitch');
 	const {messages} = useLocale(localeFallback);
-	const viewOptions: Array<{
+	const viewOptions = useMemo<Array<{
 		label: string;
 		value: CalendarBoardView
-	}> = [
+	}>>(() => [
 		{
 			label: messages.calendarBoard.views.month,
 			value: 'month'
@@ -206,7 +297,7 @@ export const CalendarBoardViewSwitch = ({
 			label: messages.calendarBoard.views.year,
 			value: 'year'
 		},
-	];
+	], [messages.calendarBoard.views]);
 
 	return (
 		<div

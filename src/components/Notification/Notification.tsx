@@ -13,13 +13,14 @@ export type {
 } from './Notification.types';
 
 import {
+	Children,
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
 	useSyncExternalStore,
 	type AnimationEvent,
 	type MouseEvent,
-	type MutableRefObject,
 	type ReactNode,
 } from 'react';
 import {Button} from '../Button/Button';
@@ -39,33 +40,49 @@ const subscribeNothing = (): (() => void) => () => {};
 
 const getEmptyToasts = (): NotificationItem[] => EMPTY_TOASTS;
 
-const closeCard = (node: HTMLElement): void => {
-	const card = node.closest<HTMLElement>(`.${styles.notification}`);
-	if (!card || card.hasAttribute('data-closing')) return;
+const NOTIFICATION_ENTER = 'altum-notification-enter';
+
+const closeCard = (card: HTMLElement): void => {
+	if (card.hasAttribute('data-closing')) return;
 	card.setAttribute('data-closing', '');
 };
+
+// Enter и leave делят одно имя. onClose — только после законченного reverse.
+const leaveAnimationFinished = (node: HTMLElement): boolean => (
+	node.getAnimations().some((animation) => {
+		if (animation.playState !== 'finished') return false;
+		const named = animation as CSSAnimation;
+		return named.animationName === NOTIFICATION_ENTER
+			&& named.effect?.getComputedTiming().direction === 'reverse';
+	})
+);
 
 /** Top-layer контейнер тостов: `popover="manual"`. */
 function NotificationViewport({
 	children,
 	stacked = true,
-	stackDepth: _stackDepth = 3,
 	position = 'top-right',
 	className,
 	rootRef,
 	...rest
 }: NotificationViewportProps) {
 	const localRef = useRef<HTMLDivElement | null>(null);
+	const composedRootRef = useMemo(() => uRef(rootRef, localRef), [rootRef]);
+	const hasChildren = Children.count(children) > 0;
 
 	useEffect(() => {
 		const node = localRef.current;
 		if (!node) return;
-		if (!node.matches(':popover-open')) node.showPopover();
-	}, []);
+		if (hasChildren) {
+			if (!node.matches(':popover-open')) node.showPopover();
+		} else if (node.matches(':popover-open')) {
+			node.hidePopover();
+		}
+	}, [hasChildren]);
 
 	return (
 		<div
-			ref={uRef(rootRef, localRef)}
+			ref={composedRootRef}
 			popover='manual'
 			className={cn(styles.notificationsContainer, className)}
 			data-position={position}
@@ -104,17 +121,18 @@ function NotificationCard({
 }: NotificationProps) {
 	const alive = duration > 0;
 	const showTimer = Boolean(progress && alive);
-	const actionsRef = useRef(actions);
-	actionsRef.current = actions;
 
 	const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
 		onAnimationEnd?.(event);
-		if (event.target !== event.currentTarget) return;
-		if (event.animationName !== 'altum-notification-leave') return;
-		if (event.currentTarget.hasAttribute('data-dismissed')) return;
-		event.currentTarget.setAttribute('data-dismissed', '');
-		const toastId = event.currentTarget.getAttribute('data-toast-id') ?? undefined;
-		onClose?.(toastId);
+		const node = event.currentTarget;
+		if (event.target !== node) return;
+		if (event.animationName !== NOTIFICATION_ENTER) return;
+		if (node.hasAttribute('data-dismissed')) return;
+		// data-closing — ручной крестик. Автотаймер его не ставит и тоже играет reverse.
+		// Проверки только data-closing мало: появление закончится тем же animationName.
+		if (!leaveAnimationFinished(node)) return;
+		node.setAttribute('data-dismissed', '');
+		onClose?.(node.getAttribute('data-toast-id') ?? undefined);
 	};
 
 	const handleClick = (event: MouseEvent<HTMLDivElement>) => {
@@ -126,7 +144,7 @@ function NotificationCard({
 		const button = target.closest<HTMLElement>('[data-action-index]');
 		if (!button || !event.currentTarget.contains(button)) return;
 		const index = Number(button.getAttribute('data-action-index'));
-		const action = actionsRef.current?.[index];
+		const action = actions?.[index];
 		if (!action) return;
 		action.onClick();
 		closeCard(event.currentTarget);
@@ -136,16 +154,16 @@ function NotificationCard({
 		<div
 			ref={rootRef}
 			className={cn(styles.notification, className)}
-			style={{
-				...(alive ? {['--altum-toast-life' as string]: `${duration}ms`} : null),
+			style={alive ? {
+				['--altum-toast-life' as string]: `${duration}ms`,
 				...style,
-			}}
+			} : style}
 			{...rest}
 			data-variant={variant}
 			data-life={alive ? '' : undefined}
 			data-pause={pauseOnHover ? '' : undefined}
 			role={variant === 'error' ? 'alert' : 'status'}
-			aria-live={variant === 'error' || variant === 'warning' ? 'assertive' : 'polite'}
+			aria-live={variant === 'error' ? undefined : variant === 'warning' ? 'assertive' : 'polite'}
 			onAnimationEnd={handleAnimationEnd}
 			onClick={handleClick}
 		>
@@ -164,7 +182,7 @@ function NotificationCard({
 						percentage={100}
 						showValueText={false}
 						diameter={28}
-						variant={variant ?? 'info'}
+						variant={variant}
 						aria-hidden
 					/>
 				) : null}
@@ -209,6 +227,8 @@ export const Notification = Object.assign(NotificationCard, {
 interface NotificationContainerProps extends Omit<NotificationViewportProps, 'children'> {
 	notifications?: NotificationItem[];
 	store?: ToastStore;
+	/** Сколько «рёбер» видно в свёрнутой стопке. @default 3 */
+	stackDepth?: number;
 	/** Срез стора. Для переданного `notifications` не применяется. @default 5 */
 	maxVisible?: number;
 	onClose?: (id: string) => void;
@@ -224,14 +244,7 @@ export function NotificationContainer({
 	...viewportProps
 }: NotificationContainerProps) {
 	const viewportRef = useRef<HTMLDivElement | null>(null);
-	const rootRefPropRef = useRef(rootRefProp);
-	rootRefPropRef.current = rootRefProp;
-	const setViewportRef = useCallback((node: HTMLDivElement | null) => {
-		viewportRef.current = node;
-		const external = rootRefPropRef.current;
-		if (typeof external === 'function') external(node);
-		else if (external) (external as MutableRefObject<HTMLDivElement | null>).current = node;
-	}, []);
+	const setViewportRef = useMemo(() => uRef(viewportRef, rootRefProp), [rootRefProp]);
 	const live = useSyncExternalStore(
 		store ? store.subscribe : subscribeNothing,
 		store ? store.getItems : getEmptyToasts,
@@ -264,7 +277,6 @@ export function NotificationContainer({
 	return (
 		<NotificationViewport
 			{...viewportProps}
-			stackDepth={stackDepth}
 			rootRef={setViewportRef}
 		>
 			{ordered.map((item, index) => (

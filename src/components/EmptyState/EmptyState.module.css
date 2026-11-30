@@ -8,6 +8,13 @@
   --altum-es-title-mb: var(--altum-g-space-2);
   --altum-es-desc-mb: var(--altum-g-space-5);
 
+  display: flex;
+  box-sizing: border-box;
+
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
   padding: var(--altum-es-pad);
 
   text-align: center;
@@ -33,6 +40,12 @@
 }
 
 .icon {
+  display: flex;
+  box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
+
   margin-bottom: var(--altum-es-icon-mb);
 
   font-size: var(--altum-es-icon);

@@ -2,7 +2,9 @@ import type {
 	HTMLAttributes,
 	ReactNode,
 	Ref,
+	RefObject,
 } from 'react';
+import type {LayoutFooterAlign} from '../Layout/Layout.types';
 
 /**
  * Режим панели: sheet (низ/верх), sidebar (бок), auto (по breakpoint).
@@ -18,7 +20,7 @@ export type SheetDirection = 'start' | 'end';
 /**
  * Выравнивание действий в `Sheet.Footer`.
  */
-export type SheetFooterAlign = 'start' | 'center' | 'end' | 'space-between';
+export type SheetFooterAlign = LayoutFooterAlign;
 
 /**
  * Свойства корня `Sheet`.
@@ -47,6 +49,8 @@ export interface SheetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 	height?: number | string;
 	/** Поверхность панели. */
 	rootRef?: Ref<HTMLDivElement>;
+	/** Элемент, который получает фокус сразу после открытия. */
+	initialFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /**

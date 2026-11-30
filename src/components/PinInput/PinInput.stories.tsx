@@ -47,6 +47,11 @@ export default {
 			options: ['sm', 'md', 'lg'],
 			description: 'Размер ячеек',
 		},
+		width: {
+			control: 'inline-radio',
+			options: ['full', 'md'],
+			description: 'Ширина контейнера: full или md',
+		},
 	},
 } satisfies Meta<typeof PinInput>;
 

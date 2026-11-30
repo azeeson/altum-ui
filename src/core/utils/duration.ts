@@ -26,6 +26,14 @@ const SECONDS_IN_UNIT: Record<DurationUnit, number> = {
 	week: WEEK_SECONDS,
 };
 
+/** Первое значение CSS transition-duration / transition-delay в миллисекундах. */
+export function readTransitionMs(value: string): number {
+	const raw = value.split(',')[0]?.trim() ?? '';
+	if (raw.endsWith('ms')) return parseFloat(raw) || 0;
+	if (raw.endsWith('s')) return (parseFloat(raw) || 0) * 1000;
+	return 0;
+}
+
 /**
  * Переводит секунды в выбранную единицу. Деление может дать дробь.
  *

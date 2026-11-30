@@ -24,7 +24,7 @@ type ListboxRowProps<T extends ListboxOption> = {
  * Пункт списка без своих обработчиков.
  * Клик и клавиатура живут на контейнере `Listbox`. Курсор — CSS `:hover`.
  * `tabIndex` всегда `-1`: в roving фокус переносит корень.
- * `data-selection-value` — для клика через примитивы SelectionGroup.
+ * `data-selection-value` — для делегированного controlled-клика Listbox.
  */
 export function ListboxRow<T extends ListboxOption>({
 	option,

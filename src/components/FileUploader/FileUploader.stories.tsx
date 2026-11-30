@@ -47,6 +47,10 @@ export default {
 			control: 'boolean',
 			description: 'Разрешить выбор нескольких файлов',
 		},
+		accept: {
+			control: 'text',
+			description: 'Допустимые типы файлов',
+		},
 		disabled: {
 			control: 'boolean',
 			description: 'Заблокированное состояние',
@@ -67,6 +71,7 @@ export default {
 export const Playground: Story<FileUploaderProps> = {
 	args: {
 		multiple: true,
+		accept: '.pdf,image/*',
 		disabled: false,
 		readOnly: false,
 	},

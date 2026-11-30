@@ -45,8 +45,7 @@ export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, '
 	 */
 	align?: 'start' | 'center';
 	/**
-	 * Значение, без native event — как `Switch.onChange`.
-	 * Native `onChange` сохраняется.
+	 * Значение без native event. Native `onChange` сохраняется.
 	 */
 	onCheckedChange?: (checked: boolean) => void;
 	/** Нативный `<input type="checkbox">`. */
@@ -56,14 +55,16 @@ export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, '
 /**
  * Свойства `CheckboxGroup`.
  */
-export interface CheckboxGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'onChange'> {
-	label?: string;
+export interface CheckboxGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset'>, 'children' | 'onChange' | 'defaultValue'> {
+	label?: React.ReactNode;
 	options: {
-		label: string;
-		value: string
+		label: React.ReactNode;
+		value: string;
+		disabled?: boolean;
 	}[];
-	value: string[];
-	onChange: (value: string[]) => void;
+	value?: string[];
+	defaultValue?: string[];
+	onChange?: (value: string[]) => void;
 	orientation?: 'vertical' | 'horizontal';
 	className?: string;
 	readOnly?: boolean;

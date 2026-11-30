@@ -167,7 +167,7 @@ function DemoSections() {
 						<Switch
 							label='Уведомления'
 							checked={enabled}
-							onChange={setEnabled}
+							onCheckedChange={setEnabled}
 						/>
 					</Inline>
 				</Stack>

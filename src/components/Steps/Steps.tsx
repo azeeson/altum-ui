@@ -9,10 +9,9 @@ export type {
 	StepsProps,
 } from './Steps.types';
 
-import {useRef, type MouseEvent} from 'react';
+import {useRef, type ElementType, type MouseEvent} from 'react';
 import styles from './Steps.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_steps} from '../../locales/slices/steps.ru';
@@ -75,7 +74,7 @@ export const Steps = ({
 			ref={rootRef}
 			className={cn(styles.steps, className)}
 			aria-label={ariaLabel ?? t('steps.ariaLabel')}
-			data-orientation={orientation}
+			data-orientation={orientation === 'vertical' ? 'vertical' : undefined}
 			data-size={size !== 'md' ? size : undefined}
 			data-connectors={showConnectors ? undefined : 'false'}
 			onClick={onStepClick ? handleListClick : undefined}
@@ -93,7 +92,7 @@ export const Steps = ({
 							: (item.icon ?? index + 1);
 				const body = (
 					<>
-						<span className={cn(utilities.fCenter, styles.circle)} aria-hidden>
+						<span className={styles.circle} aria-hidden>
 							{mark}
 						</span>
 						<span className={styles.stepLabel}>
@@ -107,6 +106,8 @@ export const Steps = ({
 					</>
 				);
 
+				const Body = (clickable ? 'button' : 'div') as ElementType;
+
 				return (
 					<li
 						key={index}
@@ -114,20 +115,18 @@ export const Steps = ({
 						data-status={status}
 						aria-current={status === 'current' ? 'step' : undefined}
 					>
-						{clickable ? (
-							<button
-								type='button'
-								className={cn(unstyled.control, styles.body)}
-								disabled={item.disabled}
-								data-index={index}
-							>
-								{body}
-							</button>
-						) : (
-							<div className={styles.body}>
-								{body}
-							</div>
-						)}
+						<Body
+							className={cn(clickable && unstyled.control, styles.body)}
+							{...(clickable
+								? {
+									type: 'button' as const,
+									disabled: item.disabled,
+									'data-index': index,
+								}
+								: null)}
+						>
+							{body}
+						</Body>
 					</li>
 				);
 			})}

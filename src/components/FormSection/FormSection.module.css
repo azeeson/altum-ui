@@ -1,9 +1,17 @@
 .root {
+  &,
+  & .group,
+  & :is(.row, .action) {
+    min-width: 0;
+  }
+
+  &,
+  & :is(.row, .action) {
+    width: 100%;
+  }
+
   --altum-form-section-row-pad-inline: var(--altum-g-space-4);
   --altum-form-section-radius: var(--altum-g-radius-lg);
-
-  width: 100%;
-  min-width: 0;
 
   &[data-variant='card'] .group {
     border-radius: var(--altum-form-section-radius);
@@ -37,29 +45,18 @@
   }
 
   & .title {
-    margin: 0;
-
     letter-spacing: 0.04em;
     text-transform: uppercase;
-  }
-
-  & .lede {
-    margin: 0;
   }
 
   & .group {
     box-sizing: border-box;
     overflow: hidden;
-
-    width: 100%;
-    min-width: 0;
   }
 
   & :is(.row, .action) {
     box-sizing: border-box;
 
-    width: 100%;
-    min-width: 0;
     min-height: var(--altum-form-row-min-height, 44px);
 
     padding-block: var(--altum-g-space-2);
@@ -81,6 +78,12 @@
 
         width: 100%;
         max-width: none;
+      }
+
+      &[data-control-width] .control {
+        flex: 1 1 auto;
+
+        width: 100%;
       }
     }
 
@@ -110,12 +113,10 @@
     }
 
     & .hint {
-      overflow: hidden;
-
       margin: 0;
 
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     & .control {
@@ -130,7 +131,43 @@
       max-width: 65%;
     }
 
-    &:not(:has(.labelBlock)) .control {
+    &[data-control-width] .control {
+      flex: 0 0 var(--altum-form-section-control-width);
+
+      width: var(--altum-form-section-control-width);
+      max-width: none;
+
+      & > * {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+
+    &[data-layout='stacked'] {
+      flex-direction: column;
+      align-items: flex-start;
+
+      & .labelBlock {
+        flex: 0 1 auto;
+
+        width: 100%;
+      }
+
+      & .control,
+      &[data-control-width] .control {
+        flex: 0 1 auto;
+        justify-content: flex-start;
+
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+
+    &[data-layout='stacked'] .control > * {
+      max-width: 100%;
+    }
+
+    &:not([data-layout='stacked']):not(:has(.labelBlock)) .control {
       flex: 1 1 auto;
 
       max-width: none;
@@ -166,19 +203,7 @@
       font-weight: var(--altum-g-font-weight-medium);
       line-height: var(--altum-g-line-height-2xs);
 
-      color: var(--altum-color-status-warning);
-
-      &[data-tone='info'] {
-        color: var(--altum-color-status-info);
-      }
-
-      &[data-tone='success'] {
-        color: var(--altum-color-status-success);
-      }
-
-      &[data-tone='error'] {
-        color: var(--altum-color-status-error);
-      }
+      color: var(--altum-status-fill, var(--altum-color-status-warning));
 
       &[data-tone='muted'] {
         color: var(--altum-color-muted);

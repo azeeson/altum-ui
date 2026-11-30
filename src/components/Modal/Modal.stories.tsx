@@ -1,5 +1,5 @@
 import type {Meta} from '@storybook/react';
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {Modal, ModalProps} from './Modal';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
@@ -170,7 +170,7 @@ export const FooterAlignment: Story<ModalProps> = {
 							Это действие необратимо и его нельзя отменить.
 						</Text>
 					</Modal.Body>
-					<Modal.Footer align='space-between'>
+					<Modal.Footer align='between'>
 						<Button
 							variant='secondary'
 							size='sm'
@@ -190,7 +190,7 @@ export const FooterAlignment: Story<ModalProps> = {
 			</>
 		);
 	},
-	parameters: story('Футер с `align="space-between"`.'),
+	parameters: story('Футер с `align="between"`.'),
 };
 
 export const StickySections: Story<ModalProps> = {
@@ -437,6 +437,49 @@ export const UsageExample: Story<ModalProps> = {
 		);
 	},
 	parameters: story('Форма редактирования профиля внутри модалки.'),
+};
+
+export const InitialFocus: Story<ModalProps> = {
+	render: function InitialFocusRender() {
+		const [open, setOpen] = useState(false);
+		const nameInputRef = useRef<HTMLInputElement>(null);
+
+		return (
+			<>
+				<Button variant='primary' onClick={() => setOpen(true)}>
+					Изменить имя
+				</Button>
+				<Modal
+					open={open}
+					onOpenChange={setOpen}
+					initialFocusRef={nameInputRef}
+				>
+					<Modal.Header>
+						<Modal.Header.Title level={3}>
+							Профиль
+						</Modal.Header.Title>
+					</Modal.Header>
+					<Modal.Body>
+						<TextField
+							inputRef={nameInputRef}
+							label='Имя'
+							defaultValue='Мария Иванова'
+							width='full'
+						/>
+					</Modal.Body>
+					<Modal.Footer>
+						<Button variant='secondary' onClick={() => setOpen(false)}>
+							Отмена
+						</Button>
+						<Button variant='primary' onClick={() => setOpen(false)}>
+							Сохранить
+						</Button>
+					</Modal.Footer>
+				</Modal>
+			</>
+		);
+	},
+	parameters: story('`initialFocusRef` переводит фокус на поле имени сразу после открытия.'),
 };
 
 export const Interaction: Story<ModalProps> = {

@@ -22,7 +22,7 @@ export const TableRowActions = ({
 	return (
 		<Menu
 			rootRef={rootRef}
-			align='right'
+			align='end'
 			className={className}
 			aria-label={label}
 			{...rest}

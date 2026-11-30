@@ -1,5 +1,12 @@
 import type {ReactNode} from 'react';
-import type {ListboxGroup, ListboxOption} from '../../core/utils/listboxOptions';
+import {
+	defaultListboxFilterFn,
+	groupListboxEntries,
+	type ListboxFilterFn,
+	type ListboxGroup,
+	type ListboxOption,
+	type ListboxSourceEntry,
+} from '../../core/utils/listboxOptions';
 import type {ListboxEntry, ListboxSeparator} from './Listbox.types';
 
 /** Индекс пункта в плоском списке. Клавиатура и клик читают его с DOM. */
@@ -43,11 +50,6 @@ export interface ListboxView<T extends ListboxOption = ListboxOption> {
 	groups: ListboxViewGroup<T>[] | null;
 }
 
-type ListboxRow<T extends ListboxOption = ListboxOption> = {
-	entry: ListboxEntry<T>;
-	source: number;
-};
-
 /**
  * Слоты для рендера. Индексы подсветки есть только у пунктов.
  * Без групп порядок как в `entries`. С группами разделитель с `groupId` остаётся в группе,
@@ -63,74 +65,112 @@ export function buildListboxView<T extends ListboxOption>(
 	const options: T[] = [];
 	const slotIndexByOption: number[] = [];
 	let cursor = 0;
-	const stamp = (rows: readonly ListboxRow<T>[]): ListboxSlot<T>[] => rows.map(({entry, source}) => {
-		const slotIndex = cursor;
-		cursor += 1;
-		if (isListboxSeparator(entry)) {
+	const stamp = (rows: readonly ListboxSourceEntry<ListboxEntry<T>>[]) => (
+		rows.map(({entry, source}): ListboxSlot<T> => {
+			const slotIndex = cursor;
+			cursor += 1;
+			if (isListboxSeparator(entry)) {
+				return {
+					type: 'separator',
+					key: entry.id ?? `separator-${source}`,
+				};
+			}
+			const index = options.length;
+			options.push(entry);
+			slotIndexByOption[index] = slotIndex;
 			return {
-				type: 'separator' as const,
-				key: entry.id ?? `separator-${source}`,
+				type: 'option',
+				option: entry,
+				index,
 			};
-		}
-		const index = options.length;
-		options.push(entry);
-		slotIndexByOption[index] = slotIndex;
-		return {
-			type: 'option' as const,
-			option: entry,
-			index,
-		};
-	});
+		})
+	);
 
-	const rows = entries.map((entry, source): ListboxRow<T> => ({
-		entry,
-		source,
-	}));
+	const grouped = groupListboxEntries(entries, groups);
 	if (!groups?.length) {
 		return {
 			options,
-			slots: stamp(rows),
+			slots: stamp(grouped[0]?.entries ?? []),
 			slotIndexByOption,
 			groups: null,
 		};
 	}
 
-	const known = new Set(groups.map((group) => group.id));
-	const byGroup = new Map<string, ListboxRow<T>[]>();
-	const loose: ListboxRow<T>[] = [];
-	for (const row of rows) {
-		const groupId = row.entry.groupId;
-		if (!groupId || !known.has(groupId)) {
-			loose.push(row);
-			continue;
-		}
-		const bucket = byGroup.get(groupId);
-		if (bucket) bucket.push(row);
-		else byGroup.set(groupId, [row]);
-	}
-
-	const viewGroups: ListboxViewGroup<T>[] = [];
-	for (const group of groups) {
-		const slots = stamp(byGroup.get(group.id) ?? []);
-		if (slots.length === 0) continue;
-		viewGroups.push({
-			id: group.id,
-			label: group.label,
-			slots,
-		});
-	}
-	if (loose.length > 0) {
-		viewGroups.push({
-			id: '__ungrouped__',
-			label: null,
-			slots: stamp(loose),
-		});
-	}
-
+	const viewGroups = grouped.flatMap((group) => {
+		const slots = stamp(group.entries);
+		return slots.length > 0 ? [
+			{
+				id: group.id,
+				label: group.label,
+				slots,
+			}
+		] : [];
+	});
 	return {
 		options,
 		slots: viewGroups.flatMap((group) => group.slots),
 		slotIndexByOption,
 		groups: viewGroups.length > 0 ? viewGroups : null,
 	};
+}
+
+export function matchesListboxOption<T extends ListboxOption>(
+	option: T,
+	query: string,
+	filterFn: ListboxFilterFn<T>,
+): boolean {
+	return !query.trim() || filterFn(option, query);
+}
+
+/** DOM-фильтр сохраняет узлы опций и меняет только `hidden`. */
+export function applyListboxDomFilter<T extends ListboxOption>(
+	root: HTMLElement,
+	listboxId: string,
+	options: readonly T[],
+	query: string,
+	filterFn: ListboxFilterFn<T> = defaultListboxFilterFn as ListboxFilterFn<T>,
+): number {
+	let matches = 0;
+	options.forEach((option, index) => {
+		const visible = matchesListboxOption(option, query, filterFn)
+			&& option.buttonProps?.hidden !== true;
+		if (visible) matches += 1;
+		const row = document.getElementById(`${listboxId}-option-${index}`);
+		row?.toggleAttribute('hidden', !visible);
+	});
+	root.querySelectorAll<HTMLElement>('[role="group"]').forEach((group) => {
+		group.toggleAttribute('hidden', !group.querySelector('[role="option"]:not([hidden])'));
+	});
+	root.querySelectorAll<HTMLElement>('[data-separator]').forEach((separator) => {
+		if (!query.trim()) {
+			separator.removeAttribute('hidden');
+			return;
+		}
+		const parent = separator.parentElement;
+		if (!parent) return;
+		const nodes = Array.from(parent.children);
+		const index = nodes.indexOf(separator);
+		const visible = (node: Element) => (
+			node.getAttribute('role') === 'option' && !node.hasAttribute('hidden')
+		);
+		separator.toggleAttribute(
+			'hidden',
+			!(nodes.slice(0, index).some(visible) && nodes.slice(index + 1).some(visible)),
+		);
+	});
+	return matches;
+}
+
+/** Снимает только imperative-фильтр, восстанавливая исходный `buttonProps.hidden`. */
+export function clearListboxDomFilter<T extends ListboxOption>(
+	root: HTMLElement,
+	options: readonly T[],
+): void {
+	root.querySelectorAll<HTMLElement>('[role="option"]').forEach((row) => {
+		const index = Number(row.getAttribute(LISTBOX_INDEX_ATTR));
+		row.toggleAttribute('hidden', options[index]?.buttonProps?.hidden === true);
+	});
+	root.querySelectorAll<HTMLElement>('[role="group"], [data-separator]').forEach((node) => {
+		node.removeAttribute('hidden');
+	});
 }

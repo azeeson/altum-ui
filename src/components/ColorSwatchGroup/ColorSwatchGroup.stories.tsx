@@ -17,6 +17,13 @@ const LIST_COLORS = [
 	'#ec4899'
 ];
 
+const CHECKMARK_COLORS = [
+	'#fff',
+	'#0f172a',
+	'rgb(34, 197, 94)',
+	'rgba(239, 68, 68, 0.85)'
+];
+
 export default {
 	title: 'altum/Components/ColorSwatchGroup',
 	component: ColorSwatchGroup,
@@ -30,9 +37,13 @@ export default {
 		size: {
 			control: {
 				type: 'select',
-				options: ['sm', 'md']
+				options: ['sm', 'md', 'lg']
 			},
 			description: 'Размер образцов',
+		},
+		showCheckmark: {
+			control: 'boolean',
+			description: 'Галочка на выбранном образце',
 		},
 		disabled: {
 			control: 'boolean',
@@ -64,6 +75,7 @@ export const Playground: Story<ColorSwatchGroupProps> = {
 	args: {
 		label: 'Цвет списка',
 		size: 'md',
+		showCheckmark: false,
 		disabled: false,
 		readOnly: false,
 	},
@@ -74,6 +86,7 @@ export const Sizes: Story<ColorSwatchGroupProps> = {
 	render: function SizesRender() {
 		const [smColor, setSmColor] = useState(LIST_COLORS[2]);
 		const [mdColor, setMdColor] = useState(LIST_COLORS[4]);
+		const [lgColor, setLgColor] = useState(LIST_COLORS[5]);
 
 		return (
 			<Stack gap='md'>
@@ -91,10 +104,33 @@ export const Sizes: Story<ColorSwatchGroupProps> = {
 					onChange={setMdColor}
 					size='md'
 				/>
+				<ColorSwatchGroup
+					label='lg'
+					colors={LIST_COLORS}
+					value={lgColor}
+					onChange={setLgColor}
+					size='lg'
+				/>
 			</Stack>
 		);
 	},
-	parameters: story('Сравнение размеров `sm` и `md`.'),
+	parameters: story('Сравнение размеров `sm`, `md` и `lg`; touch-зона кнопок — 44×44px.'),
+};
+
+export const Checkmarks: Story<ColorSwatchGroupProps> = {
+	render: function CheckmarksRender() {
+		const [color, setColor] = useState(CHECKMARK_COLORS[2]);
+		return (
+			<ColorSwatchGroup
+				label='Контрастные галочки'
+				colors={CHECKMARK_COLORS}
+				value={color}
+				onChange={setColor}
+				showCheckmark
+			/>
+		);
+	},
+	parameters: story('Цвет галочки вычисляется для hex, rgb и rgba, включая светлые и тёмные образцы.'),
 };
 
 export const States: Story<ColorSwatchGroupProps> = {

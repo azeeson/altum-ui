@@ -12,10 +12,6 @@
 .badge {
   --altum-badge-box: var(--altum-badge-size-md);
   --altum-badge-pad: var(--altum-g-space-1);
-  /* default variant = error */
-  --altum-status-fill: var(--altum-color-status-error);
-  --altum-status-strong: var(--altum-color-danger-text-secondary);
-  --altum-status-fg: var(--altum-status-fill);
 
   display: inline-grid;
   box-sizing: border-box;
@@ -27,7 +23,7 @@
 
   padding: 0 var(--altum-badge-pad);
 
-  border: 2px solid color-mix(in srgb, var(--altum-status-fill) 28%, var(--altum-color-border));
+  border: 2px solid color-mix(in srgb, var(--altum-status-fill, var(--altum-color-status-error)) 28%, var(--altum-color-border));
   border-radius: var(--altum-g-radius-pill);
 
   font-size: var(--altum-badge-font-size);
@@ -36,8 +32,8 @@
   vertical-align: middle;
 
   /* Дефолт — error, атрибут не пишется. Тот же мягкий рецепт, что у success / info / warning. */
-  color: var(--altum-status-fg, var(--altum-status-fill));
-  background-color: color-mix(in srgb, var(--altum-status-fill) 16%, var(--altum-color-surface));
+  color: var(--altum-status-fg, var(--altum-status-fill, var(--altum-color-status-error)));
+  background-color: color-mix(in srgb, var(--altum-status-fill, var(--altum-color-status-error)) 16%, var(--altum-color-surface));
 
   translate: 0 var(--altum-badge-digit-nudge);
 
@@ -61,21 +57,22 @@
     border-color: var(--altum-color-surface);
 
     color: var(--altum-badge-on-fill, var(--altum-color-brand-text));
-    background-color: var(--altum-status-fill);
+    background-color: var(--altum-status-fill, var(--altum-color-status-error));
+  }
+
+  &[data-size='sm']:not([data-dot]) {
+    --altum-badge-pad: var(--altum-g-space-1);
   }
 
   &[data-size='sm'] {
     --altum-badge-box: var(--altum-badge-size-sm);
-    --altum-badge-pad: var(--altum-control-inset);
 
     border-width: 1px;
 
     font-size: var(--altum-badge-font-size-sm, var(--altum-badge-font-size));
 
     &[data-position='overlay'] {
-      max-width: calc(var(--altum-badge-size-sm) + var(--altum-g-space-2));
-
-      transform: translate(25%, -25%);
+      transform: translate(35%, -35%);
     }
   }
 
@@ -103,40 +100,9 @@
     background-color: var(--altum-color-text-secondary);
   }
 
-  &[data-variant='success'] {
-    --altum-status-fill: var(--altum-color-status-success);
-    --altum-status-strong: var(--altum-color-status-success-strong);
-    --altum-status-fg: var(--altum-status-strong);
-  }
-
-  &[data-variant='info'] {
-    --altum-status-fill: var(--altum-color-status-info);
-    --altum-status-strong: var(--altum-color-status-info);
-    --altum-status-fg: var(--altum-status-fill);
-  }
-
+  /* fg = fill, не strong из status.module. Читается color базового рецепта. */
   &[data-variant='warning'] {
-    --altum-status-fill: var(--altum-color-status-warning);
-    --altum-status-strong: var(--altum-color-status-warning-strong);
-    --altum-status-fg: var(--altum-status-fill);
-  }
-
-  &[data-variant='error'] {
-    --altum-status-fill: var(--altum-color-status-error);
-    --altum-status-strong: var(--altum-color-danger-text-secondary);
-    --altum-status-fg: var(--altum-status-fill);
-  }
-
-  &:is(
-    [data-variant='success'],
-    [data-variant='info'],
-    [data-variant='warning'],
-    [data-variant='error']
-  ) {
-    border-color: color-mix(in srgb, var(--altum-status-fill) 28%, var(--altum-color-border));
-
-    color: var(--altum-status-fg, var(--altum-status-fill));
-    background-color: color-mix(in srgb, var(--altum-status-fill) 16%, var(--altum-color-surface));
+    --altum-status-fg: var(--altum-status-fill, var(--altum-color-status-error));
   }
 
   &[data-dot]:is(
@@ -147,6 +113,6 @@
   ) {
     border-color: var(--altum-color-surface);
 
-    background-color: var(--altum-status-fill);
+    background-color: var(--altum-status-fill, var(--altum-color-status-error));
   }
 }

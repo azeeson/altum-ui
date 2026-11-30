@@ -1,4 +1,4 @@
-/* Отступ сообщения под полем. Кегль — xs, цвет варианта — data-variant. */
+/* Отступ сообщения под полем. Кегль — xs, базовый цвет — hint. */
 
 .message {
   margin: 0;
@@ -9,9 +9,7 @@
   font-size: var(--altum-g-font-size-xs);
   line-height: var(--altum-g-line-height-xs);
 
-  &[data-variant='hint'] {
-    color: var(--altum-color-type-muted);
-  }
+  color: var(--altum-color-type-muted);
 
   &[data-variant='error'] {
     color: var(--altum-color-status-error);

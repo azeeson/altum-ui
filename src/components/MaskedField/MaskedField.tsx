@@ -1,4 +1,4 @@
-import type {ChangeEvent, KeyboardEvent, MouseEvent} from 'react';
+import {useCallback, useMemo, type ChangeEvent, type KeyboardEvent, type MouseEvent} from 'react';
 import type {MaskedFieldProps} from './MaskedField.types';
 export type {MaskedFieldProps} from './MaskedField.types';
 
@@ -6,9 +6,8 @@ import {TextField, fieldOverlayClassName} from '../TextField/TextField';
 import styles from './MaskedField.module.css';
 import {
 	NON_DIGITS,
-	getFormattedValue,
-	getRemainingGuides,
-	getStaticDigitsPrefix,
+	compileMask,
+	formatMask,
 } from './MaskedField.utils';
 
 export {
@@ -40,16 +39,16 @@ export function MaskedField({
 	...props
 }: MaskedFieldProps) {
 	const locked = !!disabled || !!readOnly;
+	const plan = useMemo(() => compileMask(mask), [mask]);
 	const storedDigits = value.replace(NON_DIGITS, '');
-	const display = storedDigits ? getFormattedValue(value, mask) : '';
-	const guides = getRemainingGuides(display, mask);
-	const slots = mask.split('9').length - 1;
+	const display = storedDigits ? formatMask(storedDigits, plan) : '';
+	const guides = plan.guide.slice(display.length);
 
 	const commit = (
 		input: HTMLInputElement,
 		digits: string,
 		caret: number,
-		formatted = getFormattedValue(digits, mask),
+		formatted = formatMask(digits, plan),
 	) => {
 		onChange(digits);
 		input.value = digits ? formatted : '';
@@ -62,10 +61,11 @@ export function MaskedField({
 		const start = input.selectionStart || 0;
 		const raw = input.value;
 		let clean = raw.replace(NON_DIGITS, '');
-		const prefix = getStaticDigitsPrefix(mask);
-		if (prefix && clean.startsWith(prefix)) clean = clean.slice(prefix.length);
-		const digits = clean.slice(0, slots);
-		const formatted = getFormattedValue(digits, mask);
+		if (plan.prefix && clean.startsWith(plan.prefix)) {
+			clean = clean.slice(plan.prefix.length);
+		}
+		const digits = clean.slice(0, plan.slots);
+		const formatted = formatMask(digits, plan);
 		commit(input, digits, start >= raw.length - 1 ? formatted.length : start, formatted);
 	};
 
@@ -80,16 +80,26 @@ export function MaskedField({
 		const dir = event.key === 'Backspace' ? -1 : event.key === 'Delete' ? 1 : 0;
 		if (!dir || (dir < 0 && start === 0) || (dir > 0 && start >= mask.length)) return;
 
-		let index = dir < 0 ? start - 1 : start;
-		while (index >= 0 && index < mask.length && mask[index] !== '9') index += dir;
+		// Один проход: Backspace — последняя цифра слева, Delete — первая справа.
+		// Каретка правее маски слот не находит (как обход с индексом за концом строки).
+		let slot = -1;
+		let seen = 0;
+		if (!(dir < 0 && start > mask.length)) {
+			for (let index = 0; index < mask.length; index += 1) {
+				if (mask[index] !== '9') continue;
+				if (dir < 0 ? index < start : index >= start) {
+					slot = seen;
+					if (dir > 0) break;
+				}
+				seen += 1;
+			}
+		}
 		if (dir < 0) event.preventDefault();
-		if (index < 0 || index >= mask.length) return;
+		if (slot < 0) return;
 		if (dir > 0) event.preventDefault();
 
-		let count = 0;
-		for (let i = 0; i < index; i += 1) if (mask[i] === '9') count += 1;
-		const next = storedDigits.slice(0, count) + storedDigits.slice(count + 1);
-		commit(input, next, getFormattedValue(next.slice(0, count), mask).length);
+		const next = storedDigits.slice(0, slot) + storedDigits.slice(slot + 1);
+		commit(input, next, formatMask(next.slice(0, slot), plan).length);
 	};
 
 	const handleClick = (event: MouseEvent<HTMLInputElement>) => {
@@ -100,6 +110,11 @@ export function MaskedField({
 			input.setSelectionRange(display.length, display.length);
 		}
 	};
+
+	const handleClear = useCallback(() => {
+		onChange('');
+		onClear?.();
+	}, [onChange, onClear]);
 
 	return (
 		<TextField
@@ -112,15 +127,12 @@ export function MaskedField({
 			onChange={handleChange}
 			onKeyDown={handleKeyDown}
 			onClick={handleClick}
-			placeholder={maskAsPlaceholder ? getRemainingGuides('', mask) : placeholderProp}
-			onClear={onClear ? () => {
-				onChange('');
-				onClear();
-			} : undefined}
+			placeholder={maskAsPlaceholder ? plan.guide : placeholderProp}
+			onClear={onClear ? handleClear : undefined}
 			clearLabel={clearLabel}
 			controlOverlay={guides.length > 0 ? (
 				<div
-					className={fieldOverlayClassName()}
+					className={fieldOverlayClassName}
 					aria-hidden='true'
 					data-testid='masked-overlay'
 				>

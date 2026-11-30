@@ -34,7 +34,7 @@ test.describe('Overflow', () => {
 		const more = page.getByRole('button', {name: /Показать ещё|Show more/i});
 		await expect(more).toBeVisible();
 		await more.click();
-		await expect(more).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('[popover]:popover-open')).toBeVisible();
 	});
 });
 

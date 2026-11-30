@@ -1,17 +1,17 @@
 .root {
-  display: inline-block;
+  display: block;
   box-sizing: border-box;
 
   width: 100%;
   min-width: 0;
-  max-width: var(--altum-field-width-default);
+  max-width: 100%;
 
   font-family: inherit;
 
-  &[data-width='full'] {
-    display: block;
+  &[data-width='md'] {
+    display: inline-block;
 
-    max-width: 100%;
+    max-width: var(--altum-field-width-default);
   }
 
   & .group {
@@ -60,6 +60,6 @@
 
   &[data-error] .group:focus-within .cell {
     --altum-field-control-border: var(--altum-color-status-error);
-    --altum-field-control-shadow: 0 0 0 var(--altum-focus-ring-offset) var(--altum-color-status-error);
+    --altum-field-control-shadow: 0 0 0 1px var(--altum-color-status-error);
   }
 }

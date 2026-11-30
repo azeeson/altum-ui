@@ -5,7 +5,12 @@ export type {
 	UploadZoneProps,
 } from './UploadZone.types';
 
-import {useRef, useState} from 'react';
+import {
+	useCallback,
+	useRef,
+	useState,
+	type ChangeEvent,
+} from 'react';
 import styles from './UploadZone.module.css';
 import visuallyHidden from '../../styles/visuallyHidden.module.css';
 import {cn} from '../../core/utils/cn';
@@ -31,7 +36,12 @@ const localeFallback = {
  */
 export const UploadZone = ({
 	onChange,
+	onDragEnter,
+	onDragOver,
+	onDragLeave,
+	onDrop,
 	multiple = true,
+	accept,
 	className,
 	children,
 	readOnly = false,
@@ -46,13 +56,30 @@ export const UploadZone = ({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const isInteractive = !disabled && !readOnly;
 
-	const processFiles = (files: FileList) => {
+	const processFiles = useCallback((files: FileList) => {
 		if (!files.length) return;
 		setSelectedText(t('upload.selectedCount', {count: files.length}));
 		onChange?.(files);
-	};
+	}, [onChange, t]);
+	const handleFileInputChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+		if (event.target.files) processFiles(event.target.files);
+	}, [processFiles]);
+	const openFileDialog = useCallback(() => {
+		fileInputRef.current?.click();
+	}, []);
 
-	const {over, ...drop} = useFileDrop(isInteractive ? processFiles : undefined);
+	const {
+		over,
+		onDragEnter: handleDragEnter,
+		onDragOver: handleDragOver,
+		onDragLeave: handleDragLeave,
+		onDrop: handleDrop,
+	} = useFileDrop<HTMLDivElement>(isInteractive ? processFiles : undefined, {
+		onDragEnter,
+		onDragOver,
+		onDragLeave,
+		onDrop,
+	});
 	const isCustom = children != null;
 
 	return (
@@ -66,22 +93,24 @@ export const UploadZone = ({
 			data-over={over ? '' : undefined}
 			aria-readonly={readOnly && !disabled || undefined}
 			aria-disabled={disabled || undefined}
-			{...drop}
 			{...rest}
+			onDragEnter={handleDragEnter}
+			onDragOver={handleDragOver}
+			onDragLeave={handleDragLeave}
+			onDrop={handleDrop}
 		>
 			<input
 				id={inputId}
 				type='file'
+				accept={accept}
 				multiple={multiple}
 				disabled={!isInteractive}
 				className={visuallyHidden.root}
 				ref={fileInputRef}
-				onChange={(e) => {
-					if (e.target.files) processFiles(e.target.files);
-				}}
+				onChange={handleFileInputChange}
 			/>
 			{isCustom
-				? (typeof children === 'function' ? children(() => fileInputRef.current?.click()) : children)
+				? (typeof children === 'function' ? children(openFileDialog) : children)
 				: (
 					<label htmlFor={inputId} className={styles.uploadLabel}>
 						<span className={styles.uploadIcon} aria-hidden>

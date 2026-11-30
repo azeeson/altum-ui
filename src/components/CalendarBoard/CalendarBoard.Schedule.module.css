@@ -51,7 +51,12 @@
   }
 
   & .dayHeader {
+    display: flex;
+    box-sizing: border-box;
+
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     gap: var(--altum-control-inset);
 
     min-height: var(--altum-g-space-9, 36px);
@@ -175,6 +180,24 @@
     min-width: 0;
 
     border-left: 1px solid var(--altum-color-dropdown-border);
+
+    &::before {
+      position: absolute;
+      inset: 0 0 1px;
+
+      content: '';
+
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--local-hour-height) - 1px),
+        var(--altum-color-dropdown-border) calc(var(--local-hour-height) - 1px),
+        var(--altum-color-dropdown-border) var(--local-hour-height)
+      );
+      background-size: 100% var(--local-hour-height);
+
+      pointer-events: none;
+    }
     &:first-child {
       border-left: none;
     }
@@ -182,17 +205,6 @@
 
   & .column[data-today] {
     background-color: color-mix(in srgb, var(--altum-color-brand) 6%, transparent);
-  }
-
-  & .hourLine {
-    box-sizing: border-box;
-
-    height: var(--local-hour-height);
-
-    border-top: 1px solid var(--altum-color-dropdown-border);
-    &:first-child {
-      border-top-color: transparent;
-    }
   }
 
   & .eventsLayer {

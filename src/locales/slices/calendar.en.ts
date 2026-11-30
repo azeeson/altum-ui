@@ -1,41 +1,15 @@
+import {getCalendarLabels} from '../calendarIntl';
+
 export const enSlice = {
-	months: [
-		'January',
-		'February',
-		'March',
-		'April',
-		'May',
-		'June',
-		'July',
-		'August',
-		'September',
-		'October',
-		'November',
-		'December',
-	],
-	monthsShort: [
-		'Jan',
-		'Feb',
-		'Mar',
-		'Apr',
-		'May',
-		'Jun',
-		'Jul',
-		'Aug',
-		'Sep',
-		'Oct',
-		'Nov',
-		'Dec',
-	],
-	weekdaysShort: [
-		'Mo',
-		'Tu',
-		'We',
-		'Th',
-		'Fr',
-		'Sa',
-		'Su'
-	],
+	get months() {
+		return getCalendarLabels('en', 'months');
+	},
+	get monthsShort() {
+		return getCalendarLabels('en', 'monthsShort');
+	},
+	get weekdaysShort() {
+		return getCalendarLabels('en', 'weekdaysShort');
+	},
 	prevMonth: 'Previous month',
 	nextMonth: 'Next month',
 	prevYear: 'Previous year',

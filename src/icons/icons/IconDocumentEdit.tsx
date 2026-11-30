@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconDocumentEdit = (p: IconProps) => <IconBase d={ICON_PATHS.documentEdit} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M86.1 9.2 79 1.9c-.6-.6-1.4-.9-2.2-.9s-1.6.3-2.1.9L32.8 44.4c-.3.3-.5.6-.7 1l-4.7 11.9c-.4 1.1-.2 2.4.7 3.2.6.6 1.3.9 2.1.9.4 0 .7-.1 1.1-.2l11.8-4.7c.4-.2.7-.4 1-.7L86 13.3c1.3-1.1 1.3-3 .1-4.1m-45.7 42-4.8 1.9 1.9-4.9L76.8 8.3l3 3zM71 47.6V88c0 2.2-2 4-4.2 4H10c-2.2 0-4-1.8-4-4V11.8C6 9.6 7.8 8 10 8h41.6c2.2 0 4 1.8 4 4s-1.8 4-4 4H14v68h49V47.6c0-2.2 1.8-4 4-4s4 1.8 4 4';
+
+export const IconDocumentEdit = icon(PATH);

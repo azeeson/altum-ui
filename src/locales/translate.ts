@@ -8,8 +8,17 @@ import type {
 	TranslationParams,
 } from './types';
 
-function isPlainObject(value: unknown): value is Record<string, unknown> {
+function isPlainObject(value: unknown): value is Record<PropertyKey, unknown> {
 	return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function setOwnProperty(target: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown): void {
+	Object.defineProperty(target, key, {
+		value,
+		writable: true,
+		enumerable: true,
+		configurable: true,
+	});
 }
 
 function deepMergeUnknown(base: unknown, override: unknown): unknown {
@@ -20,13 +29,34 @@ function deepMergeUnknown(base: unknown, override: unknown): unknown {
 		return {...override};
 	}
 
-	const result: Record<string, unknown> = {...base};
-	for (const key of Object.keys(override)) {
-		const patch = override[key];
+	const result: Record<PropertyKey, unknown> = {};
+	const overrideKeys = Object.keys(override);
+	const patches = new Map<string, unknown>();
+	for (const key of overrideKeys) patches.set(key, override[key]);
+
+	for (const key of Reflect.ownKeys(base)) {
+		if (!Object.prototype.propertyIsEnumerable.call(base, key)) continue;
+		const hasPatch = typeof key === 'string' && patches.has(key);
+		const patch = typeof key === 'string' ? patches.get(key) : undefined;
+		let value: unknown;
+		if (hasPatch && patch !== undefined) {
+			value = isPlainObject(patch) ? deepMergeUnknown(base[key], patch) : patch;
+		} else {
+			value = base[key];
+		}
+		setOwnProperty(result, key, value);
+	}
+	for (const key of overrideKeys) {
+		if (Object.prototype.propertyIsEnumerable.call(base, key)) continue;
+		const patch = patches.get(key);
 		if (patch === undefined) {
 			continue;
 		}
-		result[key] = deepMergeUnknown(base[key], patch);
+		setOwnProperty(
+			result,
+			key,
+			isPlainObject(patch) ? deepMergeUnknown(base[key], patch) : patch,
+		);
 	}
 	return result;
 }

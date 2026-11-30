@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 import {Button, type ButtonProps} from '../Button/Button';
 
-export type ButtonIconProps = ButtonProps & {icon?: ReactNode};
+export type ButtonIconProps = Omit<ButtonProps, 'prefix'> & {icon?: ReactNode};
 
 /**
  * Кнопка только с иконкой: прокси над **`Button`** с `data-icon-only`.

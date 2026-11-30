@@ -3,7 +3,11 @@
      схлопнутому panel → нулевая ширина кадра (счётчик живой, img нет). */
   position: relative;
 
+  display: flex;
   box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
 
   /* Явный viewport-бокс: иначе %-высота не резолвится у shrink-wrap panel. */
   width: 100vw;

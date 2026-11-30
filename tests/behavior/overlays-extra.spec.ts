@@ -52,6 +52,39 @@ test.describe('CommandPalette', () => {
 		await page.keyboard.press('Escape');
 		await expect(page.getByRole('dialog')).toBeHidden({timeout: 3000});
 	});
+
+	test('при открытии переводит фокус в поле поиска и поддерживает навигацию с клавиатуры', async ({page}) => {
+		await visitStory(page, 'altum-components-commandpalette--playground');
+		await page.getByRole('button', {name: /Открыть палитру/i}).click();
+
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+
+		const search = dialog.getByRole('combobox');
+		await expect(search).toBeFocused();
+
+		await page.keyboard.press('ArrowDown');
+		await expect(dialog.getByRole('option', {name: /Открыть файл/i})).toHaveAttribute('data-highlighted', '');
+
+		await page.keyboard.press('ArrowDown');
+		await expect(dialog.getByRole('option', {name: /Сохранить/i})).toHaveAttribute('data-highlighted', '');
+
+		await page.keyboard.press('Enter');
+		await expect(dialog).toBeHidden();
+		await expect(page.getByText(/Последняя команда:\s*Сохранить/)).toBeVisible();
+
+		// Повторное открытие снова фокусирует поле поиска
+		await page.getByRole('button', {name: /Открыть палитру/i}).click();
+		await expect(dialog).toBeVisible();
+		await expect(search).toBeFocused();
+	});
+
+	test('при открытии с initial open={true} фокусирует поле поиска', async ({page}) => {
+		await visitStory(page, 'altum-components-commandpalette--with-custom-placeholder');
+		const dialog = page.getByRole('dialog');
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByRole('combobox')).toBeFocused();
+	});
 });
 
 test.describe('Collapse', () => {

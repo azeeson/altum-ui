@@ -36,7 +36,7 @@ export const HeaderRoot = ({
 	/>
 );
 
-/** Заголовок шапки. Семантика `h1`, кегль плотнее отдельного `Title`. */
+/** Заголовок шапки. По умолчанию `level={3}`, кегль плотнее отдельного `Title`. */
 export const HeaderTitle = ({
 	className,
 	level = 3,
@@ -44,7 +44,7 @@ export const HeaderTitle = ({
 }: TitleProps) => (
 	<Title
 		level={level}
-		className={cn(styles.title, className)}
+		className={className}
 		{...rest}
 	/>
 );

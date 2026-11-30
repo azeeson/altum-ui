@@ -5,8 +5,8 @@ export type {
 	MediaProps,
 } from './Media.types';
 
-import type React from 'react';
-import type {CSSProperties} from 'react';
+import type {ElementType} from 'react';
+import {AspectRatio} from '../AspectRatio/AspectRatio';
 import styles from './Media.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -31,29 +31,23 @@ export const Media = ({
 	onError,
 	...rest
 }: MediaProps) => {
-	const isVideo = as === 'video';
-	const Tag = isVideo ? 'video' : 'img';
+	const Element = as as ElementType;
 
 	return (
-		<div
-			ref={rootRef}
+		<AspectRatio
+			ratio={ratio}
+			rootRef={rootRef}
 			className={cn(styles.media, className)}
-			style={{
-				'--altum-media-ratio': String(ratio),
-				...style,
-			} as CSSProperties}
+			style={style}
 			data-rounded={rounded ? '' : undefined}
 			data-fit={fit !== 'cover' ? fit : undefined}
 			{...rest}
 		>
-			<Tag
+			<Element
 				src={src}
 				className={styles.el}
-				onError={onError as (
-					React.ReactEventHandler<HTMLImageElement>
-					& React.ReactEventHandler<HTMLVideoElement>
-				) | undefined}
-				{...(isVideo
+				onError={onError}
+				{...(as === 'video'
 					? {
 						poster,
 						muted: true,
@@ -67,6 +61,6 @@ export const Media = ({
 						decoding: 'async' as const,
 					})}
 			/>
-		</div>
+		</AspectRatio>
 	);
 };

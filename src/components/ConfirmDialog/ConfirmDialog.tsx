@@ -6,8 +6,10 @@ export type {
 	ConfirmDialogProps,
 } from './ConfirmDialog.types';
 
+import {useCallback} from 'react';
 import {Button} from '../Button/Button';
 import {Modal} from '../Modal/Modal';
+import {Inline} from '../Layout';
 import {useFallbackId} from '../../hooks/useFallbackId';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_confirmDialog} from '../../locales/slices/confirmDialog.ru';
@@ -38,6 +40,7 @@ export function ConfirmDialog({
 	confirmLabel: confirmLabelProp,
 	cancelLabel: cancelLabelProp,
 	status = 'default',
+	size = 'md',
 	secondaryAction,
 	onConfirm,
 	onOpenChange,
@@ -53,15 +56,16 @@ export function ConfirmDialog({
 	const dialogId = useFallbackId(id);
 	const titleId = `${dialogId}-title`;
 	const messageId = `${dialogId}-message`;
-	const handleDismiss = () => {
+	const handleDismiss = useCallback(() => {
 		if (loading) return;
 		onOpenChange(false);
-	};
+	}, [loading, onOpenChange]);
 
 	return (
 		<Modal
 			rootRef={rootRef}
 			open={open}
+			size={size}
 			onOpenChange={onOpenChange}
 			aria-labelledby={titleId}
 			aria-describedby={messageId}
@@ -81,10 +85,7 @@ export function ConfirmDialog({
 			<Modal.Body id={messageId}>
 				{message}
 			</Modal.Body>
-			<Modal.Footer
-				align={secondaryAction ? 'space-between' : 'end'}
-				data-variant={status}
-			>
+			<Modal.Footer align={secondaryAction ? 'between' : 'end'}>
 				{secondaryAction && (
 					<Button
 						variant={secondaryAction.variant ?? 'secondary'}
@@ -95,22 +96,24 @@ export function ConfirmDialog({
 						{secondaryAction.label}
 					</Button>
 				)}
-				<Button
-					variant='secondary'
-					size='md'
-					onClick={handleDismiss}
-					disabled={loading}
-				>
-					{cancelLabel}
-				</Button>
-				<Button
-					variant={status === 'danger' ? 'danger' : 'primary'}
-					size='md'
-					onClick={onConfirm}
-					loading={loading}
-				>
-					{confirmLabel}
-				</Button>
+				<Inline gap='sm' width='auto'>
+					<Button
+						variant='secondary'
+						size='md'
+						onClick={handleDismiss}
+						disabled={loading}
+					>
+						{cancelLabel}
+					</Button>
+					<Button
+						variant={status === 'danger' ? 'danger' : 'primary'}
+						size='md'
+						onClick={onConfirm}
+						loading={loading}
+					>
+						{confirmLabel}
+					</Button>
+				</Inline>
 			</Modal.Footer>
 		</Modal>
 	);

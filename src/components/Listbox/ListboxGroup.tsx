@@ -1,7 +1,5 @@
 import type {ReactNode} from 'react';
 import styles from './Listbox.module.css';
-import utilities from '../../styles/utilities.module.css';
-import {cn} from '../../core/utils/cn';
 
 type ListboxGroupProps = {
 	id: string;
@@ -25,7 +23,7 @@ export function ListboxGroup({
 	return (
 		<div
 			role='group'
-			className={cn(utilities.fColumn, styles.group)}
+			className={styles.group}
 			aria-labelledby={hasLabel ? labelId : undefined}
 		>
 			{hasLabel ? (

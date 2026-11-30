@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconTagDelete = (p: IconProps) => <IconBase d={ICON_PATHS.tagDelete} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M88 20H29C28 20 27.1 20.4 26.4 21L1.4 43C.5 43.8 0 44.9 0 46 0 47.2.5 48.2 1.4 49L26.4 71C27.1 71.6 28.1 72 29 72H88C90.2 72 92 70.2 92 68V24C92 21.8 90.2 20 88 20M84 64H30.5L10.1 46 30.6 28H84zM44.1 51.4 49.5 46 44.1 40.6C42.7 39.2 42.7 37 44.1 35.7 45.5 34.3 47.7 34.3 49 35.7L54.4 41.1 59.8 35.7C61.2 34.3 63.4 34.3 64.7 35.7 66.1 37.1 66.1 39.3 64.7 40.6L59.4 46 64.8 51.4C66.2 52.8 66.2 55 64.8 56.3 64.1 57 63.2 57.3 62.3 57.3S60.5 57 59.8 56.3L54.4 50.9 49 56.3C48.3 57 47.4 57.3 46.5 57.3S44.7 57 44 56.3C42.8 55 42.8 52.8 44.1 51.4';
+
+export const IconTagDelete = icon(PATH);

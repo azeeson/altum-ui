@@ -10,6 +10,8 @@
 }
 
 .legend {
+  flex: 1 0 100%;
+
   margin-bottom: var(--altum-g-space-3);
   padding: 0;
 
@@ -29,7 +31,8 @@
   width: 100%;
 }
 
-.fieldset[data-orientation='horizontal'] .stack {
+.fieldset[data-orientation='horizontal'] .stack,
+.fieldset.stack[data-orientation='horizontal'] {
   flex-direction: row;
   flex-wrap: wrap;
 }

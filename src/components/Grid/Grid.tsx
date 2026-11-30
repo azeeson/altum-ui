@@ -3,7 +3,6 @@ import type {
 	GridItemProps,
 } from './Grid.types';
 export type {
-	GridGapToken,
 	GridMode,
 	GridProps,
 	GridItemProps,
@@ -111,6 +110,11 @@ export function GridItem({
 	rootRef,
 	...rest
 }: GridItemProps) {
+	const hasItemStyle = span !== undefined
+		|| colStart !== undefined
+		|| colEnd !== undefined
+		|| rowSpan !== undefined
+		|| style !== undefined;
 	const vars: Record<string, string | number | undefined> = {};
 	const col = resolveGridColumnValue(span, colStart, colEnd);
 	if (col !== undefined) {
@@ -125,10 +129,10 @@ export function GridItem({
 			{...(rest as Record<string, unknown>)}
 			ref={rootRef as never}
 			className={cn(styles.gridItem, className)}
-			style={{
+			style={hasItemStyle ? ({
 				...vars,
 				...style
-			} as CSSProperties}
+			} as CSSProperties) : style}
 		/>
 	);
 }

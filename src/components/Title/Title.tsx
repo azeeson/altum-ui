@@ -5,9 +5,9 @@ export type {
 	TitleProps,
 } from './Title.types';
 
-import {Typography} from '../../base/Typography';
 import styles from './Title.module.css';
 import {cn} from '../../core/utils/cn';
+import type {ElementType} from 'react';
 
 /**
  * Заголовок страницы или секции с семантическим уровнем h1–h4.
@@ -23,13 +23,16 @@ export const Title = ({
 	className,
 	rootRef,
 	...rest
-}: TitleProps) => (
-	<Typography
-		as={`h${level}`}
-		rootRef={rootRef}
-		className={cn(styles.title, className)}
-		data-level={level !== 2 ? level : undefined}
-		data-weight={weight !== 'bold' ? weight : undefined}
-		{...rest}
-	/>
-);
+}: TitleProps) => {
+	const Component = `h${level}` as ElementType;
+
+	return (
+		<Component
+			ref={rootRef}
+			className={cn(styles.title, className)}
+			data-level={level !== 2 ? level : undefined}
+			data-weight={weight !== 'medium' ? weight : undefined}
+			{...rest}
+		/>
+	);
+};

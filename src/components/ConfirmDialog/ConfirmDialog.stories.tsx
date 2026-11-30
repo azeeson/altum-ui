@@ -28,6 +28,13 @@ export default {
 			},
 			description: 'Семантика опасности',
 		},
+		size: {
+			control: {
+				type: 'select',
+				options: ['sm', 'md', 'lg']
+			},
+			description: 'Ширина диалога',
+		},
 		confirmLabel: {
 			control: 'text',
 			description: 'Текст кнопки подтверждения'
@@ -75,6 +82,7 @@ export const Playground: Story<ConfirmDialogProps> = {
 		confirmLabel: 'Удалить',
 		cancelLabel: 'Отмена',
 		status: 'danger',
+		size: 'md',
 		loading: false,
 	},
 	parameters: story('Используйте панель Controls для настройки.'),
@@ -174,7 +182,11 @@ export const SecondaryAction: Story<ConfirmDialogProps> = {
 		return (
 			<ConfirmDialog
 				open={open}
-				title='Удалить файл?'
+				title={(
+					<>
+						Удалить файл «Отчёт.pdf»?
+					</>
+				)}
 				message='Можно отправить в архив вместо безвозвратного удаления.'
 				confirmLabel='Удалить'
 				cancelLabel='Отмена'

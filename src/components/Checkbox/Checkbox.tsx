@@ -9,12 +9,14 @@ export type {
 	CheckboxGroupProps,
 } from './Checkbox.types';
 
-import {useRef, type ChangeEvent} from 'react';
+import {useCallback, useEffect, useMemo, useRef, type ChangeEvent} from 'react';
 import {ToggleControlBase} from '../../base/ToggleControlBase';
 import {ToggleGroupBase} from '../../base/ToggleGroupBase';
+import {useControlledStateWithCallback} from '../../hooks/useControlledState';
 import box from '../../styles/toggleBox.module.css';
 import styles from './Checkbox.module.css';
 import {cn} from '../../core/utils/cn';
+import {uRef} from '../../core/utils/bundle';
 
 /**
  * Чекбокс: `size`, `labelSide`, `indeterminate`, `mode` (`default` | `task`),
@@ -47,7 +49,13 @@ export const Checkbox = ({
 	const isTask = mode === 'task';
 	const hideLabel = labelVisibility === 'hidden';
 	const warnedRef = useRef(false);
+	const localRef = useRef<HTMLInputElement>(null);
+	const composedInputRef = useMemo(() => uRef(inputRef, localRef), [inputRef]);
 	const missingName = hideLabel && !ariaLabel && !ariaLabelledBy;
+
+	useEffect(() => {
+		if (localRef.current) localRef.current.indeterminate = indeterminate;
+	}, [indeterminate]);
 
 	if (process.env.NODE_ENV !== 'production') {
 		if (missingName && !warnedRef.current) {
@@ -59,14 +67,9 @@ export const Checkbox = ({
 		if (!missingName) warnedRef.current = false;
 	}
 
-	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-		onChange?.(event);
-		onCheckedChange?.(event.target.checked);
-	};
-
 	return (
 		<ToggleControlBase
-			inputRef={inputRef}
+			inputRef={composedInputRef}
 			type='checkbox'
 			size={size}
 			align={alignProp ?? (isTask ? 'start' : 'center')}
@@ -87,7 +90,8 @@ export const Checkbox = ({
 			aria-label={ariaLabel}
 			aria-labelledby={ariaLabelledBy}
 			aria-checked={indeterminate ? 'mixed' : checked}
-			onChange={handleChange}
+			onChange={onChange}
+			onCheckedChange={onCheckedChange}
 		/>
 	);
 };
@@ -100,14 +104,14 @@ export const Checkbox = ({
  * <CheckboxGroup
  *   label="Каналы"
  *   options={[{label: 'Эл. почта', value: 'email'}]}
- *   value={selected}
- *   onChange={setSelected}
+ *   defaultValue={['email']}
  * />
  */
 export const CheckboxGroup = ({
 	label,
 	options,
 	value,
+	defaultValue,
 	onChange,
 	orientation = 'vertical',
 	readOnly = false,
@@ -117,19 +121,22 @@ export const CheckboxGroup = ({
 	rootRef,
 	...rest
 }: CheckboxGroupProps) => {
-	const onChangeRef = useRef(onChange);
-	onChangeRef.current = onChange;
-	const valueRef = useRef(value);
-	valueRef.current = value;
+	const [selectedValue, setValue] = useControlledStateWithCallback(
+		value,
+		defaultValue ?? [],
+		onChange,
+	);
 
-	const handleChange = (event: ChangeEvent<HTMLFieldSetElement>) => {
+	const handleChange = useCallback((event: ChangeEvent<HTMLFieldSetElement>) => {
 		if (readOnly || disabled) return;
 		const target = event.target;
 		if (!(target instanceof HTMLInputElement)) return;
-		const current = valueRef.current;
-		if (target.checked) onChangeRef.current([...current, target.value]);
-		else onChangeRef.current(current.filter((item) => item !== target.value));
-	};
+		const next = Array.from(
+			event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'),
+			(input) => input.value,
+		);
+		setValue(next);
+	}, [disabled, readOnly, setValue]);
 
 	return (
 		<ToggleGroupBase
@@ -146,8 +153,8 @@ export const CheckboxGroup = ({
 					key={option.value}
 					value={option.value}
 					label={option.label}
-					checked={value.includes(option.value)}
-					disabled={disabled}
+					checked={selectedValue.includes(option.value)}
+					disabled={disabled || option.disabled}
 					readOnly={readOnly}
 					size={size}
 					labelSide={labelSide}

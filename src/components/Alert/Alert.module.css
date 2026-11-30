@@ -39,26 +39,6 @@
     background-color: var(--altum-status-fill, var(--altum-color-status-info));
   }
 
-  &[data-variant='info'] {
-    --altum-status-fill: var(--altum-color-status-info);
-    --altum-status-fg: var(--altum-status-fill);
-  }
-
-  &[data-variant='success'] {
-    --altum-status-fill: var(--altum-color-status-success);
-    --altum-status-fg: var(--altum-color-status-success-strong);
-  }
-
-  &[data-variant='warning'] {
-    --altum-status-fill: var(--altum-color-status-warning);
-    --altum-status-fg: var(--altum-color-status-warning-strong);
-  }
-
-  &[data-variant='error'] {
-    --altum-status-fill: var(--altum-color-status-error);
-    --altum-status-fg: var(--altum-status-fill);
-  }
-
   & .icon {
     margin-top: var(--altum-g-space-1);
 
@@ -99,7 +79,7 @@
     --altum-btn-font-size: var(--altum-g-font-size-xs);
   }
 
-  & .dismiss.dismiss {
+  & .dismiss {
     --altum-overlay-close-fg: var(--altum-status-fg, var(--altum-color-text));
     --altum-overlay-close-fg-hover: var(--altum-status-fg, var(--altum-color-text));
     --altum-overlay-close-bg-hover: color-mix(in srgb, var(--altum-status-fill) 18%, transparent);

@@ -61,22 +61,18 @@ export default {
 	),
 	argTypes: {
 		align: {
-			control: {
-				type: 'select',
-				options: [
-					'left',
-					'center',
-					'right',
-					'auto'
-				],
-			},
+			control: 'select',
+			options: [
+				'start',
+				'center',
+				'end',
+				'auto',
+			],
 			description: 'Выравнивание панели относительно триггера',
 		},
 		widthMode: {
-			control: {
-				type: 'select',
-				options: ['trigger', 'content', 'trigger-fit'],
-			},
+			control: 'select',
+			options: ['trigger', 'content', 'trigger-fit'],
 		},
 		emptyText: {
 			control: 'text',
@@ -119,7 +115,7 @@ export const Playground: Story<MenuProps> = {
 		);
 	},
 	args: {
-		align: 'right',
+		align: 'end',
 		widthMode: 'content',
 	},
 	parameters: story('Меню по клику на иконку.'),
@@ -263,7 +259,7 @@ export const OverflowLabels: Story<MenuProps> = {
 export const Interaction: Story<MenuProps> = {
 	render: Playground.render,
 	args: {
-		align: 'right',
+		align: 'end',
 	},
 	play: async ({canvasElement}) => {
 		const trigger = canvasElement.querySelector('button[aria-label="Меню действий"]');

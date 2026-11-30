@@ -1,8 +1,8 @@
 import type {ReactElement} from 'react';
 import type {ControlRowProps} from './Layout.types';
-export type {LayoutAlign, LayoutGap, LayoutJustify, ControlRowProps} from './Layout.types';
+export type {ControlRowProps} from './Layout.types';
 
-import {Inline} from './Inline';
+import {createFlexPreset} from '../../base/Flex';
 import {LayoutItem} from './LayoutItem';
 
 type ControlRowComponent = {
@@ -23,18 +23,14 @@ type ControlRowComponent = {
  * </ControlRow>
  */
 export const ControlRow: ControlRowComponent = Object.assign(
-	function ControlRow({
-		role,
-		rootRef,
-		...props
-	}: ControlRowProps) {
-		return (
-			<Inline
-				rootRef={rootRef}
-				{...props}
-				role={role ?? 'group'}
-			/>
-		);
-	},
+	createFlexPreset<ControlRowProps>('ControlRow', {
+		direction: 'row',
+		gap: 'sm',
+		align: 'center',
+		justify: 'start',
+		wrap: true,
+		width: 'auto',
+		role: 'group',
+	}),
 	{Item: LayoutItem},
 );

@@ -40,10 +40,6 @@
       align-items: center;
     }
 
-    &[data-align='center'] {
-      align-items: center;
-    }
-
     &[data-align='baseline'] {
       align-items: baseline;
     }

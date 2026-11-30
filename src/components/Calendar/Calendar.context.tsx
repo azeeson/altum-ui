@@ -1,4 +1,5 @@
-import React, {createContext, useContext, useMemo, useRef, useState} from 'react';
+import {createContext, useCallback, useMemo, useState} from 'react';
+import {getCtx} from '../../core/utils/bundle';
 import {useLocale} from '../../locales/localeContext';
 import type {TranslateFn} from '../../locales/translate';
 import type {Messages} from '../../locales/types';
@@ -27,26 +28,13 @@ type CalendarStore = CalendarContextValue & {
 	t: TranslateFn;
 };
 
-type CalendarSnapshot = {
-	year: number;
-	month: number;
-	view: CalendarViewMode;
-	isViewDateControlled: boolean;
-	onViewDateChange?: (date: Date) => void;
-	onChange?: (value: Date | DateRangeValue) => void;
-	setInternalViewDate: (date: Date) => void;
-	setViewMode: (mode: CalendarViewMode) => void;
-	setYearPageStart: (value: number | ((current: number) => number)) => void;
-};
-
 const CalendarContext = createContext<CalendarStore | null>(null);
 
 export function useCalendarContext(component: string): CalendarStore {
-	const value = useContext(CalendarContext);
-	if (!value) {
-		throw new Error(`${component} должен использоваться внутри Calendar.Provider`);
-	}
-	return value;
+	return getCtx(
+		CalendarContext,
+		`${component} должен использоваться внутри Calendar.Provider`,
+	);
 }
 
 function getYearPageStart(year: number): number {
@@ -59,7 +47,7 @@ function isDateRangeValue(value: Date | DateRangeValue | undefined): value is Da
 	return value != null && !(value instanceof Date);
 }
 
-export const CalendarProvider: React.FC<CalendarProviderProps> = ({
+export const CalendarProvider = ({
 	selectionMode = 'single',
 	value,
 	onChange,
@@ -67,7 +55,7 @@ export const CalendarProvider: React.FC<CalendarProviderProps> = ({
 	onViewDateChange,
 	renderDayCell,
 	children,
-}) => {
+}: CalendarProviderProps) => {
 	const {messages, t} = useLocale(localeFallback);
 	const rangeValue = selectionMode === 'range' && isDateRangeValue(value) ? value : EMPTY_RANGE;
 	const singleValue = selectionMode === 'single' && value instanceof Date ? value : undefined;
@@ -85,66 +73,44 @@ export const CalendarProvider: React.FC<CalendarProviderProps> = ({
 	const year = viewDate.getFullYear();
 	const month = viewDate.getMonth();
 
-	const snapshotRef = useRef<CalendarSnapshot>(null!);
-	snapshotRef.current = {
-		year,
+	const isViewDateControlled = controlledViewDate !== undefined;
+	const setViewDate = useCallback((date: Date) => {
+		if (!isViewDateControlled) setInternalViewDate(date);
+		onViewDateChange?.(date);
+	}, [isViewDateControlled, onViewDateChange]);
+	const handleChange = useCallback((date: Date) => onChange?.(date), [onChange]);
+	const handleRangeChange = useCallback((range: DateRangeValue) => onChange?.(range), [onChange]);
+	const shiftView = useCallback((delta: number) => {
+		if (view === 'days') {
+			setViewDate(new Date(year, month + delta, 1));
+			return;
+		}
+		if (view === 'months') {
+			const next = new Date(year + delta, month, 1);
+			setViewDate(next);
+			setYearPageStart(getYearPageStart(next.getFullYear()));
+			return;
+		}
+		setYearPageStart((current) => current + delta * YEARS_PER_PAGE);
+	}, [
 		month,
+		setViewDate,
 		view,
-		isViewDateControlled: controlledViewDate !== undefined,
-		onViewDateChange,
-		onChange,
-		setInternalViewDate,
-		setViewMode,
-		setYearPageStart,
-	};
-
-	const actions = useMemo(() => {
-		const setViewDate = (date: Date) => {
-			const snap = snapshotRef.current;
-			if (!snap.isViewDateControlled) snap.setInternalViewDate(date);
-			snap.onViewDateChange?.(date);
-		};
-
-		return {
-			onChange: (date: Date) => {
-				snapshotRef.current.onChange?.(date);
-			},
-			onRangeChange: (range: DateRangeValue) => {
-				snapshotRef.current.onChange?.(range);
-			},
-			setViewDate,
-			shiftView: (delta: number) => {
-				const snap = snapshotRef.current;
-				if (snap.view === 'days') {
-					setViewDate(new Date(snap.year, snap.month + delta, 1));
-					return;
-				}
-				if (snap.view === 'months') {
-					const next = new Date(snap.year + delta, snap.month, 1);
-					setViewDate(next);
-					snap.setYearPageStart(getYearPageStart(next.getFullYear()));
-					return;
-				}
-				snap.setYearPageStart((current) => current + delta * YEARS_PER_PAGE);
-			},
-			setView: (mode: CalendarViewMode) => {
-				const snap = snapshotRef.current;
-				if (mode === 'years') snap.setYearPageStart(getYearPageStart(snap.year));
-				snap.setViewMode(mode);
-			},
-			selectMonth: (monthIndex: number) => {
-				const snap = snapshotRef.current;
-				setViewDate(new Date(snap.year, monthIndex, 1));
-				snap.setViewMode('days');
-			},
-			selectYear: (nextYear: number) => {
-				const snap = snapshotRef.current;
-				setViewDate(new Date(nextYear, snap.month, 1));
-				snap.setYearPageStart(getYearPageStart(nextYear));
-				snap.setViewMode('months');
-			},
-		};
-	}, []);
+		year,
+	]);
+	const setView = useCallback((mode: CalendarViewMode) => {
+		if (mode === 'years') setYearPageStart(getYearPageStart(year));
+		setViewMode(mode);
+	}, [year]);
+	const selectMonth = useCallback((monthIndex: number) => {
+		setViewDate(new Date(year, monthIndex, 1));
+		setViewMode('days');
+	}, [setViewDate, year]);
+	const selectYear = useCallback((nextYear: number) => {
+		setViewDate(new Date(nextYear, month, 1));
+		setYearPageStart(getYearPageStart(nextYear));
+		setViewMode('months');
+	}, [month, setViewDate]);
 
 	const singleTime = singleValue?.getTime() ?? null;
 	const viewTime = viewDate.getTime();
@@ -154,19 +120,19 @@ export const CalendarProvider: React.FC<CalendarProviderProps> = ({
 	const store = useMemo<CalendarStore>(() => ({
 		selectionMode,
 		value: singleValue,
-		onChange: actions.onChange,
+		onChange: handleChange,
 		rangeValue,
-		onRangeChange: actions.onRangeChange,
+		onRangeChange: handleRangeChange,
 		viewDate,
 		year,
 		month,
 		view,
-		setView: actions.setView,
+		setView,
 		yearPageStart,
-		setViewDate: actions.setViewDate,
-		shiftView: actions.shiftView,
-		selectMonth: actions.selectMonth,
-		selectYear: actions.selectYear,
+		setViewDate,
+		shiftView,
+		selectMonth,
+		selectYear,
 		renderDayCell,
 		calendar: messages.calendar,
 		t,
@@ -185,7 +151,13 @@ export const CalendarProvider: React.FC<CalendarProviderProps> = ({
 		renderDayCell,
 		messages,
 		t,
-		actions,
+		handleChange,
+		handleRangeChange,
+		selectMonth,
+		selectYear,
+		setView,
+		setViewDate,
+		shiftView,
 	]);
 
 	return (

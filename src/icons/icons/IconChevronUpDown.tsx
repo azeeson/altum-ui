@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconChevronUpDown = (p: IconProps) => <IconBase d={ICON_PATHS.chevronUpDown} {...p} />;
+import {icon} from '../createIcon';
+const PATH = ['M71 38c-1.1 0-2.1-.4-2.9-1.2L46 13.8l-22.1 23c-1.5 1.6-4.1 1.6-5.7.1s-1.6-4.1-.1-5.7l25-26C43.9 4.4 44.9 4 46 4s2.1.4 2.9 1.2l25 26c1.5 1.6 1.5 4.1-.1 5.7C73 37.6 72 38 71 38', 'M46 88c-1.1 0-2.1-.4-2.9-1.2l-25-26c-1.5-1.6-1.5-4.1.1-5.7 1.6-1.5 4.1-1.5 5.7.1l22.1 23 22.1-23c1.5-1.6 4.1-1.6 5.7-.1s1.6 4.1.1 5.7l-25 26c-.8.8-1.8 1.2-2.9 1.2',] as const;
+
+export const IconChevronUpDown = icon(PATH);

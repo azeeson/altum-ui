@@ -58,6 +58,13 @@
     position: absolute;
     inset: 0;
 
+    display: flex;
+    box-sizing: border-box;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
     padding: var(--altum-g-space-3);
 
     text-align: center;

@@ -60,7 +60,7 @@ export const fieldArgTypes = {
 	postfix: {control: false},
 } satisfies Partial<ArgTypes>;
 
-/** Длинная метка для проверки ellipsis floating-label. */
+/** Длинная метка для проверки ellipsis статической подписи. */
 export const STORY_OVERFLOW_LABEL =
 	'Очень длинная подпись поля с единицами измерения и уточнениями';
 

@@ -3,6 +3,7 @@ export type {FieldsetVariant, FieldsetProps} from './Fieldset.types';
 
 import type {CSSProperties} from 'react';
 import {useFallbackId} from '../../hooks/useFallbackId';
+import {ariaIds} from '../../core/utils/bundle';
 import {cn} from '../../core/utils/cn';
 import {spacingCss} from '../../core/utils/spacing';
 import toggleGroup from '../../styles/toggleGroup.module.css';
@@ -48,14 +49,14 @@ export function Fieldset({
 			ref={rootRef}
 			className={cn(styles.root, className)}
 			style={style}
-			data-variant={variant !== 'default' ? variant : undefined}
+			data-variant={variant === 'plain' ? 'plain' : undefined}
 			data-disabled={disabled ? '' : undefined}
 		>
 			<fieldset
 				id={id}
 				className={cn(toggleGroup.fieldset, styles.fieldset)}
 				disabled={disabled || undefined}
-				aria-describedby={cn(descriptionId, hintId) || undefined}
+				aria-describedby={ariaIds(descriptionId, hintId)}
 				style={{'--altum-fieldset-gap': spacingCss(gap)} as CSSProperties}
 			>
 				{legend ? (

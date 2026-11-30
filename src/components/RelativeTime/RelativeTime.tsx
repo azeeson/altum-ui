@@ -13,6 +13,17 @@ const UNITS = [
 	[86400 * 365, 86400 * 30, 'month'],
 ] as const;
 
+const relativeTimeFormatters = new Map<string, Intl.RelativeTimeFormat>();
+
+function getRelativeTimeFormatter(locale: string): Intl.RelativeTimeFormat {
+	let formatter = relativeTimeFormatters.get(locale);
+	if (!formatter) {
+		formatter = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'});
+		relativeTimeFormatters.set(locale, formatter);
+	}
+	return formatter;
+}
+
 function toDate(input: Date | string | number): Date | null {
 	const date = input instanceof Date ? input : new Date(input);
 	return Number.isNaN(date.getTime()) ? null : date;
@@ -31,7 +42,7 @@ export function formatRelativeTime(
 ): string {
 	const diffSec = Math.round((date.getTime() - now.getTime()) / 1000);
 	const abs = Math.abs(diffSec);
-	const rtf = new Intl.RelativeTimeFormat(locale, {numeric: 'auto'});
+	const rtf = getRelativeTimeFormatter(locale);
 	for (const [limit, div, unit] of UNITS) {
 		if (abs < limit) return rtf.format(Math.round(diffSec / div), unit);
 	}
@@ -68,7 +79,7 @@ export const RelativeTime = ({
 			{...rest}
 			className={className}
 			dateTime={resolved?.toISOString()}
-			title={resolved && showAbsoluteTitle ? resolved.toLocaleString(resolvedLocale) : title}
+			title={title ?? (resolved && showAbsoluteTitle ? resolved.toLocaleString(resolvedLocale) : undefined)}
 		>
 			{label}
 		</time>

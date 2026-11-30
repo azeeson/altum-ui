@@ -1,5 +1,6 @@
 import type React from 'react';
 import type {ComponentPropsWithoutRef, Ref} from 'react';
+import type {SpacingValue} from '../../types';
 
 export type FieldsetVariant = 'default' | 'card' | 'plain';
 
@@ -17,7 +18,7 @@ export interface FieldsetProps extends ComponentPropsWithoutRef<'div'> {
 	hint?: React.ReactNode;
 	footer?: React.ReactNode;
 	/** Gap между полями. @default `'var(--altum-g-space-4)'` */
-	gap?: number | string;
+	gap?: SpacingValue;
 	/** Корень — обёртка `<div>` вокруг `<fieldset>` + footer. */
 	rootRef?: Ref<HTMLDivElement>;
 }

@@ -1,6 +1,7 @@
 import type {LiveRegionProps} from './LiveRegion.types';
 export type {LiveRegionProps} from './LiveRegion.types';
 
+import type {Ref} from 'react';
 import {VisuallyHidden} from '../VisuallyHidden/VisuallyHidden';
 
 /**
@@ -23,7 +24,7 @@ export const LiveRegion = ({
 
 	return (
 		<VisuallyHidden
-			rootRef={rootRef}
+			rootRef={rootRef as Ref<HTMLDivElement>}
 			as='div'
 			{...rest}
 			role={assertive ? 'alert' : 'status'}

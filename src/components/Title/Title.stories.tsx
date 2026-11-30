@@ -29,7 +29,12 @@ export default {
 		weight: {
 			control: {
 				type: 'select',
-				options: ['normal', 'medium', 'bold']
+				options: [
+					'normal',
+					'medium',
+					'semibold',
+					'bold'
+				]
 			},
 			description: 'Начертание',
 		},
@@ -77,6 +82,9 @@ export const Weights: Story<TitleProps> = {
 			</Title>
 			<Title level={3} weight='medium'>
 				medium
+			</Title>
+			<Title level={3} weight='semibold'>
+				semibold
 			</Title>
 			<Title level={3} weight='bold'>
 				bold

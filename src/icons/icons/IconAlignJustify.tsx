@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconAlignJustify = (p: IconProps) => <IconBase d={ICON_PATHS.alignJustify} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M82 18H10c-2.2 0-4-1.8-4-4s1.8-4 4-4h72c2.2 0 4 1.8 4 4s-1.8 4-4 4m4 17.4c0-2.2-1.8-4-4-4H10c-2.2 0-4 1.8-4 4s1.8 4 4 4h72c2.2 0 4-1.8 4-4m0 21.3c0-2.2-1.8-4-4-4H10c-2.2 0-4 1.8-4 4s1.8 4 4 4h72c2.2 0 4-1.8 4-4M50 78c0-2.2-1.8-4-4-4H10.3c-2.2 0-4 1.8-4 4s1.8 4 4 4H46c2.2 0 4-1.8 4-4';
+
+export const IconAlignJustify = icon(PATH);

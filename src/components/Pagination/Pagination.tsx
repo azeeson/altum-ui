@@ -12,14 +12,13 @@ export type {
 	PaginationProps,
 } from './Pagination.types';
 
-import {createContext, useMemo, type MouseEvent} from 'react';
+import {createContext, useCallback, useMemo, type MouseEvent} from 'react';
 import styles from './Pagination.module.css';
 import {useLocale} from '../../locales/localeContext';
 import {useRequiredContext} from '../../hooks/useRequiredContext';
 import {Button} from '../Button/Button';
 import {Select} from '../Select';
 import {cn} from '../../core/utils/cn';
-import utilities from '../../styles/utilities.module.css';
 import {ruSlice as ru_pagination} from '../../locales/slices/pagination.ru';
 
 const localeFallback = {
@@ -124,7 +123,7 @@ function PaginationControls({
 			<Button
 				variant='ghost'
 				size='sm'
-				className={cn(utilities.fCenter, styles.pagBtn)}
+				className={styles.pagBtn}
 				data-page={currentPage - 1}
 				disabled={currentPage <= 1}
 				aria-label={t('pagination.prev')}
@@ -137,7 +136,7 @@ function PaginationControls({
 					return (
 						<span
 							key={`e-${index}`}
-							className={cn(utilities.fCenter, styles.ellipsis)}
+							className={styles.ellipsis}
 							aria-hidden
 						>
 							…
@@ -150,7 +149,7 @@ function PaginationControls({
 						key={page}
 						variant='ghost'
 						size='sm'
-						className={cn(utilities.fCenter, styles.pagBtn)}
+						className={styles.pagBtn}
 						data-page={page}
 						data-active={active ? '' : undefined}
 						aria-current={active ? 'page' : undefined}
@@ -164,7 +163,7 @@ function PaginationControls({
 			<Button
 				variant='ghost'
 				size='sm'
-				className={cn(utilities.fCenter, styles.pagBtn)}
+				className={styles.pagBtn}
 				data-page={currentPage + 1}
 				disabled={currentPage >= totalPages}
 				aria-label={t('pagination.next')}
@@ -195,6 +194,11 @@ function PaginationPageSize({
 		[optionsKey],
 	);
 	const label = t('pagination.pageSizeLabel');
+	const handlePageSizeChange = useCallback((next: string | string[]) => {
+		const raw = Array.isArray(next) ? next[0] : next;
+		const size = Number(raw);
+		if (Number.isFinite(size)) onPageSizeChange(size);
+	}, [onPageSizeChange]);
 
 	return (
 		<div
@@ -209,11 +213,7 @@ function PaginationPageSize({
 				width='full'
 				options={options}
 				value={String(pageSize)}
-				onChange={(next) => {
-					const raw = Array.isArray(next) ? next[0] : next;
-					const size = Number(raw);
-					if (Number.isFinite(size)) onPageSizeChange(size);
-				}}
+				onChange={handlePageSizeChange}
 			/>
 		</div>
 	);
@@ -250,14 +250,14 @@ function PaginationRoot({
 			) : null}
 		</>
 	);
+	const contextValue = useMemo(() => ({
+		currentPage,
+		totalPages,
+		onPageChange,
+	}), [currentPage, totalPages, onPageChange]);
+
 	return (
-		<PaginationContext.Provider
-			value={{
-				currentPage,
-				totalPages,
-				onPageChange,
-			}}
-		>
+		<PaginationContext.Provider value={contextValue}>
 			<nav
 				{...rest}
 				ref={rootRef}

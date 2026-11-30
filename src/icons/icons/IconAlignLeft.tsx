@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconAlignLeft = (p: IconProps) => <IconBase d={ICON_PATHS.alignLeft} {...p} />;
+import {icon} from '../createIcon';
+import {ALIGN_LEFT_PATH} from '../geometry/alignLeft';
+
+export const IconAlignLeft = icon(ALIGN_LEFT_PATH);

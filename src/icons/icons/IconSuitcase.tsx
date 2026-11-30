@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconSuitcase = (p: IconProps) => <IconBase d={ICON_PATHS.suitcase} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M89.8 23.9c-1.4-1.4-3.3-1.9-5.2-1.9H63V10c0-2.2-2.3-4-4.5-4h-25C31.3 6 29 7.8 29 10v12H7.4C3.3 22 0 24.9 0 28.9v49.6C0 82.7 3.3 86 7.4 86h77.1c4.1 0 7.4-3.3 7.4-7.4V29.1c.1-2-.7-3.8-2.1-5.2M66 30v48H26V30zM37 14h18v8H37zM8 30h12v48H8zm76 48H72V30h12z';
+
+export const IconSuitcase = icon(PATH);

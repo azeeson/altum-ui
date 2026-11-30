@@ -10,6 +10,12 @@
     background-size: 200% 100%;
 
     animation: skeletonShimmer 1.5s infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      background: var(--altum-color-panel-border);
+
+      animation: none;
+    }
   }
 
   &[data-variant='block'] {
@@ -35,7 +41,7 @@
   }
 
   & .bar[data-head] {
-    background-color: var(--altum-color-option-hover);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--altum-color-panel-border) 95%, black) 25%, color-mix(in srgb, var(--altum-color-option-hover) 95%, black) 50%, color-mix(in srgb, var(--altum-color-panel-border) 95%, black) 75%);
   }
 
   &[data-variant='text'],
@@ -85,16 +91,6 @@
     grid-template-columns: repeat(var(--altum-skeleton-cols, 4), minmax(0, 1fr));
 
     padding: var(--altum-g-space-3) var(--altum-g-space-4);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &[data-variant='block'],
-    &[data-variant='avatar'],
-    & .bar {
-      background: var(--altum-color-panel-border);
-
-      animation: none;
-    }
   }
 }
 

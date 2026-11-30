@@ -31,6 +31,8 @@ const OFFSETS = [
 	},
 ];
 
+const STORY_DATE = NOW - 2 * HOUR_MS;
+
 export default {
 	title: 'altum/Components/RelativeTime',
 	component: RelativeTime,
@@ -38,6 +40,12 @@ export default {
 	parameters: componentParameters(
 		'Относительное время для лент и таблиц («2 ч назад»).',
 	),
+	args: {
+		date: STORY_DATE,
+		locale: 'ru-RU',
+		updateInterval: 0,
+		showAbsoluteTitle: true,
+	},
 	argTypes: {
 		date: {
 			control: 'date',
@@ -62,12 +70,6 @@ export default {
 } satisfies Meta<typeof RelativeTime>;
 
 export const Playground: Story<RelativeTimeProps> = {
-	args: {
-		date: NOW - 2 * HOUR_MS,
-		locale: 'ru-RU',
-		updateInterval: 0,
-		showAbsoluteTitle: true,
-	},
 	parameters: story('Controls: дата, локаль, интервал и tooltip.'),
 };
 

@@ -330,7 +330,7 @@ function SurfaceControls() {
 					<Switch
 						label='Переключатель'
 						checked={switched}
-						onChange={setSwitched}
+						onCheckedChange={setSwitched}
 						size='sm'
 					/>
 				</Inline>
@@ -493,6 +493,21 @@ export const Playground: Story<BoxProps> = {
 		</div>
 	),
 	parameters: story('Controls: вариант, рамка, тень, радиус.'),
+};
+
+export const Polymorphic: Story<BoxProps<'a'>> = {
+	render: () => (
+		<Box
+			as='a'
+			href='#box-polymorphic'
+			style={{padding: 'var(--altum-g-space-3)'}}
+		>
+			<Text size='sm'>
+				Box как ссылка с нативным href
+			</Text>
+		</Box>
+	),
+	parameters: story('`as="a"` типизирует атрибуты ссылки, включая `href`.'),
 };
 
 export const Variants: Story<BoxProps> = {

@@ -6,9 +6,10 @@ import styles from './Skeleton.module.css';
 import {cn} from '../../core/utils/cn';
 import {toCssSize} from '../../core/utils/cssSize';
 
-function bar(width: string | number, height: string | number, circle?: boolean, head?: boolean) {
+function bar(width: string | number, height: string | number, circle?: boolean, head?: boolean, key?: number) {
 	return (
 		<span
+			key={key}
 			className={styles.bar}
 			data-circle={circle ? '' : undefined}
 			data-head={head ? '' : undefined}
@@ -46,8 +47,28 @@ export const Skeleton = ({
 }: SkeletonProps) => {
 	const n = Math.max(1, lines ?? (variant === 'card' ? 2 : 3));
 	const lineBars = variant === 'text' || variant === 'card'
-		? Array.from({length: n}, (_, index) => bar(index === n - 1 ? lastWidth : width, 12))
+		? Array.from({length: n}, (_, index) => bar(index === n - 1 ? lastWidth : width, 12, false, false, index))
 		: null;
+	const rootStyle = variant === 'block'
+		|| variant === 'avatar'
+		|| variant === 'table'
+		|| style !== undefined
+		? ({
+			...(variant === 'block'
+				? {
+					'--altum-skeleton-width': toCssSize(width),
+					'--altum-skeleton-height': toCssSize(height),
+				}
+				: null),
+			...(variant === 'avatar'
+				? {'--altum-skeleton-size': toCssSize(size)}
+				: null),
+			...(variant === 'table'
+				? {'--altum-skeleton-cols': String(columns)}
+				: null),
+			...style,
+		} as CSSProperties)
+		: style;
 
 	return (
 		<div
@@ -56,21 +77,7 @@ export const Skeleton = ({
 			className={cn(styles.root, className)}
 			data-variant={variant}
 			data-circle={circle || variant === 'avatar' ? '' : undefined}
-			style={{
-				...(variant === 'block'
-					? {
-						'--altum-skeleton-width': toCssSize(width),
-						'--altum-skeleton-height': toCssSize(height),
-					}
-					: null),
-				...(variant === 'avatar'
-					? {'--altum-skeleton-size': toCssSize(size)}
-					: null),
-				...(variant === 'table'
-					? {'--altum-skeleton-cols': String(columns)}
-					: null),
-				...style,
-			} as CSSProperties}
+			style={rootStyle}
 			aria-hidden
 		>
 			{variant === 'text' && lineBars}
@@ -85,7 +92,7 @@ export const Skeleton = ({
 			)}
 			{variant === 'table' && Array.from(
 				{length: columns * (rows + 1)},
-				(_, index) => bar(index < columns ? '80%' : '70%', 12, false, index < columns),
+				(_, index) => bar(index < columns ? '80%' : '70%', 12, false, index < columns, index),
 			)}
 		</div>
 	);

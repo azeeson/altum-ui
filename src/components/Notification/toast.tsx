@@ -1,5 +1,5 @@
 import {useRequiredContext} from '../../hooks/useRequiredContext';
-import React, {createContext, useEffect, useMemo, useState} from 'react';
+import {createContext, useEffect, useMemo, useState, type FC} from 'react';
 import {Notification, NotificationContainer} from './Notification';
 import type {NotificationProviderProps} from './Notification.types';
 import {
@@ -34,7 +34,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
  * // где-то в коде:
  * notify.success('Сохранено');
  */
-export const NotificationProvider: React.FC<NotificationProviderProps> = ({
+export const NotificationProvider: FC<NotificationProviderProps> = ({
 	children,
 	maxVisible = 5,
 	stacked = true,

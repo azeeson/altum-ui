@@ -4,27 +4,22 @@
   box-sizing: border-box;
 
   border: 1px solid transparent;
+  border-color: var(--altum-box-border-color);
   border-radius: var(--altum-g-radius);
 
   color: var(--altum-color-input-text);
+  background-color: var(--altum-color-surface);
 
   &:is(
-    [data-variant='outlined'],
-    [data-variant='floating'],
-    [data-variant='tinted'],
-    [data-variant='secondary'],
-    [data-variant='glass'],
-    [data-variant='overlay']
+    [data-variant='elevated'],
+    [data-variant='muted'],
+    [data-variant='ghost']
   ) {
-    border-color: var(--altum-box-border-color);
+    border-color: transparent;
   }
 
   &:is([data-variant='elevated'], [data-variant='glass']) {
     box-shadow: var(--altum-shadow-surface);
-  }
-
-  &[data-variant='outlined'] {
-    background-color: var(--altum-color-surface);
   }
 
   &[data-variant='elevated'] {
@@ -55,6 +50,10 @@
     background-color: var(--altum-color-surface-active);
   }
 
+  &[data-variant='ghost'] {
+    background-color: transparent;
+  }
+
   &[data-variant='glass'] {
     --altum-box-border-color: color-mix(in srgb, var(--altum-color-border) 55%, transparent);
 
@@ -75,6 +74,8 @@
 
     border: none;
     border-radius: 0;
+
+    background-color: transparent;
   }
 
   &[data-border] {

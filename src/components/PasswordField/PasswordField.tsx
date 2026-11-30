@@ -1,7 +1,9 @@
 import type {PasswordFieldProps, PasswordStrength} from './PasswordField.types';
 export type {PasswordStrength, PasswordFieldProps} from './PasswordField.types';
 
-import {useState} from 'react';
+import {useControlledState} from '../../hooks/useControlledState';
+import {ariaIds} from '../../core/utils/bundle';
+import {resolveFieldMessages} from '../../core/utils/fieldMessage';
 import {TextField, FieldBaseButton} from '../TextField/TextField';
 import {IconPreview} from '../../icons/icons/IconPreview';
 import {IconPreviewOff} from '../../icons/icons/IconPreviewOff';
@@ -73,22 +75,24 @@ export function PasswordField({
 	const {t} = useLocale(localeFallback);
 	const id = useFallbackId(providedId);
 	const strengthId = `${id}-strength`;
-	const [localVisible, setLocalVisible] = useState(defaultVisible);
-	const isControlledVisible = controlledVisible !== undefined;
-	const visible = isControlledVisible ? controlledVisible : localVisible;
+	const [visible, setVisible] = useControlledState(controlledVisible, defaultVisible);
 	const password = String(value ?? defaultValue ?? '');
 	const strength = getPasswordStrength(password);
-	const labels = {
+	const {hasError, descriptionId} = resolveFieldMessages(id, {
+		error: props.error,
+		description,
+	});
+	const labels = showStrength ? {
 		weak: t('password.strength.weak'),
 		fair: t('password.strength.fair'),
 		good: t('password.strength.good'),
 		strong: t('password.strength.strong'),
 		...strengthLabels,
-	};
+	} : null;
 
 	const toggleVisible = () => {
 		const next = !visible;
-		if (!isControlledVisible) setLocalVisible(next);
+		setVisible(next);
 		onVisibleChange?.(next);
 	};
 
@@ -101,7 +105,7 @@ export function PasswordField({
 			aria-valuemin={1}
 			aria-valuemax={4}
 			aria-valuenow={STRENGTH_NOW[strength]}
-			aria-label={labels[strength]}
+			aria-label={labels?.[strength]}
 		>
 			<div className={styles.strengthTrack} aria-hidden>
 				{Array.from({length: 4}, (_, i) => (
@@ -114,13 +118,13 @@ export function PasswordField({
 				color={strength === 'weak' ? 'error' : strength === 'strong' ? 'success' : 'muted'}
 				className={styles.strengthLabel}
 			>
-				{labels[strength]}
+				{labels?.[strength]}
 			</Text>
 		</div>
 	) : null;
-	const describedBy = [ariaDescribedBy, strengthMeter ? strengthId : undefined]
-		.filter(Boolean)
-		.join(' ') || undefined;
+	const describedBy = strengthMeter
+		? ariaIds(ariaDescribedBy, descriptionId, strengthId)
+		: ariaDescribedBy;
 
 	return (
 		<TextField
@@ -132,16 +136,16 @@ export function PasswordField({
 			defaultValue={defaultValue}
 			autoComplete={props.autoComplete ?? 'current-password'}
 			aria-describedby={describedBy}
-			description={(
+			description={strengthMeter ? (
 				<>
-					{description ? (
-						<FormMessage>
+					{(!hasError && descriptionId != null) || (description != null && typeof description !== 'string') ? (
+						<FormMessage id={descriptionId}>
 							{description}
 						</FormMessage>
 					) : null}
 					{strengthMeter}
 				</>
-			)}
+			) : description}
 			onChange={onChange}
 			postfix={(
 				<FieldBaseButton
@@ -150,7 +154,7 @@ export function PasswordField({
 						: showPasswordLabel ?? t('password.reveal')}
 					aria-pressed={visible}
 					onClick={toggleVisible}
-					icon={visible ? <IconPreviewOff size={16} /> : <IconPreview size={16} />}
+					icon={visible ? <IconPreviewOff /> : <IconPreview />}
 				/>
 			)}
 		/>

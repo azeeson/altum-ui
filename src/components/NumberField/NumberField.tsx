@@ -1,4 +1,4 @@
-import {useRef, type ChangeEvent, type FocusEvent} from 'react';
+import {useCallback, useMemo, useRef, type ChangeEvent, type FocusEvent} from 'react';
 import type {NumberFieldProps} from './NumberField.types';
 export type {NumberFieldProps} from './NumberField.types';
 
@@ -42,26 +42,31 @@ export function NumberField({
 }: NumberFieldProps) {
 	const {t} = useLocale(localeFallback);
 	const fieldRef = useRef<HTMLInputElement>(null);
+	const composedInputRef = useMemo(() => uRef(inputRef, fieldRef), [inputRef]);
 	const locked = !!readOnly || !!disabled;
-	const limit = (n: number) => clamp(n, min ?? -Infinity, max ?? Infinity);
+	const limit = useCallback((n: number) => clamp(n, min ?? -Infinity, max ?? Infinity), [min, max]);
 	const currentVal = value ?? min ?? 0;
 	const atMin = value !== undefined && min !== undefined && currentVal <= min;
 	const atMax = value !== undefined && max !== undefined && currentVal >= max;
 
-	const nudge = (dir: 1 | -1) => {
+	const nudge = useCallback((dir: 1 | -1) => {
 		const node = fieldRef.current;
 		if (!node || locked || (dir > 0 ? atMax : atMin)) return;
-		if (dir > 0) node.stepUp();
-		else node.stepDown();
+		node.stepUp(dir);
 		const parsed = node.valueAsNumber;
 		onChange?.(Number.isNaN(parsed) ? undefined : parsed);
-	};
-	const decrement = () => nudge(-1);
-	const increment = () => nudge(1);
-	const clearValue = () => {
+	}, [
+		atMax,
+		atMin,
+		locked,
+		onChange,
+	]);
+	const decrement = useCallback(() => nudge(-1), [nudge]);
+	const increment = useCallback(() => nudge(1), [nudge]);
+	const clearValue = useCallback(() => {
 		onChange?.(undefined);
 		onClear?.();
-	};
+	}, [onChange, onClear]);
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		if (locked) return;
@@ -81,7 +86,7 @@ export function NumberField({
 
 	return (
 		<TextField
-			inputRef={uRef(inputRef, fieldRef)}
+			inputRef={composedInputRef}
 			{...props}
 			type='number'
 			className={cn(styles.numberInput, className)}
@@ -95,7 +100,7 @@ export function NumberField({
 			onBlur={handleBlur}
 			onClear={onClear ? clearValue : undefined}
 			clearLabel={clearLabel}
-			postfix={iconEnd || (!locked ? (
+			postfix={locked ? iconEnd : (
 				<>
 					<FieldBaseButton
 						aria-label={t('numberField.decrement')}
@@ -109,8 +114,9 @@ export function NumberField({
 						onClick={increment}
 						icon={<IconPlus />}
 					/>
+					{iconEnd}
 				</>
-			) : undefined)}
+			)}
 		/>
 	);
 }

@@ -1,6 +1,6 @@
 /* Chrome кнопки закрытия overlay (Modal / Sheet / Button data-appearance=diskClose). */
 
-.close.close {
+.close {
   --altum-btn-border: transparent;
   --altum-btn-shadow: none;
   --altum-btn-bg: transparent;
@@ -16,12 +16,9 @@
 
   padding: 0;
 
-  border: none;
   border-radius: var(--altum-g-radius-sm);
 
   color: var(--altum-overlay-close-fg);
-  background-color: transparent;
-  box-shadow: none;
 
   &:hover:not(:disabled):not([aria-disabled='true']) {
     color: var(--altum-overlay-close-fg-hover);

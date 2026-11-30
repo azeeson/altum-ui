@@ -488,32 +488,23 @@
   --altum-color-disabled-fg: #6e6e78;
   --altum-color-disabled-border: #2e2e32;
   --altum-color-chart-neutral: #94a3b8;
-  --altum-color-brand: var(--altum-g-color-brand);
-  --altum-color-brand-hover: var(--altum-g-color-brand-hover);
-  --altum-color-brand-active: var(--altum-g-color-brand-active);
   --altum-color-brand-text: var(--altum-g-color-slate-50);
   --altum-color-tabs-indicator: var(--altum-color-brand-hover);
   --altum-color-brand-border: rgba(255, 255, 255, 0.22);
   --altum-shadow-brand: 0 1px 2px rgba(0, 0, 0, 0.35);
   --altum-color-segmented-primary-slider-bg: color-mix(in srgb, var(--altum-color-brand-text) 28%, var(--altum-color-brand));
   --altum-color-selection-fill: color-mix(in srgb, var(--altum-color-brand) 42%, var(--altum-color-dropdown-bg, #262628));
-  --altum-color-selection-fill-fg: var(--altum-color-brand-text);
   --altum-color-selection-fill-emphasis: var(--altum-color-segmented-primary-slider-bg);
-  --altum-color-selection-neutral-fill: color-mix(in srgb, var(--altum-color-text-secondary) 22%, transparent);
-  --altum-color-selection-neutral-border: color-mix(in srgb, var(--altum-color-text-secondary) 45%, var(--altum-color-border));
   --altum-color-selection-neutral-slider: color-mix(in srgb, var(--altum-color-brand-text) 11%, var(--altum-color-surface-elevated));
   --altum-color-selection-plate-bg: #2a2a2e;
-  --altum-color-selection-plate-fg: var(--altum-color-text);
   --altum-color-selection-plate-border: color-mix(in srgb, #ffffff 10%, transparent);
   --altum-color-selection-plate-shadow:
     0 1px 2px color-mix(in srgb, var(--altum-g-color-black) 35%, transparent),
     inset 0 0 0 1px color-mix(in srgb, #ffffff 8%, transparent);
   --altum-color-selection-thumb-bg: var(--altum-color-surface-elevated);
-  --altum-color-selection-thumb-fg: var(--altum-color-text);
   --altum-color-selection-thumb-shadow:
     0 1px 2px color-mix(in srgb, var(--altum-g-color-black) 40%, transparent),
     inset 0 0 0 1px color-mix(in srgb, #ffffff 10%, transparent);
-  --altum-color-segmented-ghost-slider-bg: var(--altum-color-selection-neutral-slider);
   --altum-color-segmented-slider-shadow:
     0 1px 1px color-mix(in srgb, var(--altum-g-color-black) 28%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--altum-g-color-white) 7%, transparent);
@@ -559,7 +550,6 @@
   /* Опасность, вторичный — едва тёплый подтон на surface, не twin обычного secondary. */
   --altum-color-danger-bg-secondary: color-mix(in srgb, var(--altum-color-status-error) 9%, var(--altum-color-surface));
   --altum-color-danger-bg-secondary-hover: color-mix(in srgb, var(--altum-color-status-error) 15%, var(--altum-color-surface));
-  --altum-color-danger-text-secondary: var(--altum-color-status-error);
   --altum-color-danger-text-secondary-hover: color-mix(in srgb, var(--altum-color-status-error) 78%, var(--altum-color-text));
   --altum-color-danger-shadow-secondary: 0 1px 2px rgba(0, 0, 0, 0.2);
 
@@ -631,8 +621,6 @@
   --altum-color-control-bg-readonly: var(--altum-color-surface);
   --altum-color-control-border-readonly: #475569;
   --altum-color-control-bg: var(--altum-color-surface-hover);
-  --altum-color-control-border: var(--altum-color-input-border);
-  --altum-color-control-bg-checked: var(--altum-color-brand);
   --altum-color-control-border-checked: var(--altum-color-brand-hover);
   --altum-color-control-mark-color: #f1f5f9;
   --altum-color-control-text-color: #cbd5e1;
@@ -650,13 +638,8 @@
   --altum-color-tooltip-fg: var(--altum-g-color-slate-800);
   --altum-color-text: #f8fafc;
   --altum-color-input-placeholder: #8b909a;
-  --altum-overlay-close-fg: var(--altum-color-muted);
-  --altum-overlay-close-bg: transparent;
-  --altum-overlay-close-bg-hover: var(--altum-color-option-hover);
   /* Secondary — лёгкий steel, без тёплого drift charcoal. */
   --altum-color-button-secondary-bg: var(--altum-color-surface-elevated);
-  --altum-color-button-secondary-bg-hover: var(--altum-color-surface-hover);
-  --altum-color-button-secondary-bg-active: var(--altum-color-surface-active);
 }
 
 @media (prefers-reduced-motion: reduce) {

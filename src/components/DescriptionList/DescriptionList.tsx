@@ -29,8 +29,8 @@ export function DescriptionList({
 			{...rest}
 			ref={rootRef}
 			className={cn(styles.list, className)}
-			data-layout={layout}
-			style={{
+			data-layout={layout !== 'stacked' ? layout : undefined}
+			style={columns === 1 && style == null ? style : {
 				'--altum-dl-cols': columns,
 				...style,
 			} as CSSProperties}

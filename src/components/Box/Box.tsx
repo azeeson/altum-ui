@@ -1,4 +1,5 @@
 import type {
+	BoxAs,
 	BoxProps,
 } from './Box.types';
 export type {
@@ -10,7 +11,7 @@ export type {
 	BoxProps,
 } from './Box.types';
 
-import {type ButtonHTMLAttributes, type CSSProperties, type ElementType} from 'react';
+import {type CSSProperties, type ElementType} from 'react';
 import styles from './Box.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -37,32 +38,34 @@ export const boxInheritStyle: CSSProperties = {
  * <Box variant="muted" className={styles.padded}>Мягкая заливка</Box>
  * <Box variant="ghost" border borderStyle="dashed">Пунктир</Box>
  */
-export const Box = ({
+export function Box<T extends BoxAs = 'div'>({
 	variant = 'outlined',
 	border,
 	borderStyle = 'solid',
 	shadow,
-	as: Component = 'div',
+	as,
 	radius = 'md',
 	className,
 	rootRef,
 	...rest
-}: BoxProps) => {
+}: BoxProps<T>) {
+	const Component = as ?? 'div';
 	const Element = Component as ElementType;
+	const type = 'type' in rest ? rest.type : undefined;
 
 	return (
 		<Element
 			ref={rootRef}
 			className={cn(styles.root, className)}
-			data-variant={variant}
-			data-border={border !== undefined ? String(border) : undefined}
+			data-variant={variant !== 'outlined' ? variant : undefined}
+			data-border={border === true ? '' : border === false ? 'false' : undefined}
 			data-border-style={borderStyle !== 'solid' ? borderStyle : undefined}
 			data-shadow={shadow || undefined}
 			data-radius={radius !== 'md' ? radius : undefined}
 			{...rest}
 			{...(Component === 'button'
-				? {type: (rest as ButtonHTMLAttributes<HTMLButtonElement>).type ?? 'button'}
+				? {type: typeof type === 'string' ? type : 'button'}
 				: null)}
 		/>
 	);
-};
+}

@@ -22,6 +22,10 @@ export default {
 			control: 'boolean',
 			description: 'Разрешить выбор нескольких файлов',
 		},
+		accept: {
+			control: 'text',
+			description: 'Допустимые типы файлов для скрытого input',
+		},
 		disabled: {
 			control: 'boolean',
 			description: 'Заблокированное состояние',
@@ -122,6 +126,7 @@ export const AvatarUpload: Story<UploadZoneProps> = {
 		return (
 			<Stack gap='sm'>
 				<UploadZone
+					accept='image/jpeg,image/png,image/webp'
 					onChange={handleFileChange}
 					multiple={false}
 				>

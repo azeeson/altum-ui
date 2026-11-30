@@ -5,7 +5,21 @@ export type {ChartDataset, LineChartProps} from './LineChart.types';
 import {useId, useState} from 'react';
 import styles from './LineChart.module.css';
 import {cn} from '../../core/utils/cn';
-import {ChartCartesian, ChartHoverBubble, chartPointX} from '../../base/ChartBase';
+import {useLocale} from '../../locales/localeContext';
+import {ruSlice as ru_chart} from '../../locales/slices/chart.ru';
+import {
+	ChartCartesian,
+	ChartHoverBubble,
+	chartPointX,
+	clearHover as clearChartHover,
+	handleChartOver,
+	type ChartHover,
+	type ChartLegendItem,
+} from '../../base/ChartBase';
+
+const localeFallback = {
+	chart: ru_chart,
+};
 
 function bezier(
 	data: number[],
@@ -43,6 +57,30 @@ function areaPath(
 	return `M${startX} ${zero}L${startX} ${getY(data[0])}${bezier(data, getX, getY)}L${endX} ${zero}Z`;
 }
 
+function renderLineGradients(gradientUid: string, items: ChartLegendItem[]) {
+	return items.map((item, index) => (
+		<linearGradient
+			key={index}
+			id={`${gradientUid}-${index}`}
+			x1='0'
+			y1='0'
+			x2='0'
+			y2='1'
+		>
+			<stop
+				offset='0%'
+				stopColor={item.color}
+				stopOpacity='0.25'
+			/>
+			<stop
+				offset='100%'
+				stopColor={item.color}
+				stopOpacity='0'
+			/>
+		</linearGradient>
+	));
+}
+
 /**
  * Линейный SVG-график с несколькими сериями данных и hover-подсказками.
  * Наведение читается на общей группе (`data-point`).
@@ -62,24 +100,16 @@ export const LineChart = ({
 	rootRef,
 	...rest
 }: LineChartProps) => {
+	const {t} = useLocale(localeFallback);
 	const gradientUid = useId().replace(/:/g, '');
-	const [hover, setHover] = useState<[number, number] | null>(null);
+	const [hover, setHover] = useState<ChartHover>(null);
 
 	function clearHover() {
-		setHover((prev) => (prev == null ? prev : null));
+		clearChartHover(setHover);
 	}
 
 	function onPointOver(event: MouseEvent<SVGGElement>) {
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-		const node = target.closest('[data-point]');
-		if (!node) return;
-		const seriesIndex = Number(node.getAttribute('data-series'));
-		const index = Number(node.getAttribute('data-index'));
-		if (Number.isNaN(seriesIndex) || Number.isNaN(index)) return;
-		setHover((prev) => (
-			prev && prev[0] === seriesIndex && prev[1] === index ? prev : [seriesIndex, index]
-		));
+		handleChartOver(event, '[data-point]', ['data-series', 'data-index'], setHover);
 	}
 
 	return (
@@ -90,6 +120,7 @@ export const LineChart = ({
 			height={height}
 			className={cn(styles.root, className)}
 			getX={chartPointX}
+			aria-label={t('chart.line')}
 			onPlotLeave={clearHover}
 			{...rest}
 		>
@@ -101,27 +132,7 @@ export const LineChart = ({
 						onMouseLeave={clearHover}
 					>
 						<defs>
-							{datasets.map((dataset, index) => (
-								<linearGradient
-									key={index}
-									id={`${gradientUid}-${index}`}
-									x1='0'
-									y1='0'
-									x2='0'
-									y2='1'
-								>
-									<stop
-										offset='0%'
-										stopColor={plot.items[index].color}
-										stopOpacity='0.25'
-									/>
-									<stop
-										offset='100%'
-										stopColor={plot.items[index].color}
-										stopOpacity='0'
-									/>
-								</linearGradient>
-							))}
+							{renderLineGradients(gradientUid, plot.items)}
 						</defs>
 						{datasets.map((dataset, datasetIndex) => {
 							const seriesOn = hover?.[0] === datasetIndex;

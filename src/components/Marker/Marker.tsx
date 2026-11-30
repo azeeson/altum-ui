@@ -5,7 +5,6 @@ export type {
 } from './Marker.types';
 
 import styles from './Marker.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 import {Text} from '../Text/Text';
 
@@ -28,12 +27,12 @@ export const Marker = ({
 	return (
 		<div
 			ref={rootRef}
-			className={cn(utilities.fCenter, styles.marker, className)}
-			data-variant={variant}
+			className={cn(styles.marker, className)}
+			data-variant={variant !== 'default' ? variant : undefined}
 			{...rest}
 		>
 			{icon != null && (
-				<span className={cn(utilities.fCenter, styles.icon)} aria-hidden>
+				<span className={styles.icon} aria-hidden>
 					{icon}
 				</span>
 			)}

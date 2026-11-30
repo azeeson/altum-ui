@@ -236,7 +236,7 @@ function LayersPage() {
 						</div>
 					</Stack>
 				</Sheet.Body>
-				<Sheet.Footer align='space-between'>
+				<Sheet.Footer align='between'>
 					<Button variant='secondary' onClick={() => setSheetOpen(false)}>
 						Закрыть
 					</Button>
@@ -379,7 +379,7 @@ function LayersPage() {
 									<Switch
 										label='Уведомить отдел'
 										checked={notify}
-										onChange={setNotify}
+										onCheckedChange={setNotify}
 									/>
 								</Inline>
 								<div className='clipField'>

@@ -1,13 +1,6 @@
 .btn {
-  /* default variant = primary (data-variant не пишется) */
-  --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-border-primary));
-  --altum-btn-text: var(--altum-color-brand-text);
+  /* Заливка primary / tinted / ghost / danger — buttonVariants. Дефолт primary без data-variant. */
   --altum-btn-text-hover: var(--altum-btn-text);
-  --altum-btn-bg: var(--altum-color-brand);
-  --altum-btn-bg-hover: var(--altum-color-brand-hover);
-  --altum-btn-bg-active: var(--altum-color-brand-active);
-  /* Не `none`: иначе `box-shadow: var(--altum-btn-shadow), 0 0 0 …` на :focus-visible невалиден у ghost/tinted/link. */
-  --altum-btn-shadow: var(--altum-field-group-shadow, var(--altum-shadow-brand));
   --altum-btn-focus-ring: var(--altum-focus-ring-color);
   --altum-btn-shape: var(--altum-btn-radius, var(--altum-g-radius));
   --altum-btn-height: var(--altum-control-height-md);
@@ -60,7 +53,7 @@
     height: var(--altum-btn-icon-size);
   }
 
-  &:is([data-disabled], :disabled) {
+  &:is([data-disabled], :disabled:not([data-loading])) {
     color: var(--altum-color-disabled-fg);
 
     cursor: not-allowed;
@@ -126,26 +119,6 @@
     --altum-btn-icon-size: var(--altum-control-icon-size-lg);
   }
 
-  /* alias: явный data-variant="primary" снаружи */
-  &[data-variant='primary'] {
-    --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-border-primary));
-    --altum-btn-text: var(--altum-color-brand-text);
-    --altum-btn-bg: var(--altum-color-brand);
-    --altum-btn-bg-hover: var(--altum-color-brand-hover);
-    --altum-btn-bg-active: var(--altum-color-brand-active);
-    --altum-btn-shadow: var(--altum-field-group-shadow, var(--altum-shadow-brand));
-  }
-
-  &[data-variant='tinted'] {
-    --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-tinted-border));
-    --altum-btn-text: var(--altum-color-button-tinted-text);
-    --altum-btn-text-hover: var(--altum-color-button-tinted-text-hover, var(--altum-color-button-tinted-text));
-    --altum-btn-bg: var(--altum-color-button-tinted-bg);
-    --altum-btn-bg-hover: var(--altum-color-button-tinted-bg-hover);
-    --altum-btn-bg-active: var(--altum-color-button-tinted-bg-active);
-    --altum-btn-shadow: var(--altum-field-group-shadow, none);
-  }
-
   &[data-variant='secondary'] {
     --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-secondary-border));
     --altum-btn-text: var(--altum-color-button-secondary-text);
@@ -153,40 +126,6 @@
     --altum-btn-bg-hover: var(--altum-color-button-secondary-bg-hover);
     --altum-btn-bg-active: var(--altum-color-button-secondary-bg-active);
     --altum-btn-shadow: var(--altum-field-group-shadow, var(--altum-color-button-secondary-shadow));
-  }
-
-  &[data-variant='danger'] {
-    --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-border-danger));
-    --altum-btn-text: var(--altum-color-danger-text);
-    --altum-btn-bg: var(--altum-color-danger-bg-solid);
-    --altum-btn-bg-hover: var(--altum-color-danger-bg-hover);
-    --altum-btn-bg-active: var(--altum-color-danger-bg-active);
-    --altum-btn-shadow: var(--altum-field-group-shadow, var(--altum-color-danger-shadow));
-  }
-
-  &[data-variant='danger_tinted'] {
-    --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-border-danger-tinted));
-    --altum-btn-text: var(--altum-color-danger-tint-text);
-    --altum-btn-text-hover: var(--altum-color-danger-text-secondary-hover);
-    --altum-btn-bg: var(--altum-color-danger-tint-bg);
-    --altum-btn-bg-hover: var(--altum-color-danger-tint-bg-hover);
-    --altum-btn-bg-active: var(--altum-color-danger-tint-bg-active);
-  }
-
-  &:is([data-variant='danger'], [data-variant='danger_tinted']) {
-    --altum-btn-focus-ring: var(--altum-color-danger-bg-solid);
-  }
-
-  &[data-variant='ghost'] {
-    /* Сброс primary-дефолтов с `.btn` (data-variant у primary опущен). */
-    --altum-btn-border: var(--altum-field-group-stroke, transparent);
-    --altum-btn-text: var(--altum-color-button-ghost-text);
-    --altum-btn-text-hover: var(--altum-color-button-ghost-text-hover);
-    --altum-btn-bg: transparent;
-    --altum-btn-bg-hover: var(--altum-color-button-ghost-hover-bg);
-    --altum-btn-bg-active: var(--altum-color-button-ghost-active-bg);
-    /* Не `none`: иначе составной box-shadow на :focus-visible невалиден. */
-    --altum-btn-shadow: var(--altum-field-group-shadow, 0 0 0 0 transparent);
   }
 
   &[data-variant='link'] {
@@ -253,17 +192,6 @@
 
     width: auto;
     aspect-ratio: 1;
-  }
-
-  &[data-icon-only] {
-    --altum-btn-pad-x: 0;
-
-    width: auto;
-    aspect-ratio: 1;
-
-    & svg {
-      transform: translateY(0.5px);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

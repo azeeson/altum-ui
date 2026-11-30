@@ -6,15 +6,15 @@ export type {
 	ChipVariant,
 	ChipMode,
 	ChipProps,
-	ChipGroupGap,
 	ChipGroupProps,
 } from './Chip.types';
 
-import type {MouseEvent, Ref} from 'react';
+import {useCallback, type ElementType, type MouseEvent, type Ref} from 'react';
 import {IconCross} from '../../icons/icons/IconCross';
 import styles from './Chip.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
-import utilities from '../../styles/utilities.module.css';
+import status from '../../styles/status.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_chip} from '../../locales/slices/chip.ru';
@@ -22,6 +22,19 @@ import {ruSlice as ru_chip} from '../../locales/slices/chip.ru';
 const localeFallback = {
 	chip: ru_chip,
 };
+
+function ChipRemoveButton({label}: {label: string}) {
+	return (
+		<button
+			type='button'
+			className={cn(unstyled.control, styles.removeBtn)}
+			data-chip-action='remove'
+			aria-label={label}
+		>
+			<IconCross />
+		</button>
+	);
+}
 
 /**
  * Компактная метка: чип, тег или toggle-фильтр (`mode`).
@@ -45,6 +58,7 @@ export const Chip = ({
 	removeLabel,
 	rootRef,
 	value,
+	'aria-pressed': ariaPressed,
 	...rest
 }: ChipProps) => {
 	const {t} = useLocale(localeFallback);
@@ -53,9 +67,9 @@ export const Chip = ({
 	const isRemovable = !!onRemove && !disabled;
 	const isInteractive = !!onClick && !disabled;
 	const splitInteractive = isInteractive && isRemovable;
-	const classNames = cn(styles.chip, className);
+	const classNames = cn(isInteractive && focusRing.ring, styles.chip, status[variant], className);
 	const data = {
-		'data-variant': variant !== 'primary' ? variant : undefined,
+		'data-variant': variant !== 'secondary' ? variant : undefined,
 		'data-size': size !== 'md' ? size : undefined,
 		'data-mode': mode !== 'chip' ? mode : undefined,
 		'data-interactive': isInteractive ? '' as const : undefined,
@@ -66,7 +80,7 @@ export const Chip = ({
 	const body = (
 		<>
 			{icon && (
-				<span className={cn(utilities.fCenter, styles.icon)} aria-hidden={isTag || undefined}>
+				<span className={styles.icon} aria-hidden={isTag || undefined}>
 					{icon}
 				</span>
 			)}
@@ -75,69 +89,109 @@ export const Chip = ({
 			</span>
 		</>
 	);
-	const remove = isRemovable ? (
-		<button
-			type='button'
-			className={cn(unstyled.control, utilities.fCenter, styles.removeBtn)}
-			data-chip-action='remove'
-			aria-label={removeLabel ?? t('chip.remove')}
-		>
-			<IconCross />
-		</button>
-	) : null;
+	const remove = isRemovable
+		? <ChipRemoveButton label={removeLabel ?? t('chip.remove')} />
+		: null;
 
 	const handleRootClick = (event: MouseEvent<HTMLElement>) => {
 		const removeBtn = (event.target as HTMLElement).closest('[data-chip-action="remove"]');
 		if (removeBtn && event.currentTarget.contains(removeBtn)) {
 			event.stopPropagation();
-			onRemove?.();
+			onRemove?.(value);
 			return;
 		}
 		onClick?.(event as MouseEvent<HTMLButtonElement | HTMLSpanElement>);
 	};
 
-	if (isInteractive && !isRemovable) {
-		return (
-			<button
-				ref={rootRef as Ref<HTMLButtonElement>}
-				type='button'
-				className={classNames}
-				disabled={disabled}
-				{...rest}
-				{...data}
-				aria-pressed={isToggle ? true : undefined}
-				aria-disabled={disabled || undefined}
-				onClick={onClick}
-			>
-				{body}
-			</button>
-		);
-	}
+	const isButton = isInteractive && !isRemovable;
+	const Tag = (isButton ? 'button' : 'span') as ElementType;
+	const buttonDomProps = {
+		type: 'button' as const,
+		disabled,
+	};
+	const buttonProps = {
+		'aria-pressed': ariaPressed ?? (isToggle ? true : undefined),
+		onClick,
+	};
+	const spanProps = {
+		onClick: isRemovable || isInteractive ? handleRootClick : undefined,
+	};
 
 	return (
-		<span
-			ref={rootRef as Ref<HTMLSpanElement>}
+		<Tag
+			ref={rootRef as Ref<HTMLButtonElement | HTMLSpanElement>}
+			{...(Tag === 'button' ? buttonDomProps : null)}
 			className={classNames}
 			{...rest}
 			{...data}
+			{...(Tag === 'button' ? buttonProps : spanProps)}
 			aria-disabled={disabled || undefined}
-			onClick={isRemovable || isInteractive ? handleRootClick : undefined}
 		>
 			{splitInteractive ? (
 				<button
 					type='button'
 					className={cn(unstyled.control, styles.action)}
 					onClick={onClick}
-					aria-pressed={isToggle || undefined}
+					aria-pressed={ariaPressed ?? (isToggle || undefined)}
 					disabled={disabled}
 				>
 					{body}
 				</button>
 			) : body}
 			{remove}
-		</span>
+		</Tag>
 	);
 };
+
+function ChipGroupView({
+	children,
+	'aria-label': ariaLabel,
+	gap = 'md',
+	onSelect,
+	onClick,
+	className,
+	style,
+	rootRef,
+	...rest
+}: Omit<ChipGroupProps, 'mode'>) {
+	const handleClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+		onClick?.(event);
+		if ((event.target as HTMLElement).closest('[data-chip-action="remove"]')) return;
+		if (!onSelect) return;
+		const node = (event.target as HTMLElement).closest('[data-value]');
+		const value = node?.getAttribute('data-value');
+		if (value != null) onSelect(value);
+	}, [onClick, onSelect]);
+
+	return (
+		<div
+			ref={rootRef}
+			className={cn(styles.chipGroup, className)}
+			style={style}
+			{...rest}
+			role='group'
+			aria-label={ariaLabel}
+			data-gap={gap !== 'md' ? gap : undefined}
+			onClick={onSelect || onClick ? handleClick : undefined}
+		>
+			{children}
+		</div>
+	);
+}
+
+function LocalizedChipGroup({
+	mode = 'chip',
+	...props
+}: ChipGroupProps) {
+	const {t} = useLocale(localeFallback);
+
+	return (
+		<ChipGroupView
+			{...props}
+			aria-label={mode === 'tag' ? t('chip.groupTags') : t('chip.groupChips')}
+		/>
+	);
+}
 
 /**
  * Горизонтальная группа чипов / тегов (`role="group"`).
@@ -152,38 +206,9 @@ export const Chip = ({
  * </ChipGroup>
  */
 export const ChipGroup = ({
-	children,
-	'aria-label': ariaLabel,
-	gap = 'md',
 	mode = 'chip',
-	onSelect,
-	onClick,
-	className,
-	style,
-	rootRef,
-	...rest
+	...props
 }: ChipGroupProps) => {
-	const {t} = useLocale(localeFallback);
-
-	return (
-		<div
-			ref={rootRef}
-			className={cn(styles.chipGroup, className)}
-			style={style}
-			{...rest}
-			role='group'
-			aria-label={ariaLabel ?? (mode === 'tag' ? t('chip.groupTags') : t('chip.groupChips'))}
-			data-gap={gap !== 'md' ? gap : undefined}
-			onClick={onSelect || onClick ? (event) => {
-				onClick?.(event);
-				if ((event.target as HTMLElement).closest('[data-chip-action="remove"]')) return;
-				if (!onSelect) return;
-				const node = (event.target as HTMLElement).closest('[data-value]');
-				const value = node?.getAttribute('data-value');
-				if (value != null) onSelect(value);
-			} : undefined}
-		>
-			{children}
-		</div>
-	);
+	if (props['aria-label'] == null) return <LocalizedChipGroup {...props} mode={mode} />;
+	return <ChipGroupView {...props} />;
 };

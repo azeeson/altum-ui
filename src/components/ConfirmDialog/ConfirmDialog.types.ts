@@ -4,6 +4,7 @@ import type {
 	Ref,
 } from 'react';
 import {ButtonProps} from '../Button/Button';
+import type {ControlSize} from '../../types';
 
 /**
  * Публичный тип `ConfirmDialogSecondaryAction`.
@@ -20,7 +21,8 @@ export interface ConfirmDialogSecondaryAction {
  */
 export interface ConfirmDialogProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title' | 'children'> {
 	open: boolean;
-	title: string;
+	title: React.ReactNode;
+	size?: ControlSize;
 	message: React.ReactNode;
 	confirmLabel?: string;
 	cancelLabel?: string;

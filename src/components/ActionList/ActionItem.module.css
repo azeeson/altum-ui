@@ -9,7 +9,12 @@
   min-width: 0;
 
   & .icon {
+    display: flex;
+    box-sizing: border-box;
+
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 
     width: var(--altum-toggle-box-size);
     height: var(--altum-toggle-box-size);

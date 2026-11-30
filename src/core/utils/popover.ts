@@ -59,6 +59,47 @@ export function positionArea(side: AnchorSide, align: AnchorAlign): string {
 	return POSITION_AREA[side][align];
 }
 
+const PLACED_SIDE = /^(top|bottom|left|right)$/;
+
+/** Сторона из вычисленного `position-area`: `span-right` — выравнивание, не сторона. */
+function sideFromPositionArea(area: string, preferred: AnchorSide): AnchorSide | null {
+	const words = area.trim().split(/\s+/).filter((word) => PLACED_SIDE.test(word));
+	if (words.length === 0) return null;
+	if (words.length === 1) return words[0] as AnchorSide;
+	const block = words.find((word) => word === 'top' || word === 'bottom');
+	const inline = words.find((word) => word === 'left' || word === 'right');
+	if (preferred === 'left' || preferred === 'right') return (inline ?? words[0]) as AnchorSide;
+	return (block ?? words[0]) as AnchorSide;
+}
+
+/**
+ * Фактическая сторона после flip. При переданном DOMRect якоря отсутствие
+ * `position-area` компенсируется зазорами с допуском для стрелки Tooltip.
+ */
+export function readPlacedSide(
+	node: HTMLElement,
+	preferred: AnchorSide,
+	anchor?: DOMRect,
+): AnchorSide {
+	const style = getComputedStyle(node) as CSSStyleDeclaration & {positionArea?: string};
+	const placed = sideFromPositionArea(style.positionArea ?? '', preferred);
+	if (placed) return placed;
+	if (!anchor) return preferred;
+
+	const bubble = node.getBoundingClientRect();
+	const gaps: Array<[AnchorSide, number]> = [
+		['top', anchor.top - bubble.bottom],
+		['bottom', bubble.top - anchor.bottom],
+		['left', anchor.left - bubble.right],
+		['right', bubble.left - anchor.right],
+	];
+	const touching = gaps
+		.filter(([, gap]) => gap >= -2)
+		.sort((a, b) => a[1] - b[1]);
+	if (touching.length > 0) return touching[0][0];
+	return gaps.sort((a, b) => b[1] - a[1])[0][0];
+}
+
 /** Стабильный id панели из `useId` — годится и как HTML id, и как хвост `anchor-name`. */
 export function popoverDomId(reactId: string): string {
 	return `altum-popover-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -67,6 +108,30 @@ export function popoverDomId(reactId: string): string {
 /** Имя якоря CSS Anchor Positioning. Всегда dashed-ident. */
 export function anchorNameFor(id: string): string {
 	return `--${id}`;
+}
+
+function readAnchorNames(node: HTMLElement): string[] {
+	return node.style.getPropertyValue('anchor-name')
+		.split(',')
+		.map((name) => name.trim())
+		.filter(Boolean);
+}
+
+/** Добавляет dashed-ident в inline `anchor-name`, сохраняя остальные имена. */
+export function addAnchorName(node: HTMLElement, name: string): void {
+	const anchorName = name.trim();
+	if (!anchorName) return;
+	const names = readAnchorNames(node);
+	if (!names.includes(anchorName)) names.push(anchorName);
+	node.style.setProperty('anchor-name', names.join(', '));
+}
+
+/** Удаляет dashed-ident из inline `anchor-name`, сохраняя остальные имена. */
+export function removeAnchorName(node: HTMLElement, name: string): void {
+	const anchorName = name.trim();
+	const names = readAnchorNames(node).filter((current) => current !== anchorName);
+	if (names.length > 0) node.style.setProperty('anchor-name', names.join(', '));
+	else node.style.removeProperty('anchor-name');
 }
 
 function canPopover(node: HTMLElement | null): node is HTMLElement {

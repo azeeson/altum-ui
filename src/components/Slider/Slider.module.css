@@ -92,11 +92,6 @@
       cursor: grabbing;
     }
 
-    &:focus-visible {
-      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-      outline-offset: var(--altum-focus-ring-offset);
-    }
-
     &:hover .tooltip,
     &:focus-visible .tooltip {
       opacity: 1;

@@ -8,30 +8,24 @@ export type {
 } from './SafeArea.types';
 
 import type {CSSProperties, ElementType} from 'react';
+import {toCssSize} from '../../core/utils/cssSize';
 import styles from './SafeArea.module.css';
 import {cn} from '../../core/utils/cn';
 
-function resolveEdges(edges: SafeAreaEdges | SafeAreaEdges[]): Set<string> {
-	const list = Array.isArray(edges) ? edges : [edges];
-	const set = new Set<string>();
-	list.forEach((edge) => {
-		if (edge === 'all') {
-			set.add('top');
-			set.add('right');
-			set.add('bottom');
-			set.add('left');
-		} else if (edge === 'x') {
-			set.add('left');
-			set.add('right');
-		} else if (edge === 'y') {
-			set.add('top');
-			set.add('bottom');
-		} else {
-			set.add(edge);
-		}
-	});
-	return set;
-}
+const TOP = 1;
+const RIGHT = 2;
+const BOTTOM = 4;
+const LEFT = 8;
+
+const EDGE_MASK: Record<SafeAreaEdges, number> = {
+	top: TOP,
+	right: RIGHT,
+	bottom: BOTTOM,
+	left: LEFT,
+	x: RIGHT | LEFT,
+	y: TOP | BOTTOM,
+	all: TOP | RIGHT | BOTTOM | LEFT,
+};
 
 /**
  * Отступы под системные «небезопасные» зоны экрана.
@@ -51,8 +45,10 @@ export const SafeArea = ({
 	rootRef,
 	...rest
 }: SafeAreaProps) => {
-	const edgeSet = resolveEdges(edges);
-	const pad = typeof padding === 'number' ? `${padding}px` : padding;
+	const mask = Array.isArray(edges)
+		? edges.reduce((m, e) => m | EDGE_MASK[e], 0)
+		: EDGE_MASK[edges];
+	const pad = padding !== undefined ? toCssSize(padding) : undefined;
 	const Element = Component as ElementType;
 
 	return (
@@ -60,10 +56,10 @@ export const SafeArea = ({
 			ref={rootRef}
 			className={cn(styles.root, className)}
 			data-fill={fill ? '' : undefined}
-			data-top={edgeSet.has('top') ? '' : undefined}
-			data-right={edgeSet.has('right') ? '' : undefined}
-			data-bottom={edgeSet.has('bottom') ? '' : undefined}
-			data-left={edgeSet.has('left') ? '' : undefined}
+			data-top={mask & TOP ? '' : undefined}
+			data-right={mask & RIGHT ? '' : undefined}
+			data-bottom={mask & BOTTOM ? '' : undefined}
+			data-left={mask & LEFT ? '' : undefined}
 			style={{
 				...(pad ? {'--altum-safe-pad': pad} : {}),
 				...style,

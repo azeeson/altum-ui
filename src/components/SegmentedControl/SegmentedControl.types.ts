@@ -1,8 +1,8 @@
 import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
-import type {SurfaceVariant} from '../../types';
+import type {ControlSize, SurfaceVariant} from '../../types';
 import type {ButtonGroupItemFit, ButtonGroupOrientation} from '../ButtonGroup/ButtonGroup.types';
 
-export interface SegmentOption<T = string> {
+export interface SegmentOption<T extends string | number = string> {
 	label: ReactNode;
 	value: T;
 	/** Пункт недоступен, даже если контрол включён. */
@@ -12,16 +12,13 @@ export interface SegmentOption<T = string> {
 	controls?: string;
 }
 
-/** Алиас `ButtonGroupItemFit`: `equal` | `content`. */
-export type SegmentedItemFit = ButtonGroupItemFit;
-
 /**
  * Вариант трека. `pill` — скруглённый трек (бывший default `secondary`);
  * остальные — `SurfaceVariant` / `ButtonGroup`.
  */
 export type SegmentedControlVariant = 'pill' | SurfaceVariant;
 
-export interface SegmentedControlProps<T = string> extends Omit<
+export interface SegmentedControlProps<T extends string | number = string> extends Omit<
 	ComponentPropsWithoutRef<'div'>,
 	'onChange' | 'children' | 'defaultValue'
 > {
@@ -30,14 +27,14 @@ export interface SegmentedControlProps<T = string> extends Omit<
 	onChange: (value: T) => void;
 	/** @default 'pill' */
 	variant?: SegmentedControlVariant;
-	size?: 'sm' | 'md' | 'lg';
+	size?: ControlSize;
 	/**
 	 * Ширина сегментов:
 	 * - `equal` — равные доли трека (по умолчанию);
 	 * - `content` — от контента, оставшееся место распределяется; суммарно 100% трека.
 	 * @default 'equal'
 	 */
-	itemFit?: SegmentedItemFit;
+	itemFit?: ButtonGroupItemFit;
 	/**
 	 * Ряд или колонка. Бегунок едет по той же оси.
 	 * @default 'horizontal'

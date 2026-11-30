@@ -185,8 +185,15 @@ const bindScroll = (
 		});
 	};
 	watchChildren();
-	const mutations = new MutationObserver(() => {
-		watchChildren();
+	const mutations = new MutationObserver((records) => {
+		for (const record of records) {
+			for (const child of record.addedNodes) {
+				if (child instanceof HTMLElement) resize.observe(child);
+			}
+			for (const child of record.removedNodes) {
+				if (child instanceof HTMLElement) resize.unobserve(child);
+			}
+		}
 		sync();
 	});
 	mutations.observe(content, {childList: true});
@@ -244,7 +251,7 @@ export function useStickyChrome(
 	useLayoutEffect(() => {
 		const node = ref.current;
 		if (!node || !enabled) {
-			setScrolled(false);
+			setScrolled((prev) => (prev ? false : prev));
 			return;
 		}
 		const target = resolveScrollTarget(node, scrollRef?.current ?? null);

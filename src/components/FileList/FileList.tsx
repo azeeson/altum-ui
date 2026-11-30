@@ -1,7 +1,7 @@
 import type {FileListItemProps, FileListRootProps} from './FileList.types';
 export type {FileListItemStatus, FileListItemProps, FileListRootProps} from './FileList.types';
 
-import type {MouseEvent} from 'react';
+import {type MouseEvent} from 'react';
 import {Attachment} from '../Attachment/Attachment';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Progress} from '../Progress/Progress';
@@ -11,21 +11,12 @@ import {IconTimeReverse} from '../../icons/icons/IconTimeReverse';
 import styles from './FileList.module.css';
 import {cn} from '../../core/utils/cn';
 import {formatBytes} from '../../core/utils/form';
-import {uRef} from '../../core/utils/bundle';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_fileList} from '../../locales/slices/fileList.ru';
 
 const localeFallback = {
 	fileList: ru_fileList,
 };
-
-type FileItemActions = {
-	id: string;
-	onRemove?: (id: string) => void;
-	onRetry?: (id: string) => void;
-};
-
-const fileItemActions = new WeakMap<HTMLLIElement, FileItemActions>();
 
 export function FileListItem({
 	id,
@@ -51,16 +42,17 @@ export function FileListItem({
 	const retry = status === 'error' && onRetry;
 	const isPreview = Boolean(previewUrl);
 	const showMeta = Boolean(formattedSize || progressPercent || (status === 'error' && error));
+	const handleAction = (event: MouseEvent<HTMLButtonElement>) => {
+		const action = (event.target as HTMLElement).closest<HTMLElement>('[data-file-action]');
+		if (!action || !event.currentTarget.contains(action)) return;
+		const kind = action.getAttribute('data-file-action');
+		if (kind === 'retry') onRetry?.(id);
+		else if (kind === 'remove') onRemove?.(id);
+	};
 
 	return (
 		<li
-			ref={uRef(itemRef, (node) => {
-				if (node) fileItemActions.set(node, {
-					id,
-					onRemove,
-					onRetry
-				});
-			})}
+			ref={itemRef}
 			{...rest}
 			className={cn(styles.item, className)}
 			data-status={status}
@@ -101,8 +93,9 @@ export function FileListItem({
 								size='sm'
 								variant='ghost'
 								aria-label={retryLabel ?? t('fileList.retry')}
-								icon={<IconTimeReverse size='var(--altum-control-icon-size-sm)' aria-hidden />}
+								icon={<IconTimeReverse aria-hidden />}
 								data-file-action='retry'
+								onClick={handleAction}
 							/>
 						) : null}
 						{onRemove ? (
@@ -110,8 +103,9 @@ export function FileListItem({
 								size='sm'
 								variant='ghost'
 								aria-label={removeLabel ?? t('fileList.remove')}
-								icon={<IconCross size='var(--altum-control-icon-size-sm)' aria-hidden />}
+								icon={<IconCross aria-hidden />}
 								data-file-action='remove'
+								onClick={handleAction}
 							/>
 						) : null}
 					</>
@@ -152,25 +146,12 @@ function FileListRoot({
 	rootRef,
 	...rest
 }: FileListRootProps) {
-	const handleClick = (event: MouseEvent<HTMLUListElement>) => {
-		const action = (event.target as HTMLElement).closest<HTMLElement>('[data-file-action]');
-		if (!action || !event.currentTarget.contains(action)) return;
-		const item = action.closest('li');
-		if (!item || !event.currentTarget.contains(item)) return;
-		const entry = fileItemActions.get(item);
-		if (!entry) return;
-		const kind = action.getAttribute('data-file-action');
-		if (kind === 'retry') entry.onRetry?.(entry.id);
-		else if (kind === 'remove') entry.onRemove?.(entry.id);
-	};
-
 	return (
 		<ul
 			ref={rootRef}
 			{...rest}
 			className={cn(styles.list, className)}
 			style={style}
-			onClick={handleClick}
 		>
 			{items?.map((item) => (
 				<FileListItem

@@ -9,7 +9,6 @@ export type {
 import {Spinner} from '../Spinner/Spinner';
 import {Item} from '../Item/Item';
 import styles from './Attachment.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
@@ -60,14 +59,14 @@ export function Attachment({
 			media={isUploading && media != null ? (
 				<>
 					{media}
-					<span className={cn(utilities.fCenter, styles.uploadOverlay)} aria-hidden>
+					<span className={styles.uploadOverlay} aria-hidden>
 						<Spinner size={16} aria-hidden />
 					</span>
 				</>
 			) : media}
 			className={cn(styles.attachment, className)}
 			data-variant={isPreview ? 'preview' : undefined}
-			data-status={status}
+			data-status={status !== 'idle' ? status : undefined}
 			data-size={size !== 'md' ? size : undefined}
 			aria-busy={isUploading || undefined}
 			aria-invalid={status === 'error' || undefined}

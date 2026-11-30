@@ -107,7 +107,7 @@
       text-align: center;
     }
 
-    &[data-variant='plain'] {
+    &[data-sheet-header-variant='plain'] {
       display: flex;
 
       align-items: center;
@@ -134,7 +134,7 @@
       }
     }
 
-    &[data-variant='plain'] .centerSide :is(h2, h3, h4) {
+    &[data-sheet-header-variant='plain'] .centerSide :is(h2, h3, h4) {
       text-align: left;
     }
   }
@@ -144,9 +144,13 @@
   }
 }
 
-/* Диалог живёт в портале. :has достаёт его с поверхности data-mode=auto. */
+/* Диалог живёт в портале. :has достаёт его с поверхности data-mode=auto.
+   Узкий экран меняет бок (X) на шторку (Y): закрытый сдвиг в --local-sheet-translate. */
 @media (max-width: 768px) {
   :global(dialog[data-kind='sheet'][data-side]):has(.sheet[data-mode='auto']) {
+    /* end: снизу */
+    --local-sheet-translate: 0 100%;
+
     inset: auto 0 0 0;
 
     width: 100%;
@@ -154,7 +158,7 @@
     height: auto;
     max-height: 95dvh;
 
-    translate: 0 100%;
+    translate: var(--local-sheet-translate);
 
     &[open] {
       translate: 0 0;
@@ -162,13 +166,10 @@
   }
 
   :global(dialog[data-kind='sheet'][data-side]):has(.sheet[data-mode='auto'][data-direction='start']) {
+    /* start: сверху */
+    --local-sheet-translate: 0 -100%;
+
     inset: 0 0 auto 0;
-
-    translate: 0 -100%;
-
-    &[open] {
-      translate: 0 0;
-    }
   }
 
   :global(dialog[data-kind='sheet'] > [data-kind='sheet'][data-side]):has(.sheet[data-mode='auto']),
@@ -209,11 +210,7 @@
 
   @starting-style {
     :global(dialog[data-kind='sheet'][data-side][open]):has(.sheet[data-mode='auto']) {
-      translate: 0 100%;
-    }
-
-    :global(dialog[data-kind='sheet'][data-side][open]):has(.sheet[data-mode='auto'][data-direction='start']) {
-      translate: 0 -100%;
+      translate: var(--local-sheet-translate);
     }
   }
 }

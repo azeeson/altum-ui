@@ -1,24 +1,36 @@
 .root,
 .circleRoot {
+  --altum-progress-fill: var(--altum-status-fill, var(--altum-color-brand));
+
   &[data-tone='primary'] {
     --altum-progress-fill: var(--altum-color-brand);
   }
+}
 
-  &[data-tone='success'] {
-    --altum-progress-fill: var(--altum-color-status-success);
-  }
+.root .meta,
+.circleRoot .circleMeta {
+  display: flex;
+}
 
-  &[data-tone='warning'] {
-    --altum-progress-fill: var(--altum-color-status-warning);
-  }
+.root .label,
+.root .valueText,
+.circleRoot .circleValue {
+  font-size: var(--altum-g-font-size-sm);
+}
 
-  &[data-tone='error'] {
-    --altum-progress-fill: var(--altum-color-status-error);
-  }
+.root .valueText,
+.circleRoot .circleValue {
+  font-variant-numeric: tabular-nums;
+}
 
-  &[data-tone='info'] {
-    --altum-progress-fill: var(--altum-color-status-info);
-  }
+.root .label,
+.circleRoot .circleValue {
+  color: var(--altum-color-field-text);
+}
+
+.root .valueText,
+.circleRoot .circleLabel {
+  color: var(--altum-field-label);
 }
 
 .root {
@@ -27,8 +39,6 @@
   font-family: inherit;
 
   & .meta {
-    display: flex;
-
     justify-content: space-between;
     align-items: baseline;
     gap: var(--altum-g-space-3);
@@ -37,17 +47,7 @@
   }
 
   & .label {
-    font-size: var(--altum-g-font-size-sm);
     font-weight: var(--altum-g-font-weight-medium, 500);
-
-    color: var(--altum-color-field-text);
-  }
-
-  & .valueText {
-    font-size: var(--altum-g-font-size-sm);
-    font-variant-numeric: tabular-nums;
-
-    color: var(--altum-field-label);
   }
 
   & .progressLine {
@@ -98,7 +98,11 @@
 
 .circleRoot {
   display: inline-flex;
+  box-sizing: border-box;
 
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   gap: var(--altum-g-space-2);
 
   & .progressCircle {
@@ -131,23 +135,22 @@
   }
 
   & .circleMeta {
+    box-sizing: border-box;
+
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     gap: var(--altum-g-space-1);
 
     text-align: center;
   }
 
   & .circleValue {
-    font-size: var(--altum-g-font-size-sm);
     font-weight: var(--altum-g-font-weight-semibold, 600);
-    font-variant-numeric: tabular-nums;
-
-    color: var(--altum-color-field-text);
   }
 
   & .circleLabel {
     font-size: var(--altum-g-font-size-xs);
-
-    color: var(--altum-field-label);
   }
 }
 

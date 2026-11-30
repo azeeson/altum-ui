@@ -55,8 +55,6 @@ export interface NotificationViewportProps extends Omit<ComponentPropsWithoutRef
 	 * @default true
 	 */
 	stacked?: boolean;
-	/** Сколько «рёбер» видно в свёрнутой стопке. @default 3 */
-	stackDepth?: number;
 	/**
 	 * Позиция контейнера на экране.
 	 * @default 'top-right'

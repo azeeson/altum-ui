@@ -119,6 +119,10 @@
 
 .tabBadge {
   display: inline-flex;
+  box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
 
   min-width: var(--altum-badge-size-md);
   height: var(--altum-badge-size-md);

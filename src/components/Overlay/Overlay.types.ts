@@ -28,6 +28,8 @@ export type OverlayBaseProps = {
 	 * Узел слоя: `<dialog>` у modal и sheet, popover-элемент у floating.
 	 */
 	rootRef?: React.Ref<HTMLElement>;
+	/** Элемент, который получает фокус сразу после открытия modal/sheet. */
+	initialFocusRef?: React.RefObject<HTMLElement | null>;
 	'aria-label'?: string;
 	'aria-labelledby'?: string;
 	'aria-describedby'?: string;

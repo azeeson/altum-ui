@@ -168,8 +168,6 @@
   animation-duration: 0.2s;
   animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 
-  transition-behavior: allow-discrete;
-
   &::before {
     position: absolute;
     top: var(--altum-g-radius);
@@ -197,19 +195,23 @@
     background-color: var(--altum-color-status-error);
   }
 
+  /* Leave — reverse enter. Второй bezier зеркалит 0.16,1,0.3,1:
+     reverse с тем же ease-out проиграл бы закрытие как ease-in. */
   &[data-life] {
-    animation-name: global(altum-notification-enter), global(altum-notification-leave);
+    animation-name: global(altum-notification-enter), global(altum-notification-enter);
     animation-duration: 0.2s, 0.2s;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.7, 0, 0.84, 0);
     animation-delay: 0s, var(--altum-toast-life, 10000ms);
+    animation-direction: normal, reverse;
     animation-fill-mode: both, forwards;
   }
 
   &[data-closing] {
-    animation-name: global(altum-notification-leave);
+    animation-name: global(altum-notification-enter);
     animation-duration: 0.2s;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.84, 0);
     animation-delay: 0s;
+    animation-direction: reverse;
     animation-fill-mode: forwards;
 
     & .timer {
@@ -324,38 +326,27 @@
   }
 }
 
-@keyframes :global(altum-notification-leave) {
-  from {
-    opacity: 1;
-
-    transform: translate(0, 0) scale(1);
-  }
-
-  to {
-    opacity: 0;
-
-    transform: translate(var(--altum-notify-from-x), var(--altum-notify-from-y)) scale(0.96);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .notification {
     animation: none;
   }
 
+  /* 1ms reverse всё ещё шлёт animationend, иначе onClose зависнет. */
   .notification[data-life] {
-    animation-name: global(altum-notification-leave);
+    animation-name: global(altum-notification-enter);
     animation-duration: 1ms;
     animation-timing-function: linear;
     animation-delay: var(--altum-toast-life, 10000ms);
+    animation-direction: reverse;
     animation-fill-mode: forwards;
   }
 
   .notification[data-closing] {
-    animation-name: global(altum-notification-leave);
+    animation-name: global(altum-notification-enter);
     animation-duration: 1ms;
     animation-timing-function: linear;
     animation-delay: 0s;
+    animation-direction: reverse;
     animation-fill-mode: forwards;
   }
 

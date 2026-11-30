@@ -24,6 +24,15 @@ export default {
 		value: {control: false},
 		onChange: {action: 'onChange'},
 		active: {control: 'boolean'},
+		loop: {control: 'boolean'},
+		minuteStep: {
+			control: {
+				type: 'number',
+				min: 1,
+				step: 1
+			},
+		},
+		compact: {control: 'boolean'},
 	},
 } satisfies Meta<typeof WheelTimePicker>;
 
@@ -51,8 +60,33 @@ export const Playground: Story<WheelTimePickerProps> = {
 	},
 	args: {
 		active: true,
+		loop: false,
+		minuteStep: 1,
+		compact: false,
 	},
 	parameters: story('Клик по числу или прокрутка колонки сразу меняют значение.'),
+};
+
+export const MinuteStep: Story<WheelTimePickerProps> = {
+	render: function MinuteStepRender() {
+		const [val, setVal] = useState<TimeValue | null>({
+			hours: 14,
+			minutes: 30
+		});
+		return (
+			<Stack gap='sm'>
+				<WheelTimePicker
+					value={val}
+					onChange={setVal}
+					minuteStep={5}
+				/>
+				<Text size='sm' color='muted'>
+					{val ? formatTime(val) : '—'}
+				</Text>
+			</Stack>
+		);
+	},
+	parameters: story('`minuteStep={5}` оставляет значения 00, 05, 10 и так далее.'),
 };
 
 export const EmptyValue: Story<WheelTimePickerProps> = {

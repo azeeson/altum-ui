@@ -36,10 +36,6 @@
     cursor: grabbing;
   }
 
-  &:not([data-handle-only]) .content {
-    pointer-events: none;
-  }
-
   & .handle {
     flex-shrink: 0;
 

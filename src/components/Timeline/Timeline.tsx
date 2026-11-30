@@ -8,7 +8,6 @@ export type {
 } from './Timeline.types';
 
 import styles from './Timeline.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 
 /** React на каждом коммите заново пишет атрибут `open` и сбрасывает жест пользователя. */
@@ -44,18 +43,18 @@ export function Timeline({
 		<ol
 			ref={rootRef}
 			className={cn(styles.timeline, className)}
-			data-orientation={orientation}
+			data-orientation={orientation === 'horizontal' ? 'horizontal' : undefined}
 			{...rest}
 		>
 			{items.map((item) => (
 				<li
 					key={item.id}
 					className={styles.item}
-					data-status={item.status ?? 'default'}
+					data-status={item.status === 'default' ? undefined : item.status}
 					data-current={currentId === item.id ? '' : undefined}
 				>
 					<div className={styles.rail} aria-hidden>
-						<span className={cn(utilities.fCenter, styles.dot)}>
+						<span className={styles.dot}>
 							{item.icon}
 						</span>
 						<span className={styles.line} />

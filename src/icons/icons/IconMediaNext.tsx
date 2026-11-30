@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconMediaNext = (p: IconProps) => <IconBase d={ICON_PATHS.mediaNext} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'm59.5 42.9-42-33c-1.2-.9-2.8-1.1-4.2-.5-1.4.7-2.3 2.1-2.3 3.6v66c0 1.5.9 2.9 2.3 3.6.6.3 1.2.4 1.7.4.9 0 1.8-.3 2.5-.9l42-33c1-.8 1.5-1.9 1.5-3.1s-.6-2.4-1.5-3.1M19 70.8V21.2L50.5 46zm62-56.2v63.5c0 2.5-2 4.5-4.5 4.5s-4.5-2-4.5-4.5V14.6c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5';
+
+export const IconMediaNext = icon(PATH);

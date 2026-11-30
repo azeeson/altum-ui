@@ -1,10 +1,11 @@
 import type React from 'react';
 import type {Ref} from 'react';
+import type {ControlSize} from '../../types';
 
 export type StepStatus = 'pending' | 'current' | 'complete' | 'error';
 
 export interface StepItem {
-	title: string;
+	title: React.ReactNode;
 	description?: React.ReactNode;
 	/** Явный статус; иначе выводится из `currentStep` */
 	status?: StepStatus;
@@ -24,7 +25,7 @@ export interface StepsProps extends Omit<React.ComponentPropsWithoutRef<'ol'>, '
 	/** Клик по шагу (индекс) */
 	onStepClick?: (index: number) => void;
 	/** @default 'md' */
-	size?: 'sm' | 'md' | 'lg';
+	size?: ControlSize;
 	/** Показать соединители. @default true */
 	showConnectors?: boolean;
 	/** DOM-узел списка. */

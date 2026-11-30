@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconGraphBar = (p: IconProps) => <IconBase d={ICON_PATHS.graphBar} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M73 89c-3.3 0-6-2.7-6-6V9c0-3.3 2.7-6 6-6s6 2.7 6 6v74c0 3.3-2.7 6-6 6m-21-6V33.4c0-3.3-2.7-6-6-6s-6 2.7-6 6V83c0 3.3 2.7 6 6 6s6-2.7 6-6m-27 0V57.8c0-3.3-2.7-6-6-6s-6 2.7-6 6V83c0 3.3 2.7 6 6 6s6-2.7 6-6';
+
+export const IconGraphBar = icon(PATH);

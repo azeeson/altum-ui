@@ -44,6 +44,65 @@ export interface ListboxGroup {
 	label: ReactNode;
 }
 
+export interface ListboxSourceEntry<T> {
+	entry: T;
+	source: number;
+}
+
+export interface ListboxEntryGroup<T> {
+	id: string;
+	label: ReactNode | null;
+	entries: ListboxSourceEntry<T>[];
+}
+
+/** Общий проход группировки для публичных helpers и слотов Listbox. */
+export function groupListboxEntries<T extends {groupId?: string}>(
+	entries: readonly T[],
+	groups?: readonly ListboxGroup[],
+): ListboxEntryGroup<T>[] {
+	const rows = entries.map((entry, source) => ({
+		entry,
+		source,
+	}));
+	if (!groups?.length) {
+		return [
+			{
+				id: '__ungrouped__',
+				label: null,
+				entries: rows,
+			}
+		];
+	}
+
+	const known = new Set(groups.map((group) => group.id));
+	const byGroup = new Map<string, ListboxSourceEntry<T>[]>();
+	const loose: ListboxSourceEntry<T>[] = [];
+	for (const row of rows) {
+		const groupId = row.entry.groupId;
+		if (!groupId || !known.has(groupId)) {
+			loose.push(row);
+			continue;
+		}
+		const bucket = byGroup.get(groupId);
+		if (bucket) bucket.push(row);
+		else byGroup.set(groupId, [row]);
+	}
+
+	const resolved = groups.map((group) => ({
+		id: group.id,
+		label: group.label,
+		entries: byGroup.get(group.id) ?? [],
+	}));
+	if (loose.length > 0) {
+		resolved.push({
+			id: '__ungrouped__',
+			label: null,
+			entries: loose,
+		});
+	}
+	return resolved;
+}
+
 /**
  * Разрешённая группа с опциями для рендера.
  */
@@ -64,52 +123,17 @@ export function resolveListboxGroups(
 	options: ListboxOption[],
 	groups: ListboxGroup[] | undefined,
 ): ResolvedListboxGroup[] {
-	if (!groups || groups.length === 0) {
-		return options.length > 0
+	return groupListboxEntries(options, groups).flatMap((group) => (
+		group.entries.length > 0
 			? [
 				{
-					id: '__ungrouped__',
-					label: null,
-					options
+					id: group.id,
+					label: group.label,
+					options: group.entries.map((row) => row.entry),
 				}
 			]
-			: [];
-	}
-
-	const groupIds = new Set(groups.map((group) => group.id));
-	const byGroup = new Map<string, ListboxOption[]>();
-	const ungrouped: ListboxOption[] = [];
-
-	for (const option of options) {
-		if (option.groupId && groupIds.has(option.groupId)) {
-			const bucket = byGroup.get(option.groupId);
-			if (bucket) {
-				bucket.push(option);
-			} else {
-				byGroup.set(option.groupId, [option]);
-			}
-		} else {
-			ungrouped.push(option);
-		}
-	}
-
-	const resolved: ResolvedListboxGroup[] = groups
-		.map((group) => ({
-			id: group.id,
-			label: group.label,
-			options: byGroup.get(group.id) ?? [],
-		}))
-		.filter((group) => group.options.length > 0);
-
-	if (ungrouped.length > 0) {
-		resolved.push({
-			id: '__ungrouped__',
-			label: null,
-			options: ungrouped
-		});
-	}
-
-	return resolved;
+			: []
+	));
 }
 
 /**
@@ -236,6 +260,24 @@ export function findListboxOption<T extends ListboxOption>(
 	return options.find((option) => option.value === value);
 }
 
+export function resolveSelectedOptions(
+	options: ListboxOption[],
+	values: string[],
+	allowCustom = true,
+): ListboxOption[] {
+	return values.flatMap((value) => {
+		const matched = findListboxOption(options, value);
+		if (matched) return [matched];
+		if (!allowCustom || !value) return [];
+		return [
+			{
+				value,
+				label: value,
+			},
+		];
+	});
+}
+
 /**
  * Текст для поля ввода / триггера: подпись совпавшей опции или сырое значение.
  *
@@ -287,4 +329,14 @@ export function matchListboxOption<T extends ListboxOption>(
  */
 export function getListboxOptionDomId(listboxId: string, index: number): string {
 	return `${listboxId}-option-${index}`;
+}
+
+/**
+ * Индекс опции из DOM-id вида `{listboxId}-option-{index}`.
+ */
+export function optionIndexFromId(listboxId: string, id: string): number | undefined {
+	const prefix = `${listboxId}-option-`;
+	if (!id.startsWith(prefix)) return undefined;
+	const index = Number(id.slice(prefix.length));
+	return Number.isInteger(index) ? index : undefined;
 }

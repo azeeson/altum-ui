@@ -1,12 +1,10 @@
 import type {SegmentedControlProps} from './SegmentedControl.types';
 export type {
 	SegmentOption,
-	SegmentedItemFit,
 	SegmentedControlVariant,
 	SegmentedControlProps,
 } from './SegmentedControl.types';
 
-import {useRef} from 'react';
 import {SelectionGroup} from '../../base/SelectionGroup';
 import type {ButtonGroupVariant} from '../ButtonGroup/ButtonGroup.types';
 import {cn} from '../../core/utils/cn';
@@ -16,7 +14,7 @@ import styles from './SegmentedControl.module.css';
 function trackSurfaceVariant(
 	variant: NonNullable<SegmentedControlProps['variant']>,
 ): ButtonGroupVariant {
-	if (variant === 'pill' || variant === 'secondary' || variant === 'primary') return 'pill';
+	if (variant === 'pill' || variant === 'secondary' || variant === 'primary') return 'secondary';
 	if (variant === 'plain') return 'ghost';
 	return variant;
 }
@@ -25,7 +23,7 @@ function trackSurfaceVariant(
  * Один активный сегмент: `SelectionGroup` (`radio`). Выбранный пункт — заливка кнопки
  * через CSS `button[aria-selected='true']` / `aria-checked` (без JS-% и без бегунка).
  * Трек и кнопки приходят от `SelectionGroup`. Числовой `value` возвращается типом опции.
- * Default `data-variant="pill"` — скруглённый трек.
+ * По умолчанию используется вариант `pill`.
  *
  * @component
  * @template T
@@ -57,13 +55,6 @@ export function SegmentedControl<T extends string | number>({
 	rootRef,
 	...rest
 }: SegmentedControlProps<T>) {
-	const onChangeRef = useRef(onChange);
-	onChangeRef.current = onChange;
-	const handleChange = (next: string) => {
-		const matched = options.find((item) => String(item.value) === next);
-		if (matched) onChangeRef.current(matched.value);
-	};
-
 	return (
 		<SelectionGroup
 			{...rest}
@@ -74,21 +65,16 @@ export function SegmentedControl<T extends string | number>({
 			aria-label={ariaLabel}
 			className={cn(styles.track, className)}
 			variant={trackSurfaceVariant(variant)}
+			data-variant={variant === 'pill' ? 'pill' : undefined}
 			size={size}
 			width={width}
 			itemFit={itemFit}
 			orientation={orientation}
 			disabled={disabled}
 			readOnly={readOnly}
-			options={options.map((option) => ({
-				value: String(option.value),
-				label: option.label,
-				disabled: option.disabled,
-				id: option.id,
-				controls: option.controls,
-			}))}
-			value={String(value)}
-			onChange={handleChange}
+			options={options}
+			value={value}
+			onChange={onChange}
 			onClick={onClick}
 			onKeyDown={onKeyDown}
 		/>

@@ -38,7 +38,7 @@ export interface ChipProps extends Omit<ComponentPropsWithoutRef<'span'>, 'onCli
 	 */
 	mode?: ChipMode;
 	children: React.ReactNode;
-	onRemove?: () => void;
+	onRemove?: (value?: string) => void;
 	onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLSpanElement>;
 	/** Неактивное состояние: без клика/remove. */
 	disabled?: boolean;
@@ -52,11 +52,6 @@ export interface ChipProps extends Omit<ComponentPropsWithoutRef<'span'>, 'onCli
 }
 
 /**
- * Шаг промежутка (`ChipGroupGap`) — алиас `GroupGap`.
- */
-export type ChipGroupGap = GroupGap;
-
-/**
  * Свойства `ChipGroup`.
  */
 export interface ChipGroupProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onSelect'> {
@@ -68,7 +63,7 @@ export interface ChipGroupProps extends Omit<ComponentPropsWithoutRef<'div'>, 'c
 	 * Для плотных multi-select наборов предпочтителен `sm`.
 	 * @default 'md'
 	 */
-	gap?: ChipGroupGap;
+	gap?: GroupGap;
 	/**
 	 * `tag` — группа статичных меток (дефолтный `aria-label` «Теги»).
 	 * @default 'chip'

@@ -1,7 +1,5 @@
 import type {MouseEvent, Ref} from 'react';
-import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
-import {IconChevronLeft} from '../../icons/icons/IconChevronLeft';
-import {IconChevronRight} from '../../icons/icons/IconChevronRight';
+import {PeriodHeader, PeriodHeaderNavButton} from '../../base/PeriodHeader';
 import {cn} from '../../core/utils/cn';
 import {useCalendarContext} from './Calendar.context';
 import {CalendarDaysPanel, CalendarPeriodPanel} from './Calendar.views';
@@ -39,9 +37,6 @@ export const CalendarRoot = ({
 			data-view={view}
 			data-month={month}
 			data-year={year}
-			style={{
-				color: 'var(--altum-color-input-text)',
-			}}
 			onClick={(event) => {
 				onClick?.(event);
 				if (!event.defaultPrevented) stopCalendarBubble(event);
@@ -56,15 +51,17 @@ export const CalendarHeader = ({
 	className,
 	children,
 	rootRef,
+	title,
 	...rest
 }: CalendarHeaderProps) => (
-	<div
-		ref={rootRef}
-		className={cn(chrome.header, styles.calendarHeader, className)}
+	<PeriodHeader
 		{...rest}
+		rootRef={rootRef}
+		rootTitle={title}
+		className={cn(chrome.header, styles.calendarHeader, className)}
 	>
-		{children}
-	</div>
+		{children ?? null}
+	</PeriodHeader>
 );
 
 export const CalendarTitle = ({
@@ -122,20 +119,16 @@ export const CalendarNav = ({
 			: (isPrev ? calendar.prevYears : calendar.nextYears);
 
 	return (
-		<ButtonIcon
+		<PeriodHeaderNavButton
 			rootRef={rootRef as Ref<HTMLButtonElement | HTMLAnchorElement>}
-			variant='ghost'
-			size='sm'
+			direction={direction}
 			className={className}
 			onClick={(event) => {
 				onClick?.(event);
 				if (!event.defaultPrevented) shiftView(isPrev ? -1 : 1);
 			}}
-			aria-label={ariaLabel ?? defaultLabel}
+			label={ariaLabel ?? defaultLabel}
 			{...rest}
-			icon={isPrev
-				? <IconChevronLeft size={16} aria-hidden />
-				: <IconChevronRight size={16} aria-hidden />}
 		/>
 	);
 };

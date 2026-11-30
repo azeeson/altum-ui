@@ -3,6 +3,5 @@ export type {
 	ChipVariant,
 	ChipMode,
 	ChipProps,
-	ChipGroupGap,
 	ChipGroupProps,
 } from './Chip.types';

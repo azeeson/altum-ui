@@ -4,8 +4,6 @@ import type {ActionListItem} from '../ActionList/ActionList.types';
 import type {Density} from '../../types';
 
 export type TableSortDirection = 'asc' | 'desc';
-/** Плотность строк — алиас `Density`. */
-export type TableDensity = Density;
 
 export interface Column<T> {
 	key: keyof T | string;
@@ -51,7 +49,7 @@ export interface TableProps<T> extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	selectedKeys?: Set<string | number>;
 	onSelectionChange?: (keys: Set<string | number>) => void;
 	/** Плотность строк. @default 'default' */
-	density?: TableDensity;
+	density?: Density;
 	/**
 	 * Контролируемая сортировка (серверная).
 	 * Без `onSortChange` — клиентская сортировка.
@@ -74,7 +72,7 @@ export interface TableProps<T> extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	empty?: ReactNode | TableEmptyConfig;
 	footer?: TablePagination;
 	/**
-	 * Окно строк через `VirtualList` (sticky `thead` + body windowing).
+	 * Окно строк в общем `<tbody>` (sticky `thead` + body windowing).
 	 * @default false
 	 */
 	virtualized?: boolean;
@@ -93,7 +91,7 @@ export interface TableViewProps<T> extends Omit<ComponentPropsWithoutRef<'table'
 	rowKey: (row: T) => string | number;
 	selectedKeys?: Set<string | number>;
 	onSelectionChange?: (keys: Set<string | number>) => void;
-	density?: TableDensity;
+	density?: Density;
 	sortKey?: string | null;
 	sortDirection?: TableSortDirection;
 	onSortChange?: (key: string, direction: TableSortDirection) => void;
@@ -101,9 +99,9 @@ export interface TableViewProps<T> extends Omit<ComponentPropsWithoutRef<'table'
 	onExpandedChange?: (keys: Set<string | number>) => void;
 	renderExpandedRow?: (row: T) => React.ReactNode;
 	effectiveColumns: Column<T>[];
-	/** Окно строк через VirtualList. */
+	/** Окно строк в общем `<tbody>`. */
 	virtualized?: boolean;
-	/** Оценка высоты строки для VirtualList. @default 49 */
+	/** Оценка высоты строки для виртуализации. @default 49 */
 	estimateRowSize?: number;
 	/** Элемент `<table>`. */
 	tableRef?: Ref<HTMLTableElement>;
@@ -124,12 +122,12 @@ export interface TableRowComponentProps<T> {
 	isRowSelected: boolean;
 	onSelectionChange?: (keys: Set<string | number>) => void;
 	stickyLeftOffsets: Record<string, number>;
-	/** Сумма declared-ширин для fallback ratio ячеек. */
-	totalColPx: number;
 	controlSticky?: boolean;
 	selectStickyLeft?: number;
 	stickyLeftEdgeKeyId?: string;
 	colCount: number;
 	renderExpandedRow?: (row: T) => React.ReactNode;
+	rowRef?: Ref<HTMLTableRowElement>;
+	expandedRowRef?: Ref<HTMLTableRowElement>;
 	t: (key: string, params?: Record<string, string | number>) => string;
 }

@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconClock = (p: IconProps) => <IconBase d={ICON_PATHS.clock} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M46 0C20.6 0 0 20.6 0 46s20.6 46 46 46 46-20.6 46-46S71.4 0 46 0m0 84C25 84 8 67 8 46S25 8 46 8s38 17 38 38-17 38-38 38m15.3-28.4c1.6 1.6 1.6 4.1 0 5.7-.8.8-1.8 1.2-2.8 1.2s-2-.4-2.8-1.2L43.2 48.8c-.8-.7-1.2-1.7-1.2-2.8V22.2c0-2.2 1.8-4 4-4s4 1.8 4 4v22.2z';
+
+export const IconClock = icon(PATH);

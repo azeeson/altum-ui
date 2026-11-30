@@ -89,6 +89,13 @@ type NotifyShortcut = (
 	rest?: Omit<NotifyInput, 'title' | 'description'>,
 ) => string;
 
+const TOAST_VARIANTS = [
+	'info',
+	'success',
+	'warning',
+	'error',
+] as const;
+
 export interface NotifyFn {
 	(input: NotifyInput | string): string;
 	info: NotifyShortcut;
@@ -104,30 +111,14 @@ function attachNotifyApi(
 	store: Pick<ToastStore, 'dismiss' | 'dismissAll'>,
 ): NotifyFn {
 	const api = notifyFn as NotifyFn;
-	api.info = (title, description, rest) => notifyFn({
-		...rest,
-		title,
-		description,
-		variant: 'info',
-	});
-	api.success = (title, description, rest) => notifyFn({
-		...rest,
-		title,
-		description,
-		variant: 'success',
-	});
-	api.warning = (title, description, rest) => notifyFn({
-		...rest,
-		title,
-		description,
-		variant: 'warning',
-	});
-	api.error = (title, description, rest) => notifyFn({
-		...rest,
-		title,
-		description,
-		variant: 'error',
-	});
+	for (const variant of TOAST_VARIANTS) {
+		api[variant] = (title, description, rest) => notifyFn({
+			...rest,
+			title,
+			description,
+			variant,
+		});
+	}
 	api.dismiss = (id) => store.dismiss(id);
 	api.dismissAll = () => store.dismissAll();
 	return api;

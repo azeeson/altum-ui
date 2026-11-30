@@ -1,5 +1,6 @@
 import type {
 	ComponentPropsWithoutRef,
+	ReactNode,
 	Ref,
 } from 'react';
 
@@ -7,7 +8,7 @@ import type {
  * Свойства `StatBadge`.
  */
 export interface StatBadgeProps extends ComponentPropsWithoutRef<'div'> {
-	label: string;
+	label: ReactNode;
 	value: number | string;
 	variant?: 'default' | 'success' | 'warning' | 'error';
 	size?: 'sm' | 'md';

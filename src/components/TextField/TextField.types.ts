@@ -13,7 +13,7 @@ export type {ControlSize, FieldWidth};
  */
 export interface FieldBaseProps {
 	/**
-	 * Floating-лейбл внутри chrome (по центру, пока пусто и без фокуса; иначе вверх).
+	 * Статическая подпись внутри chrome.
 	 * Без `label` — подпись через `aria-label` / `aria-labelledby` или внешний `FieldLabel`.
 	 */
 	label?: string;

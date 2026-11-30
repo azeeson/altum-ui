@@ -39,5 +39,5 @@ export interface TypeProps extends Omit<ComponentPropsWithoutRef<'h2'>, 'color'>
 	as?: ElementType;
 	children?: ReactNode;
 	/** DOM-узел. */
-	rootRef?: Ref<HTMLElement>;
+	rootRef?: Ref<HTMLHeadingElement>;
 }

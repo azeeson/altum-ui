@@ -4,23 +4,13 @@ import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
 import {Checkbox} from '../Checkbox/Checkbox';
 import type {TableRowComponentProps} from './Table.types';
-import {tableColCellStyle, tableControlStickyStyle} from './Table.utils';
-
-const noopChange = () => {};
+import {stickyAttrs, tableColCellStyle, tableControlStickyStyle} from './Table.utils';
 
 function renderCellValue<T extends object>(row: T, key: string): ReactNode {
 	const value = (row as Record<string, unknown>)[key];
 	if (value == null) return null;
 	if (typeof value === 'string' || typeof value === 'number') return value;
 	return String(value);
-}
-
-function stickyAttrs(sticky: 'left' | 'right' | undefined, isEdge: boolean) {
-	if (!sticky) return undefined;
-	return {
-		'data-sticky': sticky,
-		'data-sticky-edge': isEdge ? sticky : undefined,
-	};
 }
 
 function TableRowImpl<T extends object>({
@@ -32,19 +22,21 @@ function TableRowImpl<T extends object>({
 	isRowSelected,
 	onSelectionChange,
 	stickyLeftOffsets,
-	totalColPx,
 	controlSticky = false,
 	selectStickyLeft = 0,
 	stickyLeftEdgeKeyId,
 	colCount,
 	renderExpandedRow,
+	rowRef,
+	expandedRowRef,
 	t,
 }: TableRowComponentProps<T>) {
 	return (
 		<Fragment>
 			<tr
+				ref={rowRef}
 				data-row-key={rKey}
-				className={isExpanded ? styles.rowExpanded : undefined}
+				data-expanded={isExpanded ? '' : undefined}
 				aria-selected={onSelectionChange ? isRowSelected : undefined}
 			>
 				{canExpand && (
@@ -57,7 +49,6 @@ function TableRowImpl<T extends object>({
 							className={cn(
 								unstyled.control,
 								styles.expandBtn,
-								isExpanded && styles.expandBtnOpen,
 							)}
 							aria-expanded={isExpanded}
 							aria-label={isExpanded ? t('common.collapse') : t('table.expandColumn')}
@@ -79,7 +70,6 @@ function TableRowImpl<T extends object>({
 							checked={isRowSelected || false}
 							aria-label={t('table.selectRow', {id: rKey})}
 							data-row-action='select'
-							onChange={noopChange}
 						/>
 					</td>
 				)}
@@ -95,10 +85,8 @@ function TableRowImpl<T extends object>({
 								col.sticky === 'left' ? isLeftEdge : col.sticky === 'right',
 							)}
 							style={tableColCellStyle(key, {
-								width: col.width,
 								sticky: col.sticky,
 								stickyLeft: stickyLeftOffsets[key] ?? 0,
-								totalPx: totalColPx,
 							})}
 						>
 							{col.render ? col.render(row) : renderCellValue(row, key)}
@@ -107,7 +95,7 @@ function TableRowImpl<T extends object>({
 				})}
 			</tr>
 			{canExpand && isExpanded && (
-				<tr className={styles.expandedRow}>
+				<tr ref={expandedRowRef} className={styles.expandedRow}>
 					<td colSpan={colCount}>
 						{renderExpandedRow?.(row)}
 					</td>

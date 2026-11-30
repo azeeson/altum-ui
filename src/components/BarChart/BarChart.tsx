@@ -5,7 +5,20 @@ export type {BarChartDataset, BarChartProps} from './BarChart.types';
 import {useState} from 'react';
 import styles from './BarChart.module.css';
 import {cn} from '../../core/utils/cn';
-import {ChartCartesian, ChartHoverBubble, chartBandX} from '../../base/ChartBase';
+import {useLocale} from '../../locales/localeContext';
+import {ruSlice as ru_chart} from '../../locales/slices/chart.ru';
+import {
+	ChartCartesian,
+	ChartHoverBubble,
+	chartBandX,
+	clearHover as clearChartHover,
+	handleChartOver,
+	type ChartHover,
+} from '../../base/ChartBase';
+
+const localeFallback = {
+	chart: ru_chart,
+};
 
 /**
  * Столбчатый SVG-график без внешних зависимостей.
@@ -30,24 +43,16 @@ export const BarChart = ({
 	rootRef,
 	...rest
 }: BarChartProps) => {
-	const [hover, setHover] = useState<[number, number] | null>(null);
+	const {t} = useLocale(localeFallback);
+	const [hover, setHover] = useState<ChartHover>(null);
 
 	function clearHover() {
-		setHover((prev) => (prev == null ? prev : null));
+		clearChartHover(setHover);
 	}
 
 	function onBarOver(event: MouseEvent<SVGGElement>) {
 		if (!showHoverValue) return;
-		const target = event.target;
-		if (!(target instanceof Element)) return;
-		const node = target.closest('[data-bar]');
-		if (!node) return;
-		const group = Number(node.getAttribute('data-group'));
-		const seriesIndex = Number(node.getAttribute('data-series'));
-		if (Number.isNaN(group) || Number.isNaN(seriesIndex)) return;
-		setHover((prev) => (
-			prev && prev[0] === group && prev[1] === seriesIndex ? prev : [group, seriesIndex]
-		));
+		handleChartOver(event, '[data-bar]', ['data-group', 'data-series'], setHover);
 	}
 
 	return (
@@ -58,7 +63,7 @@ export const BarChart = ({
 			height={height}
 			className={cn(styles.root, className)}
 			getX={chartBandX}
-			aria-label='Столбчатый график'
+			aria-label={t('chart.bar')}
 			onPlotLeave={clearHover}
 			{...rest}
 		>

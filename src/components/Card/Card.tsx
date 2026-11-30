@@ -9,14 +9,14 @@ import {Box} from '../Box/Box';
 import {Spinner} from '../Spinner/Spinner';
 import {Text} from '../Text/Text';
 import styles from './Card.module.css';
-import utilities from '../../styles/utilities.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import {implicitAs} from '../../core/utils/implicitAs';
 
-function asText(node: ReactNode, weight?: 'semibold') {
+function asHeaderText(node: ReactNode) {
 	if (typeof node === 'string' || typeof node === 'number') {
 		return (
-			<Text weight={weight}>
+			<Text weight='semibold'>
 				{node}
 			</Text>
 		);
@@ -71,7 +71,7 @@ export const Card = ({
 			as={resolvedAs}
 			variant={variant}
 			radius={radius}
-			className={cn(utilities.fColumn, styles.card, className)}
+			className={cn(hoverable && focusRing.ring, styles.card, className)}
 			{...rest}
 			data-hoverable={hoverable ? '' : undefined}
 			onClick={onClick}
@@ -80,7 +80,7 @@ export const Card = ({
 		>
 			{header != null && (
 				<div className={styles.header}>
-					{asText(header, 'semibold')}
+					{asHeaderText(header)}
 				</div>
 			)}
 			{media != null && (
@@ -90,7 +90,7 @@ export const Card = ({
 			)}
 			{children != null && (
 				<div className={styles.body}>
-					{asText(children)}
+					{children}
 				</div>
 			)}
 			{actions != null && (
@@ -99,7 +99,7 @@ export const Card = ({
 				</div>
 			)}
 			{loading && (
-				<span className={cn(utilities.fCenter, styles.busy)}>
+				<span className={styles.busy}>
 					<Spinner aria-hidden />
 				</span>
 			)}

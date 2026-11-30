@@ -1,6 +1,11 @@
 .steps {
   --altum-step-marker: var(--altum-g-space-8);
 
+  display: flex;
+
+  justify-content: space-between;
+  align-items: flex-start;
+
   width: 100%;
 
   margin: var(--altum-g-space-4) 0;
@@ -9,44 +14,39 @@
   font-family: inherit;
   list-style: none;
 
-  &[data-orientation='horizontal'] {
-    display: flex;
+  & .stepItem {
+    min-width: 0;
+  }
 
-    justify-content: space-between;
-    align-items: flex-start;
+  & .body {
+    flex-direction: column;
+    align-items: center;
 
-    & .stepItem {
-      min-width: 0;
-    }
+    text-align: center;
+  }
 
-    & .body {
-      flex-direction: column;
-      align-items: center;
+  & .stepLabel {
+    width: 100%;
 
-      text-align: center;
-    }
+    margin-top: var(--altum-g-space-2);
+  }
 
-    & .stepLabel {
-      width: 100%;
+  & .stepItem::after {
+    top: calc(var(--altum-step-marker) / 2);
+    left: calc(50% + var(--altum-step-marker) / 2);
 
-      margin-top: var(--altum-g-space-2);
-    }
+    width: calc(100% - var(--altum-step-marker));
+    height: var(--altum-control-inset);
 
-    & .stepItem::after {
-      top: calc(var(--altum-step-marker) / 2);
-      left: calc(50% + var(--altum-step-marker) / 2);
-
-      width: calc(100% - var(--altum-step-marker));
-      height: var(--altum-control-inset);
-
-      transform: translateY(-50%);
-    }
+    transform: translateY(-50%);
   }
 
   &[data-orientation='vertical'] {
     display: flex;
 
     flex-direction: column;
+    justify-content: normal;
+    align-items: stretch;
 
     & .stepItem {
       padding-bottom: var(--altum-g-space-5);
@@ -62,10 +62,18 @@
       align-items: start;
       gap: var(--altum-g-space-3);
       grid-template-columns: var(--altum-step-marker) 1fr;
+
+      text-align: inherit;
     }
 
     & .circle {
       grid-row: 1 / span 2;
+    }
+
+    & .stepLabel {
+      width: auto;
+
+      margin-top: 0;
     }
 
     & .stepItem::after {
@@ -74,6 +82,7 @@
       left: calc(var(--altum-step-marker) / 2);
 
       width: var(--altum-control-inset);
+      height: auto;
 
       transform: translateX(-50%);
     }
@@ -166,9 +175,12 @@
   position: relative;
   z-index: 1;
 
+  display: flex;
   box-sizing: border-box;
 
   flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
 
   width: var(--altum-step-marker);
   height: var(--altum-step-marker);
@@ -184,6 +196,10 @@
   background-color: var(--altum-color-surface);
 
   transition: var(--altum-transition-smooth);
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }
 
 .stepLabel {

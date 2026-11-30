@@ -50,10 +50,6 @@
 
     min-width: 0;
     height: 100%;
-  }
-
-  & .scroller {
-    height: 100%;
 
     mask-image: linear-gradient(
       to bottom,
@@ -62,6 +58,10 @@
       rgb(0 0 0 / 1) 72%,
       rgb(0 0 0 / 0) 100%
     );
+  }
+
+  & .scroller {
+    height: 100%;
 
     scroll-snap-type: y mandatory;
   }
@@ -75,14 +75,19 @@
   }
 
   & .item {
+    display: flex;
+    box-sizing: border-box;
+
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 
     width: 100%;
     height: var(--altum-wheel-row-height);
 
     scroll-snap-align: center;
 
-    &[aria-selected='true'] {
+    &:is([aria-selected='true'], [data-selected]) {
       font-weight: var(--altum-g-font-weight-bold);
 
       color: var(--altum-color-brand);
@@ -90,7 +95,12 @@
   }
 
   & .separator {
+    display: flex;
+    box-sizing: border-box;
+
     flex-shrink: 0;
+    justify-content: center;
+    align-items: center;
 
     width: var(--altum-g-space-4);
 

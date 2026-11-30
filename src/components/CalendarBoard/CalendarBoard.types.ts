@@ -1,4 +1,5 @@
 import type React from 'react';
+import type {ControlSize} from '../../types';
 import type {CalendarScheduleEvent} from '../Calendar/Calendar.types';
 
 export type {CalendarScheduleEvent};
@@ -144,7 +145,7 @@ export interface CalendarBoardBodyProps extends React.ComponentPropsWithoutRef<'
 
 export interface CalendarBoardViewSwitchProps extends React.ComponentPropsWithoutRef<'div'> {
 	variant?: 'primary' | 'tinted' | 'secondary';
-	size?: 'sm' | 'md' | 'lg';
+	size?: ControlSize;
 	rootRef?: React.Ref<HTMLDivElement>;
 }
 

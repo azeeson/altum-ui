@@ -86,7 +86,7 @@
 | **UploadZone** | Зона перетаскивания файлов для загрузки. |
 | **FieldGroup** | Ряд без своего визуала: поля и `Button` / `ButtonGroup` / `PopupSwitch` стыкуются одной рамкой, скругление снимается со стороны касания. `width="full"` растягивает поля. |
 | **Fieldset** | Группа полей: `legend` / `description` / `hint` / `footer` / `gap`; содержимое — `children`. Варианты `default` / `card` / `plain`. |
-| **FormSection** | Секция настроек: `<section aria-labelledby>`, uppercase-заголовок, `description`, `footer`. Слоты `Group` / `Group.Row` / `Group.Action`. На корне `variant` (`plain` / `card`), `divided`, `flush` (только `plain` — отрицательный margin у `Group`). У `Group.Action` — `status` / `statusTone`. |
+| **FormSection** | Секция настроек: `<section aria-labelledby>`, uppercase-заголовок, `description`, `footer`. Слоты `Group` / `Group.Row` / `Group.Action`. На корне `variant` (`plain` / `card`), `divided`, `flush` (только `plain`). У `Group.Row` — `controlWidth`, переносимый `hint`. У `Group.Action` — `status` / `statusTone`. |
 
 ---
 

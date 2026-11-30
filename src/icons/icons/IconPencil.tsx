@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconPencil = (p: IconProps) => <IconBase d={ICON_PATHS.pencil} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'm89.1 6.1-3.2-3.2C84 1 81.6 0 78.9 0c0 0 0 0 0 0-2.7 0-5.1 1-7 2.9L8.7 66.2c-.4.4-.7.8-.9 1.4L.3 86.5c-.6 1.5-.3 3.2.9 4.3C1.9 91.6 3 92 4 92c.5 0 1-.1 1.5-.3l19-7.4c.5-.2 1-.5 1.4-.9l63.3-63.3c3.8-3.8 3.8-10.1-.1-14zM14.8 71.7l5.6 5.6-9.3 3.6zm68.6-57.2L28.2 69.7l-5.8-5.8L77.5 8.6c.5-.5 1.1-.6 1.4-.6s.9.1 1.4.6l3.2 3.2c.7.7.7 1.9-.1 2.7z';
+
+export const IconPencil = icon(PATH);

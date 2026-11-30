@@ -1,4 +1,9 @@
-import type {SelectionGroupProps, SelectionOptionRenderProps} from './SelectionGroup.types';
+import type {
+	SelectionGroupProps,
+	SelectionGroupRadioProps,
+	SelectionOption,
+	SelectionOptionRenderProps,
+} from './SelectionGroup.types';
 export type {
 	SelectionType,
 	SelectionOption,
@@ -13,6 +18,7 @@ export type {
 
 import {
 	Fragment,
+	useMemo,
 	type ComponentPropsWithoutRef,
 	type KeyboardEvent,
 	type MouseEvent,
@@ -21,14 +27,39 @@ import {
 import {Button} from '../../components/Button/Button';
 import {ButtonGroup} from '../../components/ButtonGroup/ButtonGroup';
 import {cn} from '../../core/utils/cn';
+import {uEvMerge} from '../../core/utils/bundle';
 import styles from './SelectionGroup.module.css';
 import {
 	isSelectionSelected,
 	SELECTION_SELECTED_ATTR,
+	SELECTION_TOKEN_ATTR,
 	SELECTION_VALUE_ATTR,
 	selectionItemTabIndex,
 } from './SelectionGroup.utils';
 import {useSelectionRoot} from './useSelectionRoot';
+
+function nextSelectionOptionKey(
+	value: string | number,
+	occurrences: Map<string | number, number>,
+): string {
+	const occurrence = occurrences.get(value) ?? 0;
+	occurrences.set(value, occurrence + 1);
+	const valueKey = typeof value === 'string' ? `s${value.length}:${value}` : `n${String(value)}`;
+	return `${valueKey}:${occurrence}`;
+}
+
+function resolveSelectionValue<T extends string | number>(
+	options: readonly SelectionOption<T>[],
+	itemValue: string,
+	itemToken: string | null,
+): T | undefined {
+	if (itemToken === null) return options.find((option) => option.value === itemValue)?.value;
+	const occurrences = new Map<string | number, number>();
+	for (const option of options) {
+		if (nextSelectionOptionKey(option.value, occurrences) === itemToken) return option.value;
+	}
+	return undefined;
+}
 
 /**
  * Выбор `radio` (одно значение) или `checkbox` (несколько) по списку `options`.
@@ -46,7 +77,7 @@ import {useSelectionRoot} from './useSelectionRoot';
  *   onChange={setView}
  * />
  */
-export const SelectionGroup = ({
+export function SelectionGroup<T extends string | number = string>({
 	options,
 	type = 'radio',
 	value: controlledValue,
@@ -70,12 +101,17 @@ export const SelectionGroup = ({
 	as = 'div',
 	rootRef,
 	...rest
-}: SelectionGroupProps) => {
-	const selection = useSelectionRoot<string | readonly string[]>({
+}: SelectionGroupProps<T>) {
+	const selection = useSelectionRoot<T | readonly string[]>({
 		type,
 		value: controlledValue,
 		defaultValue,
-		onChange: onChange as ((next: string | readonly string[]) => void) | undefined,
+		onChange: onChange as ((next: T | readonly string[]) => void) | undefined,
+		resolveValue: (itemValue, itemToken) => resolveSelectionValue(
+			options as readonly SelectionOption<T>[],
+			itemValue,
+			itemToken,
+		),
 		disabled,
 		readOnly,
 		orientation,
@@ -90,7 +126,10 @@ export const SelectionGroup = ({
 	);
 
 	const tab = itemRole === 'tab';
+	const renderOption = customRenderOption as SelectionGroupRadioProps<T>['customRenderOption'];
+	const occurrences = new Map<string | number, number>();
 	const items = options.map((option) => {
+		const itemKey = nextSelectionOptionKey(option.value, occurrences);
 		const selected = isSelectionSelected(type, selection.value, option.value);
 		const off = disabled || Boolean(option.disabled);
 		const optionProps: SelectionOptionRenderProps = {
@@ -99,15 +138,16 @@ export const SelectionGroup = ({
 			...(tab ? {'aria-selected': selected} : {'aria-checked': selected}),
 			'aria-controls': option.controls,
 			tabIndex: selectionItemTabIndex(type, selected, off, selection.isReadOnly),
-			[SELECTION_VALUE_ATTR]: option.value,
+			[SELECTION_VALUE_ATTR]: String(option.value),
+			[SELECTION_TOKEN_ATTR]: itemKey,
 			[SELECTION_SELECTED_ATTR]: selected ? '' : undefined,
 			disabled: off ? true : undefined,
 			'aria-disabled': off || selection.isReadOnly ? true : undefined,
 		};
-		if (customRenderOption) {
+		if (renderOption) {
 			return (
-				<Fragment key={option.value}>
-					{customRenderOption(option, {
+				<Fragment key={itemKey}>
+					{renderOption(option as SelectionOption<T>, {
 						selected,
 						optionProps
 					})}
@@ -116,7 +156,7 @@ export const SelectionGroup = ({
 		}
 		return (
 			<Button
-				key={option.value}
+				key={itemKey}
 				{...optionProps}
 			>
 				{option.label}
@@ -129,20 +169,22 @@ export const SelectionGroup = ({
 			{items}
 		</>
 	);
+	const handleClick = useMemo(
+		() => uEvMerge<MouseEvent<HTMLDivElement>>(onClick, selection.onClick),
+		[onClick, selection.onClick],
+	);
+	const handleKeyDown = useMemo(
+		() => uEvMerge<KeyboardEvent<HTMLDivElement>>(onKeyDown, selection.onKeyDown),
+		[onKeyDown, selection.onKeyDown],
+	);
 	const rootProps = {
 		...rest,
 		...selection.dataProps,
 		role: listRole,
 		'aria-orientation': orientation,
 		'aria-readonly': selection.isReadOnly || undefined,
-		onClick: (event: MouseEvent<HTMLElement>) => {
-			onClick?.(event as MouseEvent<HTMLDivElement>);
-			if (!event.defaultPrevented) selection.onClick(event);
-		},
-		onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-			onKeyDown?.(event as KeyboardEvent<HTMLDivElement>);
-			if (!event.defaultPrevented) selection.onKeyDown(event);
-		},
+		onClick: handleClick,
+		onKeyDown: handleKeyDown,
 	};
 
 	if (customRenderOption) {
@@ -182,9 +224,10 @@ export const SelectionGroup = ({
 			itemFit={itemFit}
 			orientation={orientation}
 			disabled={disabled}
+			readOnly={readOnly}
 			focusable={false}
 		>
 			{body}
 		</ButtonGroup>
 	);
-};
+}

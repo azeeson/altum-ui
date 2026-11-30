@@ -19,13 +19,14 @@ import {cn} from '../../core/utils/cn';
  *   <VisuallyHidden>Закрыть</VisuallyHidden>
  * </button>
  */
-export const VisuallyHidden = ({
+export function VisuallyHidden<T extends 'span' | 'div' | 'label' = 'span'>({
 	children,
-	as: Component = 'span',
+	as,
 	className,
 	rootRef,
 	...rest
-}: VisuallyHiddenProps) => {
+}: VisuallyHiddenProps<T>) {
+	const Component = as ?? 'span';
 	const Element = Component as ElementType;
 	return (
 		<Element
@@ -36,4 +37,4 @@ export const VisuallyHidden = ({
 			{children}
 		</Element>
 	);
-};
+}

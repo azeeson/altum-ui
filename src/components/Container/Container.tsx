@@ -8,6 +8,8 @@ export type {
 	PageProps,
 } from './Container.types';
 
+import type {Ref} from 'react';
+
 import styles from './Container.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -30,7 +32,7 @@ export function Container({
 	return (
 		<Comp
 			{...rest}
-			ref={rootRef as never}
+			ref={rootRef as Ref<HTMLDivElement>}
 			className={cn(styles.container, className)}
 			data-size={size === 'lg' ? undefined : size}
 			data-padded={padded ? undefined : 'false'}
@@ -61,7 +63,7 @@ export function Page({
 			ref={rootRef}
 			className={cn(styles.page, className)}
 			style={style}
-			data-vertical-padding={verticalPadding ? '' : undefined}
+			data-vertical-padding={verticalPadding ? undefined : 'false'}
 		>
 			<Container
 				size={size}

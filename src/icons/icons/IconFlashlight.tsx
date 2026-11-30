@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconFlashlight = (p: IconProps) => <IconBase d={ICON_PATHS.flashlight} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M42.8 46C42.8 47.7 41.5 49 39.8 49H32.2C30.5 49 29.2 47.7 29.2 46S30.5 43 32.2 43H39.8C41.5 43 42.8 44.3 42.8 46M92 22.7V69.4C92 72.5 89.5 75.1 86.3 75.1H76.7C60.3 75 50.4 66 47 62H5.7C2.6 62 0 59.4 0 56.3V35.6C0 32.4 2.6 30 5.7 30H46.9C50.3 26 60.2 17 76.7 17H86.3C89.5 17 92 19.5 92 22.7M8 54H15V38H8zM71 66.6V25.4C59 27.4 51.9 36.2 51.9 36.3 51.1 37.4 50.2 38 48.9 38H21V54H48.8C50.1 54 51.1 54.6 51.8 55.7 52.1 56.1 59 64.6 71 66.6M84 25H77V67H84z';
+
+export const IconFlashlight = icon(PATH);

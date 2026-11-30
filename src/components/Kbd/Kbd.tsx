@@ -8,7 +8,6 @@ export type {
 } from './Kbd.types';
 
 import styles from './Kbd.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
@@ -29,7 +28,7 @@ export const Kbd = ({
 	return (
 		<kbd
 			ref={rootRef}
-			className={cn(utilities.fCenter, styles.kbd, className)}
+			className={cn(styles.kbd, className)}
 			data-symbol={symbol ? '' : undefined}
 			{...rest}
 		>

@@ -2,7 +2,6 @@ import type {ActionItemProps} from './ActionItem.types';
 export type {ActionItemProps} from './ActionItem.types';
 
 import styles from './ActionItem.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
@@ -27,7 +26,7 @@ export function ActionItem({
 			{...rest}
 		>
 			{icon != null && (
-				<span className={cn(utilities.fCenter, styles.icon)} aria-hidden>
+				<span className={styles.icon} aria-hidden>
 					{icon}
 				</span>
 			)}

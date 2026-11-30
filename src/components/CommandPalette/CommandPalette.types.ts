@@ -2,6 +2,7 @@ import type {
 	ComponentPropsWithoutRef,
 	ReactNode,
 	Ref,
+	RefObject,
 } from 'react';
 import type {ActionListGroup, ActionListItem} from '../ActionList/ActionList.types';
 
@@ -24,4 +25,6 @@ export interface CommandPaletteProps extends Omit<
 	className?: string;
 	/** DOM-узел поверхности (`Box`). */
 	rootRef?: Ref<HTMLElement>;
+	/** Элемент, который получает фокус сразу после открытия. По умолчанию — поле поиска. */
+	initialFocusRef?: RefObject<HTMLElement | null>;
 }

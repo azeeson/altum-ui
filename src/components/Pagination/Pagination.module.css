@@ -29,6 +29,10 @@
 
   & .ellipsis {
     display: inline-flex;
+    box-sizing: border-box;
+
+    justify-content: center;
+    align-items: center;
 
     min-width: var(--altum-g-space-6);
 
@@ -41,10 +45,20 @@
     flex: 0 0 auto;
 
     width: calc(var(--altum-control-height-sm) * 3);
+
+    & > * {
+      width: 100%;
+    }
   }
 
   & .pagBtn {
     position: relative;
+
+    display: flex;
+    box-sizing: border-box;
+
+    justify-content: center;
+    align-items: center;
 
     min-width: var(--altum-control-height-sm);
     height: var(--altum-control-height-sm);

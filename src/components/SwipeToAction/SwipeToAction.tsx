@@ -1,8 +1,8 @@
 import {
 	useCallback,
 	useEffect,
+	useMemo,
 	useRef,
-	useState,
 	useSyncExternalStore,
 	type MouseEvent,
 } from 'react';
@@ -18,16 +18,16 @@ import {
 import {SwipeActionButtons} from './SwipeActionButtons';
 import {getTranslateXFromTransform} from '../../core/utils/transform';
 import {uRef} from '../../core/utils/bundle';
-import {setPointerCapture, releasePointerCapture, setTranslate3d} from '../../core/utils/dom';
-import {pointerDelta, lockPointerAxis} from '../../core/utils/math';
+import {beginPointerDrag, setTranslate3d} from '../../core/utils/dom';
+import {lockPointerAxis} from '../../core/utils/math';
 import {cn} from '../../core/utils/cn';
+import {usePrefersReducedMotion} from '../../hooks/usePrefersReducedMotion';
 import styles from './SwipeToAction.module.css';
 
 const DEFAULT_ACTION_WIDTH = 76;
 const DEFAULT_TRIGGER_THRESHOLD = 200;
 /** Порог (px), после которого жест считается свайпом и long-press отменяется. */
 const SWIPE_LOCK_THRESHOLD = 10;
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 /**
  * Touch-обёртка: свайп раскрывает действия (как уведомления iOS).
@@ -63,11 +63,10 @@ export const SwipeToAction = ({
 		() => 'ontouchstart' in window || navigator.maxTouchPoints > 0,
 		() => false,
 	);
-	const [prefersReducedMotion] = useState(
-		() => typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION_QUERY).matches,
-	);
+	const prefersReducedMotion = usePrefersReducedMotion();
 
 	const containerRef = useRef<HTMLDivElement>(null);
+	const composedRootRef = useMemo(() => uRef(containerRef, rootRef), [rootRef]);
 	const contentRef = useRef<HTMLDivElement>(null);
 	const leftContainerRef = useRef<HTMLDivElement>(null);
 	const rightContainerRef = useRef<HTMLDivElement>(null);
@@ -83,7 +82,8 @@ export const SwipeToAction = ({
 	});
 	const isSwipingRef = useRef(false);
 	const swipeDirectionRef = useRef<'horizontal' | 'vertical' | null>(null);
-	const activePointerRef = useRef<number | null>(null);
+	const swipeDisposeRef = useRef<(() => void) | null>(null);
+	const animationTokenRef = useRef(0);
 
 	const leftOpenWidth = leftActions.length * actionWidth;
 	const rightOpenWidth = rightActions.length * actionWidth;
@@ -122,11 +122,23 @@ export const SwipeToAction = ({
 		}
 	}, []);
 
+	useEffect(() => () => {
+		animationTokenRef.current += 1;
+		touchStartRef.current = {
+			x: 0,
+			y: 0,
+			currentX: 0,
+		};
+		isSwipingRef.current = false;
+		swipeDirectionRef.current = null;
+	}, [swipeEnabled]);
+
 	const handleAnimateTo = useCallback((targetX: number, callback?: () => void) => {
+		const token = ++animationTokenRef.current;
 		const contentEl = contentRef.current;
 		if (!contentEl) return;
 
-		const duration = prefersReducedMotion ? '0.01s' : '0.32s';
+		const duration = prefersReducedMotion ? '0s' : '0.32s';
 		const animConfig = `transform ${duration} cubic-bezier(0.32, 0.72, 0, 1)`;
 		const sizeConfig = `width ${duration} cubic-bezier(0.32, 0.72, 0, 1), visibility ${duration}`;
 
@@ -138,7 +150,10 @@ export const SwipeToAction = ({
 		touchStartRef.current.currentX = targetX;
 
 		if (callback) {
-			window.setTimeout(callback, prefersReducedMotion ? 0 : 300);
+			const animations = contentEl.getAnimations?.() ?? [];
+			void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
+				if (animationTokenRef.current === token) callback();
+			});
 		}
 	}, [prefersReducedMotion, syncContainersDOM]);
 
@@ -158,78 +173,8 @@ export const SwipeToAction = ({
 		const contentEl = contentRef.current;
 		if (!contentEl || !swipeEnabled) return;
 
-		const onPointerDown = (e: PointerEvent) => {
-			if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-			touchStartRef.current = {
-				x: e.clientX,
-				y: e.clientY,
-				currentX: touchStartRef.current.currentX,
-			};
-
-			isSwipingRef.current = true;
-			swipeDirectionRef.current = null;
-			activePointerRef.current = e.pointerId;
-			contentEl.style.transition = 'none';
-
-			syncContainersDOM(touchStartRef.current.currentX, null, 'none');
-		};
-
-		const onPointerMove = (e: PointerEvent) => {
-			if (!isSwipingRef.current || activePointerRef.current !== e.pointerId) return;
-
-			const diffX = pointerDelta(e.clientX, touchStartRef.current.x)
-				+ touchStartRef.current.currentX;
-			const diffY = pointerDelta(e.clientY, touchStartRef.current.y);
-
-			if (swipeDirectionRef.current === null) {
-				const axis = lockPointerAxis(
-					pointerDelta(e.clientX, touchStartRef.current.x),
-					diffY,
-					SWIPE_LOCK_THRESHOLD,
-				);
-				if (axis) {
-					swipeDirectionRef.current = axis;
-					if (axis === 'horizontal') {
-						setPointerCapture(contentEl, e.pointerId);
-						const host = containerRef.current?.closest<HTMLElement>('[data-action-sheet-trigger]');
-						if (host?.hasAttribute('data-overflow-open')) {
-							host.querySelector<HTMLElement>('[data-overflow-trigger]')?.click();
-						}
-					}
-				}
-			}
-
-			if (swipeDirectionRef.current === 'vertical') {
-				isSwipingRef.current = false;
-				activePointerRef.current = null;
-				return;
-			}
-
-			if (swipeDirectionRef.current === 'horizontal') {
-				if (e.cancelable) e.preventDefault();
-
-				const {cappedX, activeSide} = calculateCappedX({
-					diffX,
-					leftOpenWidth,
-					rightOpenWidth,
-					swipeToTriggerThreshold,
-					hasLeftTrigger,
-					hasRightTrigger,
-					hasLeftActions: leftActions.length > 0,
-					hasRightActions: rightActions.length > 0,
-				});
-
-				setTranslate3d(contentEl, cappedX);
-				syncContainersDOM(cappedX, activeSide);
-			}
-		};
-
-		const endSwipe = (e: PointerEvent) => {
-			if (activePointerRef.current !== e.pointerId) return;
-			releasePointerCapture(contentEl, e.pointerId);
-			activePointerRef.current = null;
-
+		const endSwipe = () => {
+			swipeDisposeRef.current = null;
 			if (!isSwipingRef.current) return;
 			isSwipingRef.current = false;
 
@@ -256,16 +201,81 @@ export const SwipeToAction = ({
 			handleAnimateTo(targetX);
 		};
 
+		const onPointerDown = (event: PointerEvent) => {
+			if (event.pointerType === 'mouse' && event.button !== 0) return;
+			if (swipeDisposeRef.current) return;
+
+			animationTokenRef.current += 1;
+			touchStartRef.current = {
+				x: event.clientX,
+				y: event.clientY,
+				currentX: touchStartRef.current.currentX,
+			};
+
+			isSwipingRef.current = true;
+			swipeDirectionRef.current = null;
+			contentEl.style.transition = 'none';
+
+			syncContainersDOM(touchStartRef.current.currentX, null, 'none');
+			swipeDisposeRef.current = beginPointerDrag({
+				target: contentEl,
+				pointerId: event.pointerId,
+				startX: event.clientX,
+				startY: event.clientY,
+				onMove: ({dx, dy, event: moveEvent}) => {
+					if (!isSwipingRef.current) return;
+					const diffX = dx + touchStartRef.current.currentX;
+
+					if (swipeDirectionRef.current === null) {
+						const axis = lockPointerAxis(dx, dy, SWIPE_LOCK_THRESHOLD);
+						if (axis) {
+							swipeDirectionRef.current = axis;
+							if (axis === 'horizontal') {
+								const host = containerRef.current?.closest<HTMLElement>('[data-action-sheet-trigger]');
+								if (host?.hasAttribute('data-overflow-open')) {
+									host.querySelector<HTMLElement>('[data-overflow-trigger]')?.click();
+								}
+							}
+						}
+					}
+
+					if (swipeDirectionRef.current === 'vertical') {
+						isSwipingRef.current = false;
+						swipeDisposeRef.current?.();
+						swipeDisposeRef.current = null;
+						return;
+					}
+
+					if (swipeDirectionRef.current === 'horizontal') {
+						if (moveEvent.cancelable) moveEvent.preventDefault();
+
+						const {cappedX, activeSide} = calculateCappedX({
+							diffX,
+							leftOpenWidth,
+							rightOpenWidth,
+							swipeToTriggerThreshold,
+							hasLeftTrigger,
+							hasRightTrigger,
+							hasLeftActions: leftActions.length > 0,
+							hasRightActions: rightActions.length > 0,
+						});
+
+						setTranslate3d(contentEl, cappedX);
+						syncContainersDOM(cappedX, activeSide);
+					}
+				},
+				onEnd: endSwipe,
+				onCancel: endSwipe,
+			});
+		};
+
 		contentEl.addEventListener('pointerdown', onPointerDown);
-		contentEl.addEventListener('pointermove', onPointerMove);
-		contentEl.addEventListener('pointerup', endSwipe);
-		contentEl.addEventListener('pointercancel', endSwipe);
 
 		return () => {
 			contentEl.removeEventListener('pointerdown', onPointerDown);
-			contentEl.removeEventListener('pointermove', onPointerMove);
-			contentEl.removeEventListener('pointerup', endSwipe);
-			contentEl.removeEventListener('pointercancel', endSwipe);
+			swipeDisposeRef.current?.();
+			swipeDisposeRef.current = null;
+			isSwipingRef.current = false;
 		};
 	}, [
 		swipeEnabled,
@@ -297,7 +307,7 @@ export const SwipeToAction = ({
 	if (!swipeEnabled) {
 		return (
 			<div
-				ref={rootRef}
+				ref={composedRootRef}
 				className={cn(styles.passthrough, className)}
 				style={style}
 				{...rest}
@@ -309,7 +319,7 @@ export const SwipeToAction = ({
 
 	return (
 		<div
-			ref={uRef(containerRef, rootRef)}
+			ref={composedRootRef}
 			className={cn(styles.root, className)}
 			style={{
 				...style,

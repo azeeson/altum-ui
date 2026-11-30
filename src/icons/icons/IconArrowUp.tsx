@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconArrowUp = (p: IconProps) => <IconBase d={ICON_PATHS.arrowUp} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'm78.9 37.8-30-30.6C48.1 6.4 47.1 6 46 6s-2.1.4-2.9 1.2l-30 30.6c-1.1 1.1-1.5 3.1-.8 4.5.6 1.5 2.1 2.6 3.7 2.6h13v37c0 2.2 2.3 4 4.5 4h25c2.2 0 4.5-1.8 4.5-4V45h13c1.6 0 3.1-1.2 3.7-2.6s.3-3.4-.8-4.6M58.5 37c-2.2 0-3.5 1.4-3.5 3.6V78H37V40.6c0-2.2-1.3-3.6-3.5-3.6h-8L46 16.1 66.5 37z';
+
+export const IconArrowUp = icon(PATH);

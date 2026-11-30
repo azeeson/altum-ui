@@ -1,7 +1,6 @@
 import type {TableEmptyConfig, TableProps} from './Table.types';
 export type {
 	TableSortDirection,
-	TableDensity,
 	Column,
 	TablePagination,
 	TableEmptyConfig,
@@ -31,7 +30,7 @@ function isEmptyConfig(value: TableProps<object>['empty']): value is TableEmptyC
 
 /**
  * Таблица: `columns`, `data`, опционально `toolbar`, `loading`, `empty`, `footer`.
- * `virtualized` — окно строк через `VirtualList` (sticky thead сохраняется).
+ * `virtualized` — окно строк в общем `<tbody>` (sticky thead сохраняется).
  *
  * @component
  * @example
@@ -173,19 +172,11 @@ export function Table<T extends object>({
 						currentPage={footer.page}
 						totalPages={Math.max(1, footer.totalPages)}
 						onPageChange={footer.onPageChange}
-					>
-						{footer.totalItems != null && footer.pageSize != null && (
-							<Pagination.Summary totalItems={footer.totalItems} pageSize={footer.pageSize} />
-						)}
-						<Pagination.Controls />
-						{footer.onPageSizeChange != null && footer.pageSize != null && (
-							<Pagination.PageSize
-								pageSize={footer.pageSize}
-								onPageSizeChange={footer.onPageSizeChange}
-								pageSizeOptions={footer.pageSizeOptions}
-							/>
-						)}
-					</Pagination>
+						totalItems={footer.totalItems}
+						pageSize={footer.pageSize}
+						onPageSizeChange={footer.onPageSizeChange}
+						pageSizeOptions={footer.pageSizeOptions}
+					/>
 				</div>
 			) : null}
 		</div>

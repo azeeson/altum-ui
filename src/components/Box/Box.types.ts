@@ -1,5 +1,6 @@
 import type {
 	ComponentPropsWithoutRef,
+	ComponentPropsWithRef,
 	Ref,
 } from 'react';
 
@@ -46,7 +47,7 @@ export type BoxAs = 'div' | 'section' | 'article' | 'aside' | 'main' | 'nav' | '
 /**
  * Свойства `Box`.
  */
-export interface BoxProps extends ComponentPropsWithoutRef<'div'> {
+export type BoxProps<T extends BoxAs = 'div'> = ComponentPropsWithoutRef<T> & {
 	/**
 	 * Заливка поверхности.
 	 * @default 'outlined'
@@ -65,20 +66,9 @@ export interface BoxProps extends ComponentPropsWithoutRef<'div'> {
 	 */
 	shadow?: BoxShadow;
 	/** @default 'div' */
-	as?: BoxAs;
+	as?: T;
 	/** @default 'md' */
 	radius?: BoxRadius;
-	/**
-	 * Корень выбранного `as`.
-	 * Союз рефов нужен, потому что `Ref<HTMLDivElement>` не присваивается `Ref<HTMLElement>`.
-	 */
-	rootRef?: Ref<HTMLElement>
-		| Ref<HTMLDivElement>
-		| Ref<HTMLSpanElement>
-		| Ref<HTMLButtonElement>
-		| Ref<HTMLAnchorElement>
-		| Ref<HTMLUListElement>
-		| Ref<HTMLOListElement>
-		| Ref<HTMLLIElement>
-		| Ref<HTMLDListElement>;
-}
+	/** Корень выбранного `as`. */
+	rootRef?: ComponentPropsWithRef<T>['ref'] | Ref<HTMLElement>;
+};

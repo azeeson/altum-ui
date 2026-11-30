@@ -4,7 +4,11 @@
 
   position: relative;
 
+  display: flex;
+  box-sizing: border-box;
   overflow: hidden;
+
+  flex-direction: column;
 
   min-width: 0;
 
@@ -16,18 +20,13 @@
     transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 
     @media (prefers-reduced-motion: no-preference) {
-      &:hover:not(:disabled) {
+      &:hover:not(:is(:disabled,[aria-disabled='true'])) {
         transform: translateY(-2px);
       }
     }
 
-    &:is(:hover, :focus-visible):not(:disabled) {
+    &:is(:hover, :focus-visible):not(:is(:disabled,[aria-disabled='true'])) {
       box-shadow: var(--altum-card-hover-shadow);
-    }
-
-    &:focus-visible {
-      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-      outline-offset: var(--altum-focus-ring-offset);
     }
   }
 
@@ -48,6 +47,12 @@
       position: absolute;
       inset: 0;
       z-index: 2;
+
+      display: flex;
+      box-sizing: border-box;
+
+      justify-content: center;
+      align-items: center;
     }
   }
 

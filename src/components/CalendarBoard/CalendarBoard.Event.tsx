@@ -1,5 +1,6 @@
 import type {CSSProperties, ElementType, Ref} from 'react';
 import styles from './CalendarBoard.Event.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import type {CalendarBoardEventProps} from './CalendarBoard.types';
 
@@ -41,7 +42,7 @@ export const CalendarBoardEvent = ({
 			{...rest}
 			{...(actionable ? {type: 'button' as const} : null)}
 			ref={rootRef as Ref<HTMLButtonElement>}
-			className={cn(styles.event, className)}
+			className={cn(actionable && focusRing.ring, styles.event, className)}
 			style={{
 				...colorStyle,
 				...style,

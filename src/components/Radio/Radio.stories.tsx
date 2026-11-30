@@ -79,6 +79,44 @@ export const Group: Story<RadioProps> = {
 	parameters: story('Группа переключателей для выбора способа оплаты.'),
 };
 
+export const UncontrolledGroup: Story<RadioProps> = {
+	render: () => (
+		<RadioGroup
+			name='uncontrolled-plan'
+			label={(
+				<strong>
+					Тариф
+				</strong>
+			)}
+			defaultValue='pro'
+			options={[
+				{
+					label: 'Базовый',
+					value: 'basic',
+				},
+				{
+					label: (
+						<span>
+							Pro
+							{' '}
+							<Text size='sm' color='muted'>
+								990 ₽ / мес
+							</Text>
+						</span>
+					),
+					value: 'pro',
+				},
+				{
+					label: 'Корпоративный (недоступно)',
+					value: 'enterprise',
+					disabled: true,
+				},
+			]}
+		/>
+	),
+	parameters: story('`defaultValue`, ReactNode в подписях и `option.disabled`.'),
+};
+
 export const Horizontal: Story<RadioProps> = {
 	render: function HorizontalRender() {
 		const [val, setVal] = useState('md');

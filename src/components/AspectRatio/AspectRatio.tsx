@@ -32,9 +32,6 @@ export function AspectRatio({
 			ref={rootRef}
 			className={cn(styles.root, className)}
 			style={{
-				border: 'none',
-				boxShadow: 'none',
-				color: 'inherit',
 				'--altum-aspect-ratio': String(ratio),
 				...style,
 			} as CSSProperties}

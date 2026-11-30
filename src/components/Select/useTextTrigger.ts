@@ -1,4 +1,7 @@
 import {
+	useCallback,
+	useMemo,
+	useRef,
 	useState,
 	type ChangeEvent,
 	type FocusEvent,
@@ -56,78 +59,103 @@ export function useTextTrigger({
 	const [value, setValue] = useControlledState(controlledValue, defaultValue);
 	const [focused, setFocused] = useState(false);
 	const display = getListboxDisplayValue(options, value);
-	const [text, setText] = useState(display);
-	const [seenDisplay, setSeenDisplay] = useState(display);
-	/* Пока поле не в фокусе, подпись следует за выбранным value. */
-	if (!focused && seenDisplay !== display) {
-		setSeenDisplay(display);
-		setText(display);
-	}
-
-	const commit = (next: string) => {
-		setValue(next);
-		onChange?.(next);
-		const label = getListboxDisplayValue(options, next);
-		setSeenDisplay(label);
-		setText(label);
+	const [draftText, setDraftText] = useState(display);
+	const text = focused ? draftText : display;
+	const latest = useRef({
+		options,
+		value,
+		display,
+		onChange,
+		allowCustom,
+		onFocus,
+		onBlur,
+		onClick,
+		onKeyDown,
+	});
+	latest.current = {
+		options,
+		value,
+		display,
+		onChange,
+		allowCustom,
+		onFocus,
+		onBlur,
+		onClick,
+		onKeyDown,
 	};
+
+	const commit = useCallback((next: string, nextDraft?: string) => {
+		setValue(next);
+		latest.current.onChange?.(next);
+		setDraftText(nextDraft ?? getListboxDisplayValue(latest.current.options, next));
+	}, [setValue]);
+	const handleChange = useCallback((next: string | string[]) => {
+		commit(typeof next === 'string' ? next : (next[0] ?? ''));
+	}, [commit]);
+	const handleInput = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+		const nextText = event.target.value;
+		setFocused(true);
+		if (latest.current.allowCustom) commit(nextText, nextText);
+		else setDraftText(nextText);
+		showPopover(popoverFromInvoker(event.currentTarget));
+	}, [commit]);
+	const handleFocus = useCallback((event: FocusEvent<HTMLInputElement>) => {
+		latest.current.onFocus?.(event);
+		setDraftText(latest.current.display);
+		setFocused(true);
+	}, []);
+	const handleBlur = useCallback((event: FocusEvent<HTMLInputElement>) => {
+		latest.current.onBlur?.(event);
+		setFocused(false);
+		if (latest.current.allowCustom) {
+			setDraftText(getListboxDisplayValue(latest.current.options, latest.current.value));
+			return;
+		}
+		const matched = matchListboxOption(latest.current.options, event.currentTarget.value);
+		if (matched) commit(matched.value);
+		else setDraftText(latest.current.display);
+	}, [commit]);
+	const handleClick = useCallback((event: MouseEvent<HTMLInputElement>) => {
+		latest.current.onClick?.(event);
+	}, []);
+	const handleKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
+		latest.current.onKeyDown?.(event);
+		if (event.defaultPrevented) return;
+		if (isKey(event, 'Escape')) setDraftText(latest.current.display);
+	}, []);
+	const inputProps = useMemo<SelectInputProps>(() => ({
+		as: 'input',
+		name,
+		required,
+		inputRef,
+		placeholder,
+		value: text,
+		autoComplete: 'off',
+		role: 'combobox',
+		'aria-autocomplete': 'list',
+		children: null,
+		onChange: handleInput,
+		onFocus: handleFocus,
+		onBlur: handleBlur,
+		onClick: handleClick,
+		onKeyDown: handleKeyDown,
+	}), [
+		handleBlur,
+		handleClick,
+		handleFocus,
+		handleInput,
+		handleKeyDown,
+		inputRef,
+		name,
+		placeholder,
+		required,
+		text,
+	]);
 
 	return {
 		value,
-		onChange: (next) => {
-			commit(typeof next === 'string' ? next : (next[0] ?? ''));
-		},
+		onChange: handleChange,
 		filterQuery: text,
-		inputProps: {
-			as: 'input',
-			name,
-			required,
-			inputRef,
-			placeholder,
-			value: text,
-			autoComplete: 'off',
-			role: 'combobox',
-			'aria-autocomplete': 'list',
-			children: null,
-			onChange: (event: ChangeEvent<HTMLInputElement>) => {
-				const nextText = event.target.value;
-				setFocused(true);
-				setText(nextText);
-				if (allowCustom) {
-					setValue(nextText);
-					onChange?.(nextText);
-				}
-				showPopover(popoverFromInvoker(event.currentTarget));
-			},
-			onFocus: (event) => {
-				onFocus?.(event);
-				setText(display);
-				setFocused(true);
-			},
-			onBlur: (event) => {
-				onBlur?.(event);
-				setFocused(false);
-				if (allowCustom) {
-					const label = getListboxDisplayValue(options, value);
-					setSeenDisplay(label);
-					setText(label);
-					return;
-				}
-				const matched = matchListboxOption(options, text);
-				if (matched) commit(matched.value);
-				else {
-					setSeenDisplay(display);
-					setText(display);
-				}
-			},
-			onClick: (event) => {
-				onClick?.(event);
-			},
-			onKeyDown: (event) => {
-				onKeyDown?.(event);
-				if (event.defaultPrevented) return;
-				if (isKey(event, 'Escape')) setText(display);
-			},
-		},
+		inputProps,
 	};
 }

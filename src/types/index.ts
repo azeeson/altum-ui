@@ -10,6 +10,11 @@ export type {
 } from './sizes';
 
 export type {
+	FlexAlign,
+	FlexJustify,
+} from './flex';
+
+export type {
 	AnchorSide,
 	AnchorAlign,
 	LabelSide,

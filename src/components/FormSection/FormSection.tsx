@@ -2,6 +2,7 @@ import type {FormSectionProps} from './FormSection.types';
 export type {
 	FormSectionVariant,
 	FormSectionRowAlign,
+	FormSectionRowLayout,
 	FormSectionActionStatusTone,
 	FormSectionProps,
 	FormSectionGroupProps,
@@ -79,7 +80,6 @@ function FormSectionRoot({
 					as='p'
 					size='xs'
 					color='muted'
-					className={styles.lede}
 				>
 					{description}
 				</Text>
@@ -90,7 +90,6 @@ function FormSectionRoot({
 					as='p'
 					size='xs'
 					color='muted'
-					className={styles.lede}
 				>
 					{footer}
 				</Text>

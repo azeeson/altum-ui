@@ -12,25 +12,6 @@
 
 
 .anchor[popover] {
-  position: fixed;
-  position-anchor: var(--altum-popover-anchor);
-  position-area: var(--altum-popover-area);
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-  inset: unset;
-
-  overflow: initial;
-
-  max-width: calc(100vw - var(--altum-g-space-4));
-  max-height: calc(100vh - var(--altum-g-space-4));
-  max-height: calc(100dvh - var(--altum-g-space-4));
-
-  margin: 0;
-  padding: 0;
-
-  border: none;
-
-  background: transparent;
-
   /* opacity/transform — Overlay floating + overlayTransition.fadeScale */
 
   &::backdrop {
@@ -119,15 +100,15 @@
     transform: scale(1);
   }
 
-  &[data-side='bottom']:popover-open,
-  &[data-side='top']:popover-open {
+  &[data-side='bottom']:not([data-placed]):popover-open,
+  &[data-side='top']:not([data-placed]):popover-open {
     @starting-style {
       transform: scaleY(0.85);
     }
   }
 
-  &[data-side='left']:popover-open,
-  &[data-side='right']:popover-open {
+  &[data-side='left']:not([data-placed]):popover-open,
+  &[data-side='right']:not([data-placed]):popover-open {
     @starting-style {
       transform: scaleX(0.85);
     }
@@ -154,8 +135,7 @@
     transition: none;
   }
 
-  .sized:popover-open,
-  .sized[data-placed]:popover-open {
+  .sized:popover-open {
     @starting-style {
       transform: none;
     }

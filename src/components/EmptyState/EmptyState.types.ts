@@ -14,8 +14,8 @@ export type EmptyStateSize = 'sm' | 'md' | 'lg';
  */
 export interface EmptyStateProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'title'> {
 	icon?: React.ReactNode;
-	title: string;
-	description?: string;
+	title: React.ReactNode;
+	description?: React.ReactNode;
 	action?: React.ReactNode;
 	/**
 	 * `sm` — для вложенных панелей и сайдбаров.

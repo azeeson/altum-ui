@@ -1,4 +1,5 @@
 import type {ReactNode} from 'react';
+import {ariaIds} from './bundle';
 
 /**
  * Строковая подсказка поля, не пустая. Узел (`ReactNode`) сюда не попадает.
@@ -23,7 +24,7 @@ export function resolveFieldMessages(
 	const isDescriptionText = isFieldDescriptionText(description);
 	const errorId = typeof error === 'string' ? `${id}-error` : undefined;
 	const descriptionId = isDescriptionText && !hasError ? `${id}-description` : undefined;
-	const describedBy = [errorId, descriptionId].filter(Boolean).join(' ') || undefined;
+	const describedBy = ariaIds(errorId, descriptionId);
 	return {
 		hasError,
 		isDescriptionText,

@@ -22,18 +22,25 @@ test.describe('ActionList', () => {
 	});
 
 	test('уход указателя не возвращает подсветку на первый пункт', async ({page}) => {
-		await visitStory(page, 'altum-components-actionlist--with-static-list');
-		await page.getByRole('option', {name: /Сегодня/i}).hover();
-		await expect(page.getByRole('listbox')).toHaveAttribute('aria-activedescendant', /.+/);
+		await visitStory(page, 'altum-components-actionlist--playground');
+		const combobox = page.getByRole('combobox', {name: /Фильтр команд/i});
+		const option = page.getByRole('option', {name: /Сегодня/i});
+		await option.hover();
+		await expect(option).toHaveAttribute('data-highlighted', '');
+		await expect(combobox).toHaveAttribute('aria-activedescendant', /.+/);
 		await page.mouse.move(0, 0);
-		await expect(page.getByRole('listbox')).not.toHaveAttribute('aria-activedescendant');
+		await expect(option).not.toHaveAttribute('data-highlighted');
+		await expect(combobox).not.toHaveAttribute('aria-activedescendant');
 	});
 
 	test('стрелка вниз подсвечивает первый пункт', async ({page}) => {
 		await visitStory(page, 'altum-components-actionlist--playground');
-		await page.getByRole('combobox', {name: /Фильтр команд/i}).focus();
+		const combobox = page.getByRole('combobox', {name: /Фильтр команд/i});
+		const firstOption = page.getByRole('option', {name: /Входящие/i});
+		await combobox.focus();
 		await page.keyboard.press('ArrowDown');
-		await expect(page.getByRole('listbox')).toHaveAttribute('aria-activedescendant', /.+/);
+		await expect(combobox).toHaveAttribute('aria-activedescendant', /.+/);
+		await expect(firstOption).toHaveAttribute('data-highlighted', '');
 	});
 });
 

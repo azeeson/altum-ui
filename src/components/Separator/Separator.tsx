@@ -1,6 +1,6 @@
 import type {CSSProperties} from 'react';
 import type {SeparatorProps} from './Separator.types';
-export type {SeparatorOrientation, SeparatorSpace, SeparatorProps} from './Separator.types';
+export type {SeparatorOrientation, SeparatorProps} from './Separator.types';
 
 import styles from './Separator.module.css';
 import {cn} from '../../core/utils/cn';
@@ -26,7 +26,7 @@ export const Separator = ({
 		ref={rootRef}
 		{...rest}
 		className={cn(styles.separator, className)}
-		data-orientation={orientation}
+		data-orientation={orientation === 'vertical' ? 'vertical' : undefined}
 		style={{
 			...(start !== undefined ? {'--altum-separator-start': spacingCss(start)} : null),
 			...(end !== undefined ? {'--altum-separator-end': spacingCss(end)} : null),

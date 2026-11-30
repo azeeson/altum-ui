@@ -2,11 +2,9 @@ import type {
 	SwitchProps,
 } from './Switch.types';
 export type {
-	SwitchLabelSide,
 	SwitchProps,
 } from './Switch.types';
 
-import type {ChangeEvent} from 'react';
 import styles from './Switch.module.css';
 import {ToggleControlBase} from '../../base/ToggleControlBase';
 import {cn} from '../../core/utils/cn';
@@ -16,7 +14,7 @@ import {cn} from '../../core/utils/cn';
  *
  * @component
  * @example
- * <Switch label="Уведомления" labelSide="start" size="sm" checked={on} onChange={setOn} />
+ * <Switch label="Уведомления" labelSide="start" size="sm" checked={on} onCheckedChange={setOn} />
  */
 export const Switch = ({
 	label,
@@ -31,11 +29,6 @@ export const Switch = ({
 	inputRef,
 	...props
 }: SwitchProps) => {
-	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-		onChange(event.target.checked);
-		onCheckedChange?.(event.target.checked);
-	};
-
 	return (
 		<ToggleControlBase
 			inputRef={inputRef}
@@ -52,7 +45,8 @@ export const Switch = ({
 			label={label}
 			{...props}
 			aria-checked={checked}
-			onChange={handleChange}
+			onChange={onChange}
+			onCheckedChange={onCheckedChange}
 		/>
 	);
 };

@@ -22,7 +22,7 @@ export default {
 	argTypes: {
 		label: {
 			control: 'text',
-			description: 'Метка показателя'
+			description: 'Метка показателя (текст или ReactNode)'
 		},
 		value: {
 			control: 'text',
@@ -167,7 +167,11 @@ export const UsageExample: Story<StatBadgeProps> = {
 					/>
 					<StatBadge label='В ожидании' value={5} />
 					<StatBadge
-						label='Просрочено'
+						label={(
+							<span>
+								Просрочено
+							</span>
+						)}
 						value={2}
 						variant='error'
 					/>

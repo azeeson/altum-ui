@@ -91,9 +91,9 @@ export default {
 			control: {
 				type: 'select',
 				options: [
-					'left',
+					'start',
 					'center',
-					'right',
+					'end',
 					'auto',
 				],
 			},

@@ -16,21 +16,8 @@ import {IconWrong} from '../../icons/icons/IconWrong';
 import type {IconProps} from '../../icons/IconBase';
 import mediaItem from '../../styles/MediaItem.module.css';
 import styles from './Alert.module.css';
-import utilities from '../../styles/utilities.module.css';
+import status from '../../styles/status.module.css';
 import {cn} from '../../core/utils/cn';
-import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_common} from '../../locales/slices/common.ru';
-
-const localeFallback = {
-	common: ru_common,
-};
-
-const ROLE_MAP = {
-	info: 'status',
-	success: 'status',
-	warning: 'status',
-	error: 'alert',
-} as const;
 
 const VARIANT_ICONS: Record<AlertVariant, ComponentType<IconProps>> = {
 	info: IconInformation,
@@ -63,8 +50,6 @@ export function Alert({
 	rootRef,
 	...rest
 }: AlertProps) {
-	const {t} = useLocale(localeFallback);
-	const closeLabel = closeLabelProp ?? t('common.close');
 	const DefaultIcon = VARIANT_ICONS[variant];
 
 	return (
@@ -75,22 +60,23 @@ export function Alert({
 				mediaItem.row,
 				mediaItem.wrap,
 				styles.alert,
+				status[variant],
 				className,
 			)}
-			role={role ?? ROLE_MAP[variant]}
-			data-variant={variant}
+			role={role ?? (variant === 'error' ? 'alert' : 'status')}
+			data-variant={variant !== 'info' ? variant : undefined}
 			data-size={size !== 'md' ? size : undefined}
 			data-layout={layout === 'inline' ? 'inline' : undefined}
 		>
 			{icon !== null && icon !== false && (
 				<div
-					className={cn(utilities.fCenter, mediaItem.media, styles.icon)}
+					className={cn(mediaItem.media, styles.icon)}
 					aria-hidden
 				>
 					{icon ?? <DefaultIcon size={16} />}
 				</div>
 			)}
-			<div className={cn(utilities.fColumn, mediaItem.content, styles.body)}>
+			<div className={cn(mediaItem.content, styles.body)}>
 				{title != null && title !== '' && (
 					<Title
 						level={4}
@@ -113,7 +99,7 @@ export function Alert({
 			{onClose != null && (
 				<CloseControl
 					className={styles.dismiss}
-					aria-label={closeLabel}
+					aria-label={closeLabelProp}
 					onClick={onClose}
 				/>
 			)}

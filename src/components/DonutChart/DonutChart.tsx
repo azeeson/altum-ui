@@ -2,12 +2,17 @@ import type {CSSProperties, MouseEvent} from 'react';
 import type {DonutChartProps} from './DonutChart.types';
 export type {DonutSegment, DonutChartProps} from './DonutChart.types';
 
-import {useState} from 'react';
+import {useMemo, useState} from 'react';
 import styles from './DonutChart.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 import {toCssSize} from '../../core/utils/cssSize';
+import {useLocale} from '../../locales/localeContext';
+import {ruSlice as ru_chart} from '../../locales/slices/chart.ru';
 import {ChartBase, ChartLegend, chartSeriesColor} from '../../base/ChartBase';
+
+const localeFallback = {
+	chart: ru_chart,
+};
 
 const TAU = Math.PI / 180;
 
@@ -50,35 +55,59 @@ export const DonutChart = ({
 	hoverExpand = true,
 	rootRef,
 	style,
+	'aria-label': ariaLabel,
 	...rest
 }: DonutChartProps) => {
+	const {t} = useLocale(localeFallback);
 	const [hoveredKey, setHoveredKey] = useState<string | null>(null);
-	const total = segments.reduce((sum, segment) => sum + Math.max(0, segment.value), 0);
+	const total = useMemo(() => (
+		segments.reduce((sum, segment) => sum + Math.max(0, segment.value), 0)
+	), [segments]);
 	const radius = (size - thickness) / 2;
 	const cx = size / 2;
 	const cy = size / 2;
 
-	let angle = 0;
-	const arcs = segments.map((segment, index) => {
-		const value = Math.max(0, segment.value);
-		const sweep = total > 0 ? (value / total) * 360 : 0;
-		const start = angle;
-		angle += sweep;
-		return {
-			key: segment.id ?? `${segment.label}-${index}`,
-			label: segment.label,
-			value,
-			start,
-			end: sweep >= 359.9 ? start + 359.9 : angle,
-			color: chartSeriesColor(index, segment.color),
-			percent: total > 0 ? Math.round((value / total) * 100) : 0,
-		};
-	});
+	const arcs = useMemo(() => {
+		let angle = 0;
+		return segments.map((segment, index) => {
+			const value = Math.max(0, segment.value);
+			const sweep = total > 0 ? (value / total) * 360 : 0;
+			const start = angle;
+			angle += sweep;
+			const end = sweep >= 359.9 ? start + 359.9 : angle;
+			return {
+				key: segment.id ?? `${segment.label}-${index}`,
+				label: segment.label,
+				value,
+				d: arcPath(cx, cy, radius, start, end),
+				color: chartSeriesColor(index, segment.color),
+				percent: total > 0 ? Math.round((value / total) * 100) : 0,
+			};
+		});
+	}, [
+		cx,
+		cy,
+		radius,
+		segments,
+		total
+	]);
 
 	const hovered = arcs.find((arc) => arc.key === hoveredKey) ?? null;
 	const displayValue = hovered && hoverExpand ? hovered.value : centerValue;
 	const displayLabel = hovered && hoverExpand ? hovered.label : centerLabel;
 	const showCenter = displayValue != null || displayLabel != null || (hoverExpand && hovered != null);
+	const legendItems = useMemo(() => arcs.map((arc) => ({
+		id: arc.key,
+		name: arc.label,
+		color: arc.color,
+		active: hoverExpand && hoveredKey === arc.key,
+		detail: total > 0 ? `${arc.percent}%` : String(arc.value),
+	})), [
+		arcs,
+		hoverExpand,
+		hoveredKey,
+		total
+	]);
 
 	function clearHover() {
 		setHoveredKey((prev) => (prev == null ? prev : null));
@@ -107,7 +136,7 @@ export const DonutChart = ({
 			<div
 				className={styles.chartWrap}
 				role='img'
-				aria-label='Круговая диаграмма'
+				aria-label={ariaLabel ?? t('chart.donut')}
 			>
 				<svg
 					width={size}
@@ -129,7 +158,7 @@ export const DonutChart = ({
 							<path
 								key={arc.key}
 								className={styles.segment}
-								d={arcPath(cx, cy, radius, arc.start, arc.end)}
+								d={arc.d}
 								data-segment={arc.key}
 								data-active={isHovered ? '' : undefined}
 								data-dimmed={isDimmed ? '' : undefined}
@@ -139,7 +168,7 @@ export const DonutChart = ({
 					})}
 				</svg>
 				{showCenter && (
-					<div className={cn(utilities.fColumn, utilities.fCenter, styles.center)}>
+					<div className={styles.center}>
 						{displayValue != null && (
 							<span className={styles.centerValue}>
 								{displayValue}
@@ -165,13 +194,7 @@ export const DonutChart = ({
 					layout='stack'
 					showWhenSingle
 					onItemHover={hoverExpand ? setHoveredKey : undefined}
-					items={arcs.map((arc) => ({
-						id: arc.key,
-						name: arc.label,
-						color: arc.color,
-						active: hoverExpand && hoveredKey === arc.key,
-						detail: total > 0 ? `${arc.percent}%` : String(arc.value),
-					}))}
+					items={legendItems}
 				/>
 			)}
 		</ChartBase>

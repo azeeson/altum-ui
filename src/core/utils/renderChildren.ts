@@ -42,6 +42,8 @@ export type RenderChildrenOptions<P> = {
 	contentRef: Ref<HTMLElement | null> | undefined;
 };
 
+const noopRef: React.RefCallback<HTMLElement> = () => {};
+
 /**
  * Отрисовка children без лишней обёртки:
  * - функция — `(props, contentRef) => ReactNode`;
@@ -55,12 +57,14 @@ export function renderChildren<P extends object>({
 	props,
 	contentRef,
 }: RenderChildrenOptions<P>): React.ReactNode {
-	const refCallback: React.RefCallback<HTMLElement> = (node) => {
-		if (typeof contentRef === 'function') contentRef(node);
-		else if (contentRef != null) {
+	let refCallback: React.RefCallback<HTMLElement> = noopRef;
+	if (typeof contentRef === 'function') {
+		refCallback = contentRef;
+	} else if (contentRef != null) {
+		refCallback = (node) => {
 			(contentRef as React.MutableRefObject<HTMLElement | null>).current = node;
-		}
-	};
+		};
+	}
 
 	if (typeof children === 'function') {
 		return (children as RenderChildrenFn<P>)(props, refCallback);

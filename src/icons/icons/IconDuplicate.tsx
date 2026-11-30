@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconDuplicate = (p: IconProps) => <IconBase d={ICON_PATHS.duplicate} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M88 68.4H27.6c-2.2 0-4-1.8-4-4V4c0-2.2 1.8-4 4-4H88c2.2 0 4 1.8 4 4v60.3c0 2.3-1.8 4.1-4 4.1m-56.4-8.1h52.3V8.1H31.6v52.2m34.8 26.9V76.6c0-1.7-1.4-3-3-3s-3 1.4-3 3V86H6.1V31.7h9.3c1.7 0 3-1.4 3-3s-1.4-3-3-3H4.8c-2.6 0-4.8 2.1-4.8 4.8v56.9C0 89.9 2.1 92 4.8 92h56.9c2.6 0 4.7-2.1 4.7-4.8';
+
+export const IconDuplicate = icon(PATH);

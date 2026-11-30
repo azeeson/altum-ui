@@ -24,7 +24,7 @@ export const Gap = ({
 		ref={rootRef}
 		{...rest}
 		className={cn(styles.root, className)}
-		data-orientation={orientation}
+		data-orientation={orientation === 'vertical' ? 'vertical' : undefined}
 		style={{
 			'--altum-gap-size': spacingCss(size),
 			...style,

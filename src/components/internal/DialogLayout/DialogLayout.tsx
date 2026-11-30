@@ -1,14 +1,19 @@
 import type {DialogLayoutProps} from './DialogLayout.types';
-export type {DialogLayoutProps} from './DialogLayout.types';
+export type {DialogLayoutOverlay, DialogLayoutProps} from './DialogLayout.types';
 
 import {Box} from '../../Box/Box';
+import {Overlay} from '../../Overlay/Overlay';
 import {CloseControl} from '../CloseControl/CloseControl';
 import {cn} from '../../../core/utils/cn';
 import styles from './DialogLayout.module.css';
+import overlayScrim from '../../../styles/overlayScrim.module.css';
 
 /**
  * Поверхность диалога: контент в `Box`, крестик в правом верхнем углу поверх него.
- * Кнопка вне потока и не сдвигает содержимое. Внутренний узел — не экспорт библиотеки.
+ * Кнопка вне потока и не сдвигает содержимое.
+ * С пропом `overlay` поверхность лежит в `Overlay` (`variant="modal"`) со scrim.
+ * Если пропа нет, это только поверхность — её можно вложить в чужой слой.
+ * Внутренний узел — не экспорт библиотеки.
  *
  * @component
  * @example
@@ -23,9 +28,10 @@ export const DialogLayout = ({
 	showClose = true,
 	closeLabel,
 	rootRef,
+	overlay,
 	...rest
 }: DialogLayoutProps) => {
-	return (
+	const surface = (
 		<Box
 			{...rest}
 			rootRef={rootRef}
@@ -40,5 +46,23 @@ export const DialogLayout = ({
 				/>
 			)}
 		</Box>
+	);
+
+	if (overlay == null) return surface;
+
+	return (
+		<Overlay
+			variant='modal'
+			open={overlay.open}
+			onOpenChange={overlay.onOpenChange}
+			initialFocusRef={overlay.initialFocusRef}
+			hostClassName={overlayScrim.host}
+			role={overlay.role}
+			aria-labelledby={overlay['aria-labelledby']}
+			aria-label={overlay['aria-label']}
+			aria-describedby={overlay['aria-describedby']}
+		>
+			{surface}
+		</Overlay>
 	);
 };

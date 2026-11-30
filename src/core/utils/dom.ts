@@ -1,5 +1,4 @@
 import type {RefCallback} from 'react';
-import {anchorNameFor as popoverAnchorName} from './popover';
 import {pointerDelta} from './math';
 
 /**
@@ -37,9 +36,6 @@ export function hasPointerCapture(target: Element, pointerId: number): boolean {
 	}
 }
 
-/** CSS Anchor Ident для `position-anchor`. */
-export const anchorNameFor = popoverAnchorName;
-
 /**
  * Якорь панели — рамка `TextField` (`data-field-chrome`), не input внутри слота.
  */
@@ -76,8 +72,10 @@ export type BeginPointerDragOptions = {
 	pointerId: number;
 	startX: number;
 	startY: number;
-	onMove: (ctx: PointerDragMoveContext) => void;
+	onStart?: () => void;
+	onMove?: (ctx: PointerDragMoveContext) => void;
 	onEnd?: (event: PointerEvent) => void;
+	onCancel?: (event: PointerEvent) => void;
 };
 
 /**
@@ -89,14 +87,17 @@ export function beginPointerDrag({
 	pointerId,
 	startX,
 	startY,
+	onStart,
 	onMove,
 	onEnd,
+	onCancel,
 }: BeginPointerDragOptions): () => void {
+	onStart?.();
 	setPointerCapture(target, pointerId);
 
 	const onPointerMove = (event: PointerEvent) => {
 		if (event.pointerId !== pointerId) return;
-		onMove({
+		onMove?.({
 			dx: pointerDelta(event.clientX, startX),
 			dy: pointerDelta(event.clientY, startY),
 			startX,
@@ -111,7 +112,7 @@ export function beginPointerDrag({
 		disposed = true;
 		target.removeEventListener('pointermove', onPointerMove as EventListener);
 		target.removeEventListener('pointerup', end as EventListener);
-		target.removeEventListener('pointercancel', end as EventListener);
+		target.removeEventListener('pointercancel', cancel as EventListener);
 		target.removeEventListener('lostpointercapture', end as EventListener);
 		releasePointerCapture(target, pointerId);
 	};
@@ -122,29 +123,18 @@ export function beginPointerDrag({
 		onEnd?.(event);
 	};
 
+	const cancel = (event: PointerEvent) => {
+		if (event.pointerId !== pointerId) return;
+		dispose();
+		(onCancel ?? onEnd)?.(event);
+	};
+
 	target.addEventListener('pointermove', onPointerMove as EventListener);
 	target.addEventListener('pointerup', end as EventListener);
-	target.addEventListener('pointercancel', end as EventListener);
+	target.addEventListener('pointercancel', cancel as EventListener);
 	target.addEventListener('lostpointercapture', end as EventListener);
 
 	return dispose;
-}
-
-/**
- * Дельты указателя относительно старта жеста (для инлайн-обработчиков вне сессии).
- */
-export function handlePointerMove(
-	event: PointerEvent,
-	startX: number,
-	startY: number,
-): {
-	dx: number;
-	dy: number;
-} {
-	return {
-		dx: pointerDelta(event.clientX, startX),
-		dy: pointerDelta(event.clientY, startY),
-	};
 }
 
 type ReorderSession = {

@@ -9,11 +9,13 @@ export type {
 	SliderProps,
 } from './Slider.types';
 
-import {useRef, type CSSProperties, type KeyboardEvent, type PointerEvent} from 'react';
+import {useEffect, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent} from 'react';
+import {useControlledState} from '../../hooks/useControlledState';
 import styles from './Slider.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import {clamp, unitRatio, valueFromTrackClientX} from '../../core/utils/math';
-import {setPointerCapture, hasPointerCapture} from '../../core/utils/dom';
+import {beginPointerDrag} from '../../core/utils/dom';
 import {getFormControlState} from '../../core/utils/form';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_slider} from '../../locales/slices/slider.ru';
@@ -38,7 +40,8 @@ const trackRatioVars = (ratios: number[], isRange: boolean): CSSProperties => {
 /**
  * Ползунок: одно значение или диапазон «от–до» (два thumb).
  *
- * Режим определяется типом `value` (`number` | `[number, number]`).
+ * Режим определяется типом `value ?? defaultValue` (`number` | `[number, number]`).
+ * Без `value` используется внутреннее состояние с начальным `defaultValue`.
  * В DOM пишутся доли `--local-ratio` (0…1); ширину/сдвиг считает CSS.
  * `onChange` — на отпускании, по клику в трек и с клавиатуры.
  *
@@ -47,6 +50,8 @@ const trackRatioVars = (ratios: number[], isRange: boolean): CSSProperties => {
  * <Slider value={volume} onChange={setVolume} />
  * @example
  * <Slider value={range} onChange={setRange} min={0} max={1000} step={10} />
+ * @example
+ * <Slider defaultValue={35} />
  */
 export const Slider = ({
 	min = 0,
@@ -58,44 +63,74 @@ export const Slider = ({
 	className,
 	style,
 	'aria-label': ariaLabel,
-	value,
+	value: controlledValue,
+	defaultValue,
 	onChange,
 	rootRef,
 	...rest
 }: SliderProps) => {
-	const isRange = Array.isArray(value);
-	const values = isRange ? value : [value];
+	const modeValue = controlledValue ?? defaultValue;
+	const isRange = Array.isArray(modeValue);
+	const initialValue: number | RangeValue = isRange
+		? (Array.isArray(defaultValue) ? defaultValue : [min, max])
+		: (typeof defaultValue === 'number' ? defaultValue : min);
+	const [value, setValue] = useControlledState<number | RangeValue>(controlledValue, initialValue);
+	const values = Array.isArray(value) ? value : [value];
 	const {t} = useLocale(localeFallback);
 	const {isReadOnly, isInteractive} = getFormControlState({
 		disabled,
 		readOnly,
 	});
-	const ratios = values.map((item) => unitRatio(clamp(item, min, max), min, max));
+	const ratios = values.map((item) => unitRatio(item, min, max));
 	const trackRef = useRef<HTMLDivElement>(null);
 	const dragRef = useRef<number[] | null>(null);
-	const dragThumbRef = useRef<number | null>(null);
+	const dragDisposeRef = useRef<(() => void) | null>(null);
 	const valuesRef = useRef(values);
 	valuesRef.current = values;
+	const latest = useRef({
+		min,
+		max,
+		step,
+		isRange,
+		setValue,
+		onChange,
+	});
+	latest.current = {
+		min,
+		max,
+		step,
+		isRange,
+		setValue,
+		onChange,
+	};
+	useEffect(() => () => dragDisposeRef.current?.(), []);
 
 	const emit = (next: number[]) => {
-		if (isRange) {
-			const from = clamp(Math.min(next[0], next[1]), min, max);
-			const to = clamp(Math.max(next[0], next[1]), min, max);
-			(onChange as (value: RangeValue) => void)([from, to]);
+		const current = latest.current;
+		if (current.isRange) {
+			const from = clamp(Math.min(next[0], next[1]), current.min, current.max);
+			const to = clamp(Math.max(next[0], next[1]), current.min, current.max);
+			const nextValue: RangeValue = [from, to];
+			current.setValue(nextValue);
+			(current.onChange as ((value: RangeValue) => void) | undefined)?.(nextValue);
 			return;
 		}
-		(onChange as (value: number) => void)(clamp(next[0], min, max));
+		const nextValue = clamp(next[0], current.min, current.max);
+		current.setValue(nextValue);
+		(current.onChange as ((value: number) => void) | undefined)?.(nextValue);
 	};
 
-	const valueFromClientX = (clientX: number, track: HTMLElement) => (
-		valueFromTrackClientX(clientX, track, min, max, step)
-	);
+	const valueFromClientX = (clientX: number, track: HTMLElement) => {
+		const current = latest.current;
+		return valueFromTrackClientX(clientX, track, current.min, current.max, current.step);
+	};
 
 	const paint = (index: number, next: number[]) => {
 		const track = trackRef.current;
 		if (!track) return;
-		const nextRatios = next.map((item) => unitRatio(clamp(item, min, max), min, max));
-		if (isRange) {
+		const current = latest.current;
+		const nextRatios = next.map((item) => unitRatio(item, current.min, current.max));
+		if (current.isRange) {
 			track.style.setProperty('--local-ratio-0', String(nextRatios[0]));
 			track.style.setProperty('--local-ratio-1', String(nextRatios[1]));
 		} else {
@@ -109,12 +144,22 @@ export const Slider = ({
 		}
 	};
 
-	const commitDrag = () => {
-		dragThumbRef.current = null;
+	const normalizeDrag = (next: number[], index: number) => {
+		if (!latest.current.isRange) return [next[index] ?? next[0]];
+		if (next.length === 2) return next;
+		const active = next[0];
+		const other = valuesRef.current[index === 0 ? 1 : 0] ?? active;
+		return index === 0
+			? [Math.min(active, other), other]
+			: [other, Math.max(active, other)];
+	};
+
+	const commitDrag = (index: number) => {
+		dragDisposeRef.current = null;
 		const next = dragRef.current;
 		if (!next) return;
 		dragRef.current = null;
-		emit(next);
+		emit(normalizeDrag(next, index));
 	};
 
 	const thumbIndex = (target: EventTarget | null) => {
@@ -130,8 +175,31 @@ export const Slider = ({
 		const index = thumbIndex(event.target);
 		if (index != null) {
 			event.preventDefault();
-			dragThumbRef.current = index;
-			setPointerCapture(event.currentTarget, event.pointerId);
+			if (dragDisposeRef.current) return;
+			const endDrag = () => commitDrag(index);
+			dragDisposeRef.current = beginPointerDrag({
+				target: event.currentTarget,
+				pointerId: event.pointerId,
+				startX: event.clientX,
+				startY: event.clientY,
+				onMove: ({event: moveEvent}) => {
+					const track = trackRef.current;
+					if (!track) return;
+					const next = valueFromClientX(moveEvent.clientX, track);
+					const previous = dragRef.current;
+					const base = previous?.length === 2 ? previous : valuesRef.current;
+					const other = base[index === 0 ? 1 : 0] ?? next;
+					const nextValues = !latest.current.isRange
+						? [next]
+						: index === 0
+							? [Math.min(next, other), other]
+							: [other, Math.max(next, other)];
+					dragRef.current = nextValues;
+					paint(index, nextValues);
+				},
+				onEnd: endDrag,
+				onCancel: endDrag,
+			});
 			return;
 		}
 		const next = valueFromClientX(event.clientX, event.currentTarget);
@@ -142,22 +210,6 @@ export const Slider = ({
 		}
 		const closerToStart = Math.abs(next - current[0]) <= Math.abs(next - current[1]);
 		emit(closerToStart ? [next, current[1]] : [current[0], next]);
-	};
-
-	const onTrackPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-		const index = dragThumbRef.current;
-		if (index == null || !hasPointerCapture(event.currentTarget, event.pointerId)) return;
-		const track = trackRef.current;
-		if (!track) return;
-		const next = valueFromClientX(event.clientX, track);
-		const base = dragRef.current ?? valuesRef.current;
-		const nextValues = !isRange
-			? [next]
-			: index === 0
-				? [Math.min(next, base[1]), base[1]]
-				: [base[0], Math.max(next, base[0])];
-		dragRef.current = nextValues;
-		paint(index, nextValues);
 	};
 
 	const onTrackKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -203,9 +255,6 @@ export const Slider = ({
 				style={trackRatioVars(ratios, isRange)}
 				data-range={isRange ? '' : undefined}
 				onPointerDown={onTrackPointerDown}
-				onPointerMove={onTrackPointerMove}
-				onPointerUp={commitDrag}
-				onLostPointerCapture={commitDrag}
 				onKeyDown={onTrackKeyDown}
 				role={isRange ? 'group' : undefined}
 				aria-label={isRange ? (ariaLabel ?? t('slider.ariaLabel')) : undefined}
@@ -214,7 +263,7 @@ export const Slider = ({
 				{values.map((item, index) => (
 					<div
 						key={index}
-						className={styles.handle}
+						className={cn(focusRing.ring, styles.handle)}
 						data-thumb={index}
 						role='slider'
 						aria-orientation='horizontal'

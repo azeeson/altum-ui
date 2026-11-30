@@ -1,7 +1,9 @@
 import {
 	createContext,
 	useCallback,
+	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	useSyncExternalStore,
 } from 'react';
@@ -28,22 +30,48 @@ export type {
 	CalendarBoardProviderProps,
 } from './CalendarBoard.types';
 
-const CalendarBoardContext = createContext<CalendarBoardContextValue | undefined>(undefined);
+type CalendarBoardOwnedHoverStore = CalendarBoardHoverStore & {
+	setOwnedHovered: (owner: object, taskId: string) => void;
+	clearOwnedHovered: (owner: object) => void;
+};
 
-const CalendarBoardHoverStoreContext = createContext<CalendarBoardHoverStore | undefined>(undefined);
+type CalendarBoardStore = CalendarBoardContextValue & {
+	hoverStore: CalendarBoardOwnedHoverStore;
+};
 
-export function useCalendarBoard(component: string): CalendarBoardContextValue {
+function createOwnedHoverStore(): CalendarBoardOwnedHoverStore {
+	const store = createCalendarBoardHoverStore();
+	let activeOwner: object | null = null;
+
+	return {
+		...store,
+		setHovered(taskId) {
+			activeOwner = null;
+			store.setHovered(taskId);
+		},
+		setOwnedHovered(owner, taskId) {
+			activeOwner = owner;
+			store.setHovered(taskId);
+		},
+		clearOwnedHovered(owner) {
+			if (activeOwner !== owner) return;
+			activeOwner = null;
+			store.setHovered(null);
+		},
+	};
+}
+
+const CalendarBoardContext = createContext<CalendarBoardStore | undefined>(undefined);
+
+export function useCalendarBoard(component: string): CalendarBoardStore {
 	return getCtx(
 		CalendarBoardContext,
 		`${component} должен использоваться внутри CalendarBoard.Provider`,
 	);
 }
 
-export function useCalendarBoardHoverStore(component: string): CalendarBoardHoverStore {
-	return getCtx(
-		CalendarBoardHoverStoreContext,
-		`${component} должен использоваться внутри CalendarBoard.Provider`,
-	);
+export function useCalendarBoardHoverStore(component: string): CalendarBoardOwnedHoverStore {
+	return useCalendarBoard(component).hoverStore;
 }
 
 /**
@@ -62,16 +90,24 @@ export function useCalendarBoardTaskHover(taskId: string): {
 	onMouseLeave: () => void;
 } {
 	const store = useCalendarBoardHoverStore('useCalendarBoardTaskHover');
+	const ownerRef = useRef<object | null>(null);
+	if (ownerRef.current === null) ownerRef.current = {};
+	const owner = ownerRef.current;
 	const highlighted = useSyncExternalStore(
 		store.subscribe,
 		() => store.getSnapshot() === taskId,
 		() => false,
 	);
 
+	const onMouseEnter = useCallback(() => store.setOwnedHovered(owner, taskId), [owner, store, taskId]);
+	const onMouseLeave = useCallback(() => store.clearOwnedHovered(owner), [owner, store]);
+
+	useEffect(() => () => store.clearOwnedHovered(owner), [owner, store, taskId]);
+
 	return {
 		highlighted,
-		onMouseEnter: () => store.setHovered(taskId),
-		onMouseLeave: () => store.setHovered(null),
+		onMouseEnter,
+		onMouseLeave,
 	};
 }
 
@@ -108,7 +144,7 @@ export const CalendarBoardProvider = ({
 	renderDayCell,
 	renderYearMonth,
 }: CalendarBoardProviderProps) => {
-	const [hoverStore] = useState(createCalendarBoardHoverStore);
+	const [hoverStore] = useState(createOwnedHoverStore);
 	const [view, setView] = useControlledStateWithCallback(
 		controlledView,
 		defaultView,
@@ -134,7 +170,8 @@ export const CalendarBoardProvider = ({
 	const setViewDate = useCallback((next: Date) => setViewDateRaw(startOfDay(next)), [setViewDateRaw]);
 	const setSelectedDate = useCallback((next: Date) => setSelectedDateRaw(startOfDay(next)), [setSelectedDateRaw]);
 
-	const value = useMemo<CalendarBoardContextValue>(() => ({
+	const value = useMemo<CalendarBoardStore>(() => ({
+		hoverStore,
 		view,
 		setView,
 		viewDate,
@@ -154,6 +191,7 @@ export const CalendarBoardProvider = ({
 		dayEndHour,
 		dayStartHour,
 		hourHeight,
+		hoverStore,
 		onTaskClick,
 		renderDayCell,
 		renderTask,
@@ -169,11 +207,9 @@ export const CalendarBoardProvider = ({
 	]);
 
 	return (
-		<CalendarBoardHoverStoreContext.Provider value={hoverStore}>
-			<CalendarBoardContext.Provider value={value}>
-				{children}
-			</CalendarBoardContext.Provider>
-		</CalendarBoardHoverStoreContext.Provider>
+		<CalendarBoardContext.Provider value={value}>
+			{children}
+		</CalendarBoardContext.Provider>
 	);
 };
 
@@ -184,5 +220,5 @@ export function hoverTaskFromPointer(
 	const node = event.target instanceof Element
 		? event.target.closest('[data-task-id]')
 		: null;
-	store.setHovered(node instanceof HTMLElement ? (node.dataset.taskId ?? null) : null);
+	if (node instanceof HTMLElement) store.setHovered(node.dataset.taskId ?? null);
 }

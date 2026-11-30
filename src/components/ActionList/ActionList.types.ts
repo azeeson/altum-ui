@@ -61,6 +61,8 @@ export interface ActionListProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 	 */
 	filterable?: boolean;
 	filterPlaceholder?: string;
+	/** DOM-узел поля фильтра (при `filterable`). */
+	filterInputRef?: Ref<HTMLInputElement>;
 	/** Контролируемый запрос фильтра (в т.ч. без видимого поля — `CommandPalette`). */
 	query?: string;
 	onQueryChange?: (query: string) => void;

@@ -12,8 +12,8 @@ export type SelectionGroupRootAs = 'div' | 'fieldset';
  * Пункт списка. `value` — идентификатор, `label` — подпись кнопки.
  * `disabled` недоступен сам пункт; `disabled` группы выключает все.
  */
-export type SelectionOption = {
-	value: string;
+export type SelectionOption<T extends string | number = string> = {
+	value: T;
 	label: ReactNode;
 	disabled?: boolean;
 	id?: string;
@@ -24,6 +24,7 @@ export type SelectionOption = {
 /**
  * Атрибуты пункта, которые вызываетющий код раскладывает на свой элемент.
  * Роль, aria, tabindex и `data-selection-value` нужны делегированию клика и стрелкам.
+ * `data-selection-token` однозначно связывает пункт с исходной опцией.
  */
 export type SelectionOptionRenderProps = {
 	id?: string;
@@ -33,6 +34,7 @@ export type SelectionOptionRenderProps = {
 	'aria-controls'?: string;
 	tabIndex: number;
 	'data-selection-value': string;
+	'data-selection-token'?: string;
 	'data-selected'?: '';
 	disabled?: true;
 	'aria-disabled'?: true;
@@ -48,11 +50,11 @@ export type SelectionOptionRenderState = {
  * Общие свойства `SelectionGroup`, без значения выбора.
  * Вид трека — пропсы `ButtonGroup`. Пункты рисуются `Button`.
  */
-type SelectionGroupBaseProps = Omit<
+type SelectionGroupBaseProps<T extends string | number = string> = Omit<
 	ButtonGroupRootProps,
 	'children' | 'focusable' | 'onChange' | 'defaultValue' | 'rootRef'
 > & {
-	options: readonly SelectionOption[];
+	options: readonly SelectionOption<T>[];
 	/**
 	 * Узел внутри трека перед пунктами.
 	 */
@@ -81,7 +83,7 @@ type SelectionGroupBaseProps = Omit<
 	 * Трек `ButtonGroup` в этом режиме не используется.
 	 */
 	customRenderOption?: (
-		option: SelectionOption,
+		option: SelectionOption<T>,
 		state: SelectionOptionRenderState,
 	) => ReactNode;
 	/**
@@ -94,11 +96,11 @@ type SelectionGroupBaseProps = Omit<
 /**
  * `SelectionGroup` с одним значением.
  */
-export interface SelectionGroupRadioProps extends SelectionGroupBaseProps {
+export interface SelectionGroupRadioProps<T extends string | number = string> extends SelectionGroupBaseProps<T> {
 	type?: 'radio';
-	value?: string;
-	defaultValue?: string;
-	onChange?: (value: string) => void;
+	value?: T;
+	defaultValue?: T;
+	onChange?: (value: T) => void;
 }
 
 /**
@@ -116,4 +118,5 @@ export interface SelectionGroupCheckboxProps extends SelectionGroupBaseProps {
  * `radio` — одно значение, `checkbox` — несколько.
  * Пункты задаются `options`. `children` — дополнительный узел перед пунктами.
  */
-export type SelectionGroupProps = SelectionGroupRadioProps | SelectionGroupCheckboxProps;
+export type SelectionGroupProps<T extends string | number = string> =
+	SelectionGroupRadioProps<T> | SelectionGroupCheckboxProps;

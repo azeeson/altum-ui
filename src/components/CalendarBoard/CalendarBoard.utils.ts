@@ -1,34 +1,9 @@
-import {
-	addDays,
-	buildDayStrip,
-	startOfDay,
-	getWeekStart,
-} from '../Calendar/Calendar.utils';
+import {startOfDay} from '../Calendar/Calendar.utils';
 
-/**
- * Строит недельные ряды дат, полностью покрывающие календарный месяц viewDate.
- * Включает «хвосты» соседних месяцев для заполнения первой и последней недели.
- *
- * @param viewDate - Любая дата внутри целевого месяца.
- * @param weekStartsOn - Первый день недели: `1` — понедельник, `0` — воскресенье.
- * @returns Массив недель; каждая неделя — 7 дат подряд.
- */
-export function buildMonthWeeks(viewDate: Date, weekStartsOn: 0 | 1 = 1): Date[][] {
-	const year = viewDate.getFullYear();
-	const month = viewDate.getMonth();
-	const first = startOfDay(new Date(year, month, 1));
-	const last = startOfDay(new Date(year, month + 1, 0));
-	let cursor = getWeekStart(first, weekStartsOn);
-	const lastWeekStart = getWeekStart(last, weekStartsOn);
-	const weeks: Date[][] = [];
-
-	while (cursor.getTime() <= lastWeekStart.getTime()) {
-		weeks.push(buildDayStrip(cursor, 7));
-		cursor = addDays(cursor, 7);
-	}
-
-	return weeks;
-}
+export {
+	buildMonthWeeks,
+	calendarDateKey,
+} from '../internal/CalendarGrid/CalendarGrid';
 
 /** Число календарных дней в полуинтервале [start, end). */
 function calendarDaySpan(start: Date, end: Date): number {
@@ -47,9 +22,4 @@ function calendarDaySpan(start: Date, end: Date): number {
  */
 export function isMultiDayTask(start: Date, end: Date): boolean {
 	return calendarDaySpan(start, end) > 1;
-}
-
-/** Ключ календарного дня для Map/Set: `YYYY-M-D`. */
-export function calendarDateKey(date: Date): string {
-	return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
 }

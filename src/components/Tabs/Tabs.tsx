@@ -9,7 +9,6 @@ import {
 	useState,
 } from 'react';
 import styles from './Tabs.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {SegmentedControl} from '../SegmentedControl/SegmentedControl';
 import {cn} from '../../core/utils/cn';
 import {useControlledStateWithCallback} from '../../hooks/useControlledState';
@@ -28,32 +27,28 @@ function useTabsLink(tabsRef: RefObject<HTMLDivElement | null>): TabsLink {
 	});
 
 	useLayoutEffect(() => {
-		let observer: MutationObserver | undefined;
-		let frame = 0;
-		const bind = () => {
-			const node = tabsRef.current;
-			if (!node) {
-				frame = requestAnimationFrame(bind);
-				return;
-			}
-			const sync = () => {
-				setLink({
-					value: node.getAttribute('data-value') ?? '',
-					id: node.id,
-				});
-			};
-			sync();
-			observer = new MutationObserver(sync);
-			observer.observe(node, {
-				attributes: true,
-				attributeFilter: ['data-value'],
-			});
+		const node = tabsRef.current;
+		if (!node) return;
+
+		const sync = () => {
+			const value = node.getAttribute('data-value') ?? '';
+			const id = node.id;
+			setLink((current) => (
+				current.value === value && current.id === id
+					? current
+					: {
+						value,
+						id
+					}
+			));
 		};
-		bind();
-		return () => {
-			cancelAnimationFrame(frame);
-			observer?.disconnect();
-		};
+		sync();
+		const observer = new MutationObserver(sync);
+		observer.observe(node, {
+			attributes: true,
+			attributeFilter: ['data-value', 'id'],
+		});
+		return () => observer.disconnect();
 	}, [tabsRef]);
 
 	return link;
@@ -64,7 +59,6 @@ const TabsPanel = ({
 	tabsRef,
 	className,
 	children,
-	forceMount: _forceMount,
 	hidden,
 	rootRef,
 	...rest
@@ -132,7 +126,7 @@ const TabsRoot = ({
 					: null}
 				{!item.badgeDot && item.badge != null
 					? (
-						<span className={cn(utilities.fCenter, styles.tabBadge)}>
+						<span className={styles.tabBadge}>
 							{item.badge}
 						</span>
 					)

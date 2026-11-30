@@ -7,10 +7,11 @@ import styles from './FieldGroup.module.css';
 /**
  * Ряд без своего визуала: поля и кнопки стоят вплотную,
  * на стыке пропадает скругление и двойная рамка.
+ * `rootRef` ссылается на корневой `<div>`.
  *
  * @component
  * @example
- * <FieldGroup>
+ * <FieldGroup rootRef={groupRef}>
  *   <TextField label="Сумма" />
  *   <Button variant="secondary">OK</Button>
  * </FieldGroup>

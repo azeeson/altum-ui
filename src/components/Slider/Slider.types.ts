@@ -18,23 +18,38 @@ type SliderSharedProps = Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'def
 	rootRef?: Ref<HTMLDivElement>;
 };
 
-/**
- * Одиночный ползунок: `value` — число.
- */
-export type SliderSingleProps = SliderSharedProps & {
+type SliderSingleValueProps = {
 	value: number;
+	defaultValue?: number;
 	onChange: (value: number) => void;
+} | {
+	value?: undefined;
+	defaultValue?: number;
+	onChange?: (value: number) => void;
 };
 
 /**
- * Диапазон: `value` — `[from, to]`.
+ * Одиночный ползунок: `value` / `defaultValue` — число.
  */
-export type SliderRangeProps = SliderSharedProps & {
+export type SliderSingleProps = SliderSharedProps & SliderSingleValueProps;
+
+type SliderRangeValueProps = {
 	value: RangeValue;
+	defaultValue?: RangeValue;
 	onChange: (value: RangeValue) => void;
+} | {
+	value?: undefined;
+	defaultValue?: RangeValue;
+	onChange?: (value: RangeValue) => void;
 };
 
 /**
- * Свойства `Slider` — одиночный или диапазон (по типу `value`).
+ * Диапазон: `value` / `defaultValue` — `[from, to]`.
+ */
+export type SliderRangeProps = SliderSharedProps & SliderRangeValueProps;
+
+/**
+ * Свойства `Slider` — одиночный или диапазон (по типу `value ?? defaultValue`).
+ * Без `value` компонент хранит состояние сам; начальное значение задаёт `defaultValue`.
  */
 export type SliderProps = SliderSingleProps | SliderRangeProps;

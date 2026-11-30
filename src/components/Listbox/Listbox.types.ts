@@ -1,4 +1,4 @@
-import type {ListboxGroup, ListboxOption} from '../../core/utils/listboxOptions';
+import type {ListboxFilterFn, ListboxGroup, ListboxOption} from '../../core/utils/listboxOptions';
 import type {ComponentPropsWithoutRef, MutableRefObject, ReactNode, Ref} from 'react';
 
 export type {ListboxOption, ListboxGroup};
@@ -47,7 +47,7 @@ export interface ListboxProps<T extends ListboxOption = ListboxOption> extends O
 	showCheck?: boolean;
 	/**
 	 * roving — корень списка `tabIndex={0}`, у пунктов всегда `-1`. Стрелки переносят фокус.
-	 * highlight — `tabIndex={-1}`: фокус остаётся на combobox, подсветку двигает `controlRef.scrollToId`.
+	 * highlight — `tabIndex={-1}`: фокус остаётся на combobox, подсветку двигает `controlRef.moveHighlight`.
 	 */
 	navigation?: ListboxNavigation;
 	/**
@@ -55,6 +55,17 @@ export interface ListboxProps<T extends ListboxOption = ListboxOption> extends O
 	 * Список прокручивает этот узел через `scrollIntoView`.
 	 */
 	activeDescendantId?: string;
+	/** Индекс активного пункта; `-1` убирает подсветку. Без пропса highlight неконтролируемый. */
+	highlightedIndex?: number;
+	onHighlightChange?: (index: number) => void;
+	/** Id внешнего combobox, которому Listbox синхронизирует `aria-activedescendant`. */
+	activeDescendantTargetId?: string;
+	/** `data` пересобирает массив опций, `dom` сохраняет узлы и переключает `hidden`. */
+	filterMode?: 'data' | 'dom';
+	filterQuery?: string;
+	filterFn?: ListboxFilterFn<T>;
+	/** Число совпадений после DOM-фильтрации. */
+	onFilterChange?: (matches: number) => void;
 	/** Корень списка. */
 	rootRef?: Ref<HTMLDivElement>;
 	/** Imperative API: фокус первой опции, выбор сфокусированной, прокрутка к id. */
@@ -72,8 +83,12 @@ export interface ListboxProps<T extends ListboxOption = ListboxOption> extends O
 export interface ListboxHandle {
 	/** Фокус на первую доступную опцию (roving). */
 	focusFirst: () => void;
-	/** Клик по опции, которая сейчас в фокусе. */
-	selectHighlighted: () => void;
+	/** Подсветка по id; без id — сброс. `scroll: false` используется при hover. */
+	highlight: (id?: string, scroll?: boolean) => void;
+	/** Переход по доступным отфильтрованным опциям. Возвращает плоский индекс или `-1`. */
+	moveHighlight: (step: 'next' | 'prev' | 'first' | 'last') => number;
+	/** Выбор активной/сфокусированной опции; опционально первой доступной при пустом highlight. */
+	selectHighlighted: (fallbackFirst?: boolean) => void;
 	/**
 	 * Подсветка `data-highlighted` и прокрутка к опции.
 	 * Для виртуального списка сначала доскролливает слот, затем `scrollIntoView`.

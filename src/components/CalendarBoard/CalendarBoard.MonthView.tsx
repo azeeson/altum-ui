@@ -1,10 +1,10 @@
 import {useMemo, type CSSProperties, type MouseEvent, type PointerEvent} from 'react';
+import {startOfDay} from '../Calendar/Calendar.utils';
 import {
-	isSameDay,
-	isToday,
-	startOfDay,
+	buildCalendarGrid,
+	calendarDateKey,
 	weekdayLabels,
-} from '../Calendar/Calendar.utils';
+} from '../internal/CalendarGrid/CalendarGrid';
 import {
 	packSpanSegments,
 	resolveAllDay,
@@ -18,7 +18,7 @@ import {
 	type CalendarBoardTask,
 } from './CalendarBoard.context';
 import {CalendarBoardTaskChip} from './CalendarBoard.TaskChip';
-import {buildMonthWeeks, calendarDateKey, isMultiDayTask} from './CalendarBoard.utils';
+import {isMultiDayTask} from './CalendarBoard.utils';
 import styles from './CalendarBoard.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
@@ -60,11 +60,14 @@ export const CalendarBoardMonth = ({
 	const hoverStore = useCalendarBoardHoverStore('CalendarBoard.Month');
 
 	const weeks = useMemo(
-		() => buildMonthWeeks(viewDate, weekStartsOn),
-		[viewDate, weekStartsOn],
+		() => buildCalendarGrid({
+			viewDate,
+			weekStartsOn,
+			selected: selectedDate,
+			outside: 'visible',
+		}),
+		[selectedDate, viewDate, weekStartsOn],
 	);
-
-	const monthIndex = viewDate.getMonth();
 
 	const weekdayRow = weekdayLabels(weekdaysShort, weekStartsOn);
 
@@ -75,9 +78,10 @@ export const CalendarBoardMonth = ({
 
 	const spanLayers = useMemo(() => {
 		return weeks.map((week, weekIndex) => {
+			const dates = week.flatMap((cell) => cell.date ? [cell.date] : []);
 			const entries = multiDayTasks
 				.map((task) => {
-					const hits = segmentSpanByWeeks(task.start, task.end, [week]);
+					const hits = segmentSpanByWeeks(task.start, task.end, [dates]);
 					const hit = hits[0];
 					if (!hit) return null;
 					return {
@@ -166,31 +170,30 @@ export const CalendarBoardMonth = ({
 
 					return (
 						<div
-							key={week[0]!.toISOString()}
+							key={week[0]?.dateValue}
 							className={styles.weekRow}
 							style={{'--altum-calendar-board-span-height': `${trackHeight}px`} as CSSProperties}
 						>
 							<div className={styles.weekDays}>
-								{week.map((date) => {
-									const inMonth = date.getMonth() === monthIndex;
-									const selected = selectedDate ? isSameDay(date, selectedDate) : false;
-									const today = isToday(date);
-									const dayTasks = tasksByDay.get(calendarDateKey(date)) ?? [];
+								{week.map((cell) => {
+									const {date} = cell;
+									if (!date) return null;
+									const dayTasks = tasksByDay.get(cell.key) ?? [];
 									const visible = dayTasks.slice(0, maxChipsPerDay);
 									const overflow = dayTasks.length - visible.length;
 
 									const cellProps: CalendarBoardDayCellRenderProps = {
 										date,
-										dayOfMonth: date.getDate(),
-										isCurrentMonth: inMonth,
-										isToday: today,
-										isSelected: selected,
+										dayOfMonth: cell.day,
+										isCurrentMonth: cell.inMonth,
+										isToday: cell.isToday,
+										isSelected: cell.isSelected,
 										tasks: dayTasks,
 									};
 
 									if (renderDayCell) {
 										return (
-											<div key={date.toISOString()} className={styles.dayCell}>
+											<div key={cell.dateValue} className={styles.dayCell}>
 												{renderDayCell(cellProps)}
 											</div>
 										);
@@ -198,27 +201,27 @@ export const CalendarBoardMonth = ({
 
 									return (
 										<div
-											key={date.toISOString()}
+											key={cell.dateValue}
 											role='gridcell'
 											className={cn(styles.dayCell, styles.dayCellSurface)}
-											data-outside={!inMonth ? '' : undefined}
-											data-selected={selected ? '' : undefined}
-											data-today={today && !selected ? '' : undefined}
-											aria-current={today ? 'date' : undefined}
-											aria-selected={selected}
+											data-outside={!cell.inMonth ? '' : undefined}
+											data-selected={cell.isSelected ? '' : undefined}
+											data-today={cell.isToday && !cell.isSelected ? '' : undefined}
+											aria-current={cell.isToday ? 'date' : undefined}
+											aria-selected={cell.isSelected}
 										>
 											<button
 												type='button'
 												className={cn(unstyled.control, styles.dayNumberBtn)}
-												data-date={date.toISOString()}
+												data-date={cell.dateValue}
 												aria-label={t('calendarBoard.dayWithoutTasks', {
-													day: date.getDate(),
+													day: cell.day,
 													month: months[date.getMonth()] ?? '',
 												})}
-												aria-pressed={selected}
+												aria-pressed={cell.isSelected}
 											>
 												<span className={styles.dayNumber}>
-													{date.getDate()}
+													{cell.day}
 												</span>
 											</button>
 											<div className={styles.dayChips}>
@@ -242,31 +245,24 @@ export const CalendarBoardMonth = ({
 
 							{laneCount > 0 && (
 								<div className={styles.spanTrack}>
-									{Array.from({length: laneCount}, (_, lane) => (
-										<div key={lane} className={styles.spanLane}>
-											{layer?.packed
-												.filter((entry) => entry.lane === lane)
-												.map(({item, segment}) => (
-													<div
-														key={
-															`${item.id}-${weekIndex}-${segment.startIndex}-${lane}`
-														}
-														className={styles.spanSlot}
-														style={{
-															'--local-span-column': `${segment.startIndex + 1} / ${
-																segment.endIndex + 2
-															}`,
-														} as CSSProperties}
-														data-task-id={item.id}
-													>
-														<CalendarBoardTaskChip
-															task={item}
-															layout='bar'
-															continuesBefore={segment.continuesBefore}
-															continuesAfter={segment.continuesAfter}
-														/>
-													</div>
-												))}
+									{layer?.packed.map(({item, segment, lane}) => (
+										<div
+											key={`${item.id}-${weekIndex}-${segment.startIndex}-${lane}`}
+											className={styles.spanSlot}
+											style={{
+												'--local-span-column': `${segment.startIndex + 1} / ${
+													segment.endIndex + 2
+												}`,
+												'--local-span-row': `${lane + 1}`,
+											} as CSSProperties}
+											data-task-id={item.id}
+										>
+											<CalendarBoardTaskChip
+												task={item}
+												layout='bar'
+												continuesBefore={segment.continuesBefore}
+												continuesAfter={segment.continuesAfter}
+											/>
 										</div>
 									))}
 								</div>

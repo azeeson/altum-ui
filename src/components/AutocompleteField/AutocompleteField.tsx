@@ -13,6 +13,10 @@ const localeFallback = {
 	suggestField: ru_suggestField,
 };
 
+type AutocompleteFieldComponentProps = AutocompleteFieldProps & {
+	allowCustom?: boolean;
+};
+
 /**
  * Freestyle-комбобокс: `Select` с печатным `TextField` (`inputProps`).
  * Значение может быть свободным текстом или пунктом из options.
@@ -37,17 +41,18 @@ export const AutocompleteField = ({
 	onBlur,
 	onClick,
 	onKeyDown,
+	allowCustom = true,
 	'aria-label': ariaLabel,
-	postfix: _postfix,
+	postfix,
 	...props
-}: AutocompleteFieldProps) => {
+}: AutocompleteFieldComponentProps) => {
 	const {t} = useLocale(localeFallback);
 	const text = useTextTrigger({
 		options,
 		value,
 		defaultValue,
 		onChange,
-		allowCustom: true,
+		allowCustom,
 		placeholder,
 		name,
 		required,
@@ -73,6 +78,7 @@ export const AutocompleteField = ({
 			listAriaLabel={label ?? ariaLabel}
 			mobileTitle={label ?? ariaLabel}
 			noOptionsText={noOptionsText ?? t('suggestField.noOptions')}
+			postfix={postfix}
 		/>
 	);
 };

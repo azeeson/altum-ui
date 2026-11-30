@@ -11,22 +11,27 @@ export type {
 
 import type {CSSProperties, SyntheticEvent} from 'react';
 import {IconUser} from '../../icons/icons/IconUser';
-import {Media} from '../Media/Media';
-import {uEv} from '../../core/utils/bundle';
+import {useLocale} from '../../locales/localeContext';
+import {ruSlice as ru_avatar} from '../../locales/slices/avatar.ru';
 import styles from './Avatar.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
+
+const localeFallback = {
+	avatar: ru_avatar,
+};
 
 const markImageBroken = (event: SyntheticEvent<HTMLImageElement>) => {
 	event.currentTarget.dataset.broken = 'true';
 };
 
 const getInitials = (userName: string) => {
-	const parts = userName.trim().split(/\s+/);
+	const trimmedName = userName.trim();
+	if (!trimmedName) return '';
+	const parts = trimmedName.split(/\s+/);
 	if (parts.length >= 2) {
 		return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
 	}
-	return userName.slice(0, 2).toUpperCase();
+	return trimmedName.slice(0, 2).toUpperCase();
 };
 
 /**
@@ -47,15 +52,16 @@ export function Avatar({
 	rootRef,
 	...rest
 }: AvatarProps) {
+	const {t} = useLocale(localeFallback);
 	const isCustomSize = typeof size === 'number';
 
 	return (
 		<div
 			ref={rootRef}
 			aria-label={name}
-			aria-description={status}
+			aria-description={status ? t(`avatar.status.${status}`) : undefined}
 			{...rest}
-			className={cn(utilities.fCenter, styles.avatar, className)}
+			className={cn(styles.avatar, className)}
 			style={{
 				...(isCustomSize ? {['--altum-avatar-size' as string]: `${size}px`} : null),
 				...style,
@@ -64,18 +70,17 @@ export function Avatar({
 			data-size={!isCustomSize && size !== 'md' ? size : undefined}
 		>
 			{src ? (
-				<Media
+				<img
 					key={src}
 					src={src}
 					alt={name || 'Avatar'}
-					ratio={1}
-					fit='cover'
-					rounded={false}
+					loading='lazy'
+					decoding='async'
 					className={styles.photo}
-					onError={uEv(markImageBroken)}
+					onError={markImageBroken}
 				/>
 			) : null}
-			<span className={cn(utilities.fCenter, styles.icon)}>
+			<span className={styles.icon}>
 				{icon ?? (name ? getInitials(name) : <IconUser aria-hidden />)}
 			</span>
 		</div>

@@ -1,4 +1,5 @@
-export {ChartBase} from './ChartBase';
+export {ChartBase, clearHover, handleChartOver} from './ChartBase';
+export type {ChartHover} from './ChartBase';
 export {ChartLegend} from './ChartLegend';
 export {ChartYGrid} from './ChartYGrid';
 export {ChartHoverBubble} from './ChartHoverBubble';

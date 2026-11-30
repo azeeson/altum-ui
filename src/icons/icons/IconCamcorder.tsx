@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconCamcorder = (p: IconProps) => <IconBase d={ICON_PATHS.camcorder} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M89.8 21.4c-1.4-.7-3.2-.5-4.4.4L69 33.9V25c0-2.2-1.4-4-3.6-4H4c-2.2 0-4 1.8-4 4v42c0 2.2 1.8 4 4 4h61.4c2.2 0 3.6-1.8 3.6-4v-8.9l16.4 12.1c.7.5 1.7.8 2.5.8.6 0 1.3-.1 1.8-.4 1.4-.7 2.3-2.1 2.3-3.6V25c0-1.5-.9-2.9-2.2-3.6M61 63H8V29h53zm23-4L70 48.4v-4.8L84 33z';
+
+export const IconCamcorder = icon(PATH);

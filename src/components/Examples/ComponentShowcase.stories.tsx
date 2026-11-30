@@ -527,7 +527,7 @@ const ComponentShowcaseDemo = () => {
 			id: 'forms',
 			label: 'Формы',
 			content: (
-				<div className={styles.section}>
+				<form className={styles.section} onSubmit={(event) => event.preventDefault()}>
 					<div className={styles.grid2}>
 						<TextField label='TextField' />
 						<TextareaField label='TextareaField' />
@@ -643,7 +643,7 @@ const ComponentShowcaseDemo = () => {
 						<Switch
 							label='Switch'
 							checked={switchOn}
-							onChange={setSwitchOn}
+							onCheckedChange={setSwitchOn}
 						/>
 						<Slider value={slider} onChange={setSlider} />
 						<div style={{
@@ -679,7 +679,7 @@ const ComponentShowcaseDemo = () => {
 						justify='between'
 						align='center'
 					>
-						<Switch checked={switchOn} onChange={setSwitchOn} />
+						<Switch checked={switchOn} onCheckedChange={setSwitchOn} />
 					</FieldLabel>
 					<UploadZone>
 						{(open) => (
@@ -700,7 +700,7 @@ const ComponentShowcaseDemo = () => {
 							</Stack>
 						)}
 					</UploadZone>
-				</div>
+				</form>
 			),
 		},
 		{

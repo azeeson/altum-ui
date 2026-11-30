@@ -5,17 +5,14 @@ export type {
 	PullToRefreshProps,
 } from './PullToRefresh.types';
 
-import {useRef, useState, type CSSProperties, type PointerEvent} from 'react';
+import {useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
 import {Spinner} from '../Spinner/Spinner';
 import styles from './PullToRefresh.module.css';
 import scroll from '../../styles/scrollable.module.css';
 import {cn} from '../../core/utils/cn';
 import {uRef} from '../../core/utils/bundle';
-import {
-	setPointerCapture,
-	releasePointerCapture,
-} from '../../core/utils/dom';
-import {pointerDelta, pullDistance} from '../../core/utils/math';
+import {beginPointerDrag} from '../../core/utils/dom';
+import {pullDistance} from '../../core/utils/math';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_pullToRefresh} from '../../locales/slices/pullToRefresh.ru';
 
@@ -38,7 +35,7 @@ export const PullToRefresh = ({
 	onRefresh,
 	threshold = 64,
 	disabled = false,
-	className = '',
+	className,
 	pullLabel,
 	releaseLabel,
 	refreshingLabel,
@@ -52,11 +49,22 @@ export const PullToRefresh = ({
 }: PullToRefreshProps) => {
 	const {t} = useLocale(localeFallback);
 	const localRootRef = useRef<HTMLDivElement>(null);
-	const startY = useRef<number | null>(null);
-	const activePointer = useRef<number | null>(null);
+	const composedRootRef = useMemo(() => uRef(rootRef, localRootRef), [rootRef]);
+	const dragDisposeRef = useRef<(() => void) | null>(null);
 	const currentPullRef = useRef(0);
 	const refreshingRef = useRef(false);
 	const [refreshing, setRefreshing] = useState(false);
+	const latest = useRef({
+		disabled,
+		threshold,
+		onRefresh,
+	});
+	latest.current = {
+		disabled,
+		threshold,
+		onRefresh,
+	};
+	useEffect(() => () => dragDisposeRef.current?.(), []);
 
 	const atTop = () => {
 		const el = localRootRef.current;
@@ -68,7 +76,7 @@ export const PullToRefresh = ({
 		currentPullRef.current = value;
 		const el = localRootRef.current;
 		if (!el) return;
-		if (value >= threshold) el.setAttribute('data-ptr-state', 'ready');
+		if (value >= latest.current.threshold) el.setAttribute('data-ptr-state', 'ready');
 		else if (value > 8) el.setAttribute('data-ptr-state', 'pull');
 		else el.removeAttribute('data-ptr-state');
 		if (value <= 0) {
@@ -79,16 +87,17 @@ export const PullToRefresh = ({
 	};
 
 	const finish = async () => {
+		const {disabled: currentDisabled, threshold: currentThreshold, onRefresh: currentOnRefresh} = latest.current;
 		const pull = currentPullRef.current;
-		if (pull < threshold || refreshingRef.current || disabled) {
+		if (pull < currentThreshold || refreshingRef.current || currentDisabled) {
 			setDOMPull(0);
 			return;
 		}
 		refreshingRef.current = true;
 		setRefreshing(true);
-		setDOMPull(threshold);
+		setDOMPull(currentThreshold);
 		try {
-			await onRefresh();
+			await currentOnRefresh();
 		} finally {
 			refreshingRef.current = false;
 			setRefreshing(false);
@@ -96,51 +105,45 @@ export const PullToRefresh = ({
 		}
 	};
 
+	const endGesture = () => {
+		dragDisposeRef.current = null;
+		void finish();
+	};
+
 	const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
 		onPointerDown?.(event);
-		if (disabled || refreshingRef.current || !atTop()) return;
+		if (disabled || refreshingRef.current || dragDisposeRef.current || !atTop()) return;
 		if (event.pointerType === 'mouse' && event.button !== 0) return;
-		startY.current = event.clientY;
-		activePointer.current = event.pointerId;
-		setPointerCapture(event.currentTarget, event.pointerId);
+		dragDisposeRef.current = beginPointerDrag({
+			target: event.currentTarget,
+			pointerId: event.pointerId,
+			startX: event.clientX,
+			startY: event.clientY,
+			onMove: ({dy}) => {
+				const current = latest.current;
+				if (current.disabled || refreshingRef.current || !atTop() || dy <= 0) return;
+				setDOMPull(pullDistance(dy, current.threshold));
+			},
+			onEnd: endGesture,
+			onCancel: endGesture,
+		});
 	};
 
 	const handlePointerMoveEvent = (event: PointerEvent<HTMLDivElement>) => {
 		onPointerMove?.(event);
-		if (
-			disabled
-			|| refreshingRef.current
-			|| startY.current == null
-			|| activePointer.current !== event.pointerId
-			|| !atTop()
-		) {
-			return;
-		}
-		const dy = pointerDelta(event.clientY, startY.current);
-		if (dy > 0) setDOMPull(pullDistance(dy, threshold));
-	};
-
-	const endGesture = (event: PointerEvent<HTMLDivElement>) => {
-		if (activePointer.current !== event.pointerId) return;
-		releasePointerCapture(event.currentTarget, event.pointerId);
-		activePointer.current = null;
-		startY.current = null;
-		void finish();
 	};
 
 	const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
 		onPointerUp?.(event);
-		endGesture(event);
 	};
 
 	const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
 		onPointerCancel?.(event);
-		endGesture(event);
 	};
 
 	return (
 		<div
-			ref={uRef(rootRef, localRootRef)}
+			ref={composedRootRef}
 			className={cn(scroll.area, styles.root, className)}
 			{...rest}
 			style={{

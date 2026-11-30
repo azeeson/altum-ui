@@ -1,7 +1,4 @@
 export type {
-	LayoutAlign,
-	LayoutGap,
-	LayoutJustify,
 	LayoutItemProps,
 	StackProps,
 	InlineProps,

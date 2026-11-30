@@ -9,7 +9,7 @@ export type {
 } from './ThemeProvider.types';
 
 import {useRequiredContext} from '../../hooks/useRequiredContext';
-import React, {
+import {
 	createContext,
 	useCallback,
 	useLayoutEffect,
@@ -85,6 +85,7 @@ export const ThemeProvider = ({
 	const [uncontrolledTheme, setUncontrolledTheme] = useState<Theme>(initialTheme);
 	const theme = isControlled ? themeProp : uncontrolledTheme;
 	const wrapperRef = useRef<HTMLDivElement>(null);
+	const composedRootRef = useMemo(() => uRef(rootRef, wrapperRef), [rootRef]);
 
 	const setTheme = useCallback((newTheme: Theme) => {
 		if (!isControlled) setUncontrolledTheme(newTheme);
@@ -102,26 +103,19 @@ export const ThemeProvider = ({
 	}), [theme, setTheme, toggleTheme]);
 
 	useLayoutEffect(() => {
-		if (applyTo === 'document') {
-			applyThemeToDocument(theme);
-			return;
-		}
-		const wrapper = wrapperRef.current;
-		if (wrapper) applyThemeToElement(wrapper, theme);
+		if (applyTo !== 'document') return;
+		applyThemeToDocument(theme);
+		return () => {
+			clearThemeFromDocument();
+		};
 	}, [applyTo, theme]);
-
-	useLayoutEffect(() => () => {
-		if (applyTo === 'document') clearThemeFromDocument();
-		const wrapper = wrapperRef.current;
-		if (wrapper) clearThemeFromElement(wrapper);
-	}, [applyTo]);
 
 	const themeOnWrapper = applyTo !== 'document';
 
 	return (
 		<ThemeContext.Provider value={value}>
 			<div
-				ref={uRef(rootRef, wrapperRef)}
+				ref={composedRootRef}
 				className={cn(themeOnWrapper && styles.themeProvider, className)}
 				data-theme={themeOnWrapper ? theme : undefined}
 				{...rest}

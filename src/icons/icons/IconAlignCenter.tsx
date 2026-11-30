@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconAlignCenter = (p: IconProps) => <IconBase d={ICON_PATHS.alignCenter} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M82 18H10C7.8 18 6 16.2 6 14S7.8 10 10 10H82C84.2 10 86 11.8 86 14S84.2 18 82 18M70.7 35.4C70.7 33.2 68.9 31.4 66.7 31.4H25.3C23.1 31.4 21.3 33.2 21.3 35.4S23.1 39.4 25.3 39.4H66.7C68.9 39.4 70.7 37.6 70.7 35.4M76.8 56.7C76.8 54.5 75 52.7 72.8 52.7H19.2C17 52.7 15.2 54.5 15.2 56.7S17 60.7 19.2 60.7H72.8C75 60.7 76.8 58.9 76.8 56.7M84.1 78C84.1 75.8 82.3 74 80.1 74H11.9C9.7 74 7.9 75.8 7.9 78S9.7 82 11.9 82H80C82.3 82 84.1 80.2 84.1 78';
+
+export const IconAlignCenter = icon(PATH);

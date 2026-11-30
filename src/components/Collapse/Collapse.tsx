@@ -5,14 +5,9 @@ export type {
 	CollapseProps,
 } from './Collapse.types';
 
-import type {ComponentPropsWithoutRef, Ref} from 'react';
 import styles from './Collapse.module.css';
 import {cn} from '../../core/utils/cn';
-
-type CollapseRootProps = ComponentPropsWithoutRef<'div'> & {
-	ref?: Ref<HTMLDivElement>;
-	inert?: boolean;
-};
+import type {HTMLAttributes} from 'react';
 
 /**
  * Плавное раскрытие и сворачивание блока по высоте.
@@ -32,17 +27,13 @@ export function Collapse({
 	rootRef,
 	...rest
 }: CollapseProps) {
-	const rootProps: CollapseRootProps = {
-		...rest,
-		ref: rootRef,
-		className: cn(styles.root, className),
-		'aria-hidden': !open,
-		inert: !open || undefined,
-	};
-
 	return (
 		<div
-			{...rootProps}
+			{...rest}
+			ref={rootRef}
+			className={cn(styles.root, className)}
+			aria-hidden={!open}
+			{...({inert: !open ? '' : undefined} as unknown as HTMLAttributes<HTMLDivElement>)}
 			data-expanded={open ? '' : undefined}
 		>
 			<div className={styles.inner}>

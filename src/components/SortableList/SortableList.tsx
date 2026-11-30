@@ -2,8 +2,10 @@ import type {SortableItem, SortableListProps} from './SortableList.types';
 export type {SortableItem, SortableListVariant, SortableListProps} from './SortableList.types';
 
 import {
+	useCallback,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 	type CSSProperties,
@@ -14,14 +16,14 @@ import {
 } from 'react';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {LiveRegion} from '../LiveRegion/LiveRegion';
-import {VirtualList} from '../VirtualList/VirtualList';
+import {VirtualList, type VirtualListRenderItemInfo} from '../VirtualList/VirtualList';
 import {IconChevronUp} from '../../icons/icons/IconChevronUp';
 import {IconChevronDown} from '../../icons/icons/IconChevronDown';
 import {IconDragHandle} from '../../icons/icons/IconDragHandle';
 import {isKey} from '../../core/utils/keyboard';
 import {moveArrayItem} from '../../core/utils/arrayMove';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {ariaIds, uRef} from '../../core/utils/bundle';
 import {useFallbackId} from '../../hooks/useFallbackId';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_sortable} from '../../locales/slices/sortable.ru';
@@ -94,6 +96,7 @@ export function SortableList<T extends {id: string} = SortableItem>({
 	const [announce, setAnnounce] = useState('');
 	const [dragActive, setDragActive] = useState(false);
 	const listRef = useRef<HTMLDivElement | null>(null);
+	const composedRootRef = useMemo(() => uRef(listRef, rootRef), [rootRef]);
 	const pendingDragRef = useRef<PendingDrag | null>(null);
 	const itemsRef = useRef(items);
 	const onOrderRef = useRef(onOrderChange);
@@ -148,8 +151,7 @@ export function SortableList<T extends {id: string} = SortableItem>({
 		});
 	};
 
-	// Cancel only on unmount. Inline `uRef(...)` is a new callback every render —
-	// React calls the previous one with `null`, which must not abort an active drag.
+	// Cancel only on unmount; re-renders must not abort an active drag.
 	useEffect(() => () => {
 		cancelSortableDrag(listRef.current);
 	}, []);
@@ -226,12 +228,13 @@ export function SortableList<T extends {id: string} = SortableItem>({
 		moveItem(index, button.getAttribute(SORTABLE_MOVE) === 'up' ? -1 : 1);
 	};
 
-	const describedBy = [ariaDescribedBy, keyboardReorder && announce ? liveRegionId : undefined]
-		.filter(Boolean)
-		.join(' ') || undefined;
+	const describedBy = ariaIds(
+		ariaDescribedBy,
+		keyboardReorder && announce ? liveRegionId : undefined,
+	);
 	const showControls = showDragHandle || (showMoveButtons && keyboardReorder);
 
-	const renderRow = (item: T, index: number): ReactNode => (
+	const renderRow = useCallback((item: T, index: number): ReactNode => (
 		<div
 			key={item.id}
 			role='listitem'
@@ -248,7 +251,7 @@ export function SortableList<T extends {id: string} = SortableItem>({
 							data-sortable-handle=''
 							className={styles.handle}
 							aria-label={t('sortable.dragItem')}
-							icon={<IconDragHandle size={14} />}
+							icon={<IconDragHandle />}
 						/>
 					)}
 					{showMoveButtons && keyboardReorder && (
@@ -263,8 +266,8 @@ export function SortableList<T extends {id: string} = SortableItem>({
 									aria-label={t(dir < 0 ? 'sortable.moveUp' : 'sortable.moveDown')}
 									disabled={dir < 0 ? index === 0 : index === items.length - 1}
 									icon={dir < 0
-										? <IconChevronUp size={14} />
-										: <IconChevronDown size={14} />}
+										? <IconChevronUp />
+										: <IconChevronDown />}
 								/>
 							))}
 						</div>
@@ -279,21 +282,37 @@ export function SortableList<T extends {id: string} = SortableItem>({
 						: null}
 			</div>
 		</div>
+	), [
+		items.length,
+		keyboardReorder,
+		renderItem,
+		showControls,
+		showDragHandle,
+		showMoveButtons,
+		t,
+	]);
+
+	const getVirtualItemKey = useCallback((item: T) => item.id, []);
+	const renderVirtualItem = useCallback(
+		({item, index}: VirtualListRenderItemInfo<T>) => renderRow(item, index),
+		[renderRow],
 	);
 
-	const rootStyle: CSSProperties = {
-		...style,
-		...(longList
-			? {
-				height,
-				overflow: 'auto',
-			}
-			: undefined),
-	};
+	const rootStyle: CSSProperties | undefined = !longList && !style
+		? undefined
+		: {
+			...style,
+			...(longList
+				? {
+					height,
+					overflow: 'auto',
+				}
+				: undefined),
+		};
 
 	return (
 		<div
-			ref={uRef(listRef, rootRef)}
+			ref={composedRootRef}
 			className={cn(styles.listWrapper, className)}
 			style={rootStyle}
 			{...rest}
@@ -317,9 +336,9 @@ export function SortableList<T extends {id: string} = SortableItem>({
 					estimateSize={estimateSize}
 					gap={LIST_GAP_PX}
 					scrollElement={listRef}
-					getItemKey={(item) => item.id}
+					getItemKey={getVirtualItemKey}
 					itemWrapper={false}
-					renderItem={({item, index}) => renderRow(item, index)}
+					renderItem={renderVirtualItem}
 				/>
 			) : (
 				items.map((item, index) => renderRow(item, index))

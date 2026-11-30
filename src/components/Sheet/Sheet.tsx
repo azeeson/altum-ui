@@ -15,7 +15,7 @@ export type {
 } from './Sheet.types';
 
 import type {CSSProperties} from 'react';
-import {createContext, useContext} from 'react';
+import {createContext, useCallback, useContext, useRef} from 'react';
 import {Box} from '../Box/Box';
 import {CloseControl} from '../internal/CloseControl/CloseControl';
 import {Layout} from '../Layout/Layout';
@@ -36,7 +36,7 @@ const SheetCloseContext = createContext<(() => void) | null>(null);
 /**
  * Шапка панели: сетка `leftControls` / заголовок / `rightControls`.
  * Крестик стоит в правой ячейке и не сдвигает заголовок из центра.
- * `plain` — ряд без левой ячейки, раскладка в CSS по `data-variant`.
+ * `plain` — ряд без левой ячейки, раскладка в CSS по `data-sheet-header-variant`.
  *
  * @component
  * @example
@@ -72,11 +72,13 @@ const SheetHeader = ({
 			sticky
 			className={cn(styles.headerSlot, className)}
 			{...rest}
-			data-variant={variant}
+			data-sheet-header-variant={variant !== 'chrome' ? variant : undefined}
 		>
-			<div className={styles.leftSide}>
-				{leftControls}
-			</div>
+			{variant === 'chrome' ? (
+				<div className={styles.leftSide}>
+					{leftControls}
+				</div>
+			) : null}
 			<div className={styles.centerSide}>
 				{children}
 			</div>
@@ -166,13 +168,16 @@ const SheetRoot = ({
 	'aria-label': ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
 	rootRef,
+	initialFocusRef,
 	...rest
 }: SheetProps) => {
 	const {t} = useLocale(localeFallback);
 	const side = mode === 'sheet'
 		? (direction === 'start' ? 'top' : 'bottom')
 		: (direction === 'start' ? 'left' : 'right');
-	const close = () => onOpenChange(false);
+	const onOpenChangeRef = useRef(onOpenChange);
+	onOpenChangeRef.current = onOpenChange;
+	const close = useCallback(() => onOpenChangeRef.current(false), []);
 
 	return (
 		<Overlay
@@ -180,6 +185,7 @@ const SheetRoot = ({
 			side={side}
 			open={open}
 			onOpenChange={onOpenChange}
+			initialFocusRef={initialFocusRef}
 			hostClassName={overlayScrim.host}
 			aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
 			aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t('sheet.ariaLabel'))}

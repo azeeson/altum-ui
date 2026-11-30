@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconTag = (p: IconProps) => <IconBase d={ICON_PATHS.tag} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M88 20H29c-1 0-1.9.4-2.6 1l-25 22c-.9.8-1.4 1.9-1.4 3 0 1.2.5 2.2 1.4 3l25 22c.7.6 1.7 1 2.6 1h59c2.2 0 4-1.8 4-4V24c0-2.2-1.8-4-4-4m-4 44H30.5L10.1 46l20.5-18H84zM27.2 41.4c1.2-1.2 2.9-1.9 4.6-1.9s3.4.7 4.6 1.9 1.9 2.9 1.9 4.6-.7 3.4-1.9 4.6-2.9 1.9-4.6 1.9-3.4-.7-4.6-1.9-1.9-2.9-1.9-4.6.7-3.4 1.9-4.6';
+
+export const IconTag = icon(PATH);

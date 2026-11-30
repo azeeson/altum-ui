@@ -1,8 +1,13 @@
 import type {ActionSheetTriggerProps} from './ActionSheetTrigger.types';
 export type {ActionSheetTriggerProps} from './ActionSheetTrigger.types';
-import {useEffect, useRef, type PointerEvent as PE} from 'react';
+import {
+	useCallback,
+	useMemo,
+	useRef,
+	type AnimationEvent,
+} from 'react';
 import {uRef} from '../../core/utils/bundle';
-import {releasePointerCapture, setPointerCapture} from '../../core/utils/dom';
+import {useLongPress} from '../../hooks/useLongPress';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_overflow} from '../../locales/slices/overflow.ru';
 import {cn} from '../../core/utils/cn';
@@ -17,7 +22,7 @@ const localeFallback = {
 };
 
 /**
- * Long-press host: pulse + pointer capture → `showPopover` после отпускания.
+ * Long-press host: pulse → `showPopover` после задержки.
  * С `items` — семантическая обёртка `Menu` (Dropdown→Popover); без — совместимость с `Overflow`.
  *
  * @component
@@ -56,119 +61,79 @@ export function ActionSheetTrigger({
 }: ActionSheetTriggerProps) {
 	const {t} = useLocale(localeFallback);
 	const hostRef = useRef<HTMLDivElement | null>(null);
-	const tmr = useRef(0), suppress = useRef(0), fired = useRef(false), xy = useRef({
-		x: 0,
-		y: 0
-	});
-	const live = useRef({
-		disabled,
+	const composedRootRef = useMemo(() => uRef(hostRef, rootRef), [rootRef]);
+
+	const handleLongPress = useCallback(() => {
+		const host = hostRef.current;
+		if (!host || disabled) return;
+		host.classList.remove(styles.pulse);
+		void host.offsetWidth;
+		host.classList.add(styles.pulse);
+		const trigger = host.querySelector<HTMLElement>('[data-overflow-trigger]');
+		const panel = popoverFromInvoker(trigger);
+		if (panel) showPopover(panel);
+		else trigger?.click();
+	}, [disabled]);
+
+	const {
+		onPointerDown: handlePointerDown,
+		onPointerUp: handlePointerUp,
+		onPointerCancel: handlePointerCancel,
+		onContextMenu: handleContextMenu,
+		onClick: handleClick,
+	} = useLongPress(handleLongPress, {
 		delay: longPressMs,
-		move: moveThreshold
-	});
-	live.current = {
 		disabled,
-		delay: longPressMs,
-		move: moveThreshold
-	};
-	const stop = () => { clearTimeout(tmr.current); tmr.current = 0; };
-	const end = (e: PE<HTMLDivElement>) => { releasePointerCapture(e.currentTarget, e.pointerId); stop(); };
-	const armSuppress = () => {
-		clearTimeout(suppress.current);
-		suppress.current = window.setTimeout(() => { fired.current = false; }, 400);
-	};
-	useEffect(() => () => { clearTimeout(tmr.current); clearTimeout(suppress.current); }, []);
+		moveThreshold,
+		ignoreSelector: '[data-overflow-trigger]',
+		onPointerDown,
+		onPointerUp,
+		onPointerCancel,
+		onContextMenu,
+		onClick,
+	});
+
+	const handleAnimationEnd = useCallback((event: AnimationEvent<HTMLDivElement>) => {
+		onAnimationEnd?.(event);
+		if (!event.defaultPrevented && event.target === event.currentTarget) {
+			event.currentTarget.classList.remove(styles.pulse);
+		}
+	}, [onAnimationEnd]);
+
+	const handleMenuOpenChange = useCallback((open: boolean) => {
+		hostRef.current?.toggleAttribute('data-overflow-open', open);
+		onOpenChange?.(open);
+	}, [onOpenChange]);
 
 	return (
 		<div
 			{...rest}
-			ref={uRef(hostRef, rootRef)}
+			ref={composedRootRef}
 			className={cn(styles.host, className)}
 			data-action-sheet-trigger=''
 			data-show-overflow-trigger={showOverflowTrigger ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
 			aria-label={items ? undefined : ariaLabel}
-			onPointerDown={(e) => {
-				onPointerDown?.(e);
-				const L = live.current;
-				if (L.disabled || e.button > 0 || e.defaultPrevented) return;
-				/*
-				 * Меню — портал. React доводит pointerdown до хоста, хотя цель вне DOM хоста.
-				 * Захват указателя тогда уводит mouseup/click с пункта на карточку.
-				 */
-				if (!(e.target instanceof Node) || !e.currentTarget.contains(e.target)) return;
-				/* ⋯ — нативный popovertarget; capture на хосте съедает click. */
-				if (e.target instanceof Element && e.target.closest('[data-overflow-trigger]')) return;
-				stop(); fired.current = false; xy.current = {
-					x: e.clientX,
-					y: e.clientY
-				};
-				const el = e.currentTarget; setPointerCapture(el, e.pointerId);
-				tmr.current = window.setTimeout(() => {
-					tmr.current = 0; if (live.current.disabled) return;
-					el.classList.remove(styles.pulse); void el.offsetWidth; el.classList.add(styles.pulse);
-					/* Только arm: suppress/open — на pointerup (иначе 400ms таймер гасит arm до отпускания). */
-					fired.current = true;
-				}, L.delay);
-			}}
-			onPointerMove={(e) => {
-				onPointerMove?.(e);
-				if (tmr.current && Math.hypot(e.clientX - xy.current.x, e.clientY - xy.current.y) > live.current.move) {
-					stop();
-				}
-			}}
-			onPointerUp={(e) => {
-				onPointerUp?.(e);
-				const armed = fired.current;
-				end(e);
-				if (!armed || live.current.disabled) return;
-				const trigger = e.currentTarget.querySelector<HTMLElement>('[data-overflow-trigger]');
-				const panel = popoverFromInvoker(trigger);
-				if (panel) showPopover(panel);
-				else trigger?.click();
-				armSuppress();
-			}}
-			onPointerCancel={(e) => {
-				onPointerCancel?.(e);
-				fired.current = false;
-				clearTimeout(suppress.current);
-				end(e);
-			}}
-			onContextMenu={(e) => {
-				onContextMenu?.(e);
-				if (!e.defaultPrevented && (tmr.current || fired.current || live.current.disabled)) {
-					e.preventDefault();
-				}
-			}}
-			onClickCapture={(e) => {
-				if (!fired.current) return;
-				e.preventDefault();
-				e.stopPropagation();
-				fired.current = false;
-				clearTimeout(suppress.current);
-			}}
-			onClick={onClick}
-			onAnimationEnd={(e) => {
-				onAnimationEnd?.(e);
-				if (!e.defaultPrevented && e.target === e.currentTarget) {
-					e.currentTarget.classList.remove(styles.pulse);
-				}
-			}}
+			onPointerDown={handlePointerDown}
+			onPointerMove={onPointerMove}
+			onPointerUp={handlePointerUp}
+			onPointerCancel={handlePointerCancel}
+			onContextMenu={handleContextMenu}
+			onClick={handleClick}
+			onAnimationEnd={handleAnimationEnd}
 		>
 			{children}
 			{items ? (
 				<Menu
 					className={styles.menu}
-					align='right'
+					align='end'
 					widthMode='content'
 					mobileTitle={mobileTitle}
 					aria-label={ariaLabel}
 					items={items}
 					groups={groups}
 					onAction={onAction}
-					onOpenChange={(open) => {
-						hostRef.current?.toggleAttribute('data-overflow-open', open);
-						onOpenChange?.(open);
-					}}
+					onOpenChange={handleMenuOpenChange}
 					trigger={(
 						<ButtonIcon
 							variant='ghost'

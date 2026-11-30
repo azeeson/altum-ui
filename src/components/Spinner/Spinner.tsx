@@ -15,6 +15,7 @@ const localeFallback = {
 
 /**
  * Индикатор загрузки: круг, typing-точки, inline-dots или pulse.
+ * Без `label` и `aria-label` доступная подпись берётся из локали.
  *
  * @component
  * @example
@@ -36,9 +37,10 @@ export const Spinner = ({
 	const {t} = useLocale(localeFallback);
 	const token: SpinnerSize = size === 'sm' || size === 'lg' ? size : 'md';
 	const dots = variant === 'typing' || variant === 'dots';
-	const resolvedAria = typeof label === 'string'
-		? label
-		: (ariaLabel ?? t(dots ? 'spinner.typing' : 'spinner.loading'));
+	const localeAria = label == null && ariaLabel == null
+		? t(dots ? 'spinner.typing' : 'spinner.loading')
+		: undefined;
+	const resolvedAria = typeof label === 'string' ? label : ariaLabel ?? localeAria;
 	const numeric = typeof size === 'number' && variant === 'spin';
 
 	return (
@@ -46,7 +48,7 @@ export const Spinner = ({
 			ref={rootRef}
 			{...rest}
 			className={cn(styles.root, className)}
-			data-variant={variant}
+			data-variant={variant !== 'spin' ? variant : undefined}
 			data-size={token !== 'md' ? token : undefined}
 			style={numeric
 				? {

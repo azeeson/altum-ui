@@ -1,15 +1,28 @@
 import type {Meta} from '@storybook/react';
+import type {ComponentType} from 'react';
 import React, {useState} from 'react';
-import {Slider, type RangeValue, type SliderProps} from './Slider';
+import {Slider, type RangeValue} from './Slider';
 import {Text} from '../Text/Text';
 import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
 
+type SliderStoryProps = {
+	min?: number;
+	max?: number;
+	step?: number;
+	disabled?: boolean;
+	readOnly?: boolean;
+	showValues?: boolean;
+	value?: number;
+	defaultValue?: number;
+	onChange?: (value: number) => void;
+};
+
 export default {
 	title: 'altum/Components/Slider',
-	component: Slider,
+	component: Slider as unknown as ComponentType<SliderStoryProps>,
 	tags: ['autodocs'],
 	parameters: componentParameters(
 		'Ползунок: одно значение или диапазон «от–до» (два thumb).',
@@ -41,9 +54,9 @@ export default {
 			action: 'change',
 		},
 	},
-} satisfies Meta<typeof Slider>;
+} satisfies Meta<SliderStoryProps>;
 
-export const Playground: Story<SliderProps> = {
+export const Playground: Story<SliderStoryProps> = {
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState(35);
 		return (
@@ -67,7 +80,19 @@ export const Playground: Story<SliderProps> = {
 	parameters: story('Одиночный ползунок. Controls: min/max/step, disabled, readOnly.'),
 };
 
-export const Range: Story<SliderProps> = {
+export const Uncontrolled: Story<SliderStoryProps> = {
+	render: function UncontrolledRender() {
+		return (
+			<Stack gap='md' style={{maxWidth: 300}}>
+				<Slider defaultValue={35} aria-label='Громкость' />
+				<Slider defaultValue={[20, 80]} aria-label='Диапазон' />
+			</Stack>
+		);
+	},
+	parameters: story('Неконтролируемые одиночный и range-ползунки с `defaultValue`.'),
+};
+
+export const Range: Story<SliderStoryProps> = {
 	render: function RangeRender() {
 		const [range, setRange] = useState<RangeValue>([200, 800]);
 
@@ -97,7 +122,7 @@ export const Range: Story<SliderProps> = {
 	parameters: story('Диапазон цен (`value: [from, to]`).'),
 };
 
-export const RangeWithoutValues: Story<SliderProps> = {
+export const RangeWithoutValues: Story<SliderStoryProps> = {
 	render: function WithoutValuesRender() {
 		const [range, setRange] = useState<RangeValue>([20, 80]);
 
@@ -114,7 +139,7 @@ export const RangeWithoutValues: Story<SliderProps> = {
 	parameters: story('Диапазон без тултипов (`showValues={false}`).'),
 };
 
-export const States: Story<SliderProps> = {
+export const States: Story<SliderStoryProps> = {
 	render: function StatesRender() {
 		const [val, setVal] = useState(60);
 		return (
@@ -155,7 +180,7 @@ export const States: Story<SliderProps> = {
 	parameters: story('`disabled` и `readOnly` — без интерактива.'),
 };
 
-export const Interaction: Story<SliderProps> = {
+export const Interaction: Story<SliderStoryProps> = {
 	render: function InteractionRender() {
 		const [val, setVal] = useState(40);
 		return (
@@ -179,7 +204,7 @@ export const Interaction: Story<SliderProps> = {
 	parameters: story('Play фокусирует thumb и жмёт ArrowRight.'),
 };
 
-export const UsageExample: Story<SliderProps> = {
+export const UsageExample: Story<SliderStoryProps> = {
 	render: function UsageExampleRender() {
 		const [price, setPrice] = useState<RangeValue>([1500, 7800]);
 		return (

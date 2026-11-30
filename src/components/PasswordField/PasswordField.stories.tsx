@@ -27,6 +27,13 @@ export default {
 		width: 'full',
 		showStrength: true,
 	},
+	decorators: [
+		(Story) => (
+			<form onSubmit={(event) => event.preventDefault()}>
+				<Story />
+			</form>
+		),
+	],
 	argTypes: {
 		...fieldArgTypes,
 		showStrength: {

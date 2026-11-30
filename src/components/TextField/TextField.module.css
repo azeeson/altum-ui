@@ -17,6 +17,7 @@
   --altum-field-affix-inset: var(--altum-g-space-2);
   --altum-field-affix-size: calc(var(--altum-field-size-height) - 2px - 2 * var(--altum-field-affix-inset));
   --altum-field-affix-gap: var(--altum-g-space-2);
+  --altum-field-label-horizontal-insets: 2;
   position: relative;
 
   display: block;
@@ -97,7 +98,6 @@
     }
 
     &:is(:focus-within, [data-active], :has([aria-expanded='true'])) {
-      --altum-field-control-border: var(--altum-color-status-error);
       --altum-field-control-shadow: 0 0 0 1px var(--altum-color-status-error);
       --altum-field-label-color: var(--altum-color-status-error);
     }
@@ -172,7 +172,7 @@
   top: var(--altum-field-label-raised-top);
   right: auto;
 
-  max-width: calc((100% - 2 * var(--altum-field-padding-inline)) / var(--altum-field-label-scale));
+  max-width: calc((100% - var(--altum-field-label-horizontal-insets) * var(--altum-field-padding-inline)) / var(--altum-field-label-scale));
 
   transform: translate3d(0, 0, 0) scale(var(--altum-field-label-scale));
 }
@@ -293,6 +293,8 @@
 }
 
 .chrome:has(.prefix) .label {
+  --altum-field-label-horizontal-insets: 1;
+
   left: 0;
 
   max-width: calc(100% - var(--altum-field-padding-inline));
@@ -303,28 +305,9 @@
 }
 
 .chrome:has(.prefix):has(.postfix) .label {
+  --altum-field-label-horizontal-insets: 0;
+
   max-width: 100%;
-}
-
-/* Raised + prefix: не закладывать «ложный» левый padding в max-width. */
-.root:is(
-  :focus-within,
-  [data-has-value],
-  [data-active],
-  :has([aria-expanded='true']),
-  :has(:is(input, textarea):not(:placeholder-shown))
-)[data-field-label] .chrome:has(.prefix) .label {
-  max-width: calc((100% - var(--altum-field-padding-inline)) / var(--altum-field-label-scale));
-}
-
-.root:is(
-  :focus-within,
-  [data-has-value],
-  [data-active],
-  :has([aria-expanded='true']),
-  :has(:is(input, textarea):not(:placeholder-shown))
-)[data-field-label] .chrome:has(.prefix):has(.postfix) .label {
-  max-width: calc(100% / var(--altum-field-label-scale));
 }
 
 .root[data-field-label] :is(.controlSurface, .controlOverlay) {
@@ -444,16 +427,4 @@
 
 .controlSurface[aria-readonly='true'] {
   cursor: default;
-}
-
-.root:is(
-  :has(:is(input, textarea):placeholder-shown),
-  :not(:has(input, textarea)):not([data-has-value]),
-  [data-disabled],
-  [data-readonly]
-) {
-  & .clearButton,
-  & .postfix:not(:has(:not(.clearButton))) {
-    display: none;
-  }
 }

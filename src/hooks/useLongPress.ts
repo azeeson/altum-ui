@@ -3,7 +3,9 @@ import {
 	useEffect,
 	useRef,
 	type MouseEvent as ReactMouseEvent,
+	type MouseEventHandler as ReactMouseEventHandler,
 	type PointerEvent as ReactPointerEvent,
+	type PointerEventHandler as ReactPointerEventHandler,
 } from 'react';
 
 export interface UseLongPressOptions {
@@ -17,6 +19,13 @@ export interface UseLongPressOptions {
 	 * @default 10
 	 */
 	moveThreshold?: number;
+	/** CSS-селектор целей, для которых long-press не запускается. */
+	ignoreSelector?: string;
+	onPointerDown?: ReactPointerEventHandler;
+	onPointerUp?: ReactPointerEventHandler;
+	onPointerCancel?: ReactPointerEventHandler;
+	onContextMenu?: ReactMouseEventHandler;
+	onClick?: ReactMouseEventHandler;
 }
 
 export interface UseLongPressHandlers {
@@ -33,7 +42,7 @@ const CLICK_SUPPRESS_MS = 400;
 
 /**
  * Long-press (удержание): вызывает `onLongPress` после `delay` мс.
- * Движение отслеживается на `window` (pointer + touch), чтобы nested
+ * Движение отслеживается Pointer Events на `window`, чтобы nested
  * `touchmove` / `preventDefault` у свайпа не оставляли таймер живым.
  * После срабатывания подавляет следующий `click` (capture + `onClick`).
  */
@@ -45,6 +54,12 @@ export function useLongPress(
 		delay = 500,
 		disabled = false,
 		moveThreshold = 10,
+		ignoreSelector,
+		onPointerDown: externalPointerDown,
+		onPointerUp: externalPointerUp,
+		onPointerCancel: externalPointerCancel,
+		onContextMenu: externalContextMenu,
+		onClick: externalClick,
 	} = options;
 
 	const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -114,7 +129,11 @@ export function useLongPress(
 	}, [clear]);
 
 	const onPointerDown = useCallback((event: ReactPointerEvent) => {
-		if (disabled || event.button > 0) return;
+		externalPointerDown?.(event);
+		if (event.defaultPrevented || disabled || event.button > 0) return;
+		const target = event.target;
+		if (!(target instanceof Node) || !event.currentTarget.contains(target)) return;
+		if (ignoreSelector && target instanceof Element && target.closest(ignoreSelector)) return;
 
 		firedRef.current = false;
 		const start = {
@@ -150,12 +169,6 @@ export function useLongPress(
 			movedPastThreshold(ev.clientX, ev.clientY);
 		};
 
-		const onWinTouchMove = (ev: TouchEvent) => {
-			const touch = ev.touches[0];
-			if (!touch) return;
-			movedPastThreshold(touch.clientX, touch.clientY);
-		};
-
 		const onWinEnd = () => {
 			clear();
 		};
@@ -163,17 +176,11 @@ export function useLongPress(
 		window.addEventListener('pointermove', onWinPointerMove);
 		window.addEventListener('pointerup', onWinEnd);
 		window.addEventListener('pointercancel', onWinEnd);
-		window.addEventListener('touchmove', onWinTouchMove, {passive: true});
-		window.addEventListener('touchend', onWinEnd);
-		window.addEventListener('touchcancel', onWinEnd);
 
 		cleanupWindowRef.current = () => {
 			window.removeEventListener('pointermove', onWinPointerMove);
 			window.removeEventListener('pointerup', onWinEnd);
 			window.removeEventListener('pointercancel', onWinEnd);
-			window.removeEventListener('touchmove', onWinTouchMove);
-			window.removeEventListener('touchend', onWinEnd);
-			window.removeEventListener('touchcancel', onWinEnd);
 		};
 	}, [
 		armClickSuppress,
@@ -181,31 +188,38 @@ export function useLongPress(
 		delay,
 		detachWindow,
 		disabled,
+		externalPointerDown,
+		ignoreSelector,
 		moveThreshold
 	]);
 
-	const onPointerUp = useCallback(() => {
+	const onPointerUp = useCallback((event: ReactPointerEvent) => {
+		externalPointerUp?.(event);
 		clear();
-	}, [clear]);
+	}, [clear, externalPointerUp]);
 
-	const onPointerCancel = useCallback(() => {
+	const onPointerCancel = useCallback((event: ReactPointerEvent) => {
+		externalPointerCancel?.(event);
 		clear();
-	}, [clear]);
+	}, [clear, externalPointerCancel]);
 
 	const onContextMenu = useCallback((event: ReactMouseEvent) => {
-		if (firedRef.current || disabled) {
+		externalContextMenu?.(event);
+		if (!event.defaultPrevented && (firedRef.current || disabled)) {
 			event.preventDefault();
 		}
-	}, [disabled]);
+	}, [disabled, externalContextMenu]);
 
 	const onClick = useCallback((event: ReactMouseEvent) => {
-		if (!suppressClickRef.current && !firedRef.current) return;
-		event.preventDefault();
-		event.stopPropagation();
-		suppressClickRef.current = false;
-		firedRef.current = false;
-		clearClickSuppress();
-	}, [clearClickSuppress]);
+		if (suppressClickRef.current || firedRef.current) {
+			event.preventDefault();
+			event.stopPropagation();
+			suppressClickRef.current = false;
+			firedRef.current = false;
+			clearClickSuppress();
+		}
+		if (!event.defaultPrevented) externalClick?.(event);
+	}, [clearClickSuppress, externalClick]);
 
 	return {
 		onPointerDown,

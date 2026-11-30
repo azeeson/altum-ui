@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconWarning = (p: IconProps) => <IconBase d={ICON_PATHS.warning} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M88 87H4c-1.4 0-2.7-.8-3.5-2-.7-1.2-.7-2.7 0-4l42-74c.7-1.3 2-2 3.5-2s2.8.8 3.5 2l42 74c.7 1.2.7 2.8 0 4-.8 1.2-2.1 2-3.5 2m-77.1-8h70.3L46 17.1zM50 55.1V36.5c0-2.2-1.8-4-4-4s-4 1.8-4 4v18.6c0 2.2 1.8 4 4 4s4-1.8 4-4m-.5 16.6c.9-.9 1.5-2.2 1.5-3.5s-.5-2.6-1.5-3.5c-.9-.9-2.2-1.5-3.5-1.5s-2.6.5-3.5 1.5c-.9.9-1.5 2.2-1.5 3.5s.5 2.6 1.5 3.5c.9.9 2.2 1.5 3.5 1.5s2.6-.6 3.5-1.5';
+
+export const IconWarning = icon(PATH);

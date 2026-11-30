@@ -1,4 +1,5 @@
 import type {ComponentPropsWithoutRef, ElementType, ReactNode, Ref} from 'react';
+import type {FlexAlign, FlexJustify, SpacingToken} from '../../types';
 
 /**
  * Корень layout-узла.
@@ -10,19 +11,6 @@ type LayoutNodeRef = Ref<HTMLElement>
 	| Ref<HTMLUListElement>
 	| Ref<HTMLOListElement>
 	| Ref<HTMLLIElement>;
-
-/** Шкала отступов layout-компонентов → CSS variables 8pt grid. */
-export type LayoutGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-
-export type LayoutAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch';
-
-export type LayoutJustify =
-	| 'start'
-	| 'center'
-	| 'end'
-	| 'between'
-	| 'around'
-	| 'evenly';
 
 /** Шаг `padding` у `Layout`: `sm` 12px, `md` 20px, `lg` 28px. `gap` — 12 / 16 / 24. */
 export type LayoutSpacing = 'sm' | 'md' | 'lg';
@@ -63,7 +51,7 @@ export interface LayoutContentProps extends ComponentPropsWithoutRef<'div'> {
 }
 
 /** Выравнивание содержимого `Layout.Footer`. */
-export type LayoutFooterAlign = 'start' | 'center' | 'end' | 'space-between';
+export type LayoutFooterAlign = 'start' | 'center' | 'end' | 'between';
 
 export interface LayoutFooterProps extends Omit<ComponentPropsWithoutRef<'footer'>, 'align'> {
 	children?: ReactNode;
@@ -89,11 +77,11 @@ export interface StackProps extends ComponentPropsWithoutRef<'div'> {
 	/** DOM-узел стека. */
 	rootRef?: LayoutNodeRef;
 	/** Вертикальный промежуток (8pt-токены). @default 'md' */
-	gap?: LayoutGap;
+	gap?: SpacingToken;
 	/** Выравнивание по поперечной оси. @default 'stretch' */
-	align?: LayoutAlign;
+	align?: FlexAlign;
 	/** Распределение по главной оси. @default 'start' */
-	justify?: LayoutJustify;
+	justify?: FlexJustify;
 	as?: 'div' | 'section' | 'ul' | 'ol' | 'nav';
 }
 
@@ -102,13 +90,15 @@ export interface InlineProps extends ComponentPropsWithoutRef<'div'> {
 	/** DOM-узел ряда. */
 	rootRef?: LayoutNodeRef;
 	/** Горизонтальный промежуток. @default 'sm' */
-	gap?: LayoutGap;
+	gap?: SpacingToken;
 	/** Выравнивание по поперечной оси. @default 'center' */
-	align?: LayoutAlign;
+	align?: FlexAlign;
 	/** Распределение по главной оси. @default 'start' */
-	justify?: LayoutJustify;
+	justify?: FlexJustify;
 	/** Перенос на следующую строку. @default true */
 	wrap?: boolean;
+	/** Ширина ряда. @default 'auto' */
+	width?: 'auto' | 'full';
 	as?: 'div' | 'ul' | 'ol' | 'nav' | 'span';
 }
 
@@ -117,9 +107,9 @@ export interface SplitProps extends ComponentPropsWithoutRef<'div'> {
 	/** DOM-узел ряда. */
 	rootRef?: LayoutNodeRef;
 	/** Промежуток между блоками. @default 'md' */
-	gap?: LayoutGap;
+	gap?: SpacingToken;
 	/** Выравнивание по поперечной оси. @default 'center' */
-	align?: LayoutAlign;
+	align?: FlexAlign;
 }
 
 export interface LayoutItemProps extends ComponentPropsWithoutRef<'div'> {
@@ -145,14 +135,14 @@ export interface ControlRowProps extends ComponentPropsWithoutRef<'div'> {
 	/** DOM-узел ряда. */
 	rootRef?: LayoutNodeRef;
 	/** Промежуток между контролами. @default 'sm' */
-	gap?: LayoutGap;
+	gap?: SpacingToken;
 	/**
 	 * Выравнивание по высоте.
 	 * @default 'center'
 	 */
-	align?: LayoutAlign;
+	align?: FlexAlign;
 	/** Распределение по главной оси. @default 'start' */
-	justify?: LayoutJustify;
+	justify?: FlexJustify;
 	/** Перенос. @default true */
 	wrap?: boolean;
 }

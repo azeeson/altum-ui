@@ -38,12 +38,10 @@ export type OverflowItemProps = {
 	className?: string;
 } & Omit<OverflowItemDomProps, 'id' | 'disabled' | 'className'>;
 
-export type OverflowGap = GroupGap;
-
 /**
  * Как считать ширину корня.
- * - `content` — по видимым children (Measure);
- * - `container` — на всю ширину: Measure — fitCount+RO; Actions — equal-width CQ.
+ * - `content` — по видимым children;
+ * - `container` — на всю ширину родителя: сколько влезает, считает `fitCount`.
  */
 export type OverflowFit = 'content' | 'container';
 
@@ -51,6 +49,7 @@ export type OverflowFit = 'content' | 'container';
  * Свойства `Overflow`.
  *
  * Дети `Overflow.Item` — панель действий (`visibleCount`, `display`).
+ * `fit="container"` без `visibleCount` прячет не влезшие действия в ⋯.
  * Произвольные дети — измерение ширины (`fit`, `maxVisible`, `gap`).
  */
 export interface OverflowProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
@@ -59,7 +58,7 @@ export interface OverflowProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	 * Сколько `Overflow.Item` показывать снаружи.
 	 * `0` — все только в меню ⋯.
 	 * Не задано / `Infinity` — показать все (⋯ не нужен),
-	 * либо при `fit="container"` — equal-width CQ auto-hide.
+	 * либо при `fit="container"` — сколько влезает по ширине контейнера.
 	 */
 	visibleCount?: number;
 	/**
@@ -90,15 +89,15 @@ export interface OverflowProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	/** Заголовок Sheet на мобильных. */
 	mobileTitle?: ReactNode;
 	/** Промежуток между измеряемыми children. @default 'md' */
-	gap?: OverflowGap;
+	gap?: GroupGap;
 	/**
-	 * Ширина корня: измерение children, либо Actions equal-width CQ (`container`).
+	 * Ширина корня. `container` — на всю ширину родителя, лишнее в ⋯.
 	 * @default 'content'
 	 */
 	fit?: OverflowFit;
 	/** Верхний предел видимых элементов поверх измерения ширины. */
 	maxVisible?: number;
-	/** Выравнивание панели `Dropdown` в режиме измерения. @default 'right' */
+	/** Выравнивание панели `Dropdown` в режиме измерения. @default 'end' */
 	align?: DropdownAlign;
 	/** Подпись кнопки ⋯ в режиме измерения. */
 	moreLabel?: string;

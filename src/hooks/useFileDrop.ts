@@ -6,11 +6,11 @@ import {
 	type DragEvent,
 } from 'react';
 
-export type UseFileDropHandlers = {
-	onDragEnter: (event: DragEvent) => void;
-	onDragOver: (event: DragEvent) => void;
-	onDragLeave: (event: DragEvent) => void;
-	onDrop: (event: DragEvent) => void;
+export type UseFileDropHandlers<T extends Element = Element> = {
+	onDragEnter: (event: DragEvent<T>) => void;
+	onDragOver: (event: DragEvent<T>) => void;
+	onDragLeave: (event: DragEvent<T>) => void;
+	onDrop: (event: DragEvent<T>) => void;
 };
 
 /**
@@ -24,31 +24,44 @@ export type UseFileDropHandlers = {
  * const {over, ...drop} = useFileDrop(disabled ? undefined : handleFiles);
  * return <div {...drop}>{over ? 'Drop' : children}</div>;
  */
-export function useFileDrop(
+export function useFileDrop<T extends Element = Element>(
 	onFiles?: (files: FileList) => void,
-): UseFileDropHandlers & {over: boolean} {
+	handlers: Partial<UseFileDropHandlers<T>> = {},
+): UseFileDropHandlers<T> & {over: boolean} {
 	const [over, setOver] = useState(false);
 	const dragCount = useRef(0);
 	const onFilesRef = useRef(onFiles);
+	const {
+		onDragEnter: externalDragEnter,
+		onDragOver: externalDragOver,
+		onDragLeave: externalDragLeave,
+		onDrop: externalDrop,
+	} = handlers;
 
 	useEffect(() => {
 		onFilesRef.current = onFiles;
 		if (!onFiles) dragCount.current = 0;
 	});
 
-	const onDragEnter = useCallback((event: DragEvent) => {
+	const onDragEnter = useCallback((event: DragEvent<T>) => {
+		externalDragEnter?.(event);
+		if (externalDragEnter && event.defaultPrevented) return;
 		if (!onFilesRef.current) return;
 		event.preventDefault();
 		dragCount.current += 1;
 		if (event.dataTransfer.items.length > 0) setOver(true);
-	}, []);
+	}, [externalDragEnter]);
 
-	const onDragOver = useCallback((event: DragEvent) => {
+	const onDragOver = useCallback((event: DragEvent<T>) => {
+		externalDragOver?.(event);
+		if (externalDragOver && event.defaultPrevented) return;
 		if (!onFilesRef.current) return;
 		event.preventDefault();
-	}, []);
+	}, [externalDragOver]);
 
-	const onDragLeave = useCallback((event: DragEvent) => {
+	const onDragLeave = useCallback((event: DragEvent<T>) => {
+		externalDragLeave?.(event);
+		if (externalDragLeave && event.defaultPrevented) return;
 		if (!onFilesRef.current) return;
 		event.preventDefault();
 		dragCount.current -= 1;
@@ -56,9 +69,11 @@ export function useFileDrop(
 			dragCount.current = 0;
 			setOver(false);
 		}
-	}, []);
+	}, [externalDragLeave]);
 
-	const onDrop = useCallback((event: DragEvent) => {
+	const onDrop = useCallback((event: DragEvent<T>) => {
+		externalDrop?.(event);
+		if (externalDrop && event.defaultPrevented) return;
 		const emit = onFilesRef.current;
 		if (!emit) return;
 		event.preventDefault();
@@ -66,7 +81,7 @@ export function useFileDrop(
 		setOver(false);
 		const files = event.dataTransfer.files;
 		if (files.length) emit(files);
-	}, []);
+	}, [externalDrop]);
 
 	return {
 		over: onFiles ? over : false,

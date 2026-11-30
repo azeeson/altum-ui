@@ -1,7 +1,7 @@
 import type {StackProps} from './Layout.types';
-export type {LayoutAlign, LayoutGap, LayoutJustify, StackProps} from './Layout.types';
+export type {StackProps} from './Layout.types';
 
-import {Flex} from '../../base/Flex';
+import {createFlexPreset} from '../../base/Flex';
 
 /**
  * Вертикальный flex-стек: секции формы, списки карточек, колонка в сайдбаре.
@@ -24,19 +24,10 @@ import {Flex} from '../../base/Flex';
  *   <Button variant="primary">Сохранить</Button>
  * </Stack>
  */
-export const Stack = ({
-	rootRef,
-	gap = 'md',
-	align = 'stretch',
-	justify = 'start',
-	...props
-}: StackProps) => (
-	<Flex
-		rootRef={rootRef}
-		gap={gap}
-		align={align}
-		justify={justify}
-		{...props}
-		direction='column'
-	/>
-);
+export const Stack = createFlexPreset<StackProps>('Stack', {
+	direction: 'column',
+	gap: 'md',
+	align: 'stretch',
+	justify: 'start',
+	width: 'full',
+});

@@ -4,7 +4,6 @@ export type {EmptyStateSize, EmptyStateProps} from './EmptyState.types';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import styles from './EmptyState.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
@@ -28,11 +27,11 @@ export function EmptyState({
 		<div
 			ref={rootRef}
 			{...rest}
-			className={cn(utilities.fColumn, utilities.fCenter, styles.emptyState, className)}
+			className={cn(styles.emptyState, className)}
 			data-size={size !== 'md' ? size : undefined}
 		>
 			{icon ? (
-				<div className={cn(utilities.fCenter, styles.icon)}>
+				<div className={styles.icon}>
 					{icon}
 				</div>
 			) : null}

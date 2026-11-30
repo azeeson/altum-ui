@@ -11,6 +11,7 @@ export type {
 
 import {
 	createContext,
+	useCallback,
 	useContext,
 	useEffect,
 	useId,
@@ -19,7 +20,6 @@ import {
 	type KeyboardEvent,
 } from 'react';
 import unstyled from '../../styles/unstyledControl.module.css';
-import utilities from '../../styles/utilities.module.css';
 import styles from './Accordion.module.css';
 import {uEv, uRef} from '../../core/utils/bundle';
 import {cn} from '../../core/utils/cn';
@@ -45,6 +45,8 @@ const blockDisabledKeys = (event: KeyboardEvent<HTMLElement>) => {
 	if (event.currentTarget.getAttribute('aria-disabled') !== 'true') return;
 	if (event.key === 'Enter' || event.key === ' ') event.preventDefault();
 };
+
+const preventDisabledClick = uEv(undefined, false, true);
 
 function readOpenIds(root: HTMLElement): string[] {
 	const ids: string[] = [];
@@ -83,12 +85,14 @@ function AccordionRoot({
 }: AccordionProps) {
 	const groupName = useId().replace(/:/g, '');
 	const name = multiple ? undefined : groupName;
-	const openKey = defaultOpenIds?.join('\0') ?? '';
 	const config = useMemo<AccordionConfig>(() => ({
 		name,
-		defaultOpen: openKey.length > 0 ? new Set(openKey.split('\0')) : EMPTY_DEFAULT_OPEN,
-	}), [name, openKey]);
+		defaultOpen: defaultOpenIds?.length
+			? new Set(defaultOpenIds)
+			: EMPTY_DEFAULT_OPEN,
+	}), [name, defaultOpenIds]);
 	const nodeRef = useRef<HTMLDivElement>(null);
+	const composedRootRef = useMemo(() => uRef(rootRef, nodeRef), [rootRef]);
 	const onOpenChangeRef = useRef(onOpenChange);
 	onOpenChangeRef.current = onOpenChange;
 
@@ -110,10 +114,10 @@ function AccordionRoot({
 		<AccordionStaticContext.Provider value={config}>
 			<div
 				{...rest}
-				ref={uRef(rootRef, nodeRef)}
+				ref={composedRootRef}
 				data-accordion=''
-				data-variant={variant}
-				className={cn(utilities.fColumn, styles.accordion, className)}
+				data-variant={variant !== 'flush' ? variant : undefined}
+				className={cn(styles.accordion, className)}
 			>
 				{items?.map((item) => (
 					<AccordionItem
@@ -151,16 +155,17 @@ function AccordionItem({
 	const startsOpen = defaultOpen.has(value) && !disabled;
 	const headingId = useId().replace(/:/g, '');
 	const panelId = `${headingId}-panel`;
-	const bindDetails = (node: HTMLDetailsElement | null) => {
+	const bindDetails = useCallback((node: HTMLDetailsElement | null) => {
 		if (!node || initialOpenApplied.has(node)) return;
 		initialOpenApplied.add(node);
 		if (startsOpen) node.open = true;
-	};
+	}, [startsOpen]);
+	const composedRootRef = useMemo(() => uRef(rootRef, bindDetails), [rootRef, bindDetails]);
 
 	return (
 		<details
 			{...rest}
-			ref={uRef(rootRef, bindDetails)}
+			ref={composedRootRef}
 			name={name}
 			data-accordion-item=''
 			data-value={value}
@@ -171,7 +176,7 @@ function AccordionItem({
 				className={cn(unstyled.control, styles.trigger)}
 				aria-disabled={disabled || undefined}
 				tabIndex={disabled ? -1 : undefined}
-				onClick={disabled ? uEv(undefined, false, true) : undefined}
+				onClick={disabled ? preventDisabledClick : undefined}
 				onKeyDown={blockDisabledKeys}
 			>
 				<Heading

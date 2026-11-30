@@ -1,6 +1,6 @@
 /**
  * Слоты media-строки: Item / Attachment / Alert.
- * Ряд и колонка контента — `Flex`; здесь только media-well, ellipsis и wrap.
+ * Ряд, media-well и колонка контента; здесь также ellipsis и wrap.
  * Локальные вложенные селекторы (`.item .media`) требуют и этот класс, и класс слота продукта.
  */
 
@@ -9,18 +9,20 @@
   box-sizing: border-box;
 
   align-items: center;
-  gap: var(--altum-g-space-3);
+  gap: var(--altum-media-item-gap, var(--altum-g-space-3));
 
   width: 100%;
   min-width: 0;
 }
 
 .media {
-  /* display/align/justify — `utilities.fCenter`; здесь inline-flex override + well. */
   display: inline-flex;
+  box-sizing: border-box;
   overflow: hidden;
 
   flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
 
   & img {
     display: block;
@@ -32,9 +34,12 @@
 }
 
 .content {
-  /* column stack — `utilities.fColumn` в TSX. */
+  display: flex;
+  box-sizing: border-box;
+
   flex: 1 1 auto;
-  gap: calc(var(--altum-g-space-1) + var(--altum-control-inset));
+  flex-direction: column;
+  gap: var(--altum-media-item-content-gap, calc(var(--altum-g-space-1) + var(--altum-control-inset)));
 
   min-width: 0;
 }
@@ -64,6 +69,7 @@
 
   flex-shrink: 0;
   align-items: center;
+  gap: var(--altum-g-space-1);
 }
 
 .wrap .title,

@@ -1,4 +1,15 @@
 /* Выбранный пункт. Раскладка и chrome — у ButtonGroup. */
+.group:not([data-variant]) {
+  --altum-bg-thumb: var(--altum-color-surface-active);
+  --altum-bg-thumb-shadow: var(--altum-color-segmented-slider-shadow);
+  --altum-fg-item-on: var(--altum-color-type);
+  --altum-bg-item-hover: var(--altum-color-surface-hover);
+
+  border-color: var(--altum-field-group-stroke, var(--altum-color-button-secondary-border));
+
+  background-color: transparent;
+}
+
 .group button[aria-checked='true'],
 .group button[aria-checked='true']:hover:not(:disabled),
 .group button[aria-selected='true'],

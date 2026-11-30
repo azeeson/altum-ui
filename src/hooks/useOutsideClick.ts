@@ -38,11 +38,8 @@ export function useOutsideClick(
 	const {enabled = true} = options;
 	const savedCallback = useRef(callback);
 	const savedRefs = useRef(normalizeRefs(refs));
-
-	useEffect(() => {
-		savedCallback.current = callback;
-		savedRefs.current = normalizeRefs(refs);
-	});
+	savedCallback.current = callback;
+	savedRefs.current = normalizeRefs(refs);
 
 	useEffect(() => {
 		if (!enabled) return;

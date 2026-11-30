@@ -49,23 +49,6 @@ export function clampOffset(
 	};
 }
 
-interface LoadImageFromSrcOptions {
-	/** Сообщение об ошибке загрузки (`t('imageCrop.loadError')`). */
-	errorMessage: string;
-}
-
-export async function loadImageFromSrc(
-	src: string,
-	{errorMessage}: LoadImageFromSrcOptions,
-): Promise<HTMLImageElement> {
-	return new Promise((resolve, reject) => {
-		const image = new Image();
-		image.onload = () => resolve(image);
-		image.onerror = () => reject(new Error(errorMessage));
-		image.src = src;
-	});
-}
-
 interface ExportCroppedImageParams {
 	image: HTMLImageElement;
 	natural: ImageNaturalSize;

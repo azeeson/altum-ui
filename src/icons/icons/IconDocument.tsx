@@ -1,3 +1,6 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconDocument = (p: IconProps) => <IconBase d={ICON_PATHS.document} {...p} />;
+import {icon} from '../createIcon';
+import {PAGE_FRAME_PATH} from '../geometry/pageFrame';
+
+const PATH = PAGE_FRAME_PATH + 'M29.5 55.5c0-1.9 1.6-3.5 3.5-3.5h11.8c1.9 0 3.5 1.6 3.5 3.5S46.7 59 44.8 59H33c-2 0-3.5-1.6-3.5-3.5m.5-16c0-1.9 1.6-3.5 3.5-3.5h23.8c1.9 0 3.5 1.6 3.5 3.5S59.3 43 57.3 43H33.5c-1.9 0-3.5-1.6-3.5-3.5m0-15c0-1.9 1.6-3.5 3.5-3.5h23.8c1.9 0 3.5 1.6 3.5 3.5S59.3 28 57.3 28H33.5c-1.9 0-3.5-1.6-3.5-3.5m29.7 28.8c.6.6 1 1.5 1 2.5s-.4 1.8-1 2.5-1.6 1-2.5 1-1.8-.4-2.5-1-1-1.5-1-2.5.4-1.8 1-2.5c1.3-1.3 3.7-1.3 5 0';
+
+export const IconDocument = icon(PATH);

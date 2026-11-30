@@ -3,7 +3,9 @@ import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
 /** Поверхность секции: прозрачная или elevated-карточка у `Group`. */
 export type FormSectionVariant = 'card' | 'plain';
 
-export type FormSectionRowAlign = 'center' | 'top';
+export type FormSectionRowAlign = 'start' | 'center';
+
+export type FormSectionRowLayout = 'inline' | 'stacked';
 
 /**
  * Свойства `FormSection` — семантическая секция настроек с заголовком и ритмом.
@@ -51,15 +53,25 @@ export interface FormSectionGroupProps extends ComponentPropsWithoutRef<'div'> {
 export interface FormSectionRowProps extends ComponentPropsWithoutRef<'div'> {
 	/** Подпись строки. */
 	label?: ReactNode;
-	/** Подсказка под подписью. */
+	/** Подсказка под подписью (переносится, без ellipsis). */
 	hint?: ReactNode;
 	/** Связь с контролом (`label[htmlFor]`). Без пропа подпись — `span`. */
 	htmlFor?: string;
+	/**
+	 * Компоновка строки: подпись и контрол в одну строку или контрол под подписью.
+	 * @default `'inline'`
+	 */
+	layout?: FormSectionRowLayout;
 	/**
 	 * Выравнивание подписи и контрола.
 	 * @default `'center'`
 	 */
 	align?: FormSectionRowAlign;
+	/**
+	 * Фиксированная ширина слота контрола (число → px).
+	 * Одинаковое значение на соседних строках выравнивает правый край.
+	 */
+	controlWidth?: number | string;
 	children: ReactNode;
 	/** DOM-узел строки. */
 	rootRef?: Ref<HTMLDivElement>;

@@ -7,16 +7,12 @@ export type {
 	RadioGroupProps,
 } from './Radio.types';
 
-import type {ChangeEvent} from 'react';
+import {useCallback, type ChangeEvent} from 'react';
 import {ToggleControlBase} from '../../base/ToggleControlBase';
-import {
-	SelectionGroup,
-	type SelectionGroupRadioProps,
-	SELECTION_SELECTED_ATTR,
-	SELECTION_VALUE_ATTR,
-} from '../../base/SelectionGroup';
+import {ToggleGroupBase} from '../../base/ToggleGroupBase';
+import {useControlledStateWithCallback} from '../../hooks/useControlledState';
+import {useFallbackId} from '../../hooks/useFallbackId';
 import box from '../../styles/toggleBox.module.css';
-import toggleGroup from '../../styles/toggleGroup.module.css';
 import styles from './Radio.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -40,11 +36,6 @@ export const Radio = ({
 	labelProps,
 	...props
 }: RadioProps) => {
-	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-		onChange?.(event);
-		onCheckedChange?.(event.target.checked);
-	};
-
 	return (
 		<ToggleControlBase
 			inputRef={inputRef}
@@ -59,14 +50,15 @@ export const Radio = ({
 			label={label}
 			{...props}
 			labelProps={labelProps}
-			onChange={handleChange}
+			onChange={onChange}
+			onCheckedChange={onCheckedChange}
 		/>
 	);
 };
 
 /**
- * Группа radio: `SelectionGroup` (`as="fieldset"`) + `Radio` через `customRenderOption`.
- * `disabled` каскадом с `<fieldset>`; выбор — один `onChange` на корне `SelectionGroup`.
+ * Группа radio на `ToggleGroupBase` с общим `name` и roving focus.
+ * `disabled` каскадом с `<fieldset>`; выбор — один `onChange` на корне группы.
  *
  * @component
  * @example
@@ -74,8 +66,7 @@ export const Radio = ({
  *   name="plan"
  *   label="Тариф"
  *   options={[{label: 'Базовый', value: 'basic'}, {label: 'Pro', value: 'pro'}]}
- *   value={plan}
- *   onChange={setPlan}
+ *   defaultValue="basic"
  * />
  */
 export const RadioGroup = ({
@@ -83,6 +74,7 @@ export const RadioGroup = ({
 	label,
 	options,
 	value,
+	defaultValue,
 	onChange,
 	orientation = 'vertical',
 	readOnly = false,
@@ -92,45 +84,56 @@ export const RadioGroup = ({
 	rootRef,
 	className,
 	...rest
-}: RadioGroupProps) => (
-	<SelectionGroup
-		{...(rest as Partial<SelectionGroupRadioProps>)}
-		as='fieldset'
-		type='radio'
-		role='radiogroup'
-		aria-label={label ? undefined : rest['aria-label']}
-		options={options}
-		value={value}
-		onChange={onChange}
-		orientation={orientation}
-		readOnly={readOnly}
-		disabled={disabled}
-		size={size}
-		rootRef={rootRef}
-		className={cn(toggleGroup.fieldset, styles.group, className)}
-		customRenderOption={(option, {selected, optionProps}) => (
-			<Radio
-				name={name}
-				value={option.value}
-				label={option.label}
-				checked={selected}
-				disabled={option.disabled}
-				readOnly={readOnly}
-				size={size}
-				labelSide={labelSide}
-				labelProps={{
-					tabIndex: optionProps.tabIndex,
-					'aria-disabled': optionProps['aria-disabled'],
-					[SELECTION_VALUE_ATTR]: option.value,
-					[SELECTION_SELECTED_ATTR]: selected ? '' : undefined,
-				}}
-			/>
-		)}
-	>
-		{label ? (
-			<legend className={cn(toggleGroup.legend, styles.label)}>
-				{label}
-			</legend>
-		) : null}
-	</SelectionGroup>
-);
+}: RadioGroupProps) => {
+	const groupName = useFallbackId(name || undefined);
+	const [selectedValue, setValue] = useControlledStateWithCallback(
+		value,
+		defaultValue ?? '',
+		onChange,
+	);
+	const handleChange = useCallback((event: ChangeEvent<HTMLFieldSetElement>) => {
+		if (readOnly || disabled) return;
+		const target = event.target;
+		if (target instanceof HTMLInputElement && target.type === 'radio') {
+			setValue(target.value);
+		}
+	}, [disabled, readOnly, setValue]);
+	const handleMove = useCallback(() => {
+		const target = document.activeElement;
+		if (target instanceof HTMLInputElement && target.type === 'radio') {
+			setValue(target.value);
+		}
+	}, [setValue]);
+
+	return (
+		<ToggleGroupBase
+			{...rest}
+			rootRef={rootRef}
+			label={label}
+			role='radiogroup'
+			aria-label={label ? undefined : rest['aria-label']}
+			aria-orientation={orientation}
+			aria-readonly={readOnly || undefined}
+			orientation={orientation}
+			readOnly={readOnly}
+			disabled={disabled}
+			className={className}
+			onChange={handleChange}
+			onMove={handleMove}
+		>
+			{options.map((option) => (
+				<Radio
+					key={option.value}
+					name={groupName}
+					value={option.value}
+					label={option.label}
+					checked={selectedValue === option.value}
+					disabled={disabled || option.disabled}
+					readOnly={readOnly}
+					size={size}
+					labelSide={labelSide}
+				/>
+			))}
+		</ToggleGroupBase>
+	);
+};

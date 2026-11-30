@@ -10,6 +10,9 @@ export const SELECTION_ROOT_ATTR = 'data-selection-root';
 /** Значение пункта. По нему клик и стрелки находят кнопку. */
 export const SELECTION_VALUE_ATTR = 'data-selection-value';
 
+/** Стабильный типосохраняющий идентификатор пункта. */
+export const SELECTION_TOKEN_ATTR = 'data-selection-token';
+
 /** Список, который ловит клик. Вложенный список не отдаёт событие внешнему. */
 export const SELECTION_LIST_ATTR = 'data-selection-list';
 
@@ -35,8 +38,8 @@ export function selectionItemTabIndex(
  */
 export function isSelectionSelected(
 	type: SelectionType,
-	value: string | readonly string[],
-	itemValue: string,
+	value: string | number | readonly (string | number)[],
+	itemValue: string | number,
 ): boolean {
 	if (type === 'checkbox') {
 		return Array.isArray(value) && value.includes(itemValue);
@@ -50,9 +53,9 @@ export function isSelectionSelected(
  */
 export function nextSelectionValue(
 	type: SelectionType,
-	current: string | readonly string[],
-	itemValue: string,
-): string | string[] {
+	current: string | number | readonly (string | number)[],
+	itemValue: string | number,
+): string | number | (string | number)[] {
 	if (type !== 'checkbox') return itemValue;
 	const list = Array.isArray(current) ? [...current] : [];
 	if (list.includes(itemValue)) {
@@ -71,7 +74,7 @@ function itemEnabled(el: HTMLElement): boolean {
  */
 export function handleSelectionClick(
 	event: ReactMouseEvent<HTMLElement>,
-	trigger: (itemValue: string) => void,
+	trigger: (itemValue: string, itemToken: string | null) => void,
 ): void {
 	if (event.defaultPrevented) return;
 	const item = (event.target as HTMLElement).closest<HTMLElement>(`[${SELECTION_VALUE_ATTR}]`);
@@ -83,7 +86,7 @@ export function handleSelectionClick(
 	if (item.closest(`[${SELECTION_LIST_ATTR}]`) !== event.currentTarget) return;
 	const itemValue = item.getAttribute(SELECTION_VALUE_ATTR);
 	if (!itemValue) return;
-	trigger(itemValue);
+	trigger(itemValue, item.getAttribute(SELECTION_TOKEN_ATTR));
 }
 
 /**
@@ -93,7 +96,7 @@ export function handleSelectionClick(
  */
 export function handleSelectionKeyDown(
 	event: ReactKeyboardEvent<HTMLElement>,
-	trigger: (itemValue: string) => void,
+	trigger: (itemValue: string, itemToken: string | null) => void,
 ): void {
 	if (event.defaultPrevented) return;
 	const root = event.currentTarget.closest<HTMLElement>(`[${SELECTION_ROOT_ATTR}]`);
@@ -122,7 +125,7 @@ export function handleSelectionKeyDown(
 			focusElement(next);
 			if (!activate) return;
 			const itemValue = next.getAttribute(SELECTION_VALUE_ATTR);
-			if (itemValue) trigger(itemValue);
+			if (itemValue) trigger(itemValue, next.getAttribute(SELECTION_TOKEN_ATTR));
 		},
 	});
 }

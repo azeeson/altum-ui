@@ -4,12 +4,15 @@ import type {
 	FormSectionRowProps,
 } from './FormSection.types';
 
+import type {CSSProperties} from 'react';
 import {cn} from '../../core/utils/cn';
+import {toCssSize} from '../../core/utils/cssSize';
 import {IconChevronRight} from '../../icons/icons/IconChevronRight';
 import {Item} from '../Item/Item';
 import {Inline} from '../Layout/Inline';
 import {Text} from '../Text/Text';
 import styles from './FormSection.module.css';
+import statusStyles from '../../styles/status.module.css';
 
 /**
  * Группа строк настроек внутри `FormSection`.
@@ -43,14 +46,23 @@ export function FormSectionRow({
 	label,
 	hint,
 	htmlFor,
+	layout = 'inline',
 	align = 'center',
+	controlWidth,
 	className,
+	style,
 	children,
 	rootRef,
 	...rest
 }: FormSectionRowProps) {
 	const hasLabel = label != null;
 	const hasHint = hint != null;
+	const rowStyle = controlWidth === undefined
+		? style
+		: {
+			'--altum-form-section-control-width': toCssSize(controlWidth),
+			...style,
+		} as CSSProperties;
 
 	return (
 		<Inline
@@ -59,8 +71,11 @@ export function FormSectionRow({
 			gap='md'
 			wrap={false}
 			justify='between'
-			align={align === 'top' ? 'start' : 'center'}
+			align={layout === 'stacked' ? 'start' : align}
 			className={cn(styles.row, className)}
+			data-layout={layout === 'stacked' ? 'stacked' : undefined}
+			data-control-width={controlWidth !== undefined ? '' : undefined}
+			style={rowStyle}
 		>
 			{hasLabel || hasHint ? (
 				<div className={styles.labelBlock}>
@@ -119,7 +134,7 @@ export function FormSectionAction({
 		<>
 			{status != null ? (
 				<span
-					className={styles.status}
+					className={cn(styles.status, statusTone !== 'muted' && statusStyles[statusTone])}
 					data-tone={statusTone !== 'warning' ? statusTone : undefined}
 				>
 					<span

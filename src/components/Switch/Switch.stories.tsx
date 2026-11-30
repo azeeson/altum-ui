@@ -55,10 +55,8 @@ export const Playground: Story<SwitchProps> = {
 				{...args}
 				label={args.label ?? 'Включить тёмный режим'}
 				checked={active}
-				onChange={(next) => {
-					setActive(next);
-					args.onChange?.(next);
-				}}
+				onChange={args.onChange}
+				onCheckedChange={setActive}
 			/>
 		);
 	},
@@ -72,6 +70,24 @@ export const Playground: Story<SwitchProps> = {
 	parameters: story('Используйте панель Controls для настройки.'),
 };
 
+export const Uncontrolled: Story<SwitchProps> = {
+	render: () => (
+		<Switch
+			defaultChecked
+			label={(
+				<span>
+					Уведомления
+					{' '}
+					<Text size='sm' color='muted'>
+						Email
+					</Text>
+				</span>
+			)}
+		/>
+	),
+	parameters: story('Неконтролируемый `defaultChecked` и ReactNode в `label`.'),
+};
+
 export const Sizes: Story<SwitchProps> = {
 	render: function SizesRender() {
 		const [sm, setSm] = useState(false);
@@ -83,19 +99,19 @@ export const Sizes: Story<SwitchProps> = {
 					label='Маленький'
 					size='sm'
 					checked={sm}
-					onChange={setSm}
+					onCheckedChange={setSm}
 				/>
 				<Switch
 					label='Средний'
 					size='md'
 					checked={md}
-					onChange={setMd}
+					onCheckedChange={setMd}
 				/>
 				<Switch
 					label='Большой'
 					size='lg'
 					checked={lg}
-					onChange={setLg}
+					onCheckedChange={setLg}
 				/>
 			</Stack>
 		);
@@ -113,13 +129,13 @@ export const LabelSide: Story<SwitchProps> = {
 					label='Метка справа (end)'
 					labelSide='end'
 					checked={end}
-					onChange={setEnd}
+					onCheckedChange={setEnd}
 				/>
 				<Switch
 					label='Метка слева (start)'
 					labelSide='start'
 					checked={start}
-					onChange={setStart}
+					onCheckedChange={setStart}
 				/>
 			</Stack>
 		);
@@ -133,30 +149,25 @@ export const States: Story<SwitchProps> = {
 			<Switch
 				label='Выключен'
 				checked={false}
-				onChange={() => {}}
 			/>
 			<Switch
 				label='Включён'
 				checked
-				onChange={() => {}}
 			/>
 			<Switch
 				label='Disabled'
 				checked={false}
 				disabled
-				onChange={() => {}}
 			/>
 			<Switch
 				label='Disabled + on'
 				checked
 				disabled
-				onChange={() => {}}
 			/>
 			<Switch
 				label='Read-only'
 				checked
 				readOnly
-				onChange={() => {}}
 			/>
 		</Stack>
 	),
@@ -169,7 +180,6 @@ export const OverflowText: Story<SwitchProps> = {
 			<Switch
 				label='Получать маркетинговые рассылки и персональные рекомендации по продуктам'
 				checked={false}
-				onChange={() => {}}
 			/>
 		</div>
 	),
@@ -184,7 +194,7 @@ export const Interaction: Story<SwitchProps> = {
 				<Switch
 					label='Уведомления'
 					checked={on}
-					onChange={setOn}
+					onCheckedChange={setOn}
 				/>
 				<Text size='sm' color='muted'>
 					{on ? 'вкл' : 'выкл'}
@@ -217,12 +227,12 @@ export const UsageExample: Story<SwitchProps> = {
 					<Switch
 						label='Email'
 						checked={email}
-						onChange={setEmail}
+						onCheckedChange={setEmail}
 					/>
 					<Switch
 						label='Push'
 						checked={push}
-						onChange={setPush}
+						onCheckedChange={setPush}
 					/>
 					<Inline gap='sm'>
 						<Button

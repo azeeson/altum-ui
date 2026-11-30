@@ -11,13 +11,14 @@ import {
 	type SelectionType,
 } from './SelectionGroup.utils';
 
-type SelectionTrigger = (itemValue: string) => void;
+type SelectionTrigger = (itemValue: string, itemToken: string | null) => void;
 
-export type SelectionRootConfig<T extends string | readonly string[]> = {
+export type SelectionRootConfig<T extends string | number | readonly (string | number)[]> = {
 	type?: SelectionType;
 	value?: T;
 	defaultValue?: T;
 	onChange?: (value: T) => void;
+	resolveValue?: (itemValue: string, itemToken: string | null) => string | number | undefined;
 	disabled?: boolean;
 	readOnly?: boolean;
 	orientation?: 'horizontal' | 'vertical';
@@ -29,11 +30,12 @@ export type SelectionRootConfig<T extends string | readonly string[]> = {
  *
  * @returns Значение, data-атрибуты и обработчики клика и стрелок.
  */
-export function useSelectionRoot<T extends string | readonly string[] = string>({
+export function useSelectionRoot<T extends string | number | readonly (string | number)[] = string>({
 	type = 'radio',
 	value: controlledValue,
 	defaultValue,
 	onChange,
+	resolveValue,
 	disabled = false,
 	readOnly = false,
 	orientation = 'horizontal',
@@ -52,21 +54,25 @@ export function useSelectionRoot<T extends string | readonly string[] = string>(
 
 	const snapshotRef = useRef({
 		type,
-		value: value as string | readonly string[],
+		value,
 		interactive,
+		resolveValue,
 	});
 	const commitRef = useRef(setValueRaw);
 	snapshotRef.current = {
 		type,
 		value,
 		interactive,
+		resolveValue,
 	};
 	commitRef.current = setValueRaw;
 
-	const trigger = useCallback<SelectionTrigger>((itemValue) => {
+	const trigger = useCallback<SelectionTrigger>((itemValue, itemToken) => {
 		const snap = snapshotRef.current;
 		if (!snap.interactive) return;
-		const next = nextSelectionValue(snap.type, snap.value, itemValue) as T;
+		const resolved = snap.resolveValue ? snap.resolveValue(itemValue, itemToken) : itemValue;
+		if (resolved === undefined) return;
+		const next = nextSelectionValue(snap.type, snap.value, resolved as string | number) as T;
 		snapshotRef.current = {
 			...snap,
 			value: next,
@@ -74,12 +80,12 @@ export function useSelectionRoot<T extends string | readonly string[] = string>(
 		commitRef.current(next);
 	}, []);
 
-	const onClick = (event: MouseEvent<HTMLElement>) => {
+	const onClick = useCallback((event: MouseEvent<HTMLElement>) => {
 		handleSelectionClick(event, trigger);
-	};
-	const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+	}, [trigger]);
+	const onKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
 		handleSelectionKeyDown(event, trigger);
-	};
+	}, [trigger]);
 
 	return {
 		value,

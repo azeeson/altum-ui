@@ -87,12 +87,15 @@ export function handleRovingFocus(
 	return true;
 }
 
-/** Контекст или исключение, если провайдера нет. */
+/**
+ * Контекст или исключение, если его значение `null` или `undefined`.
+ * Значения `false` и `0` считаются присутствующими.
+ */
 // Хук спрятан в микро-утилиту ядра: вызывается только из компонента.
-export const getCtx = <T, >(context: Context<T | undefined>, message: string): T => {
+export const getCtx = <T, >(context: Context<T>, message: string): NonNullable<T> => {
 	// getCtx — хук ядра; имя зафиксировано в API, не use*.
 	// eslint-disable-next-line react-hooks/rules-of-hooks
 	const value = useContext(context);
-	if (value === undefined) throw new Error(message);
-	return value;
+	if (value === null || value === undefined) throw new Error(message);
+	return value as NonNullable<T>;
 };

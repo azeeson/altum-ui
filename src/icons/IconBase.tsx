@@ -15,15 +15,11 @@ export interface IconBaseProps extends Omit<IconProps, 'd'> {
 
 const DEFAULT_VIEW_BOX = '0 0 92 92';
 
-function minifyPath(d: string): string {
-	return d.replace(/\s+/g, ' ').trim();
-}
-
 /**
- * Единый SVG-шаблон иконок. Path-данные — из `ICON_PATHS` / `d`.
+ * Единый SVG-шаблон иконок. Path-данные передаются через `d`.
  * @component
  * @example
- * <IconBase d={ICON_PATHS.cross} size={20} />
+ * <IconBase d='M46 0L92 92H0z' size={20} />
  */
 export const IconBase: FC<IconBaseProps> = ({
 	d,
@@ -32,23 +28,19 @@ export const IconBase: FC<IconBaseProps> = ({
 	viewBox = DEFAULT_VIEW_BOX,
 	children,
 	...props
-}) => {
-	const paths = d == null
-		? null
-		: (Array.isArray(d) ? d : [d]).map(minifyPath);
-
-	return (
-		<svg
-			width={size}
-			height={size}
-			fill={color}
-			viewBox={viewBox}
-			{...props}
-		>
-			{paths?.map((pathD, index) => (
-				<path key={index} d={pathD} />
-			))}
-			{children}
-		</svg>
-	);
-};
+}) => (
+	<svg
+		width={size}
+		height={size}
+		fill={color}
+		viewBox={viewBox}
+		{...props}
+	>
+		{typeof d === 'string' ? (
+			<path d={d} />
+		) : d?.map((pathD, index) => (
+			<path key={index} d={pathD} />
+		))}
+		{children}
+	</svg>
+);

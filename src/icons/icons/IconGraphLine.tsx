@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconGraphLine = (p: IconProps) => <IconBase d={ICON_PATHS.graphLine} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M6 82c-.9 0-1.8-.2-2.6-.7C1 79.9.3 76.8 1.7 74.4L13.9 54c.9-1.4 2.4-2.4 4.1-2.4 1.7-.1 3.3.7 4.3 2.1l5.2 7.2 11-18.8c.8-1.4 2.4-2.4 4-2.5 1.7-.1 3.3.7 4.3 2l9.6 12.9 25.3-42c1.4-2.4 4.5-3.1 6.9-1.7s3.1 4.5 1.7 6.9L61.2 66c-.9 1.4-2.4 2.3-4 2.4-1.7.1-3.3-.7-4.3-2l-9.6-12.8-11.1 18.8c-.9 1.5-2.4 2.4-4.1 2.5s-3.3-.7-4.3-2.1l-5.2-7.2-8.3 13.9C9.4 81.1 7.7 82 6 82';
+
+export const IconGraphLine = icon(PATH);

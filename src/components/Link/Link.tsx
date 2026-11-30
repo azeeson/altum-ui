@@ -8,8 +8,7 @@ export type {
 	LinkProps,
 } from './Link.types';
 
-import {cloneElement, isValidElement} from 'react';
-import {Typography} from '../../base/Typography';
+import {cloneElement, isValidElement, type Ref} from 'react';
 import {mergeSlotProps} from '../../core/utils/slot';
 import unstyled from '../../styles/unstyledControl.module.css';
 import textLink from '../../styles/textLink.module.css';
@@ -21,7 +20,7 @@ import {cn} from '../../core/utils/cn';
  * Цвета читают `--altum-color-link-*`.
  *
  * Единственный элемент-child — Slot: пропсы проксируются на роутерный `Link` / кастомный `<a>`.
- * Текст и смешанные дети рендерятся в нативный `<a>` через Typography.
+ * Текст и смешанные дети рендерятся в нативный `<a>`.
  *
  * @component
  * @example
@@ -49,7 +48,7 @@ export const Link = ({
 		className: cn(unstyled.control, textLink.link, styles.link, className),
 		target,
 		rel: resolvedRel,
-		'data-variant': variant,
+		'data-variant': variant !== 'primary' ? variant : undefined,
 		'data-status': status === 'danger' ? 'danger' as const : undefined,
 		'data-size': size || undefined,
 		'data-weight': weight || undefined,
@@ -64,12 +63,8 @@ export const Link = ({
 	}
 
 	return (
-		<Typography
-			as='a'
-			rootRef={rootRef}
-			{...slotProps}
-		>
+		<a ref={rootRef as Ref<HTMLAnchorElement>} {...slotProps}>
 			{children}
-		</Typography>
+		</a>
 	);
 };

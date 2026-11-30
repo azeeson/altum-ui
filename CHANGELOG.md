@@ -8,6 +8,20 @@
 
 ## [Unreleased]
 
+## [0.0.20] — 2026-11-30
+
+**Несовместимо.** **`Switch`**: `onChange` — native event, boolean — `onCheckedChange`. У панелей из `align` убраны `left` / `right`, footer `space-between` заменён на `between`, у **`FormSection.Row`** `align="top"` стал `start`. Сняты `ICON_PATHS` / `IconName`, алиасы gap/align и пропсы **`ButtonGroup`** `pill`, **`Tooltip`** `wrap`, **`Tabs.Panel`** `forceMount`, **`NotificationViewport`** `stackDepth`. Выравнивание лейаута — `FlexAlign` / `FlexJustify`.
+
+**Сборка.** Общий CSS одним `adoptedStyleSheet`, пути иконок в самих иконках. Меньше дублей в **`Select`**, полях, **`CommandPalette`**, **`VirtualList`**, **`Sidebar`** и **`Tooltip`**.
+
+**Компоненты.** Новые пропсы у форм, оверлеев, загрузки, **`Listbox`** и **`Slider`**. **`Box`** и **`VisuallyHidden`** принимают native attrs. **`Table`** держит виртуальные строки в одном `<tbody>`, **`Chip`** `onRemove` получает `value`.
+
+**Исправлено.** ARIA, фокус и anchor-позиционирование; ошибки **`Table`**, **`SortableList`**, **`PasswordField`**, **`Badge`** и **`Rating`**.
+
+## [0.0.19] — 2026-10-14
+
+**Формы.** **`FormSection.Group.Row`** — `controlWidth` для равной ширины контролов; `hint` переносится без обрезки.
+
 ## [0.0.18] — 2026-10-14
 
 **Формы.** **`FormSection`** — секция настроек со слотами `Group` / `Group.Row` / `Group.Action`: `variant`, `divided`, `flush`, статус у Action с точкой.

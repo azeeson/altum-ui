@@ -8,7 +8,7 @@ export type {
 	BubbleProps,
 } from './Bubble.types';
 
-import {useRef, useState, type CSSProperties, type MouseEvent} from 'react';
+import {useCallback, useRef, useState, type CSSProperties, type MouseEvent} from 'react';
 import styles from './Bubble.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
@@ -52,6 +52,7 @@ export const Bubble = ({
 	const reactionsRef = useRef(reactions);
 	reactionsRef.current = reactions;
 	const resolvedAlign = align ?? (variant === 'outgoing' ? 'end' : 'start');
+	const handleToggle = useCallback(() => setExpanded((value) => !value), []);
 
 	const handleReactionClick = (event: MouseEvent<HTMLDivElement>) => {
 		const target = (event.target as HTMLElement).closest(`[${BUBBLE_REACTION_ATTR}]`);
@@ -65,7 +66,7 @@ export const Bubble = ({
 			ref={rootRef}
 			className={cn(styles.wrap, className)}
 			data-align={resolvedAlign}
-			data-group={group}
+			data-group={group !== 'single' ? group : undefined}
 			data-collapsible={collapsible ? '' : undefined}
 			style={collapsible
 				? {
@@ -82,7 +83,7 @@ export const Bubble = ({
 			)}
 			<div
 				className={styles.bubble}
-				data-variant={variant}
+				data-variant={variant !== 'default' ? variant : undefined}
 			>
 				<div id={contentId} className={styles.body}>
 					{children}
@@ -93,7 +94,7 @@ export const Bubble = ({
 						className={cn(unstyled.control, styles.toggle)}
 						aria-expanded={expanded}
 						aria-controls={contentId}
-						onClick={() => setExpanded((value) => !value)}
+						onClick={handleToggle}
 					>
 						{expanded ? collapseLabel ?? t('bubble.collapse') : expandLabel ?? t('bubble.expand')}
 					</button>

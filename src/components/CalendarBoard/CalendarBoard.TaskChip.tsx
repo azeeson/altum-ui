@@ -3,6 +3,7 @@ import {CalendarBoardEvent} from './CalendarBoard.Event';
 import {
 	useCalendarBoard,
 	useCalendarBoardTaskHover,
+	type CalendarBoardContextValue,
 	type CalendarBoardTaskRenderProps,
 } from './CalendarBoard.context';
 import styles from './CalendarBoard.module.css';
@@ -11,9 +12,36 @@ import type {CalendarBoardTaskChipProps} from './CalendarBoard.types';
 
 export type {CalendarBoardTaskChipProps} from './CalendarBoard.types';
 
+type CustomTaskProps = Omit<
+	CalendarBoardTaskRenderProps,
+	'highlighted' | 'onMouseEnter' | 'onMouseLeave'
+> & {
+	renderTask: NonNullable<CalendarBoardContextValue['renderTask']>;
+	highlighted?: boolean;
+};
+
+const CustomTask = ({
+	renderTask,
+	highlighted: highlightedProp,
+	...props
+}: CustomTaskProps) => {
+	const hover = useCalendarBoardTaskHover(props.task.id);
+
+	return (
+		<>
+			{renderTask({
+				...props,
+				highlighted: highlightedProp ?? hover.highlighted,
+				onMouseEnter: hover.onMouseEnter,
+				onMouseLeave: hover.onMouseLeave,
+			})}
+		</>
+	);
+};
+
 /**
  * Чип / бар / timed-блок задачи.
- * Клик и hover читает предок по `data-task-id`. Подсветка — внешний hover-store.
+ * Клик и hover читает предок по `data-task-id`. Подсветка — на корне доски.
  */
 export const CalendarBoardTaskChip = ({
 	task,
@@ -28,27 +56,25 @@ export const CalendarBoardTaskChip = ({
 	...rest
 }: CalendarBoardTaskChipProps) => {
 	const {onTaskClick, renderTask} = useCalendarBoard('CalendarBoard.TaskChip');
-	const hover = useCalendarBoardTaskHover(task.id);
-	const highlighted = highlightedProp ?? hover.highlighted;
+	const highlighted = highlightedProp ?? false;
 	const actionable = Boolean(onTaskClick);
 	const openTask = () => onTaskClick?.(task);
 
-	const renderProps: CalendarBoardTaskRenderProps = {
-		task,
-		layout,
-		highlighted,
-		continuesBefore,
-		continuesAfter,
-		timeLabel,
-		onClick: actionable ? openTask : undefined,
-		onMouseEnter: hover.onMouseEnter,
-		onMouseLeave: hover.onMouseLeave,
-		className,
-		style,
-	};
-
 	if (renderTask) {
-		return renderTask(renderProps);
+		return (
+			<CustomTask
+				renderTask={renderTask}
+				task={task}
+				layout={layout}
+				highlighted={highlightedProp}
+				continuesBefore={continuesBefore}
+				continuesAfter={continuesAfter}
+				timeLabel={timeLabel}
+				onClick={actionable ? openTask : undefined}
+				className={className}
+				style={style}
+			/>
+		);
 	}
 
 	if (layout === 'bar' || layout === 'timed') {
@@ -66,6 +92,7 @@ export const CalendarBoardTaskChip = ({
 				className={className}
 				style={style}
 				data-task-id={task.id}
+				data-task-hover={highlightedProp === undefined ? '' : highlightedProp ? 'controlled' : 'disabled'}
 			/>
 		);
 	}
@@ -84,11 +111,12 @@ export const CalendarBoardTaskChip = ({
 			{...(actionable ? {type: 'button' as const} : null)}
 			ref={rootRef as Ref<HTMLButtonElement>}
 			className={cn(styles.chip, className)}
-			style={{
+			style={colorStyle || style ? {
 				...colorStyle,
 				...style
-			}}
+			} : undefined}
 			data-task-id={task.id}
+			data-task-hover={highlightedProp === undefined ? '' : highlightedProp ? 'controlled' : 'disabled'}
 			data-completed={task.completed ? '' : undefined}
 			data-highlighted={highlighted ? '' : undefined}
 			title={task.title}

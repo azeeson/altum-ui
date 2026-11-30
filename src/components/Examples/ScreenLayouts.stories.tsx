@@ -550,7 +550,7 @@ label: 'Журнал аудита'
 		);
 
 		const securityContent = (
-			<div className={styles.panel}>
+			<form className={styles.panel} onSubmit={(event) => event.preventDefault()}>
 				<Stack gap='md'>
 					<Fieldset
 						variant='card'
@@ -564,7 +564,6 @@ label: 'Журнал аудита'
 								>
 									<Switch
 										checked
-										onChange={() => undefined}
 										aria-label='2FA'
 									/>
 								</FieldLabel>
@@ -614,7 +613,7 @@ label: 'Журнал аудита'
 						</Accordion.Item>
 					</Accordion>
 				</Stack>
-			</div>
+			</form>
 		);
 
 		const notificationsContent = (
@@ -627,7 +626,7 @@ label: 'Журнал аудита'
 							>
 								<Switch
 									checked={notif.email}
-									onChange={(checked) => setNotif((p) => ({
+									onCheckedChange={(checked) => setNotif((p) => ({
 										...p,
 										email: checked
 									}))}
@@ -641,7 +640,7 @@ label: 'Журнал аудита'
 							>
 								<Switch
 									checked={notif.push}
-									onChange={(checked) => setNotif((p) => ({
+									onCheckedChange={(checked) => setNotif((p) => ({
 										...p,
 										push: checked
 									}))}
@@ -655,7 +654,7 @@ label: 'Журнал аудита'
 							>
 								<Switch
 									checked={notif.digest}
-									onChange={(checked) => setNotif((p) => ({
+									onCheckedChange={(checked) => setNotif((p) => ({
 										...p,
 										digest: checked
 									}))}

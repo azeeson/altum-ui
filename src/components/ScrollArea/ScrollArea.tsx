@@ -27,7 +27,7 @@ export const ScrollArea = ({
 		ref={rootRef}
 		{...rest}
 		className={cn(scroll.area, styles.root, className)}
-		data-orientation={orientation}
+		data-orientation={orientation !== 'y' ? orientation : undefined}
 		style={{
 			'--altum-scroll-area-max-height': maxHeight != null ? toCssSize(maxHeight) : undefined,
 			'--altum-scroll-area-max-width': maxWidth != null ? toCssSize(maxWidth) : undefined,

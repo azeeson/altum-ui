@@ -22,8 +22,7 @@
     opacity: var(--altum-opacity-disabled);
   }
 
-  &[data-readonly] .star,
-  &[data-disabled] .star {
+  &:is([data-readonly], [data-disabled]) .star {
     cursor: default;
   }
 
@@ -75,12 +74,14 @@
     color: var(--altum-color-status-warning);
   }
 
-  &:not([data-readonly]):not([data-disabled]):hover .star {
-    color: var(--altum-color-border);
-  }
+  &:not([data-readonly]):not([data-disabled]):hover {
+    & .star {
+      color: var(--altum-color-border);
+    }
 
-  &:not([data-readonly]):not([data-disabled]):hover .star:hover,
-  &:not([data-readonly]):not([data-disabled]):hover .star:has(~ .star:hover) {
-    color: var(--altum-color-status-warning);
+    & .star:hover,
+    & .star:has(~ .star:hover) {
+      color: var(--altum-color-status-warning);
+    }
   }
 }

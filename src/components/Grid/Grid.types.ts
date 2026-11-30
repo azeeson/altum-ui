@@ -1,9 +1,6 @@
 import type React from 'react';
 import type {ComponentPropsWithoutRef, Ref} from 'react';
-import type {SpacingToken} from '../../types/spacing';
-
-/** Токенный gap как у `Stack` / `Inline`. */
-export type GridGapToken = SpacingToken;
+import type {SpacingValue} from '../../types/spacing';
 
 export type GridMode = 'fixed' | 'autoFit' | 'autoFill';
 
@@ -16,7 +13,7 @@ export interface GridProps extends Omit<ComponentPropsWithoutRef<'div'>, 'childr
 	 * Отступ: число (px), CSS-значение или токен `xs`…`xl` / `none`
 	 * (как у Layout: `md` → `var(--altum-g-space-3)`).
 	 */
-	gap?: number | string;
+	gap?: SpacingValue;
 	/** `fixed` — фиксированное число колонок; `autoFit` / `autoFill` — карточная сетка по min-width. */
 	mode?: GridMode;
 	/** Минимальная ширина колонки для `autoFit` / `autoFill` (по умолчанию `240px`). */

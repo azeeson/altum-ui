@@ -91,7 +91,7 @@ test.describe('ColorSwatchGroup', () => {
 	test('образцы залиты цветом палитры', async ({page}) => {
 		await visitStory(page, 'altum-components-colorswatchgroup--playground');
 		const first = page.getByRole('radio').first();
-		const backgroundColor = await first.evaluate((el) => getComputedStyle(el).backgroundColor);
+		const backgroundColor = await first.evaluate((el) => getComputedStyle(el, '::before').backgroundColor);
 		expect(backgroundColor).toBe('rgb(239, 68, 68)');
 	});
 });
@@ -183,5 +183,26 @@ test.describe('TimeField', () => {
 		await page.getByRole('textbox').click();
 		await expect(page.getByRole('listbox', {name: /Часы|Hours/i})).toBeVisible();
 		await expect(page.getByRole('listbox', {name: /Минуты|Minutes/i})).toBeVisible();
+	});
+});
+
+test.describe('BarChart', () => {
+	test('hover-подсказка имеет отступ справа от текста', async ({page}) => {
+		await visitStory(page, 'altum-components-barchart--playground');
+		const bar = page.locator('[data-bar]').nth(1).locator('rect');
+		await bar.hover();
+
+		const bubbleText = page.locator('svg text', {hasText: 'Вт: 19'});
+		await expect(bubbleText).toBeVisible();
+
+		const bubbleRect = bubbleText.locator('..').locator('rect');
+		const textBox = await bubbleText.boundingBox();
+		const rectBox = await bubbleRect.boundingBox();
+		expect(textBox).not.toBeNull();
+		expect(rectBox).not.toBeNull();
+		if (textBox && rectBox) {
+			const rightPadding = rectBox.x + rectBox.width - (textBox.x + textBox.width);
+			expect(rightPadding).toBeGreaterThanOrEqual(8);
+		}
 	});
 });

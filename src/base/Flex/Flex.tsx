@@ -1,11 +1,9 @@
 import type {CSSProperties, ComponentPropsWithoutRef, ElementType, Ref} from 'react';
 import {cn} from '../../core/utils/cn';
 import {spacingCss} from '../../core/utils/spacing';
-import type {SpacingValue} from '../../types/spacing';
+import type {FlexAlign, FlexJustify, SpacingValue} from '../../types';
 import styles from './Flex.module.css';
 
-export type FlexAlign = 'start' | 'center' | 'end' | 'baseline' | 'stretch';
-export type FlexJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
 export type FlexDirection = 'row' | 'column';
 
 /**
@@ -21,6 +19,8 @@ export interface FlexProps extends ComponentPropsWithoutRef<'div'> {
 	align?: FlexAlign;
 	justify?: FlexJustify;
 	wrap?: boolean;
+	/** Ширина flex-контейнера. @default 'full' */
+	width?: 'auto' | 'full';
 	rootRef?: Ref<HTMLElement>
 		| Ref<HTMLDivElement>
 		| Ref<HTMLSpanElement>
@@ -29,6 +29,46 @@ export interface FlexProps extends ComponentPropsWithoutRef<'div'> {
 		| Ref<HTMLLIElement>;
 }
 
+type FlexPresetOptions = Partial<Pick<
+	FlexProps,
+	'gap' | 'align' | 'justify' | 'wrap' | 'width' | 'role'
+>>;
+
+type FlexPresetDefaults = FlexPresetOptions & Pick<FlexProps, 'direction'>;
+
+export const createFlexPreset = <Props extends FlexProps>(
+	displayName: string,
+	defaults: FlexPresetDefaults,
+	overrides: FlexPresetOptions = {},
+) => {
+	const Component = ({
+		rootRef,
+		gap = defaults.gap,
+		align = defaults.align,
+		justify = defaults.justify,
+		wrap = defaults.wrap,
+		width = defaults.width,
+		role,
+		...props
+	}: Props) => (
+		<Flex
+			rootRef={rootRef}
+			gap={gap}
+			align={align}
+			justify={justify}
+			wrap={wrap}
+			width={width}
+			role={role ?? defaults.role}
+			{...props}
+			{...overrides}
+			direction={defaults.direction}
+		/>
+	);
+
+	Component.displayName = displayName;
+	return Component;
+};
+
 export const Flex = ({
 	as,
 	direction = 'row',
@@ -36,6 +76,7 @@ export const Flex = ({
 	align = 'stretch',
 	justify = 'start',
 	wrap,
+	width = 'full',
 	className,
 	style,
 	rootRef,
@@ -47,9 +88,10 @@ export const Flex = ({
 		<Component
 			ref={rootRef}
 			className={cn(styles.flex, className)}
-			data-direction={direction}
-			data-align={align}
-			data-justify={justify}
+			data-direction={direction !== 'row' ? direction : undefined}
+			data-align={align !== 'stretch' ? align : undefined}
+			data-justify={justify !== 'start' ? justify : undefined}
+			data-width={width !== 'full' ? width : undefined}
 			data-wrap={wrap === false ? 'false' : undefined}
 			style={{
 				'--altum-flex-gap': spacingCss(gap),

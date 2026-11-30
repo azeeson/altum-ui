@@ -12,10 +12,10 @@ export function ChartYGrid({
 }: ChartYGridProps) {
 	return (
 		<>
-			{ticks.map((tick) => {
+			{ticks.map((tick, index) => {
 				const y = getY(tick);
 				return (
-					<g key={tick}>
+					<g key={`${tick}-${index}`}>
 						<line
 							x1={x1}
 							x2={x2}

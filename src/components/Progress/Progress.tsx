@@ -9,7 +9,7 @@ export type {
 
 import type {CSSProperties} from 'react';
 import styles from './Progress.module.css';
-import utilities from '../../styles/utilities.module.css';
+import status from '../../styles/status.module.css';
 import {cn} from '../../core/utils/cn';
 import {progressModel} from './Progress.utils';
 import {unitRatio} from '../../core/utils/math';
@@ -48,7 +48,7 @@ export const Progress = ({
 		<div
 			{...rest}
 			ref={rootRef}
-			className={cn(styles.root, className)}
+			className={cn(styles.root, status[tone], className)}
 			style={{
 				'--local-ratio': ratio,
 				...style
@@ -110,7 +110,7 @@ export const ProgressCircle = ({
 		<div
 			{...rest}
 			ref={rootRef}
-			className={cn(utilities.fColumn, utilities.fCenter, styles.circleRoot, className)}
+			className={cn(styles.circleRoot, status[tone], className)}
 			style={{
 				'--local-ratio': ratio,
 				...style
@@ -141,7 +141,7 @@ export const ProgressCircle = ({
 				/>
 			</svg>
 			{(label != null || (showValueText && text != null)) && (
-				<div className={cn(utilities.fColumn, utilities.fCenter, styles.circleMeta)}>
+				<div className={styles.circleMeta}>
 					{showValueText && text != null && (
 						<span className={styles.circleValue}>
 							{text}

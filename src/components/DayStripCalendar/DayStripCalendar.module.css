@@ -19,7 +19,12 @@
   }
 
   & .day {
+    display: flex;
+    box-sizing: border-box;
+
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     gap: var(--altum-g-space-1);
 
     min-height: var(--altum-day-strip-day-min);

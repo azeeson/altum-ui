@@ -1,2 +1,2 @@
 export {DialogLayout} from './DialogLayout';
-export type {DialogLayoutProps} from './DialogLayout.types';
+export type {DialogLayoutOverlay, DialogLayoutProps} from './DialogLayout.types';

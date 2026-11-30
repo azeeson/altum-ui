@@ -1,6 +1,5 @@
 .grid {
   display: grid;
-  container-type: inline-size;
 
   gap: var(--altum-grid-gap, var(--altum-g-space-3));
   grid-template-columns: var(--altum-grid-cols, repeat(1, minmax(0, 1fr)));

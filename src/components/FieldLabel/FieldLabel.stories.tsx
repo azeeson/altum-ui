@@ -171,7 +171,7 @@ export const HorizontalBetween: Story<FieldLabelProps> = {
 					justify='between'
 					align='center'
 				>
-					<Switch checked={notify} onChange={setNotify} />
+					<Switch checked={notify} onCheckedChange={setNotify} />
 				</FieldLabel>
 				<FieldLabel
 					label='Адрес'
@@ -360,7 +360,7 @@ export const UsageExample: Story<FieldLabelProps> = {
 						justify='between'
 						align='center'
 					>
-						<Switch checked={notify} onChange={setNotify} />
+						<Switch checked={notify} onCheckedChange={setNotify} />
 					</FieldLabel>
 					<FormMessage variant='hint'>
 						Письма приходят на рабочий адрес.

@@ -1,15 +1,17 @@
 import type React from 'react';
 import type {
 	ComponentPropsWithoutRef,
-	Ref,
+	ComponentPropsWithRef,
 } from 'react';
+
+type VisuallyHiddenElement = 'span' | 'div' | 'label';
 
 /**
  * Свойства `VisuallyHidden`.
  */
-export interface VisuallyHiddenProps extends ComponentPropsWithoutRef<'span'> {
+export type VisuallyHiddenProps<T extends VisuallyHiddenElement = 'span'> = ComponentPropsWithoutRef<T> & {
 	children: React.ReactNode;
-	as?: 'span' | 'div' | 'label';
-	/** DOM-узел. */
-	rootRef?: Ref<HTMLElement>;
-}
+	as?: T;
+	/** DOM-узел выбранного `as`. */
+	rootRef?: ComponentPropsWithRef<T>['ref'];
+};

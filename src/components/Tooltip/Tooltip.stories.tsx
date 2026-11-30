@@ -26,24 +26,18 @@ export default {
 			description: 'Текст подсказки'
 		},
 		side: {
-			control: {
-				type: 'select',
-				options: [
-					'top',
-					'bottom',
-					'left',
-					'right'
-				]
-			},
+			control: 'select',
+			options: [
+				'top',
+				'bottom',
+				'left',
+				'right',
+			],
 			description: 'Сторона подсказки',
 		},
 		disabled: {
 			control: 'boolean',
 			description: 'Не показывать подсказку',
-		},
-		wrap: {
-			control: 'boolean',
-			description: 'Совместимость: хост и так оборачивает (hover над disabled)',
 		},
 		openDelay: {
 			control: 'number',
@@ -189,7 +183,6 @@ export const DisabledTrigger: TooltipStory = {
 		>
 			<Tooltip
 				content='Действие недоступно'
-				wrap
 				defaultOpen
 				openDelay={0}
 			>

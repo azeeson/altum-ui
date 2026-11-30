@@ -2,6 +2,8 @@ import type {ImageGalleryProps} from './ImageGallery.types';
 export type {ImageGalleryItem, ImageGalleryProps} from './ImageGallery.types';
 
 import {
+	useCallback,
+	useMemo,
 	useRef,
 	useState,
 	type KeyboardEvent,
@@ -13,6 +15,7 @@ import {IconChevronRight} from '../../icons/icons/IconChevronRight';
 import {handleArrowPairKeyDown} from '../../core/utils/keyboard';
 import {uRef} from '../../core/utils/bundle';
 import styles from './ImageGallery.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import scroll from '../../styles/scrollable.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
@@ -53,17 +56,20 @@ export function ImageGallery({
 }: ImageGalleryProps) {
 	const {t} = useLocale(localeFallback);
 	const localRef = useRef<HTMLDivElement | null>(null);
+	const composedRootRef = useMemo(() => uRef(localRef, rootRef), [rootRef]);
 	const [localIndex, setLocalIndex] = useState(defaultIndex);
 	const isControlled = controlledIndex !== undefined;
 	const currentIndex = isControlled ? controlledIndex : localIndex;
 	const last = images.length - 1;
 	const shown = (flag?: boolean) => (flag ?? chrome === 'default') && images.length > 1;
+	const thumbnailsShown = shown(showThumbnails);
+	const keyboardShown = shown(enableKeyboard);
 
-	const go = (nextIndex: number) => {
+	const go = useCallback((nextIndex: number) => {
 		if (nextIndex < 0 || nextIndex > last || nextIndex === currentIndex) return;
 		if (!isControlled) setLocalIndex(nextIndex);
 		onIndexChange?.(nextIndex);
-		if (shown(showThumbnails) && localRef.current) {
+		if (thumbnailsShown && localRef.current) {
 			const thumb = localRef.current.querySelector(`[data-index="${nextIndex}"]`);
 			if (thumb instanceof HTMLElement) {
 				thumb.scrollIntoView({
@@ -73,10 +79,16 @@ export function ImageGallery({
 				});
 			}
 		}
-	};
+	}, [
+		currentIndex,
+		isControlled,
+		last,
+		onIndexChange,
+		thumbnailsShown
+	]);
 
-	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		if (!shown(enableKeyboard)) return;
+	const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+		if (!keyboardShown) return;
 		if (isTypingTarget(event.target)) return;
 		const handled = handleArrowPairKeyDown(
 			event,
@@ -84,9 +96,9 @@ export function ImageGallery({
 			() => go(currentIndex + 1),
 		);
 		if (handled) event.stopPropagation();
-	};
+	}, [currentIndex, go, keyboardShown]);
 
-	const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+	const handleClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
 		const target = event.target as HTMLElement;
 		const nav = target.closest<HTMLElement>('[data-nav]');
 		if (nav && event.currentTarget.contains(nav) && !nav.hasAttribute('disabled')) {
@@ -97,7 +109,7 @@ export function ImageGallery({
 		if (!thumb || !event.currentTarget.contains(thumb)) return;
 		const nextIndex = Number(thumb.getAttribute('data-index'));
 		if (Number.isInteger(nextIndex)) go(nextIndex);
-	};
+	}, [currentIndex, go]);
 
 	const image = images[currentIndex];
 	const src = typeof image === 'string' ? image : image?.src;
@@ -107,9 +119,9 @@ export function ImageGallery({
 
 	return (
 		<div
-			ref={uRef(localRef, rootRef)}
+			ref={composedRootRef}
 			{...rest}
-			className={cn(styles.gallery, className)}
+			className={cn(focusRing.ring, styles.gallery, className)}
 			onKeyDown={handleKeyDown}
 			onClick={handleClick}
 			data-empty={!images.length ? '' : undefined}

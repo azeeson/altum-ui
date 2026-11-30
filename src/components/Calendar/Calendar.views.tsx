@@ -1,15 +1,17 @@
-import type {ComponentPropsWithoutRef, MouseEvent, ReactNode, Ref} from 'react';
-import {isDateInRange, isSameDay, selectNextRange} from './Calendar.utils';
+import type {ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, ReactNode, Ref} from 'react';
+import {selectNextRange} from './Calendar.utils';
 import {formatLocalDate, parseLocalDate} from '../../core/utils/date';
 import {cn} from '../../core/utils/cn';
-import {handleGridFocusKeyDown} from '../../core/utils/keyboard';
+import {
+	buildCalendarGrid,
+	handleCalendarGridKeyDown,
+	weekdayLabels,
+} from '../internal/CalendarGrid/CalendarGrid';
 import {useCalendarContext} from './Calendar.context';
 import {type CalendarDayCellRenderProps, YEARS_PER_PAGE} from './Calendar.types';
 import unstyled from '../../styles/unstyledControl.module.css';
 import chrome from '../../styles/calendarChrome.module.css';
 import styles from './Calendar.module.css';
-
-const DAY_COLUMNS = 7;
 
 type PeriodItem = {
 	key: string | number;
@@ -86,11 +88,15 @@ export const CalendarDaysPanel = ({
 	} = useCalendarContext('Calendar.Body');
 	const isRange = selectionMode === 'range';
 	const focusAnchor = isRange ? (rangeValue.end ?? rangeValue.start) : value;
-	const lead = (new Date(year, month, 1).getDay() + 6) % 7;
-	const count = new Date(year, month + 1, 0).getDate();
-	const today = new Date();
+	const weeks = buildCalendarGrid({
+		viewDate: new Date(year, month, 1),
+		selected: value,
+		focusDate: focusAnchor,
+		range: isRange ? rangeValue : undefined,
+		outside: 'hidden',
+		roving: true,
+	});
 	const monthName = calendar.months[month] ?? '';
-	const openFirst = !focusAnchor;
 
 	const handleClick = (event: MouseEvent<HTMLDivElement>) => {
 		const target = event.target;
@@ -105,6 +111,15 @@ export const CalendarDaysPanel = ({
 		else onChange(date);
 	};
 
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (event.key === 'PageUp' || event.key === 'PageDown') {
+			event.preventDefault();
+			shiftView(event.key === 'PageUp' ? -1 : 1);
+			return;
+		}
+		handleCalendarGridKeyDown(event, 'grid');
+	};
+
 	return (
 		<div
 			ref={rootRef}
@@ -112,7 +127,7 @@ export const CalendarDaysPanel = ({
 			{...rest}
 		>
 			<div className={cn(chrome.weekGrid, styles.calendarWeekdays)} aria-hidden='true'>
-				{calendar.weekdaysShort.map((name) => (
+				{weekdayLabels(calendar.weekdaysShort).map((name) => (
 					<div key={name}>
 						{name}
 					</div>
@@ -123,59 +138,46 @@ export const CalendarDaysPanel = ({
 				role='grid'
 				aria-label={`${monthName} ${year}`}
 				onClick={handleClick}
-				onKeyDown={(event) => {
-					if (event.key === 'PageUp' || event.key === 'PageDown') {
-						event.preventDefault();
-						shiftView(event.key === 'PageUp' ? -1 : 1);
-						return;
-					}
-					handleGridFocusKeyDown(event, DAY_COLUMNS);
-				}}
+				onKeyDown={handleKeyDown}
 			>
-				{Array.from({length: lead}, (_, index) => (
-					<div
-						key={`empty-${index}`}
-						className={styles.dayEmpty}
-						role='presentation'
-					/>
-				))}
-				{Array.from({length: count}, (_, index) => {
-					const day = index + 1;
-					const date = new Date(year, month, day);
-					const isRangeStart = !!(isRange && rangeValue.start && isSameDay(rangeValue.start, date));
-					const isRangeEnd = !!(isRange && rangeValue.end && isSameDay(rangeValue.end, date));
-					const inRange = !!(isRange && isDateInRange(date, rangeValue.start, rangeValue.end));
-					const isSelected = isRange
-						? (isRangeStart || isRangeEnd)
-						: (value ? isSameDay(value, date) : false);
-					const todayCell = isSameDay(date, today);
+				{weeks.flat().map((cell) => {
+					if (!cell.date) {
+						return (
+							<div
+								key={cell.key}
+								className={styles.dayEmpty}
+								role='presentation'
+							/>
+						);
+					}
+					const {date, day} = cell;
 
 					return (
 						<button
 							key={`day-${day}`}
 							type='button'
 							role='gridcell'
-							tabIndex={isSelected || (openFirst && day === 1) ? 0 : -1}
+							tabIndex={cell.tabIndex}
 							className={cn(unstyled.control, styles.dayCell)}
 							data-date={formatLocalDate(date)}
-							data-selected={isSelected ? '' : undefined}
-							data-today={todayCell ? '' : undefined}
-							data-in-range={inRange ? '' : undefined}
-							data-range-start={isRangeStart ? '' : undefined}
-							data-range-end={isRangeEnd ? '' : undefined}
-							aria-selected={isSelected || inRange}
-							aria-current={todayCell ? 'date' : undefined}
+							data-selected={cell.isSelected ? '' : undefined}
+							data-today={cell.isToday ? '' : undefined}
+							data-in-range={cell.inRange ? '' : undefined}
+							data-range-start={cell.rangeStart ? '' : undefined}
+							data-range-end={cell.rangeEnd ? '' : undefined}
+							aria-selected={cell.isSelected || cell.inRange}
+							aria-current={cell.isToday ? 'date' : undefined}
 							aria-label={`${day} ${monthName} ${year}`}
 						>
 							{renderDayCell
 								? renderDayCell({
 									date,
 									day,
-									isSelected,
-									isToday: todayCell,
-									rangeStart: isRangeStart,
-									rangeEnd: isRangeEnd,
-									inRange,
+									isSelected: cell.isSelected,
+									isToday: cell.isToday,
+									rangeStart: cell.rangeStart,
+									rangeEnd: cell.rangeEnd,
+									inRange: cell.inRange,
 								})
 								: day}
 						</button>
@@ -223,6 +225,11 @@ export const CalendarPeriodPanel = ({
 		if (indexAttr != null) selectMonth(Number(indexAttr));
 	};
 
+	const handlePeriodClick = (event: MouseEvent<HTMLDivElement>) => {
+		onClick?.(event);
+		if (!event.defaultPrevented) handleClick(event);
+	};
+
 	return (
 		<PeriodGrid
 			rootRef={rootRef}
@@ -234,10 +241,7 @@ export const CalendarPeriodPanel = ({
 				})
 				: t('calendar.monthsOfYear', {year})}
 			columnsClass={isYears ? styles.calendarYears : styles.calendarMonths}
-			onClick={(event) => {
-				onClick?.(event);
-				if (!event.defaultPrevented) handleClick(event);
-			}}
+			onClick={handlePeriodClick}
 			items={isYears
 				? Array.from({length: YEARS_PER_PAGE}, (_, index) => {
 					const itemYear = yearPageStart + index;

@@ -27,7 +27,7 @@ export function FormMessage({
 			{...rest}
 			ref={rootRef}
 			className={cn(fieldMessage.message, className)}
-			data-variant={variant}
+			data-variant={variant !== 'hint' ? variant : undefined}
 			role={role ?? (variant === 'error' ? 'alert' : undefined)}
 		>
 			{children}

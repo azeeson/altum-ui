@@ -1,9 +1,12 @@
 import type {TextareaFieldProps} from './TextareaField.types';
 export type {TextareaFieldProps} from './TextareaField.types';
 
+import type {CSSProperties} from 'react';
+
 import {TextField} from '../TextField/TextField';
 import styles from './TextareaField.module.css';
 import {cn} from '../../core/utils/cn';
+import {toCssSize} from '../../core/utils/cssSize';
 
 /**
  * Многострочное поле с авто-ростом по контенту (`field-sizing: content`) и chrome TextField.
@@ -26,7 +29,7 @@ export function TextareaField({
 	inputRef,
 	...props
 }: TextareaFieldProps) {
-	const maxHeightCss = typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight;
+	const maxHeightCss = maxHeight != null ? toCssSize(maxHeight) : undefined;
 
 	return (
 		<TextField
@@ -37,10 +40,10 @@ export function TextareaField({
 			rows={autoResize ? minRows : (rows ?? minRows)}
 			onChange={onChange}
 			onClear={onClear}
-			style={{
-				...(maxHeightCss ? {'--local-textarea-max-height': maxHeightCss} : null),
+			style={maxHeightCss === undefined ? style : ({
+				'--local-textarea-max-height': maxHeightCss,
 				...style,
-			}}
+			} as CSSProperties)}
 			className={className}
 			wrapperClassName={cn(styles.root, wrapperClassName)}
 			data-autoresize={autoResize ? '' : undefined}

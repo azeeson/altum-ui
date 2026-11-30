@@ -29,6 +29,24 @@ const MENU_ITEMS: ActionListItem[] = [
 	},
 ];
 
+const KEEP_OPEN_ITEMS: ActionListItem[] = [
+	{
+		id: 'open',
+		label: 'Открыть',
+		shortcut: '↵',
+	},
+	{
+		id: 'rename',
+		label: 'Переименовать',
+		buttonProps: {'data-keep-open': ''},
+	},
+	{
+		id: 'delete',
+		label: 'Удалить',
+		shortcut: '⌫',
+	},
+];
+
 const DURATION_UNITS = [
 	{
 		value: 'minutes',
@@ -106,6 +124,7 @@ export default {
 			options: ['overlay', 'content'],
 		},
 		mobileTitle: {control: 'text'},
+		closeOnSelect: {control: 'boolean'},
 		onOpenChange: {action: 'onOpenChange'},
 	},
 } satisfies Meta<typeof Dropdown>;
@@ -118,6 +137,7 @@ export const Playground: Story<DropdownProps> = {
 			triggerMode={args.triggerMode}
 			popupRole={args.popupRole}
 			panelScroll={args.panelScroll}
+			closeOnSelect={args.closeOnSelect}
 			mobileTitle={args.mobileTitle ?? 'Меню'}
 			trigger={(props, ref) => (
 				<Button
@@ -141,6 +161,7 @@ export const Playground: Story<DropdownProps> = {
 		align: 'auto',
 		triggerMode: 'toggle',
 		popupRole: 'none',
+		closeOnSelect: true,
 		mobileTitle: 'Меню',
 	},
 	parameters: story('Используйте панель Controls для настройки.'),
@@ -203,7 +224,7 @@ export const WithWidthModes: Story<DropdownProps> = {
 export const Alignments: Story<DropdownProps> = {
 	render: () => (
 		<Stack gap='md' align='start'>
-			{(['left', 'center', 'right'] as const).map((align) => (
+			{(['start', 'center', 'end'] as const).map((align) => (
 				<Dropdown
 					key={align}
 					align={align}
@@ -234,7 +255,7 @@ export const Alignments: Story<DropdownProps> = {
 			))}
 		</Stack>
 	),
-	parameters: story('Выравнивание панели: left / center / right.'),
+	parameters: story('Выравнивание панели: start / center / end.'),
 };
 
 export const Opened: Story<DropdownProps> = {
@@ -344,7 +365,47 @@ export const UsageExample: Story<DropdownProps> = {
 			</Stack>
 		);
 	},
-	parameters: story('Dropdown + ActionList — типичное меню действий.'),
+	parameters: story('Dropdown + ActionList: выбор пункта закрывает панель.'),
+};
+
+export const KeepOpen: Story<DropdownProps> = {
+	render: function KeepOpenRender() {
+		const [last, setLast] = useState('—');
+		return (
+			<Stack gap='sm' align='start'>
+				<Dropdown
+					defaultOpen
+					popupRole='menu'
+					widthMode='content'
+					mobileTitle='Действия'
+					trigger={(props, ref) => (
+						<Button
+							variant='secondary'
+							{...props}
+							rootRef={ref}
+						>
+							Действия
+						</Button>
+					)}
+				>
+					<ActionList
+						items={KEEP_OPEN_ITEMS}
+						onAction={(item) => setLast(String(item.label))}
+					/>
+				</Dropdown>
+				<Text size='sm' color='muted'>
+					Выбрано:
+					{' '}
+					{last}
+				</Text>
+			</Stack>
+		);
+	},
+	play: async ({canvasElement}) => {
+		const rename = canvasElement.querySelector<HTMLElement>('[data-keep-open]');
+		rename?.click();
+	},
+	parameters: story('Пункт «Переименовать» с `data-keep-open` выбран сценарием play; панель остаётся открытой.'),
 };
 
 export const NestedPopupSwitch: Story<DropdownProps> = {

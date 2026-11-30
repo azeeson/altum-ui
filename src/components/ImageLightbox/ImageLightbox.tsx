@@ -1,14 +1,13 @@
 import type {ImageLightboxProps} from './ImageLightbox.types';
 export type {ImageLightboxProps} from './ImageLightbox.types';
 
-import type {KeyboardEvent} from 'react';
+import {useCallback, type KeyboardEvent} from 'react';
 import {Overlay} from '../Overlay/Overlay';
 import {ImageGallery} from '../ImageGallery/ImageGallery';
 import {CloseControl} from '../internal/CloseControl/CloseControl';
 import {cn} from '../../core/utils/cn';
 import styles from './ImageLightbox.module.css';
 import overlayScrim from '../../styles/overlayScrim.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_imageLightbox} from '../../locales/slices/imageLightbox.ru';
 
@@ -43,6 +42,7 @@ export function ImageLightbox({
 	...rest
 }: ImageLightboxProps) {
 	const {t} = useLocale(localeFallback);
+	const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
 	const onStageKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -66,13 +66,13 @@ export function ImageLightbox({
 			<div
 				ref={rootRef}
 				{...rest}
-				className={cn(utilities.fCenter, styles.stage, className)}
+				className={cn(styles.stage, className)}
 				onKeyDown={onStageKeyDown}
 			>
 				<CloseControl
 					className={styles.close}
 					aria-label={t('imageLightbox.close')}
-					onClick={() => onOpenChange(false)}
+					onClick={close}
 				/>
 				<ImageGallery
 					images={images}

@@ -1,11 +1,11 @@
 import type {InlineProps} from './Layout.types';
-export type {LayoutAlign, LayoutGap, LayoutJustify, InlineProps} from './Layout.types';
+export type {InlineProps} from './Layout.types';
 
-import {Flex} from '../../base/Flex';
+import {createFlexPreset} from '../../base/Flex';
 
 /**
  * Горизонтальный кластер с переносом: чипы, теги, кнопки, бейджи, метаданные.
- * Всегда `width: 100%` родителя — ограничение ширины через родителя.
+ * По умолчанию `width: auto`; `width="full"` растягивает ряд на всю ширину родителя.
  *
  * @component
  * @example
@@ -14,21 +14,11 @@ import {Flex} from '../../base/Flex';
  *   <span>Заказ #1024</span>
  * </Inline>
  */
-export const Inline = ({
-	rootRef,
-	gap = 'sm',
-	align = 'center',
-	justify = 'start',
-	wrap = true,
-	...props
-}: InlineProps) => (
-	<Flex
-		rootRef={rootRef}
-		gap={gap}
-		align={align}
-		justify={justify}
-		wrap={wrap}
-		{...props}
-		direction='row'
-	/>
-);
+export const Inline = createFlexPreset<InlineProps>('Inline', {
+	direction: 'row',
+	gap: 'sm',
+	align: 'center',
+	justify: 'start',
+	wrap: true,
+	width: 'auto',
+});

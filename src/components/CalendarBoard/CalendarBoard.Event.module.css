@@ -42,11 +42,6 @@
       );
       filter: brightness(0.94);
     }
-
-    &:focus-visible {
-      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-      outline-offset: var(--altum-focus-ring-offset);
-    }
   }
 
   &[data-layout='bar'] {

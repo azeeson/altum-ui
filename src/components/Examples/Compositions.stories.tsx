@@ -610,7 +610,7 @@ export const SettingsStudio: Story<Record<string, never>> = {
 							justify='between'
 							align='center'
 						>
-							<Switch checked={preview} onChange={setPreview} />
+							<Switch checked={preview} onCheckedChange={setPreview} />
 						</FieldLabel>
 					</Fieldset>
 
@@ -636,7 +636,7 @@ export const SettingsStudio: Story<Record<string, never>> = {
 							justify='between'
 							align='center'
 						>
-							<Switch checked={digest} onChange={setDigest} />
+							<Switch checked={digest} onCheckedChange={setDigest} />
 						</FieldLabel>
 						<Inline gap='sm'>
 							<Chip variant='info' size='sm'>

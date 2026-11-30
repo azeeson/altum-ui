@@ -2,6 +2,7 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
+import type {ControlSize} from '../../types';
 
 /**
  * Свойства `Rating`.
@@ -14,7 +15,7 @@ export interface RatingProps extends Omit<ComponentPropsWithoutRef<'div'>, 'chil
 	max?: number;
 	readOnly?: boolean;
 	disabled?: boolean;
-	size?: 'sm' | 'md' | 'lg';
+	size?: ControlSize;
 	/** Разрешить сброс повторным кликом по тому же значению. @default true */
 	allowClear?: boolean;
 	/** Корень группы. */

@@ -5,6 +5,7 @@ import {Button} from '../Button/Button';
 import {Badge} from '../Badge/Badge';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
+import {TextField} from '../TextField/TextField';
 import {componentParameters, story, Story} from '../../storybook/meta';
 
 export default {
@@ -591,6 +592,47 @@ export const OverflowText: Story<SheetProps> = {
 		);
 	},
 	parameters: story('Длинный Title в шапке Sheet.'),
+};
+
+export const InitialFocus: Story<SheetProps> = {
+	render: function InitialFocusRender() {
+		const [isOpen, setIsOpen] = useState(false);
+		const searchInputRef = useRef<HTMLInputElement>(null);
+
+		return (
+			<>
+				<Button variant='primary' onClick={() => setIsOpen(true)}>
+					Найти город
+				</Button>
+				<Sheet
+					open={isOpen}
+					onOpenChange={setIsOpen}
+					initialFocusRef={searchInputRef}
+					mode='sheet'
+				>
+					<Sheet.Header>
+						<Title level={3}>
+							Выберите город
+						</Title>
+					</Sheet.Header>
+					<Sheet.Body>
+						<TextField
+							inputRef={searchInputRef}
+							label='Поиск по городам'
+							placeholder='Начните вводить название'
+							width='full'
+						/>
+					</Sheet.Body>
+					<Sheet.Footer>
+						<Button variant='primary' onClick={() => setIsOpen(false)}>
+							Применить
+						</Button>
+					</Sheet.Footer>
+				</Sheet>
+			</>
+		);
+	},
+	parameters: story('`initialFocusRef` сразу фокусирует поле поиска внутри Sheet.'),
 };
 
 export const Interaction: Story<SheetProps> = {

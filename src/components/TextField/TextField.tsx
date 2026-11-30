@@ -17,10 +17,13 @@ export type {
 
 import {
 	type ChangeEvent,
-	type ComponentPropsWithoutRef,
+	type ComponentPropsWithRef,
+	type FocusEventHandler,
 	type MouseEvent,
 	type ReactNode,
 	type Ref,
+	useCallback,
+	useMemo,
 } from 'react';
 import styles from './TextField.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
@@ -39,21 +42,27 @@ const localeFallback = {
 	common: ru_common,
 };
 
-type TextFieldRenderProps = Omit<TextFieldProps<'input'>, 'as' | 'inputRef' | 'children'> & {
+type TextFieldRenderProps = Omit<
+	TextFieldProps<'input'>,
+	'as' | 'inputRef' | 'children' | 'onFocus' | 'onBlur'
+> & {
 	as?: TextFieldAs;
 	inputRef?: Ref<HTMLElement | null>;
 	rows?: number;
 	children?: ReactNode;
+	onFocus?: FocusEventHandler<HTMLElement>;
+	onBlur?: FocusEventHandler<HTMLElement>;
 };
 
-function hostProps<E extends 'input' | 'textarea' | 'button' | 'div'>(props: object) {
-	return props as ComponentPropsWithoutRef<E>;
-}
+type CombinedControlProps = ComponentPropsWithRef<'input'>
+	& ComponentPropsWithRef<'textarea'>
+	& ComponentPropsWithRef<'button'>
+	& ComponentPropsWithRef<'div'>;
+
+const preventDefaultMouseDown = uEv<MouseEvent<HTMLButtonElement>>(undefined, false, true);
 
 /** Абсолютный слой поверх control (маска). */
-export function fieldOverlayClassName(): string {
-	return styles.controlOverlay;
-}
+export const fieldOverlayClassName = styles.controlOverlay;
 
 /**
  * Affix-кнопка внутри prefix/postfix поля.
@@ -107,7 +116,7 @@ export function FieldBaseIcon({
 }
 
 /**
- * Текстовое поле с floating-лейблом внутри chrome на всех размерах, prefix/postfix,
+ * Текстовое поле со статической подписью внутри chrome, prefix/postfix,
  * очисткой и состояниями ошибки.
  * `as` меняет control: `input` (по умолчанию), `textarea`, либо хост `button` / `div`.
  *
@@ -187,40 +196,89 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 		error,
 		description,
 	});
-	const filled = hasValue || (isTextControl && Boolean(isControlled ? value : currentValue));
+	const filled = hasValue || (isTextControl && String(isControlled ? value : currentValue).length > 0);
+	const interactive = !disabled && !isReadOnly;
+	const showClear = Boolean(onClear && filled && interactive);
 	const controlClassName = cn(styles.controlSurface, className);
-	const clearField = () => {
+	const clearField = useCallback(() => {
 		if (!isControlled) setUncontrolled('');
 		onClear?.();
-	};
-	const keepChromeEvent = (event: MouseEvent<HTMLDivElement>) => {
+	}, [isControlled, onClear, setUncontrolled]);
+	const keepChromeEvent = useCallback((event: MouseEvent<HTMLDivElement>) => {
 		if (event.target !== event.currentTarget) return;
 		event.stopPropagation();
-	};
-	const focusControl = (event: MouseEvent<HTMLDivElement>) => {
+	}, []);
+	const focusControl = useCallback((event: MouseEvent<HTMLDivElement>) => {
 		if (event.target !== event.currentTarget) return;
 		const control = event.currentTarget.querySelector<HTMLElement>('[data-field-control]');
 		if (!control || control.hasAttribute('disabled')) return;
 		control.focus();
 		control.click();
-	};
-	const controlProps = {
+	}, []);
+	const handleTextChange = useCallback((event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+		(onChange as ((event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void) | undefined)?.(event);
+		if (!isControlled) setUncontrolled(event.target.value);
+	}, [isControlled, onChange, setUncontrolled]);
+	const handleClearClick = useMemo(
+		() => uEv<MouseEvent<HTMLButtonElement>>(clearField, true),
+		[clearField],
+	);
+	const commonControlProps = {
 		id,
 		style,
 		'aria-invalid': hasError || undefined,
 		'aria-describedby': ariaIds(describedBy, ariaDescribedBy),
-		'data-keep-placeholder': keepPlaceholder ? '' as const : undefined,
+		'data-keep-placeholder': keepPlaceholder ? '' : undefined,
 		'aria-label': hasLabel ? undefined : ariaLabelProp,
 		'aria-readonly': isReadOnly || undefined,
 		className: controlClassName,
 		onFocus,
 		onBlur,
-		'data-field-control': '' as const,
+		'data-field-control': '',
 	};
-	const handleTextChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-		(onChange as ((event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void) | undefined)?.(event);
-		if (!isControlled) setUncontrolled(event.target.value);
+	const inputControlProps: ComponentPropsWithRef<'input'> = {
+		...(restProps as ComponentPropsWithRef<'input'>),
+		...commonControlProps,
+		ref: inputRef as Ref<HTMLInputElement>,
+		disabled,
+		readOnly: isReadOnly,
+		value: isControlled ? value : currentValue,
+		placeholder: resolvedPlaceholder,
+		type: type ?? 'text',
+		onChange: handleTextChange,
 	};
+	const textareaControlProps: ComponentPropsWithRef<'textarea'> = {
+		...(restProps as ComponentPropsWithRef<'textarea'>),
+		...commonControlProps,
+		ref: inputRef as Ref<HTMLTextAreaElement>,
+		disabled,
+		readOnly: isReadOnly,
+		value: isControlled ? value : currentValue,
+		placeholder: resolvedPlaceholder,
+		onChange: handleTextChange,
+	};
+	const buttonControlProps: ComponentPropsWithRef<'button'> = {
+		...(restProps as ComponentPropsWithRef<'button'>),
+		...commonControlProps,
+		ref: inputRef as Ref<HTMLButtonElement>,
+		disabled,
+		type: (type as 'button' | 'submit' | 'reset' | undefined) ?? 'button',
+		children,
+	};
+	const divControlProps: ComponentPropsWithRef<'div'> = {
+		...(restProps as ComponentPropsWithRef<'div'>),
+		...commonControlProps,
+		ref: inputRef as Ref<HTMLDivElement>,
+		children,
+	};
+	const controlProps = as === 'input'
+		? inputControlProps
+		: as === 'textarea'
+			? textareaControlProps
+			: as === 'button'
+				? buttonControlProps
+				: divControlProps;
+	const Control = as;
 
 	return (
 		<div
@@ -257,68 +315,18 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 							{label}
 						</label>
 					) : null}
-					{as === 'input' ? (
-						<input
-							{...hostProps<'input'>({
-								...restProps,
-								...controlProps,
-								ref: inputRef,
-								disabled,
-								readOnly: isReadOnly,
-								value: isControlled ? value : currentValue,
-								placeholder: resolvedPlaceholder,
-								type: type ?? 'text',
-								onChange: handleTextChange,
-							})}
-						/>
-					) : null}
-					{as === 'textarea' ? (
-						<textarea
-							{...hostProps<'textarea'>({
-								...restProps,
-								...controlProps,
-								ref: inputRef,
-								disabled,
-								readOnly: isReadOnly,
-								value: isControlled ? value : currentValue,
-								placeholder: resolvedPlaceholder,
-								onChange: handleTextChange,
-							})}
-						/>
-					) : null}
-					{as === 'button' ? (
-						<button
-							{...hostProps<'button'>({
-								...restProps,
-								...controlProps,
-								ref: inputRef,
-								disabled,
-								type: (type as 'button' | 'submit' | 'reset' | undefined) ?? 'button',
-								children,
-							})}
-						/>
-					) : null}
-					{as === 'div' ? (
-						<div
-							{...hostProps<'div'>({
-								...restProps,
-								...controlProps,
-								ref: inputRef,
-								children,
-							})}
-						/>
-					) : null}
+					<Control {...(controlProps as CombinedControlProps)} />
 					{controlOverlay}
 				</div>
-				{(onClear || postfix) ? (
+				{(showClear || postfix) ? (
 					<span className={styles.postfix}>
-						{onClear ? (
+						{showClear ? (
 							<FieldBaseButton
 								className={styles.clearButton}
 								aria-label={clearLabel ?? t('common.clear')}
 								icon={<IconCross size={12} aria-hidden />}
-								onClick={uEv(clearField, true)}
-								onMouseDown={uEv(undefined, false, true)}
+								onClick={handleClearClick}
+								onMouseDown={preventDefaultMouseDown}
 							/>
 						) : null}
 						{postfix}

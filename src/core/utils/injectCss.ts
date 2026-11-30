@@ -1,26 +1,49 @@
 import {CSS_SHRINK_TOKENS} from './cssShrinkTokens';
 
+let sharedSheet: CSSStyleSheet | null = null;
+let sharedStyle: HTMLStyleElement | null = null;
+let sheetCss = '';
+
 /**
  * Разворачивает control-символы `\x01…` в исходные CSS-подстроки (сборка symbol-shrink).
  */
 function expandCss(css: string): string {
-	let out = css;
-	for (let i = 0; i < CSS_SHRINK_TOKENS.length; i++) {
-		const token = CSS_SHRINK_TOKENS[i];
-		if (!token) continue;
-		out = out.split(String.fromCharCode(1 + i)).join(token);
-	}
-	return out;
+	// eslint-disable-next-line no-control-regex -- \x01-\x1E are intentional symbol-shrink placeholders.
+	return css.replace(/[\x01-\x1E]/g, (ch) => CSS_SHRINK_TOKENS[ch.charCodeAt(0) - 1] ?? '');
+}
+
+function supportsConstructedSheets(): boolean {
+	return typeof CSSStyleSheet !== 'undefined'
+		&& typeof CSSStyleSheet.prototype.replaceSync === 'function'
+		&& 'adoptedStyleSheets' in document;
 }
 
 /**
- * Инжект CSS Modules в document.head (вызывается из сгенерированных `*.module.css.js`).
- * Слой `altum` ниже обычного CSS приложения: один класс в `className` перекрывает
- * размер и hover `Button` и статус `Chip`, даже если этот `<style>` вставлен позже.
+ * Инжект CSS Modules в общий constructed stylesheet, а при отсутствии поддержки — в общий
+ * `<style data-altum>` в document.head. Слой `altum` ниже обычного CSS приложения:
+ * один класс в `className` перекрывает размер и hover `Button` и статус `Chip`.
  */
 export function injectCss(css: string): void {
 	if (typeof document === 'undefined') return;
-	const el = document.createElement('style');
-	el.textContent = `@layer altum{${expandCss(css)}}`;
-	document.head.appendChild(el);
+	const layerCss = `@layer altum{${expandCss(css)}}`;
+
+	if (supportsConstructedSheets()) {
+		if (!sharedSheet) {
+			sharedSheet = new CSSStyleSheet();
+			document.adoptedStyleSheets = [...document.adoptedStyleSheets, sharedSheet];
+		}
+		sheetCss += layerCss;
+		sharedSheet.replaceSync(sheetCss);
+		return;
+	}
+
+	if (!sharedStyle?.isConnected) {
+		sharedStyle = document.head.querySelector<HTMLStyleElement>('style[data-altum]');
+		if (!sharedStyle) {
+			sharedStyle = document.createElement('style');
+			sharedStyle.setAttribute('data-altum', '');
+			document.head.appendChild(sharedStyle);
+		}
+	}
+	sharedStyle.textContent = `${sharedStyle.textContent ?? ''}${layerCss}`;
 }

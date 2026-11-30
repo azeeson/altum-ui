@@ -8,44 +8,31 @@ export type {
 
 import {
 	useCallback,
-	useLayoutEffect,
+	useMemo,
 	useRef,
 	type CSSProperties,
-	type MutableRefObject,
-	type Ref,
 } from 'react';
 import {Box} from '../Box/Box';
 import {Overlay} from '../Overlay/Overlay';
 import {cn} from '../../core/utils/cn';
+import {uRef} from '../../core/utils/bundle';
+import {useAnchor} from '../../hooks/useAnchor';
 import {useFallbackId} from '../../hooks/useFallbackId';
-import {anchorNameFor, popoverDomId, positionArea} from '../../core/utils/popover';
+import {
+	anchorNameFor,
+	popoverDomId,
+	positionArea,
+	readPlacedSide,
+} from '../../core/utils/popover';
 import {renderChildren} from '../../core/utils/renderChildren';
 import type {AnchorSide} from '../../types';
 import floating from '../../styles/floating.module.css';
 import styles from './Popover.module.css';
 
-const PLACED_SIDE = /^(top|bottom|left|right)$/;
-
 function anchorFor(panel: HTMLElement, source: EventTarget | null): Element | null {
 	if (source instanceof Element) return source;
 	if (panel.id === '') return null;
 	return document.querySelector(`[popovertarget="${CSS.escape(panel.id)}"]`);
-}
-
-/** Сторона из вычисленного `position-area`: `span-right` — выравнивание, не сторона. */
-function sideFromPositionArea(area: string, preferred: AnchorSide): AnchorSide | null {
-	const words = area.trim().split(/\s+/).filter((word) => PLACED_SIDE.test(word));
-	if (words.length === 0) return null;
-	if (words.length === 1) return words[0] as AnchorSide;
-	const block = words.find((word) => word === 'top' || word === 'bottom');
-	const inline = words.find((word) => word === 'left' || word === 'right');
-	if (preferred === 'left' || preferred === 'right') return (inline ?? words[0]) as AnchorSide;
-	return (block ?? words[0]) as AnchorSide;
-}
-
-function readPositionArea(node: HTMLElement, preferred: AnchorSide): AnchorSide {
-	const style = getComputedStyle(node) as CSSStyleDeclaration & {positionArea?: string};
-	return sideFromPositionArea(style.positionArea ?? '', preferred) ?? preferred;
 }
 
 /**
@@ -54,7 +41,7 @@ function readPositionArea(node: HTMLElement, preferred: AnchorSide): AnchorSide 
  * браузер запоминает её закрытый transform и пропускает `@starting-style`.
  */
 function measurePlacedSide(panel: HTMLElement, anchor: Element, preferred: AnchorSide): AnchorSide {
-	if (panel.matches(':popover-open')) return readPositionArea(panel, preferred);
+	if (panel.matches(':popover-open')) return readPlacedSide(panel, preferred);
 	const parent = panel.parentElement;
 	if (!parent) return preferred;
 
@@ -69,7 +56,7 @@ function measurePlacedSide(panel: HTMLElement, anchor: Element, preferred: Ancho
 	parent.appendChild(clone);
 	try {
 		anchor.getBoundingClientRect();
-		return readPositionArea(clone, preferred);
+		return readPlacedSide(clone, preferred);
 	} finally {
 		clone.remove();
 	}
@@ -91,16 +78,6 @@ function openingSource(event: Event): EventTarget | null | undefined {
 	return toggle.source ?? null;
 }
 
-function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-	if (typeof ref === 'function') {
-		ref(node);
-		return;
-	}
-	if (ref != null) {
-		(ref as MutableRefObject<T | null>).current = node;
-	}
-}
-
 /**
  * Немодальная панель у триггера: текст, форма, фильтры, календарь.
  * Хост — `Overlay variant="floating"` (`popover="auto"`). Сторона — CSS Anchor Positioning.
@@ -116,6 +93,7 @@ function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
 export function Popover({
 	children,
 	trigger,
+	triggerProps,
 	id,
 	disabled = false,
 	variant = 'panel',
@@ -133,6 +111,7 @@ export function Popover({
 	const popoverId = id ?? popoverDomId(generatedId);
 	const anchorName = anchorNameFor(popoverId);
 	const localPanelRef = useRef<HTMLElement | null>(null);
+	const anchorRef = useRef<HTMLElement | null>(null);
 	const sideRef = useRef(side);
 	sideRef.current = side;
 	const onBeforeToggle = useRef((event: Event) => {
@@ -144,15 +123,13 @@ export function Popover({
 	}).current;
 	const area = positionArea(side, align);
 
-	const assignAnchor = (node: HTMLElement | null) => {
-		node?.style.setProperty('anchor-name', anchorName);
-	};
+	const assignAnchor = useAnchor(anchorName, anchorRef);
 
+	const setPanelRef = useMemo(() => uRef(localPanelRef, panelRef), [panelRef]);
 	const setPanelRefs = useCallback((node: HTMLElement | null) => {
 		const prev = localPanelRef.current;
 		if (prev && prev !== node) prev.removeEventListener('beforetoggle', onBeforeToggle);
-		localPanelRef.current = node;
-		assignRef(panelRef, node);
+		setPanelRef(node);
 		if (!node) return;
 		node.removeEventListener('beforetoggle', onBeforeToggle);
 		node.addEventListener('beforetoggle', onBeforeToggle);
@@ -163,16 +140,8 @@ export function Popover({
 		defaultOpen,
 		disabled,
 		onBeforeToggle,
-		panelRef,
+		setPanelRef,
 	]);
-
-	useLayoutEffect(() => {
-		if (!defaultOpen || disabled) return;
-		const panel = localPanelRef.current;
-		if (!panel || panel.matches(':popover-open')) return;
-		syncPlacedSide(panel, null, sideRef.current);
-		panel.showPopover();
-	}, [defaultOpen, disabled]);
 
 	const triggerSlotProps: PopoverTriggerSlotProps = disabled
 		? {}
@@ -180,16 +149,19 @@ export function Popover({
 			popovertarget: popoverId,
 			popovertargetaction: popoverTargetAction,
 		};
-	const panelStyle = {
+	const panelStyle = useMemo(() => ({
 		'--altum-popover-anchor': anchorName,
 		'--altum-popover-area': area,
-	} as CSSProperties;
+	}) as CSSProperties, [anchorName, area]);
 
 	return (
 		<>
 			{renderChildren({
 				children: trigger,
-				props: triggerSlotProps,
+				props: {
+					...triggerProps,
+					...triggerSlotProps,
+				},
 				contentRef: assignAnchor,
 			})}
 			<Overlay
@@ -198,7 +170,7 @@ export function Popover({
 				rootRef={setPanelRefs}
 				role={role ?? 'dialog'}
 				className={cn(
-					variant === 'plain' && floating.panel,
+					floating.panel,
 					styles.anchor,
 					widthMode != null && styles.sized,
 					styles.content,

@@ -867,7 +867,7 @@ function VisualGalleryDemo() {
 							</div>
 						</Panel>
 						<Panel title='Password / Number / Masked / Search / ContentField'>
-							<div className={styles.stackGap}>
+							<form className={styles.stackGap} onSubmit={(event) => event.preventDefault()}>
 								<PasswordField
 									label='Пароль'
 									width='full'
@@ -905,7 +905,7 @@ function VisualGalleryDemo() {
 									onChange={(event) => setDescription(event.target.value)}
 									description='Авто-рост — высота пустого = TextField'
 								/>
-							</div>
+							</form>
 						</Panel>
 					</div>
 					<div className={styles.grid2}>
@@ -1028,7 +1028,7 @@ function VisualGalleryDemo() {
 										size={size}
 										label={`Switch ${size}`}
 										checked={size === 'md' ? notify : digest}
-										onChange={(checked) => {
+										onCheckedChange={(checked) => {
 											if (size === 'md') setNotify(checked);
 											else setDigest(checked);
 										}}
@@ -1038,7 +1038,6 @@ function VisualGalleryDemo() {
 									label='Отключён включённым'
 									disabled
 									checked
-									onChange={() => undefined}
 								/>
 							</div>
 						</Panel>
@@ -1746,7 +1745,7 @@ function VisualGalleryDemo() {
 									<Switch
 										aria-label='Дайджест'
 										checked={digest}
-										onChange={setDigest}
+										onCheckedChange={setDigest}
 									/>
 								</Split>
 								<Separator />
@@ -1770,7 +1769,7 @@ function VisualGalleryDemo() {
 									<Switch
 										aria-label='Пуш'
 										checked={notify}
-										onChange={setNotify}
+										onCheckedChange={setNotify}
 									/>
 								</Split>
 								<Separator />

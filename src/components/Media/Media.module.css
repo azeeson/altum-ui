@@ -1,15 +1,8 @@
 .media {
   position: relative;
 
-  overflow: hidden;
-
-  width: 100%;
-  aspect-ratio: var(--altum-media-ratio, 1.7778);
-
-  background-color: var(--altum-color-option-hover);
-
-  &[data-rounded] {
-    border-radius: var(--altum-g-radius-md);
+  &:not([data-rounded]) {
+    border-radius: 0;
   }
 
   &[data-fit='contain'] .el {

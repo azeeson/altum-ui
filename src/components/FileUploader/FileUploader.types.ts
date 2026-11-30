@@ -3,14 +3,17 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
-import type {FileListItemStatus} from '../FileList';
+import type {FileListItemProps, FileListItemStatus} from '../FileList';
 
 /** Элемент списка загрузок в `FileUploader`. */
 export interface FileUploaderFile {
 	id: string;
 	name: string;
+	size?: FileListItemProps['size'];
 	progress?: number;
 	status?: FileListItemStatus;
+	error?: FileListItemProps['error'];
+	previewUrl?: FileListItemProps['previewUrl'];
 }
 
 /**
@@ -25,6 +28,7 @@ export interface FileUploaderProps extends Omit<ComponentPropsWithoutRef<'div'>,
 	/** Контент зоны: как у `UploadZone` (children или render-prop `openFileDialog`). */
 	children?: React.ReactNode | ((openFileDialog: () => void) => React.ReactNode);
 	multiple?: boolean;
+	accept?: string;
 	disabled?: boolean;
 	readOnly?: boolean;
 	onRemove?: (id: string) => void;

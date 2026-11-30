@@ -55,17 +55,15 @@ export default {
 			description: 'Число колонок или CSS-шаблон',
 		},
 		gap: {
-			control: {
-				type: 'select',
-				options: [
-					'none',
-					'xs',
-					'sm',
-					'md',
-					'lg',
-					'xl'
-				],
-			},
+			control: 'select',
+			options: [
+				'none',
+				'xs',
+				'sm',
+				'md',
+				'lg',
+				'xl',
+			],
 			description: 'Отступ: px, CSS или токен xs…xl',
 		},
 		mode: {
@@ -78,15 +76,13 @@ export default {
 			description: 'Минимальная ширина колонки для autoFit / autoFill',
 		},
 		as: {
-			control: {
-				type: 'select',
-				options: [
-					'div',
-					'section',
-					'ul',
-					'ol'
-				],
-			},
+			control: 'select',
+			options: [
+				'div',
+				'section',
+				'ul',
+				'ol',
+			],
 		},
 	},
 } satisfies Meta<typeof Grid>;

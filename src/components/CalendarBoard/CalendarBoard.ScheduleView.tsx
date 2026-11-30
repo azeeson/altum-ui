@@ -1,5 +1,9 @@
-import type {PointerEvent} from 'react';
-import {CalendarSchedule} from './CalendarBoard.Schedule';
+import {useCallback, type PointerEvent} from 'react';
+import {
+	CalendarSchedule,
+	type CalendarScheduleSpanRenderProps,
+	type CalendarScheduleTimedRenderProps,
+} from './CalendarBoard.Schedule';
 import {
 	hoverTaskFromPointer,
 	useCalendarBoard,
@@ -43,6 +47,29 @@ const ScheduleView = ({
 	const hoverTask = (event: PointerEvent<HTMLDivElement>) => {
 		hoverTaskFromPointer(hoverStore, event);
 	};
+	const renderSpanEvent = useCallback(({
+		event,
+		continuesBefore,
+		continuesAfter,
+	}: CalendarScheduleSpanRenderProps) => (
+		<CalendarBoardTaskChip
+			task={event as CalendarBoardTask}
+			layout='bar'
+			continuesBefore={continuesBefore}
+			continuesAfter={continuesAfter}
+		/>
+	), []);
+	const renderTimedEvent = useCallback(({
+		event,
+		timeLabel,
+		heightPercent,
+	}: CalendarScheduleTimedRenderProps) => (
+		<CalendarBoardTaskChip
+			task={event as CalendarBoardTask}
+			layout='timed'
+			timeLabel={heightPercent < 8 ? undefined : timeLabel}
+		/>
+	), []);
 
 	return (
 		<CalendarSchedule
@@ -63,21 +90,8 @@ const ScheduleView = ({
 			showNav={showNav}
 			{...rest}
 			onPointerOver={hoverTask}
-			renderSpanEvent={({event, continuesBefore, continuesAfter}) => (
-				<CalendarBoardTaskChip
-					task={event as CalendarBoardTask}
-					layout='bar'
-					continuesBefore={continuesBefore}
-					continuesAfter={continuesAfter}
-				/>
-			)}
-			renderTimedEvent={({event, timeLabel, heightPercent}) => (
-				<CalendarBoardTaskChip
-					task={event as CalendarBoardTask}
-					layout='timed'
-					timeLabel={heightPercent < 8 ? undefined : timeLabel}
-				/>
-			)}
+			renderSpanEvent={renderSpanEvent}
+			renderTimedEvent={renderTimedEvent}
 		/>
 	);
 };

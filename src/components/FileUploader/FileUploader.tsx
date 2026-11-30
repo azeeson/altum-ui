@@ -25,6 +25,7 @@ export function FileUploader({
 	onFiles,
 	children,
 	multiple = true,
+	accept,
 	disabled = false,
 	readOnly = false,
 	onRemove,
@@ -43,6 +44,7 @@ export function FileUploader({
 		>
 			<UploadZone
 				multiple={multiple}
+				accept={accept}
 				disabled={disabled}
 				readOnly={readOnly}
 				onChange={onFiles}

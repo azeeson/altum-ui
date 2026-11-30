@@ -38,10 +38,7 @@ export function useDocumentKeyDown(
 ): void {
 	const {enabled = true, target = 'document'} = options;
 	const savedHandler = useRef(handler);
-
-	useEffect(() => {
-		savedHandler.current = handler;
-	});
+	savedHandler.current = handler;
 
 	useEffect(() => {
 		if (!enabled) {

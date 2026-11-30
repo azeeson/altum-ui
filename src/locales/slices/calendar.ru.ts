@@ -1,41 +1,15 @@
+import {getCalendarLabels} from '../calendarIntl';
+
 export const ruSlice = {
-	months: [
-		'Январь',
-		'Февраль',
-		'Март',
-		'Апрель',
-		'Май',
-		'Июнь',
-		'Июль',
-		'Август',
-		'Сентябрь',
-		'Октябрь',
-		'Ноябрь',
-		'Декабрь',
-	],
-	monthsShort: [
-		'Янв',
-		'Фев',
-		'Мар',
-		'Апр',
-		'Май',
-		'Июн',
-		'Июл',
-		'Авг',
-		'Сен',
-		'Окт',
-		'Ноя',
-		'Дек',
-	],
-	weekdaysShort: [
-		'Пн',
-		'Вт',
-		'Ср',
-		'Чт',
-		'Пт',
-		'Сб',
-		'Вс'
-	],
+	get months() {
+		return getCalendarLabels('ru', 'months');
+	},
+	get monthsShort() {
+		return getCalendarLabels('ru', 'monthsShort');
+	},
+	get weekdaysShort() {
+		return getCalendarLabels('ru', 'weekdaysShort');
+	},
 	prevMonth: 'Предыдущий месяц',
 	nextMonth: 'Следующий месяц',
 	prevYear: 'Предыдущий год',

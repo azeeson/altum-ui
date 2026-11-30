@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconJewel = (p: IconProps) => <IconBase d={ICON_PATHS.jewel} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M90.9 31.2 74 13.3c-.8-.8-1.8-1.3-2.9-1.3H20.9c-1.1 0-2.2.5-2.9 1.3l-16.9 18c-1.5 1.6-1.4 4 .1 5.6l42 42c.8.8 1.8 1.2 2.8 1.2s2.1-.4 2.8-1.2l42-42c1.6-1.6 1.6-4.1.1-5.7M27.4 37l7.4 21.6L13.2 37zm22-17 6.4 10H36.2l6.4-10zM46 70.3v-.2L34.8 37h22.4L46 70.1zM64.6 37h14.3L57.2 58.6zm14.6-7H64l-6.4-10h11.7zM22.6 20h11.7L28 30H12.8z';
+
+export const IconJewel = icon(PATH);

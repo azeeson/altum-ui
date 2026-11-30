@@ -4,5 +4,4 @@ export type {
 	OverflowItemProps,
 	OverflowDisplay,
 	OverflowFit,
-	OverflowGap,
 } from './Overflow.types';

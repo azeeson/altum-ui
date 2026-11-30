@@ -10,6 +10,7 @@ export type {
 
 import type {ReactNode, Ref} from 'react';
 import styles from './Badge.module.css';
+import status from '../../styles/status.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
@@ -52,7 +53,7 @@ export const Badge = ({
 		'data-size': size !== 'md' ? size : undefined,
 		'data-dot': dot ? '' as const : undefined,
 		'data-position': isOverlay ? 'overlay' as const : undefined,
-		className: cn(styles.badge, !isOverlay && className),
+		className: cn(styles.badge, status[variant], !isOverlay && className),
 	};
 
 	if (!isOverlay) {

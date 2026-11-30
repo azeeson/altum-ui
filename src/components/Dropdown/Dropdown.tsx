@@ -1,5 +1,5 @@
 import type {
-	DropdownTriggerSlotProps,
+	DropdownTriggerAttrs,
 	DropdownPopup,
 	DropdownProps,
 } from './Dropdown.types';
@@ -17,23 +17,22 @@ export type {
 } from './Dropdown.types';
 
 import {
+	useCallback,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 	type MouseEvent as ReactMouseEvent,
 	type MutableRefObject,
 	type ReactNode,
-	type RefCallback,
 } from 'react';
 import {Box} from '../Box/Box';
 import {Popover} from '../Popover/Popover';
 import {Title} from '../Title/Title';
 import styles from './Dropdown.module.css';
-import utilities from '../../styles/utilities.module.css';
+import scroll from '../../styles/scrollable.module.css';
 import {cn} from '../../core/utils/cn';
 import {hidePopover, showPopover} from '../../core/utils/popover';
-import {renderChildren} from '../../core/utils/renderChildren';
-import type {PopoverTriggerSlotProps} from '../Popover/Popover.types';
 
 const ITEM_SELECTOR = '[role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
@@ -56,6 +55,7 @@ export function Dropdown({
 	children,
 	trigger,
 	defaultOpen = false,
+	closeOnSelect = true,
 	onOpenChange,
 	popupRef,
 	popupRole = 'none',
@@ -76,18 +76,13 @@ export function Dropdown({
 	const renderPanel = typeof children === 'function' ? children : null;
 	const [open, setOpen] = useState(defaultOpen);
 	const panelRef = useRef<HTMLElement | null>(null);
-	const onOpenChangeRef = useRef(onOpenChange);
-	onOpenChangeRef.current = onOpenChange;
-
-	const api = useRef<DropdownPopup>({
-		show() {},
-		hide() {},
-	});
-	api.current.show = () => showPopover(panelRef.current);
-	api.current.hide = () => hidePopover(panelRef.current);
+	const api = useMemo<DropdownPopup>(() => ({
+		show: () => showPopover(panelRef.current),
+		hide: () => hidePopover(panelRef.current),
+	}), []);
 
 	useLayoutEffect(() => {
-		const node = api.current;
+		const node = api;
 		if (typeof popupRef === 'function') {
 			popupRef(node);
 			return () => popupRef(null);
@@ -96,15 +91,15 @@ export function Dropdown({
 		return () => {
 			if (popupRef) (popupRef as MutableRefObject<DropdownPopup | null>).current = null;
 		};
-	}, [popupRef]);
+	}, [api, popupRef]);
 
-	const triggerAttrs: DropdownTriggerSlotProps = {
+	const triggerAttrs = useMemo<DropdownTriggerAttrs>(() => ({
 		type: 'button',
 		'aria-haspopup': popupRole === 'menu' || popupRole === 'dialog' ? popupRole : 'listbox',
 		...(isCombobox ? {} : {tabIndex: 0}),
-	};
+	}), [isCombobox, popupRole]);
 	const panelRole = popupRole === 'none' ? undefined : popupRole;
-	const popoverAlign = align === 'right' || align === 'end'
+	const popoverAlign = align === 'end'
 		? 'end'
 		: align === 'center'
 			? 'center'
@@ -119,30 +114,45 @@ export function Dropdown({
 		onMouseDown: boxOnMouseDown,
 		...boxRest
 	} = boxProps ?? {};
+	const latestRef = useRef({
+		onOpenChange,
+		closeOnSelect,
+		isCombobox,
+		renderPanel,
+		boxOnClick,
+		boxOnMouseDown,
+	});
+	latestRef.current = {
+		onOpenChange,
+		closeOnSelect,
+		isCombobox,
+		renderPanel,
+		boxOnClick,
+		boxOnMouseDown,
+	};
+
 	/** Свой Listbox/Menu — закрыть; вложенный PopupSwitch или портал чужого Select — нет. */
-	const closeOnItem = (event: ReactMouseEvent) => {
+	const closeOnItem = useCallback((event: ReactMouseEvent) => {
+		if (!latestRef.current.closeOnSelect) return;
 		const panel = panelRef.current;
 		if (!(event.target instanceof Element) || !panel) return;
 		const item = event.target.closest(ITEM_SELECTOR);
 		if (!(item instanceof Element) || !panel.contains(item)) return;
-		if (item.closest('[popover]') !== panel) return;
+		if (item.closest('[popover]') !== panel || item.hasAttribute('data-keep-open')) return;
 		hidePopover(panel);
-	};
-	const keepComboboxFocus = (event: ReactMouseEvent) => {
-		if (isCombobox) event.preventDefault();
-	};
-	const slotTrigger = (slot?: PopoverTriggerSlotProps, anchorRef?: RefCallback<HTMLElement>) => renderChildren({
-		children: trigger,
-		props: {
-			...triggerAttrs,
-			...slot,
-			onClick: (event) => {
-				triggerAttrs.onClick?.(event);
-				if (!event.defaultPrevented) slot?.onClick?.(event);
-			},
-		},
-		contentRef: anchorRef,
-	});
+	}, []);
+	const onClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+		latestRef.current.boxOnClick?.(event);
+		if (!event.defaultPrevented) closeOnItem(event);
+	}, [closeOnItem]);
+	const onMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+		latestRef.current.boxOnMouseDown?.(event);
+		if (!event.defaultPrevented && latestRef.current.isCombobox) event.preventDefault();
+	}, []);
+	const onToggle = useCallback((next: boolean) => {
+		if (latestRef.current.renderPanel) setOpen(next);
+		latestRef.current.onOpenChange?.(next);
+	}, []);
 
 	return (
 		<div
@@ -160,11 +170,9 @@ export function Dropdown({
 				role={panelRole ?? 'presentation'}
 				className={cn(styles.panel, panelClassName)}
 				panelRef={panelRef}
-				onToggle={(next) => {
-					if (renderPanel) setOpen(next);
-					onOpenChangeRef.current?.(next);
-				}}
-				trigger={slotTrigger}
+				onToggle={onToggle}
+				trigger={trigger}
+				triggerProps={triggerAttrs}
 			>
 				{hasMobileChrome ? (
 					<header className={styles.mobileHeader}>
@@ -184,18 +192,12 @@ export function Dropdown({
 					{...boxRest}
 					data-scroll={panelScroll}
 					className={cn(
-						panelScroll === 'content' && utilities.scrollport,
+						panelScroll === 'content' && scroll.area,
 						styles.box,
 						boxClassName,
 					)}
-					onClick={(event) => {
-						boxOnClick?.(event);
-						if (!event.defaultPrevented) closeOnItem(event);
-					}}
-					onMouseDown={(event) => {
-						boxOnMouseDown?.(event);
-						if (!event.defaultPrevented) keepComboboxFocus(event);
-					}}
+					onClick={onClick}
+					onMouseDown={onMouseDown}
 				>
 					{renderPanel ? renderPanel({open}) : children as ReactNode}
 				</Box>

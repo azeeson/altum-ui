@@ -28,8 +28,6 @@
 
       border-radius: var(--altum-g-radius-sm, 4px);
 
-      cursor: pointer;
-
       &:hover,
       &[data-active] {
         background-color: var(--altum-color-surface-hover, color-mix(in srgb, var(--altum-color-border) 35%, transparent));
@@ -44,11 +42,10 @@
     gap: var(--altum-g-space-1);
 
     text-align: start;
+  }
 
-    &:focus-visible {
-      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-      outline-offset: var(--altum-focus-ring-offset);
-    }
+  & button.legendItem {
+    cursor: pointer;
   }
 
   & .swatch {

@@ -1,4 +1,9 @@
 .accordion {
+  display: flex;
+  box-sizing: border-box;
+
+  flex-direction: column;
+
   &[data-variant='bordered'] {
     gap: var(--altum-g-space-2);
 
@@ -10,7 +15,7 @@
     }
   }
 
-  &[data-variant='flush'] .item {
+  &:not([data-variant='bordered']) .item {
     border-bottom: 1px solid var(--altum-color-panel-border);
 
     &:last-child {

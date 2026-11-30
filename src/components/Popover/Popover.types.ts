@@ -1,6 +1,7 @@
 import type {
 	AriaRole,
 	CSSProperties,
+	HTMLAttributes,
 	MouseEvent,
 	ReactElement,
 	ReactNode,
@@ -43,6 +44,8 @@ export interface PopoverProps {
 	 * <Popover trigger={<Button>Открыть</Button>}>Панель</Popover>
 	 */
 	trigger: ReactElement | RenderChildrenFn<PopoverTriggerSlotProps>;
+	/** Дополнительные атрибуты триггера, объединяемые с нативными slot-пропсами Popover. */
+	triggerProps?: HTMLAttributes<HTMLElement> & {type?: 'button'};
 	/** id панели. Без пропа — стабильный id из `useId`. */
 	id?: string;
 	disabled?: boolean;

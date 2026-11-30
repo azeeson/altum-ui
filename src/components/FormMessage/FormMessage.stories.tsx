@@ -115,32 +115,34 @@ export const UsageExample: Story<FormMessageProps> = {
 				)}
 				style={{maxWidth: 360}}
 			>
-				<Stack gap='sm'>
-					<TextField
-						label='Пароль'
-						type='password'
-						value={password}
-						onChange={(event) => setPassword(event.target.value)}
-						error={tooShort ? 'Минимум 8 символов' : undefined}
-						width='full'
-					/>
-					{tooShort ? (
-						<FormMessage variant='error'>
-							Минимум 8 символов
-						</FormMessage>
-					) : password ? (
-						<FormMessage variant='success'>
-							Пароль достаточно длинный
-						</FormMessage>
-					) : (
-						<FormMessage variant='hint'>
-							Используйте буквы, цифры и символ
-						</FormMessage>
-					)}
-					<Button variant='primary' disabled={tooShort || !password}>
-						Сохранить
-					</Button>
-				</Stack>
+				<form onSubmit={(event) => event.preventDefault()}>
+					<Stack gap='sm'>
+						<TextField
+							label='Пароль'
+							type='password'
+							value={password}
+							onChange={(event) => setPassword(event.target.value)}
+							error={tooShort ? 'Минимум 8 символов' : undefined}
+							width='full'
+						/>
+						{tooShort ? (
+							<FormMessage variant='error'>
+								Минимум 8 символов
+							</FormMessage>
+						) : password ? (
+							<FormMessage variant='success'>
+								Пароль достаточно длинный
+							</FormMessage>
+						) : (
+							<FormMessage variant='hint'>
+								Используйте буквы, цифры и символ
+							</FormMessage>
+						)}
+						<Button variant='primary' disabled={tooShort || !password}>
+							Сохранить
+						</Button>
+					</Stack>
+				</form>
 			</Card>
 		);
 	},

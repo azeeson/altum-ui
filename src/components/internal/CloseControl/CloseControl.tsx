@@ -37,12 +37,7 @@ export function CloseControl({
 			data-shape='circle'
 			data-appearance='diskClose'
 			aria-label={ariaLabel ?? t('common.close')}
-			icon={(
-				<IconCross
-					size='var(--altum-overlay-close-icon-size)'
-					aria-hidden
-				/>
-			)}
+			icon={<IconCross aria-hidden />}
 			{...props}
 		/>
 	);

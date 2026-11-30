@@ -6,6 +6,7 @@ export type {
 } from './StatBadge.types';
 
 import styles from './StatBadge.module.css';
+import status from '../../styles/status.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
@@ -23,23 +24,29 @@ export const StatBadge = ({
 	className,
 	rootRef,
 	style,
+	'aria-label': ariaLabel,
 	...rest
 }: StatBadgeProps) => {
+	const accessibleLabel = typeof label === 'string' || typeof label === 'number'
+		? `${value} ${label}`
+		: undefined;
+
 	return (
 		<div
 			{...rest}
 			ref={rootRef}
-			style={{
-				border: 'none',
-				boxShadow: 'none',
-				...style,
-			}}
-			className={cn(styles.statBadge, className)}
-			aria-label={`${value} ${label}`}
-			data-value={value}
-			data-label={label}
-			data-variant={variant !== 'default' ? variant : 'ghost'}
+			style={style}
+			className={cn(styles.statBadge, status[variant], className)}
+			aria-label={ariaLabel ?? accessibleLabel}
+			data-variant={variant !== 'default' ? variant : undefined}
 			data-size={size === 'sm' ? 'sm' : undefined}
-		/>
+		>
+			<span className={styles.value}>
+				{value}
+			</span>
+			<span className={styles.label}>
+				{label}
+			</span>
+		</div>
 	);
 };

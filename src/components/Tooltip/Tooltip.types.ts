@@ -36,17 +36,12 @@ type TooltipBaseProps = {
 	disabled?: boolean;
 	/** Хост подсказки. Если подсказка скрыта — узел триггера. */
 	rootRef?: Ref<HTMLElement>;
-	/**
-	 * Оставлен для совместимости: хост всегда оборачивает триггер и пузырь,
-	 * поэтому disabled-кнопка получает hover без второй обёртки.
-	 */
-	wrap?: boolean;
 };
 
 /**
  * Свойства `Tooltip`.
  * Ховер и клавиатурный фокус — CSS (`:hover`, `:focus-visible`) и CSS Anchor Positioning.
- * Пузырь — `popover="manual"` в top layer: `overflow` предка его не обрезает.
+ * Пузырь — ленивый `popover="manual"` в top layer: `overflow` предка его не обрезает.
  * Триггер: элемент-child (slot) или render-prop.
  */
 export type TooltipProps = WithEnrichedChildren<TooltipBaseProps, TooltipTriggerProps>;

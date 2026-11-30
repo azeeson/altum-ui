@@ -1,31 +1,58 @@
-import {useMemo, useRef, type FormEvent, type MouseEvent, type PointerEvent} from 'react';
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+	useTransition,
+	type FormEvent,
+	type MouseEvent,
+	type PointerEvent,
+	type ReactNode,
+	type RefObject,
+} from 'react';
 import styles from './Table.module.css';
 import scroll from '../../styles/scrollable.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
 import {uRef} from '../../core/utils/bundle';
+import {beginPointerDrag} from '../../core/utils/dom';
 import {toggleSet} from '../../core/utils/toggleSet';
 import {useControlledState, useControlledStateWithCallback} from '../../hooks/useControlledState';
 import {useLocale} from '../../locales/localeContext';
 import {Checkbox} from '../Checkbox/Checkbox';
-import {VirtualList} from '../VirtualList/VirtualList';
+import type {MountRange} from '../VirtualList/VirtualList.types';
+import {
+	DEFAULT_OVERSCAN,
+	EMPTY_RANGE,
+	VirtualizerEngine,
+	buildOffsets,
+	resolveEstimate,
+} from '../VirtualList/VirtualList.utils';
 import {TableRow} from './TableRow';
 import type {TableSortDirection, TableViewProps} from './Table.types';
 import {
 	declaredColWidth,
+	stickyAttrs,
 	tableColCellStyle,
 	tableColLeftVar,
-	tableColRatio,
-	tableColWidthVar,
 	tableControlStickyStyle,
+	tableGeometry,
 } from './Table.utils';
+import {ruSlice as ru_common} from '../../locales/slices/common.ru';
 import {ruSlice as ru_table} from '../../locales/slices/table.ru';
 
 const localeFallback = {
+	common: ru_common,
 	table: ru_table,
 };
 
 const DEFAULT_ESTIMATE_ROW = 49;
+const CONTROL_COL_STYLE = {
+	width: 40,
+	minWidth: 40,
+};
 
 /**
  * Разметка `<table>`: сортировка, выбор, expand, sticky columns, density и resize.
@@ -39,19 +66,227 @@ interface SortState {
 	direction: TableSortDirection;
 }
 
-interface ResizeSession {
-	key: string;
-	startX: number;
-	startW: number;
-	widths: Map<string, number>;
+type VirtualRowRef = (node: HTMLTableRowElement | null) => void;
+type VirtualRowPart = 'row' | 'expanded';
+
+interface VirtualRowRefs {
+	rowRef: VirtualRowRef;
+	expandedRowRef: VirtualRowRef;
 }
 
-function stickyAttrs(sticky: 'left' | 'right' | undefined, isEdge: boolean) {
-	if (!sticky) return undefined;
-	return {
-		'data-sticky': sticky,
-		'data-sticky-edge': isEdge ? sticky : undefined,
-	};
+interface VirtualRowNodes {
+	row: HTMLTableRowElement | null;
+	expanded: HTMLTableRowElement | null;
+}
+
+interface VirtualTableBodyProps<T> {
+	items: T[];
+	estimateSize: number;
+	frameRef: RefObject<HTMLDivElement>;
+	colCount: number;
+	renderRow: (row: T, refs: VirtualRowRefs) => ReactNode;
+	onClick: (event: MouseEvent<HTMLElement>) => void;
+	onChange: (event: FormEvent<HTMLElement>) => void;
+}
+
+function VirtualTableBody<T extends object>({
+	items,
+	estimateSize,
+	frameRef,
+	colCount,
+	renderRow,
+	onClick,
+	onChange,
+}: VirtualTableBodyProps<T>) {
+	const bodyRef = useRef<HTMLTableSectionElement>(null);
+	const observerRef = useRef<ResizeObserver | null>(null);
+	const itemNodesRef = useRef(new Map<number, VirtualRowNodes>());
+	const itemIndicesRef = useRef(new WeakMap<Element, number>());
+	const itemRefCallbacksRef = useRef<Record<VirtualRowPart, Map<number, VirtualRowRef>>>({
+		row: new Map(),
+		expanded: new Map(),
+	});
+	const [measureVersion, setMeasureVersion] = useState(0);
+	const [range, setRange] = useState<MountRange>(EMPTY_RANGE);
+	const [, startTransition] = useTransition();
+	const engineRef = useRef<VirtualizerEngine | null>(null);
+	const count = items.length;
+
+	const offsets = useMemo(
+		() => buildOffsets(
+			count,
+			(index) => engineRef.current?.getItemSize(index, estimateSize)
+				?? resolveEstimate(estimateSize, index),
+			0,
+		),
+		// measureVersion форсирует пересчёт после ResizeObserver.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[count, estimateSize, measureVersion],
+	);
+
+	if (!engineRef.current) {
+		engineRef.current = new VirtualizerEngine({
+			offsets,
+			estimateSize,
+			overscan: DEFAULT_OVERSCAN,
+			external: true,
+			windowScroll: false,
+			scrollElement: frameRef,
+			metricsMode: false,
+			scrollMetrics: undefined,
+			scrollMetricsStore: undefined,
+			onScroll: undefined,
+			onRangeChange: undefined,
+			onRangeChangeOptions: undefined,
+			getRoot: () => bodyRef.current,
+			setRange: (next, transition) => {
+				if (transition) startTransition(() => setRange(next));
+				else setRange(next);
+			},
+			onMeasure: () => setMeasureVersion((value) => value + 1),
+		});
+	}
+	const engine = engineRef.current;
+
+	const measureItem = useCallback((index: number) => {
+		const nodes = itemNodesRef.current.get(index);
+		if (!nodes?.row) return;
+		const size = nodes.row.offsetHeight + (nodes.expanded?.offsetHeight ?? 0);
+		if (size > 0) engine.measure(index, size);
+	}, [engine]);
+
+	const getObserver = useCallback(() => {
+		if (typeof ResizeObserver === 'undefined') return null;
+		if (!observerRef.current) {
+			observerRef.current = new ResizeObserver((entries) => {
+				const indices = new Set<number>();
+				entries.forEach((entry) => {
+					const index = itemIndicesRef.current.get(entry.target);
+					if (index === undefined) return;
+					const nodes = itemNodesRef.current.get(index);
+					if (nodes?.row !== entry.target && nodes?.expanded !== entry.target) return;
+					indices.add(index);
+				});
+				indices.forEach(measureItem);
+			});
+		}
+		return observerRef.current;
+	}, [measureItem]);
+
+	const setItemNode = useCallback((
+		index: number,
+		part: VirtualRowPart,
+		node: HTMLTableRowElement | null,
+	) => {
+		const nodes = itemNodesRef.current.get(index) ?? {
+			row: null,
+			expanded: null,
+		};
+		const prev = nodes[part];
+		if (prev === node) return;
+		if (prev) {
+			observerRef.current?.unobserve(prev);
+			itemIndicesRef.current.delete(prev);
+		}
+		nodes[part] = node;
+		if (!nodes.row && !nodes.expanded) itemNodesRef.current.delete(index);
+		else itemNodesRef.current.set(index, nodes);
+		if (node) {
+			itemIndicesRef.current.set(node, index);
+			getObserver()?.observe(node);
+		}
+	}, [getObserver]);
+
+	const getItemRef = useCallback((index: number, part: VirtualRowPart) => {
+		const callbacks = itemRefCallbacksRef.current[part];
+		let callback = callbacks.get(index);
+		if (!callback) {
+			callback = (node) => setItemNode(index, part, node);
+			callbacks.set(index, callback);
+		}
+		return callback;
+	}, [setItemNode]);
+
+	useLayoutEffect(() => {
+		engine.update({
+			offsets,
+			estimateSize,
+			scrollElement: frameRef,
+		});
+	});
+
+	useLayoutEffect(() => {
+		(['row', 'expanded'] as const).forEach((part) => {
+			itemRefCallbacksRef.current[part].forEach((_, index) => {
+				if (index < range.start || index > range.end) {
+					itemRefCallbacksRef.current[part].delete(index);
+				}
+			});
+		});
+	}, [range]);
+
+	useLayoutEffect(() => {
+		const observer = getObserver();
+		itemNodesRef.current.forEach((nodes, index) => {
+			if (nodes.row) observer?.observe(nodes.row);
+			if (nodes.expanded) observer?.observe(nodes.expanded);
+			measureItem(index);
+		});
+	});
+
+	useLayoutEffect(() => {
+		engine.refresh(false);
+	}, [engine, offsets]);
+
+	useLayoutEffect(() => {
+		engine.correctScroll();
+	}, [engine, measureVersion, offsets.total]);
+
+	useEffect(() => engine.listen(), [engine, frameRef]);
+	useEffect(() => () => observerRef.current?.disconnect(), []);
+
+	const rows: ReactNode[] = [];
+	const hasRows = range.end >= range.start && range.start < count;
+	const end = Math.min(range.end, count - 1);
+	if (hasRows) {
+		for (let index = range.start; index <= end; index += 1) {
+			const item = items[index];
+			if (item === undefined) continue;
+			rows.push(renderRow(item, {
+				rowRef: getItemRef(index, 'row'),
+				expandedRowRef: getItemRef(index, 'expanded'),
+			}));
+		}
+	}
+
+	const topSpace = hasRows ? offsets.list[range.start] ?? 0 : 0;
+	const bottomSpace = hasRows
+		? Math.max(0, offsets.total - ((offsets.list[end] ?? 0) + engine.getItemSize(end, estimateSize)))
+		: 0;
+
+	return (
+		<tbody
+			ref={bodyRef}
+			onClick={onClick}
+			onChange={onChange}
+		>
+			<tr
+				aria-hidden
+				className={styles.virtualSpacer}
+				style={{height: topSpace}}
+			>
+				<td colSpan={colCount} />
+			</tr>
+			{rows}
+			<tr
+				aria-hidden
+				className={styles.virtualSpacer}
+				style={{height: bottomSpace}}
+			>
+				<td colSpan={colCount} />
+			</tr>
+		</tbody>
+	);
 }
 
 export function TableView<T extends object>({
@@ -78,6 +313,7 @@ export function TableView<T extends object>({
 	const {t} = useLocale(localeFallback);
 	const frameRef = useRef<HTMLDivElement>(null);
 	const innerTableRef = useRef<HTMLTableElement>(null);
+	const composedTableRef = useMemo(() => uRef(tableRef, innerTableRef), [tableRef]);
 	const [sort, setSort] = useControlledState<SortState>(
 		onSortChange != null
 			? {
@@ -95,7 +331,9 @@ export function TableView<T extends object>({
 		new Set<string | number>(),
 		onExpandedChange,
 	);
-	const resizeRef = useRef<ResizeSession | null>(null);
+	const resizeDisposeRef = useRef<(() => void) | null>(null);
+	const resizedColWidthsRef = useRef(new Map<string, number>());
+	useEffect(() => () => resizeDisposeRef.current?.(), []);
 
 	const {key: sortKey, direction: sortDirection} = sort;
 	const canExpand = !!renderExpandedRow;
@@ -160,90 +398,64 @@ export function TableView<T extends object>({
 		setExpandedKeys(toggleSet(expandedKeys, key));
 	};
 
-	const stickyLeftOffsets = useMemo(() => {
-		const offsets: Record<string, number> = {};
-		let left = 0;
-		if (canExpand) left += 40;
-		if (onSelectionChange) left += 40;
-		columns.forEach((col) => {
-			if (col.sticky === 'left') {
-				offsets[String(col.key)] = left;
-				left += declaredColWidth(col.width);
-			}
-		});
-		return offsets;
-	}, [canExpand, columns, onSelectionChange,]);
-
-	const totalColPx = useMemo(() => {
-		let total = 0;
-		if (canExpand) total += 40;
-		if (onSelectionChange) total += 40;
-		columns.forEach((col) => {
-			total += declaredColWidth(col.width);
-		});
-		return Math.max(total, 1);
-	}, [canExpand, columns, onSelectionChange]);
-	const controlSticky = columns.some((col) => col.sticky === 'left');
+	const {stickyLeftOffsets, stickyLeftEdgeKeyId} = useMemo(
+		() => tableGeometry(columns, canExpand, onSelectionChange != null),
+		[canExpand, columns, onSelectionChange],
+	);
+	const controlSticky = stickyLeftEdgeKeyId != null;
 	const selectStickyLeft = canExpand ? 40 : 0;
-	const stickyLeftEdgeKey = [...columns].reverse().find((col) => col.sticky === 'left');
-	const stickyLeftEdgeKeyId = stickyLeftEdgeKey ? String(stickyLeftEdgeKey.key) : undefined;
 
-	const syncStickyLeft = (host: HTMLElement, widths: Map<string, number>) => {
+	const syncStickyLeft = useCallback((host: HTMLElement) => {
 		let left = 0;
 		if (canExpand) left += 40;
 		if (onSelectionChange) left += 40;
 		columns.forEach((col) => {
 			if (col.sticky !== 'left') return;
 			const key = String(col.key);
+			const selector = `[data-col="${CSS.escape(key)}"]`;
 			host.style.setProperty(tableColLeftVar(key), `${left}px`);
-			left += widths.get(key) ?? declaredColWidth(col.width);
+			const column = host.querySelector<HTMLTableColElement>(`col${selector}`);
+			const cell = host.querySelector<HTMLElement>(`th${selector}`);
+			const measured = column?.getBoundingClientRect().width || cell?.getBoundingClientRect().width;
+			left += measured != null && measured > 0 ? measured : declaredColWidth(col.width);
 		});
-	};
+	}, [canExpand, columns, onSelectionChange]);
 
-	const varHost = () => (virtualized ? frameRef.current : innerTableRef.current);
-
-	const onResizeStart = (key: string, event: PointerEvent<HTMLElement>, currentWidth: number) => {
+	const handleResizePointerDown = useCallback((event: PointerEvent<HTMLElement>) => {
+		const handle = event.currentTarget;
+		const key = handle.dataset.resizeKey;
+		if (!key) return;
+		const col = columns.find((column) => String(column.key) === key);
+		const currentWidth = handle.parentElement?.getBoundingClientRect().width
+			?? declaredColWidth(col?.width);
 		event.preventDefault();
 		event.stopPropagation();
-		const table = innerTableRef.current;
-		const widths = new Map<string, number>();
-		columns.forEach((col) => {
-			if (col.sticky !== 'left') return;
-			const colKey = String(col.key);
-			const cell = table?.querySelector(`[data-col="${CSS.escape(colKey)}"]`);
-			const measured = cell?.getBoundingClientRect().width;
-			widths.set(
-				colKey,
-				measured != null && measured > 0 ? measured : declaredColWidth(col.width),
-			);
-		});
-		if (widths.has(key)) widths.set(key, currentWidth);
-		resizeRef.current = {
-			key,
+		const rawMinWidth = Number(handle.dataset.minWidth);
+		const minWidth = Number.isFinite(rawMinWidth) ? rawMinWidth : 60;
+		const colSelector = `col[data-col="${CSS.escape(key)}"]`;
+		resizeDisposeRef.current?.();
+		resizeDisposeRef.current = beginPointerDrag({
+			target: handle,
+			pointerId: event.pointerId,
 			startX: event.clientX,
-			startW: currentWidth,
-			widths,
-		};
-		(event.target as HTMLElement).setPointerCapture?.(event.pointerId);
-	};
-
-	const onResizeMove = (event: PointerEvent<HTMLElement>, minWidth = 60) => {
-		const state = resizeRef.current;
-		const host = varHost();
-		if (!state || !host) return;
-		const nextWidth = Math.max(minWidth, state.startW + (event.clientX - state.startX));
-		const hostW = host.clientWidth || 1;
-		host.style.setProperty(tableColWidthVar(state.key), String(tableColRatio(nextWidth, hostW)));
-		if (state.widths.has(state.key)) {
-			state.widths.set(state.key, nextWidth);
-			syncStickyLeft(host, state.widths);
-		}
-	};
-
-	const onResizeEnd = (event: PointerEvent<HTMLElement>) => {
-		resizeRef.current = null;
-		(event.target as HTMLElement).releasePointerCapture?.(event.pointerId);
-	};
+			startY: event.clientY,
+			onMove: ({dx}) => {
+				const host = virtualized ? frameRef.current : innerTableRef.current;
+				if (!host) return;
+				const nextWidth = Math.max(minWidth, currentWidth + dx);
+				resizedColWidthsRef.current.set(key, nextWidth);
+				host.querySelectorAll<HTMLTableColElement>(colSelector).forEach((column) => {
+					column.style.width = `${nextWidth}px`;
+				});
+				if (controlSticky) syncStickyLeft(host);
+			},
+		});
+	}, [
+		columns,
+		controlSticky,
+		syncStickyLeft,
+		virtualized,
+	]);
 
 	const onHeadClick = (event: MouseEvent<HTMLTableSectionElement>) => {
 		const button = (event.target as HTMLElement).closest<HTMLElement>('button[data-sort-key]');
@@ -255,6 +467,26 @@ export function TableView<T extends object>({
 	const colCount = columns.length
 		+ (onSelectionChange ? 1 : 0)
 		+ (canExpand ? 1 : 0);
+
+	const renderColGroup = useCallback(() => (
+		<colgroup>
+			{canExpand && <col style={CONTROL_COL_STYLE} />}
+			{onSelectionChange && <col style={CONTROL_COL_STYLE} />}
+			{columns.map((col) => {
+				const key = String(col.key);
+				return (
+					<col
+						key={key}
+						data-col={key}
+						style={{
+							width: resizedColWidthsRef.current.get(key) ?? col.width,
+							minWidth: col.minWidth,
+						}}
+					/>
+				);
+			})}
+		</colgroup>
+	), [canExpand, columns, onSelectionChange]);
 
 	const onBodyClick = (event: MouseEvent<HTMLElement>) => {
 		const action = (event.target as HTMLElement).closest<HTMLElement>('[data-row-action="expand"]');
@@ -270,7 +502,7 @@ export function TableView<T extends object>({
 		if (key != null) handleSelectRow(key);
 	};
 
-	const renderRow = (row: T) => {
+	const renderRow = useCallback((row: T, virtualRefs?: VirtualRowRefs) => {
 		const rKey = rowKey(row);
 		return (
 			<TableRow
@@ -283,16 +515,31 @@ export function TableView<T extends object>({
 				isRowSelected={selectedKeys?.has(rKey) ?? false}
 				onSelectionChange={onSelectionChange}
 				stickyLeftOffsets={stickyLeftOffsets}
-				totalColPx={totalColPx}
 				controlSticky={controlSticky}
 				selectStickyLeft={selectStickyLeft}
 				stickyLeftEdgeKeyId={stickyLeftEdgeKeyId}
 				colCount={colCount}
 				renderExpandedRow={renderExpandedRow}
+				rowRef={virtualRefs?.rowRef}
+				expandedRowRef={virtualRefs?.expandedRowRef}
 				t={t}
 			/>
 		);
-	};
+	}, [
+		canExpand,
+		colCount,
+		columns,
+		controlSticky,
+		expandedKeys,
+		onSelectionChange,
+		renderExpandedRow,
+		rowKey,
+		selectStickyLeft,
+		selectedKeys,
+		stickyLeftEdgeKeyId,
+		stickyLeftOffsets,
+		t,
+	]);
 
 	const head = (
 		<thead onClick={onHeadClick}>
@@ -338,11 +585,8 @@ export function TableView<T extends object>({
 								col.sticky === 'left' ? isLeftEdge : col.sticky === 'right',
 							)}
 							style={tableColCellStyle(key, {
-								width: col.width,
-								minWidth: col.minWidth,
 								sticky: col.sticky,
 								stickyLeft: stickyLeftOffsets[key] ?? 0,
-								totalPx: totalColPx,
 							})}
 							aria-sort={
 								col.sortable && isColSorted
@@ -379,15 +623,7 @@ export function TableView<T extends object>({
 									aria-label={t('table.resizeColumn', {header: col.header})}
 									data-resize-key={key}
 									data-min-width={col.minWidth ?? 60}
-									onPointerDown={(event) => {
-										const el = event.currentTarget.parentElement;
-										const w = el?.getBoundingClientRect().width
-											?? declaredColWidth(col.width);
-										onResizeStart(key, event, w);
-									}}
-									onPointerMove={(event) => onResizeMove(event, col.minWidth ?? 60)}
-									onPointerUp={onResizeEnd}
-									onPointerCancel={onResizeEnd}
+									onPointerDown={handleResizePointerDown}
 								/>
 							)}
 						</th>
@@ -408,34 +644,26 @@ export function TableView<T extends object>({
 			<div
 				ref={frameRef}
 				className={cn(scroll.area, styles.frame, className)}
-				onClick={onBodyClick}
-				onChange={onBodyChange}
 			>
 				<table
-					ref={uRef(tableRef, innerTableRef)}
+					ref={composedTableRef}
 					className={tableClass}
 					aria-label={ariaLabel}
 					{...tableDataAttrs}
 					{...rest}
 				>
+					{renderColGroup()}
 					{head}
+					<VirtualTableBody
+						items={sortedData}
+						estimateSize={estimateRowSize}
+						frameRef={frameRef}
+						colCount={colCount}
+						renderRow={renderRow}
+						onClick={onBodyClick}
+						onChange={onBodyChange}
+					/>
 				</table>
-				<VirtualList
-					items={sortedData}
-					estimateSize={estimateRowSize}
-					scrollElement={frameRef}
-					getItemKey={(row) => rowKey(row)}
-					aria-label={ariaLabel}
-					className={styles.virtualList}
-					itemWrapper
-					renderItem={({item: row}) => (
-						<table className={cn(tableClass, styles.virtualRowTable)}>
-							<tbody>
-								{renderRow(row)}
-							</tbody>
-						</table>
-					)}
-				/>
 			</div>
 		);
 	}
@@ -443,12 +671,13 @@ export function TableView<T extends object>({
 	return (
 		<div className={cn(scroll.area, styles.frame, className)}>
 			<table
-				ref={uRef(tableRef, innerTableRef)}
+				ref={composedTableRef}
 				className={tableClass}
 				aria-label={ariaLabel}
 				{...tableDataAttrs}
 				{...rest}
 			>
+				{renderColGroup()}
 				{head}
 				<tbody
 					onClick={onBodyClick}

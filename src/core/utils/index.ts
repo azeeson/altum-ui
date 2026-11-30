@@ -13,13 +13,12 @@ export {
 	hasPointerCapture,
 	setTranslate3d,
 	beginPointerDrag,
-	handlePointerMove,
 	beginSortableDrag,
 	isReorderDragActive,
 	cancelReorderDrag,
-	anchorNameFor,
 	bindFieldChromeRef,
 } from './dom';
+export {anchorNameFor} from './popover';
 export type {
 	PointerDragMoveContext,
 	BeginPointerDragOptions,

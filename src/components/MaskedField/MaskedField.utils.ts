@@ -1,55 +1,63 @@
 export const NON_DIGITS = /\D/g;
-const DIGIT = /\d/;
+
+/**
+ * Слоты `9`, литералы между ними и гид `_`.
+ */
+export type MaskPlan = {
+	/** Число слотов `9`. */
+	slots: number;
+	/** Цифры литералов до первого слота. */
+	prefix: string;
+	/** Литерал перед слотом `i`; последний элемент — хвост после последнего слота. */
+	gaps: string[];
+	/** Маска, где каждый `9` заменён на `_`. */
+	guide: string;
+};
+
+/**
+ * Разбирает маску на слоты и литералы между ними.
+ * Гид — та же строка, где `9` заменён на `_`.
+ */
+export const compileMask = (mask: string): MaskPlan => {
+	const gaps = [''];
+	for (let i = 0; i < mask.length; i += 1) {
+		if (mask[i] === '9') gaps.push('');
+		else gaps[gaps.length - 1] += mask[i];
+	}
+	return {
+		slots: gaps.length - 1,
+		prefix: gaps[0].replace(NON_DIGITS, ''),
+		gaps,
+		guide: mask.replace(/9/g, '_'),
+	};
+};
+
+/**
+ * Подставляет цифры в собранную маску.
+ * Пустая строка оставляет ведущие литералы до первого слота.
+ */
+export const formatMask = (digits: string, plan: MaskPlan): string => {
+	const count = Math.min(digits.length, plan.slots);
+	let out = plan.gaps[0];
+	for (let i = 0; i < count; i += 1) out += digits[i] + plan.gaps[i + 1];
+	return out;
+};
 
 /**
  * Цифры литералов маски до первого слота `9` (например `7` в `+7 (999)…`).
  */
-export const getStaticDigitsPrefix = (mask: string): string => {
-	let prefix = '';
-	for (let i = 0; i < mask.length; i++) {
-		if (mask[i] === '9') break;
-		if (DIGIT.test(mask[i])) {
-			prefix += mask[i];
-		}
-	}
-	return prefix;
-};
+export const getStaticDigitsPrefix = (mask: string): string => compileMask(mask).prefix;
 
 /**
  * Форматирует чистые цифры пользователя по маске (слот `9` = цифра).
  */
-export const getFormattedValue = (inputValue: string, mask: string): string => {
-	const cleanVal = inputValue.replace(NON_DIGITS, '');
-	let result = '';
-	let cleanIndex = 0;
-
-	for (let i = 0; i < mask.length; i++) {
-		const maskChar = mask[i];
-		if (maskChar === '9') {
-			if (cleanIndex < cleanVal.length) {
-				result += cleanVal[cleanIndex];
-				cleanIndex++;
-			} else {
-				break;
-			}
-		} else {
-			result += maskChar;
-		}
-	}
-	return result;
-};
+export const getFormattedValue = (inputValue: string, mask: string): string => (
+	formatMask(inputValue.replace(NON_DIGITS, ''), compileMask(mask))
+);
 
 /**
  * Хвост маски после уже отформатированного значения: `9` → `_`, литералы как есть.
  */
-export const getRemainingGuides = (value: string, mask: string): string => {
-	let result = '';
-	for (let i = value.length; i < mask.length; i++) {
-		if (mask[i] === '9') {
-			result += '_';
-		} else {
-			result += mask[i];
-		}
-	}
-	return result;
-};
+export const getRemainingGuides = (value: string, mask: string): string => (
+	compileMask(mask).guide.slice(value.length)
+);

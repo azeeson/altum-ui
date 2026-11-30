@@ -1,3 +1,4 @@
+import type {ChangeEvent, SyntheticEvent} from 'react';
 import type {ToggleControlBaseProps} from './ToggleControlBase.types';
 import {cn} from '../../core/utils/cn';
 import {useFallbackId} from '../../hooks/useFallbackId';
@@ -7,6 +8,10 @@ export type {
 	ToggleControlAlign,
 	ToggleControlBaseProps,
 } from './ToggleControlBase.types';
+
+const preventReadOnly = (event: SyntheticEvent) => {
+	event.preventDefault();
+};
 
 /**
  * Каркас тоггла: `<label>` + скрытый нативный input + визуальный box.
@@ -34,11 +39,16 @@ export const ToggleControlBase = ({
 	inputRef,
 	labelProps,
 	onChange,
+	onCheckedChange,
 	onClick,
 	...inputProps
 }: ToggleControlBaseProps) => {
 	const id = useFallbackId(providedId || undefined);
 	const hasLabel = !labelHidden && label != null && label !== false && label !== '';
+	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+		onChange?.(event);
+		onCheckedChange?.(event.target.checked);
+	};
 	return (
 		<label
 			{...labelProps}
@@ -56,14 +66,8 @@ export const ToggleControlBase = ({
 				disabled={disabled}
 				aria-readonly={readOnly || undefined}
 				{...inputProps}
-				onChange={(e) => {
-					if (readOnly) { e.preventDefault(); return; }
-					onChange?.(e);
-				}}
-				onClick={(e) => {
-					if (readOnly) { e.preventDefault(); return; }
-					onClick?.(e);
-				}}
+				onChange={readOnly ? preventReadOnly : handleChange}
+				onClick={readOnly ? preventReadOnly : onClick}
 			/>
 			<span className={cn(styles.box, boxClassName)}>
 				{boxContent}

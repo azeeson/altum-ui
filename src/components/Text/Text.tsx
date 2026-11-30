@@ -5,7 +5,6 @@ export type {
 	TextProps,
 } from './Text.types';
 
-import {Typography} from '../../base/Typography';
 import styles from './Text.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -30,14 +29,17 @@ export const Text = ({
 	className,
 	rootRef,
 	...rest
-}: TextProps) => (
-	<Typography
-		as={as}
-		rootRef={rootRef}
-		className={cn(styles.text, className)}
-		data-color={color !== 'primary' ? color : undefined}
-		data-size={size !== 'md' ? size : undefined}
-		data-weight={weight !== 'normal' ? weight : undefined}
-		{...rest}
-	/>
-);
+}: TextProps) => {
+	const Component = as;
+
+	return (
+		<Component
+			ref={rootRef}
+			className={cn(styles.text, className)}
+			data-color={color !== 'primary' ? color : undefined}
+			data-size={size !== 'md' ? size : undefined}
+			data-weight={weight !== 'normal' ? weight : undefined}
+			{...rest}
+		/>
+	);
+};

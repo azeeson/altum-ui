@@ -8,11 +8,6 @@
 
   font-family: var(--altum-g-font-family-ui);
 
-  &:focus-visible {
-    outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-    outline-offset: var(--altum-focus-ring-offset);
-  }
-
   &[data-empty] {
     justify-content: center;
     align-items: center;
@@ -46,13 +41,17 @@
     background-color: var(--altum-image-gallery-viewport-bg, var(--altum-color-surface));
   }
 
+  & .mainImage,
+  & .thumbnailBtn .thumbnailImage {
+    width: 100%;
+    height: 100%;
+  }
+
   & .mainImage {
     position: absolute;
     inset: 0;
     z-index: var(--altum-g-z-raised);
 
-    width: 100%;
-    height: 100%;
     object-fit: contain;
 
     user-select: none;
@@ -170,8 +169,6 @@
     & .thumbnailImage {
       display: block;
 
-      width: 100%;
-      height: 100%;
       object-fit: cover;
 
       pointer-events: none;
@@ -193,7 +190,8 @@
     }
 
     & .mainArea .navBtn,
-    & .mainArea:is(:hover, :focus-within) .navBtn {
+    & .mainArea:is(:hover, :focus-within) .navBtn,
+    & .thumbnailBtn {
       transition: none;
     }
   }

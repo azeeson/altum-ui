@@ -66,7 +66,7 @@ test.describe('ButtonGroup', () => {
 
 test.describe('SelectionGroup', () => {
 	test('checkbox переключает aria-checked', async ({page}) => {
-		await visitStory(page, 'altum-components-selectiongroup--checkbox-buttons');
+		await visitStory(page, 'altum-base-selectiongroup--checkbox-buttons');
 
 		const bold = page.getByRole('checkbox', {name: 'Жирный'});
 		await expect(bold).toHaveAttribute('aria-checked', 'false');

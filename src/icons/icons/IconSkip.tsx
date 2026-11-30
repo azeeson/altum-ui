@@ -1,3 +1,4 @@
-import {IconBase, type IconProps} from '../IconBase';
-import {ICON_PATHS} from '../registry';
-export const IconSkip = (p: IconProps) => <IconBase d={ICON_PATHS.skip} {...p} />;
+import {icon} from '../createIcon';
+const PATH = 'M82.9 58.1 65.1 75.9c-.9.9-2 1.3-3.2 1.3-1.1 0-2.3-.4-3.2-1.3-1.7-1.7-1.8-4.6 0-6.3l10.2-10.2H12c-1.2 0-2.5-.5-3.3-1.3-.9-.8-1.7-2-1.7-3.1V32.2c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5v18.3h52.6l-9.9-10.2c-1.7-1.7-1.7-4.6 0-6.3s4.6-1.7 6.3 0l17.8 17.8c1.9 1.8 1.9 4.6.1 6.3M12.2 24.2c1.3 0 2.6-.5 3.5-1.4s1.5-2.2 1.5-3.5-.5-2.6-1.5-3.5c-.9-.9-2.2-1.4-3.5-1.4s-2.6.5-3.5 1.4-1.5 2.2-1.5 3.5.5 2.6 1.5 3.5c.9.8 2.2 1.4 3.5 1.4';
+
+export const IconSkip = icon(PATH);

@@ -1,4 +1,6 @@
 
+export type {FlexAlign, FlexJustify} from './types';
+
 export {Accordion} from './components/Accordion';
 export type {
 	AccordionProps,
@@ -31,7 +33,7 @@ export type {
 } from './components/ButtonGroup';
 
 export {Chip, ChipGroup} from './components/Chip';
-export type {ChipProps, ChipVariant, ChipMode, ChipGroupProps, ChipGroupGap} from './components/Chip';
+export type {ChipProps, ChipVariant, ChipMode, ChipGroupProps} from './components/Chip';
 
 export {ColorSwatchGroup} from './components/ColorSwatchGroup';
 export type {ColorSwatchGroupProps} from './components/ColorSwatchGroup';
@@ -194,7 +196,6 @@ export type {
 	SegmentedControlProps,
 	SegmentedControlVariant,
 	SegmentOption,
-	SegmentedItemFit,
 } from './components/SegmentedControl';
 
 export {Sidebar} from './components/Sidebar';
@@ -242,7 +243,7 @@ export {Steps} from './components/Steps';
 export type {StepsProps, StepItem, StepStatus} from './components/Steps';
 
 export {Switch} from './components/Switch';
-export type {SwitchProps, SwitchLabelSide} from './components/Switch';
+export type {SwitchProps} from './components/Switch';
 
 export {Tabs} from './components/Tabs';
 export type {
@@ -326,7 +327,6 @@ export {Separator} from './components/Separator';
 export type {
 	SeparatorProps,
 	SeparatorOrientation,
-	SeparatorSpace,
 } from './components/Separator';
 
 export {Gap} from './components/Gap';
@@ -411,7 +411,6 @@ export type {
 	OverflowItemProps,
 	OverflowDisplay,
 	OverflowFit,
-	OverflowGap,
 } from './components/Overflow';
 
 export {Select} from './components/Select';
@@ -461,9 +460,6 @@ export {
 	ControlRow,
 } from './components/Layout';
 export type {
-	LayoutAlign,
-	LayoutGap,
-	LayoutJustify,
 	LayoutFooterAlign,
 	LayoutSpacing,
 	LayoutChromeVariant,
@@ -490,7 +486,6 @@ export {Grid, GridItem} from './components/Grid';
 export type {
 	GridProps,
 	GridItemProps,
-	GridGapToken,
 	GridMode,
 } from './components/Grid';
 export {Container, Page} from './components/Container';
@@ -610,7 +605,6 @@ export type {
 	TableRowActionsProps,
 	TableEmptyConfig,
 	Column,
-	TableDensity,
 	TableSortDirection,
 	TablePagination,
 } from './components/Table';

@@ -8,11 +8,9 @@ export type {
 
 import {Box} from '../Box/Box';
 import {Text} from '../Text/Text';
-import flexChild from '../../styles/flexChild.module.css';
 import mediaItem from '../../styles/MediaItem.module.css';
 import styles from './Item.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
-import utilities from '../../styles/utilities.module.css';
 import {cn} from '../../core/utils/cn';
 import {implicitAs} from '../../core/utils/implicitAs';
 
@@ -66,17 +64,17 @@ export function Item({
 			data-interactive={interactive ? '' : undefined}
 			{...rest}
 		>
-			<div className={styles.rowLayout}>
+			<div className={mediaItem.row}>
 				{media != null ? (
 					<div
-						className={cn(utilities.fCenter, mediaItem.media, styles.media, mediaClassName)}
+						className={cn(mediaItem.media, styles.media, mediaClassName)}
 						data-media-variant={mediaVariant}
 					>
 						{media}
 					</div>
 				) : null}
 				{title != null || description != null ? (
-					<div className={cn(utilities.fColumn, flexChild.grow, styles.body, bodyClassName)}>
+					<div className={cn(mediaItem.content, bodyClassName)}>
 						{title != null ? (
 							<Text
 								as='div'
@@ -97,7 +95,7 @@ export function Item({
 					</div>
 				) : null}
 				{actions != null ? (
-					<div className={cn(flexChild.noShrink, styles.actions, actionsClassName)}>
+					<div className={cn(mediaItem.actions, actionsClassName)}>
 						{actions}
 					</div>
 				) : null}

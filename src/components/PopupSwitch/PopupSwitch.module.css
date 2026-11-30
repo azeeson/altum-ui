@@ -20,11 +20,17 @@
 }
 
 .iconSlot {
+  display: flex;
+  box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
+
   width: var(--altum-btn-icon-size);
   height: var(--altum-btn-icon-size);
 }
 
-.trigger.trigger {
+.root .trigger {
   justify-content: flex-start;
 
   max-width: calc(100vw - var(--altum-g-space-4));
@@ -53,31 +59,52 @@
 .panel[popover] {
   /* Радиусы FieldGroup наследуем: выбранный option совпадает с триггером. */
   --altum-field-group-fill: initial;
+  /* Button — border-box: высота строки совпадает с --altum-control-height-*. */
   --altum-popup-switch-row: var(--altum-control-height-md);
+  --local-edge: var(--altum-g-space-2);
+  --local-limit: min(280px, calc(100vh - var(--altum-g-space-4)));
+  --local-limit: min(280px, calc(100dvh - var(--altum-g-space-4)));
+  --local-count: var(--altum-popup-switch-count, 0);
+  --local-index: var(--altum-popup-switch-selected, 0);
+  --local-content: calc(var(--local-count) * var(--altum-popup-switch-row));
+  --local-panel: min(var(--local-content), var(--local-limit));
+  --local-item: calc(var(--local-index) * var(--altum-popup-switch-row));
+  --local-max-scroll: max(0px, calc(var(--local-content) - var(--local-panel)));
+  --local-scroll: clamp(
+    0px,
+    calc(var(--local-item) - (var(--local-panel) - var(--altum-popup-switch-row)) / 2),
+    var(--local-max-scroll)
+  );
+  --local-shift: calc(var(--local-item) - var(--local-scroll));
+  --local-max-top: max(var(--local-edge), calc(100vh - var(--local-edge) - var(--local-panel)));
+  --local-max-top: max(var(--local-edge), calc(100dvh - var(--local-edge) - var(--local-panel)));
 
   position: fixed;
   position-anchor: var(--altum-popover-anchor);
   position-area: none;
+  position-try-fallbacks: none;
   inset: unset;
-  top: anchor(top);
-  left: anchor(left);
+  top: clamp(var(--local-edge), calc(anchor(top) - var(--local-shift)), var(--local-max-top));
+  right: var(--local-edge);
+  bottom: auto;
+  left: clamp(var(--local-edge), anchor(left), calc(100% - var(--local-edge)));
   z-index: var(--altum-g-z-dropdown);
 
   box-sizing: border-box;
 
-  /* visible: иначе overflow+radius клипает рамку option на углах (FieldGroup). */
-  overflow: visible;
-
   flex-direction: column;
+  justify-self: left;
   align-items: stretch;
+  align-self: start;
 
   width: max-content;
   min-width: anchor-size(width);
   max-width: calc(100vw - var(--altum-g-space-4));
-  max-height: min(280px, calc(100vh - var(--altum-g-space-4)));
-  max-height: min(280px, calc(100dvh - var(--altum-g-space-4)));
+  height: auto;
+  max-height: var(--local-limit);
 
   margin: 0;
+  margin-right: var(--local-edge);
   padding: 0;
 
   border: none;
@@ -88,20 +115,14 @@
   background: var(--altum-color-panel-bg);
   box-shadow: var(--altum-shadow-dropdown);
 
-  /* Выбранная строка совпадает с триггером: вверх на index × высоту ряда. */
-  transform: translateY(
-    calc(var(--altum-popup-switch-selected, 0) * var(--altum-popup-switch-row) * -1)
-  );
-
   transition:
     opacity var(--altum-motion-overlay) cubic-bezier(0.16, 1, 0.3, 1),
     display var(--altum-motion-overlay) allow-discrete,
     overlay var(--altum-motion-overlay) allow-discrete;
 
-  &[data-scroll] {
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
+  /* visible: иначе overflow+radius клипает рамку option на углах (FieldGroup). */
+  &:not([data-scroll]) {
+    overflow: visible;
   }
 
   &[data-size='sm'] {
@@ -113,17 +134,23 @@
   }
 
   &[data-align='center'] {
-    left: anchor(center);
+    right: 0;
+    left: 0;
 
-    transform: translate(
-      -50%,
-      calc(var(--altum-popup-switch-selected, 0) * var(--altum-popup-switch-row) * -1)
-    );
+    justify-self: anchor-center;
+
+    margin-right: var(--local-edge);
+    margin-left: var(--local-edge);
   }
 
   &[data-align='end'] {
-    right: anchor(right);
-    left: auto;
+    right: clamp(var(--local-edge), anchor(right), calc(100% - var(--local-edge)));
+    left: var(--local-edge);
+
+    justify-self: right;
+
+    margin-right: 0;
+    margin-left: var(--local-edge);
   }
 
   &::backdrop {
@@ -140,9 +167,22 @@
     @starting-style {
       opacity: 0;
     }
+
+    &:not([data-ready]) {
+      visibility: hidden;
+
+      opacity: 0;
+    }
+
+    &[data-closing] {
+      opacity: 0;
+
+      pointer-events: none;
+    }
   }
 
   & .option {
+    flex-shrink: 0;
     justify-content: flex-start;
 
     min-width: 0;

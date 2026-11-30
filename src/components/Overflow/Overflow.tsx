@@ -9,19 +9,18 @@ export type {
 	OverflowItemProps,
 	OverflowDisplay,
 	OverflowFit,
-	OverflowGap,
 } from './Overflow.types';
 
 import {
 	isValidElement,
+	useCallback,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 	type FC,
-	type MutableRefObject,
 	type ReactElement,
 	type ReactNode,
-	type Ref,
 } from 'react';
 import type {ActionListItem} from '../ActionList/ActionList.types';
 import {ActionSheetTrigger} from '../ActionSheetTrigger/ActionSheetTrigger';
@@ -34,6 +33,7 @@ import {useLocale} from '../../locales/localeContext';
 import {ruSlice as ru_overflow} from '../../locales/slices/overflow.ru';
 import type {ControlSize} from '../../types';
 import {cn} from '../../core/utils/cn';
+import {uRef} from '../../core/utils/bundle';
 import {visitElementTree} from '../../core/utils/visitElementTree';
 import styles from './Overflow.module.css';
 
@@ -62,16 +62,6 @@ type MoreProps = {
 	triggerClassName?: string;
 	children: ReactNode;
 };
-
-function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-	if (typeof ref === 'function') {
-		ref(node);
-		return;
-	}
-	if (ref != null) {
-		(ref as MutableRefObject<T | null>).current = node;
-	}
-}
 
 /**
  * Маркер действия для `Overflow` (рендерит родитель).
@@ -178,7 +168,7 @@ function fitCount(
 
 function More({
 	size,
-	align = 'right',
+	align = 'end',
 	mobileTitle,
 	ariaLabel,
 	panelClassName,
@@ -212,10 +202,12 @@ function VisibleAction({
 	item,
 	display,
 	size,
+	measured = false,
 }: {
 	item: ParsedItem;
 	display: OverflowDisplay;
 	size: ControlSize;
+	measured?: boolean;
 }) {
 	const text = labelText(item);
 	const shared = {
@@ -226,7 +218,8 @@ function VisibleAction({
 		id: item.id,
 		disabled: item.disabled,
 		className: cn(styles.item, item.className),
-		onClick: () => item.onSelect?.(),
+		onClick: item.onSelect,
+		...(measured ? {'data-ov': '' as const} : {}),
 	};
 
 	if (display === 'icon' && item.icon != null) {
@@ -250,6 +243,21 @@ function VisibleAction({
 			{item.label}
 		</Button>
 	);
+}
+
+/**
+ * Ключ кэша ширин: состав пунктов, подпись, наличие иконки, `size` и `display`.
+ * Смена ключа сбрасывает `widths`, чтобы `fitCount` замерил новые кнопки.
+ */
+function actionMeasureKey(
+	items: ParsedItem[],
+	size: ControlSize,
+	display: OverflowDisplay,
+): string {
+	const body = items.map((item) => (
+		`${item.key}\u001f${labelText(item)}\u001f${item.icon == null ? '0' : '1'}\u001f${item.className ?? ''}`
+	)).join('\0');
+	return `${body}|${size}|${display}`;
 }
 
 function Actions({
@@ -276,68 +284,109 @@ function Actions({
 }: OverflowProps & {items: ParsedItem[]}) {
 	const {t} = useLocale(localeFallback);
 	const actionsRef = useRef<HTMLDivElement | null>(null);
-	const setRoot = (node: HTMLDivElement | null) => {
-		actionsRef.current = node;
-		assignRef(rootRef, node);
-	};
+	const setRoot = useMemo(() => uRef(actionsRef, rootRef), [rootRef]);
 	const explicitLimit = visibleCount !== undefined && Number.isFinite(visibleCount)
 		? Math.max(0, Math.floor(visibleCount))
 		: maxVisible !== undefined && Number.isFinite(maxVisible)
 			? Math.max(0, Math.floor(maxVisible))
 			: undefined;
-	/** Equal-width toolbar: CSS `@container` hides trailing items (no ResizeObserver). */
-	const useCq = fit === 'container' && explicitLimit === undefined;
-	const limit = useCq
-		? items.length
+	/** `fit="container"` без фиксированного лимита: `fitCount` + ResizeObserver. */
+	const measure = fit === 'container' && explicitLimit === undefined;
+	const count = items.length;
+	const measureKey = actionMeasureKey(items, size, display);
+	const widths = useRef<number[]>([]);
+	const measureKeyRef = useRef(measureKey);
+	if (measureKeyRef.current !== measureKey) {
+		measureKeyRef.current = measureKey;
+		widths.current = [];
+	}
+	const [layout, setLayout] = useState(() => ({
+		key: measureKey,
+		shown: count,
+	}));
+	const measuredShown = layout.key === measureKey ? layout.shown : count;
+	const limit = measure
+		? measuredShown
 		: explicitLimit === undefined
-			? items.length
+			? count
 			: explicitLimit;
-	const overflowItems = useCq ? items : items.slice(limit);
-	const showMore = useCq ? items.length > 1 : overflowItems.length > 0;
+	const overflowItems = items.slice(limit);
 	const label = ariaLabel ?? t('overflow.ariaLabel');
+	const handleMenuOpenChange = useCallback((open: boolean) => {
+		actionsRef.current
+			?.closest<HTMLElement>('[data-action-sheet-trigger]')
+			?.toggleAttribute('data-overflow-open', open);
+	}, []);
+
+	useLayoutEffect(() => {
+		if (!measure) return undefined;
+		const root = actionsRef.current;
+		if (!root) return undefined;
+
+		const read = () => {
+			const nodes: HTMLElement[] = [];
+			for (const node of root.children) {
+				if (node instanceof HTMLElement && node.hasAttribute('data-ov')) nodes.push(node);
+			}
+			/* Хвост уже в меню — не монтируем его ради повторного замера. */
+			if (nodes.length === count) {
+				widths.current = nodes.map((node) => node.offsetWidth);
+			}
+			const available = root.clientWidth;
+			if (available <= 0 || widths.current.length !== count) return;
+
+			const css = getComputedStyle(root);
+			const more = Number.parseFloat(css.getPropertyValue(`--altum-control-height-${size}`));
+			const gapPx = Number.parseFloat(css.columnGap);
+			const next = fitCount(
+				available,
+				widths.current,
+				Number.isFinite(more) ? more : 0,
+				Number.isFinite(gapPx) ? gapPx : 0,
+			);
+			setLayout((prev) => (prev.shown === next && prev.key === measureKey ? prev : {
+				key: measureKey,
+				shown: next,
+			}));
+		};
+
+		read();
+		if (typeof ResizeObserver === 'undefined') return undefined;
+		const observer = new ResizeObserver(read);
+		observer.observe(root);
+		return () => observer.disconnect();
+	}, [
+		count,
+		measure,
+		measureKey,
+		size,
+	]);
 
 	return (
 		<div
 			ref={setRoot}
-			className={cn(styles.root, styles.actions, className)}
+			className={cn(styles.root, className)}
 			style={style}
 			{...rest}
 			role='toolbar'
 			aria-label={label}
+			data-mode='actions'
 			data-size={size !== 'sm' ? size : undefined}
-			data-ov-fit={useCq ? 'cq' : undefined}
-			data-count={useCq ? items.length : undefined}
+			data-fit={measure ? 'container' : undefined}
 		>
-			{(useCq ? items : items.slice(0, limit)).map((item, index) => (
-				useCq ? (
-					<span
-						key={item.key}
-						data-ov-index={index}
-						className={styles.item}
-					>
-						<VisibleAction
-							item={item}
-							display={display}
-							size={size}
-						/>
-					</span>
-				) : (
-					<VisibleAction
-						key={item.key}
-						item={item}
-						display={display}
-						size={size}
-					/>
-				)
+			{items.slice(0, limit).map((item) => (
+				<VisibleAction
+					key={item.key}
+					item={item}
+					display={display}
+					size={size}
+					measured={measure}
+				/>
 			))}
-			{showMore && (
+			{overflowItems.length > 0 && (
 				<Menu
-					onOpenChange={(open) => {
-						actionsRef.current
-							?.closest<HTMLElement>('[data-action-sheet-trigger]')
-							?.toggleAttribute('data-overflow-open', open);
-					}}
-					align='right'
+					onOpenChange={handleMenuOpenChange}
+					align='end'
 					widthMode='content'
 					mobileTitle={mobileTitle ?? t('overflow.title')}
 					aria-label={label}
@@ -375,7 +424,6 @@ function Actions({
 
 /**
  * Variable-width children (Chip, …): `fitCount` + ResizeObserver.
- * Actions equal-width toolbars use CSS `@container` instead (no RO).
  * `fit="container"` root is a size container (`container-type: inline-size`);
  * available width ≡ `100cqw` via `root.clientWidth`.
  */
@@ -385,7 +433,7 @@ function Measure({
 	size = 'md',
 	fit = 'content',
 	maxVisible,
-	align = 'right',
+	align = 'end',
 	moreLabel,
 	mobileTitle,
 	className,
@@ -402,10 +450,7 @@ function Measure({
 }: OverflowProps) {
 	const {t} = useLocale(localeFallback);
 	const localRootRef = useRef<HTMLDivElement | null>(null);
-	const setRoot = (node: HTMLDivElement | null) => {
-		localRootRef.current = node;
-		assignRef(rootRef, node);
-	};
+	const setRoot = useMemo(() => uRef(localRootRef, rootRef), [rootRef]);
 	const widths = useRef<number[]>([]);
 	const items = toItems(children);
 	const count = items.length;
@@ -414,12 +459,6 @@ function Measure({
 		key,
 		shown: count,
 	}));
-	if (layout.key !== key) {
-		setLayout({
-			key,
-			shown: count,
-		});
-	}
 	const shown = layout.key === key ? layout.shown : count;
 	const isContainer = fit === 'container';
 
@@ -475,15 +514,12 @@ function Measure({
 	return (
 		<div
 			ref={setRoot}
-			className={cn(
-				styles.root,
-				isContainer ? styles.fitContainer : styles.fitContent,
-				className,
-			)}
+			className={cn(styles.root, className)}
 			style={style}
 			{...rest}
 			role='group'
 			aria-label={ariaLabel ?? t('overflow.groupAriaLabel')}
+			data-fit={fit}
 			data-gap={gap !== 'md' ? gap : undefined}
 			data-size={size !== 'md' ? size : undefined}
 		>
@@ -520,7 +556,7 @@ function Measure({
  * Overflow: лишние пункты уходят за ⋯.
  *
  * - дети `Overflow.Item` — панель действий (`visibleCount`, `display`);
- *   `fit="container"` без `visibleCount` — equal-width CQ `@container` (без RO);
+ *   `fit="container"` без `visibleCount` — сколько кнопок влезает (`fitCount`);
  * - произвольные дети — измерение ширины (`fit`, `maxVisible`, `gap`, ResizeObserver);
  * - `longPress` — long-press по хосту открывает меню (лишние дети — контент строки).
  *

@@ -4,11 +4,6 @@
   &:focus:not(:focus-visible) {
     outline: none;
   }
-
-  &:focus-visible {
-    outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-    outline-offset: var(--altum-focus-ring-offset);
-  }
 }
 
 /*
@@ -33,9 +28,9 @@
 
 /*
  * Панель у курсора без CSS Anchor (Safari 16–18 в browserslist его нет).
- * Специфичность выше `.anchor[popover]` / `.panel` из Popover/floating.
+ * Геометрия хоста: координаты курсора вместо CSS Anchor.
  */
-.menu.menu[popover] {
+.menu[popover] {
 
   --altum-menu-min-width: 180px;
   --altum-menu-max-width: 320px;
@@ -52,13 +47,14 @@
   min-width: var(--altum-menu-min-width);
   max-width: min(var(--altum-menu-max-width), calc(100vw - var(--altum-g-space-4)));
   max-height: min(var(--altum-menu-max-height), calc(100vh - var(--altum-g-space-4)));
+  max-height: min(var(--altum-menu-max-height), calc(100dvh - var(--altum-g-space-4)));
 
   margin: 0;
 }
 
 /* Узкий экран: Dropdown перебивает в шторку — не держим top/left у курсора. */
 @media (max-width: 768px) {
-  .menu.menu[popover] {
+  .menu[popover] {
     top: auto;
     left: auto;
   }

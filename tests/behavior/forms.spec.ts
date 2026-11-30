@@ -333,17 +333,125 @@ test.describe('PopupSwitch', () => {
 	test('длинный список у нижнего края не вылезает из вьюпорта', async ({page}) => {
 		await visitStory(page, 'altum-components-popupswitch--near-bottom');
 
-		await page.getByRole('button', {name: 'Пункт 12'}).click();
+		const trigger = page.getByRole('button', {name: 'Пункт 12'});
+		const triggerBox = await trigger.boundingBox();
+		await trigger.click();
 		const listbox = page.getByRole('listbox');
-		await expect(listbox).toHaveAttribute('data-ready', '');
+		await expect(listbox).toBeVisible();
 
 		const box = await listbox.boundingBox();
+		const selectedBox = await listbox.getByRole('option', {
+			name: 'Пункт 12',
+			exact: true,
+		}).boundingBox();
 		const viewport = page.viewportSize();
 		expect(box).not.toBeNull();
+		expect(triggerBox).not.toBeNull();
+		expect(selectedBox).not.toBeNull();
 		expect(viewport).not.toBeNull();
-		if (box && viewport) {
+		if (box && triggerBox && selectedBox && viewport) {
 			expect(box.y).toBeGreaterThanOrEqual(7);
 			expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 7);
+			expect(Math.abs(selectedBox.y - triggerBox.y)).toBeLessThanOrEqual(8);
+		}
+	});
+
+	test('длинный список выравнивает выбранный пункт с кнопкой и не улетает за экран', async ({page}) => {
+		await visitStory(page, 'altum-components-popupswitch--long-list');
+
+		const trigger = page.getByRole('button', {name: 'Пункт 12'});
+		const triggerBox = await trigger.boundingBox();
+		await trigger.click();
+		const listbox = page.getByRole('listbox');
+		await expect(listbox).toBeVisible();
+
+		const box = await listbox.boundingBox();
+		const selectedBox = await listbox.getByRole('option', {
+			name: 'Пункт 12',
+			exact: true,
+		}).boundingBox();
+		const viewport = page.viewportSize();
+		expect(box).not.toBeNull();
+		expect(triggerBox).not.toBeNull();
+		expect(selectedBox).not.toBeNull();
+		expect(viewport).not.toBeNull();
+		if (box && triggerBox && selectedBox && viewport) {
+			expect(box.y).toBeGreaterThanOrEqual(7);
+			expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 7);
+			expect(Math.abs(selectedBox.y - triggerBox.y)).toBeLessThanOrEqual(2);
+			expect(selectedBox.height).toBeCloseTo(triggerBox.height, 0);
+		}
+	});
+
+	test('длинный список у верхнего края с последним пунктом остаётся во вьюпорте', async ({page}) => {
+		await visitStory(page, 'altum-components-popupswitch--near-top');
+
+		await page.getByRole('button', {name: 'Пункт 24'}).click();
+		const listbox = page.getByRole('listbox');
+		await expect(listbox).toBeVisible();
+
+		const box = await listbox.boundingBox();
+		const selectedBox = await listbox.getByRole('option', {
+			name: 'Пункт 24',
+			exact: true,
+		}).boundingBox();
+		const viewport = page.viewportSize();
+		expect(box).not.toBeNull();
+		expect(selectedBox).not.toBeNull();
+		expect(viewport).not.toBeNull();
+		if (box && selectedBox && viewport) {
+			expect(box.y).toBeGreaterThanOrEqual(7);
+			expect(box.y + box.height).toBeLessThanOrEqual(viewport.height - 7);
+			expect(selectedBox.y).toBeGreaterThanOrEqual(box.y);
+			expect(selectedBox.y + selectedBox.height).toBeLessThanOrEqual(box.y + box.height + 1);
+		}
+	});
+
+	test('совмещает выбранный пункт с триггером без вертикального смещения для sm/md/lg', async ({page}) => {
+		for (const size of ['sm', 'md', 'lg'] as const) {
+			await visitStory(page, `altum-components-popupswitch--playground&args=size:${size}`);
+			await page.evaluate(() => {
+				const trigger = document.querySelector('button[popovertarget]');
+				const container = trigger?.parentElement?.parentElement;
+				if (container instanceof HTMLElement) container.style.paddingTop = '140px';
+			});
+
+			const trigger = page.getByRole('button', {name: 'Неделя'});
+			const triggerBox = await trigger.boundingBox();
+			await trigger.click();
+			const listbox = page.getByRole('listbox');
+			await expect(listbox).toBeVisible();
+			const weekBox = await listbox.getByRole('option', {
+				name: 'Неделя',
+				exact: true,
+			}).boundingBox();
+			expect(triggerBox).not.toBeNull();
+			expect(weekBox).not.toBeNull();
+			if (triggerBox && weekBox) {
+				expect(Math.abs(weekBox.x - triggerBox.x)).toBeLessThan(1);
+				expect(Math.abs(weekBox.y - triggerBox.y)).toBeLessThan(1);
+			}
+
+			await listbox.getByRole('option', {
+				name: 'Месяц',
+				exact: true,
+			}).click();
+			await expect(listbox).toBeHidden();
+
+			const monthTrigger = page.getByRole('button', {name: 'Месяц'});
+			const monthTriggerBox = await monthTrigger.boundingBox();
+			await monthTrigger.click();
+			await expect(listbox).toBeVisible();
+			const monthBox = await listbox.getByRole('option', {
+				name: 'Месяц',
+				exact: true,
+			}).boundingBox();
+			expect(monthTriggerBox).not.toBeNull();
+			expect(monthBox).not.toBeNull();
+			if (monthTriggerBox && monthBox) {
+				expect(Math.abs(monthBox.x - monthTriggerBox.x)).toBeLessThan(1);
+				expect(Math.abs(monthBox.y - monthTriggerBox.y)).toBeLessThan(1);
+			}
 		}
 	});
 });
@@ -352,11 +460,10 @@ test.describe('Accordion', () => {
 	test('раскрывает секцию по клику', async ({page}) => {
 		await visitStory(page, 'altum-components-accordion--playground');
 
-		const trigger = page.getByRole('button', {name: /тарифный план/i});
+		const trigger = page.locator('summary').filter({hasText: /тарифный план/i});
+		const details = trigger.locator('..');
 		await trigger.click();
-		await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-		await expect(
-			page.getByRole('region', {name: 'Как изменить тарифный план?'}),
-		).toContainText('Настроек профиля');
+		await expect(details).toHaveAttribute('open', '');
+		await expect(details).toContainText('Настроек профиля');
 	});
 });

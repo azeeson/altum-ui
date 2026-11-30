@@ -22,6 +22,7 @@ export interface ToggleControlBaseProps extends Omit<ComponentPropsWithoutRef<'i
 	align?: ToggleControlAlign;
 	labelSide?: LabelSide;
 	readOnly?: boolean;
+	onCheckedChange?: (checked: boolean) => void;
 	label?: ReactNode;
 	/** Скрыть текстовый лейбл визуально (место не занимает). */
 	labelHidden?: boolean;

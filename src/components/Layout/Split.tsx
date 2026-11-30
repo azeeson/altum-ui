@@ -1,7 +1,7 @@
 import type {SplitProps} from './Layout.types';
-export type {LayoutAlign, LayoutGap, SplitProps} from './Layout.types';
+export type {SplitProps} from './Layout.types';
 
-import {Inline} from './Inline';
+import {createFlexPreset} from '../../base/Flex';
 
 /**
  * Горизонтальный ряд с `justify-content: space-between`: левый и правый блоки
@@ -14,17 +14,10 @@ import {Inline} from './Inline';
  *   <Button size="sm">Добавить</Button>
  * </Split>
  */
-export const Split = ({
-	rootRef,
-	gap = 'md',
-	align = 'center',
-	...props
-}: SplitProps) => (
-	<Inline
-		rootRef={rootRef}
-		gap={gap}
-		align={align}
-		{...props}
-		justify='between'
-	/>
-);
+export const Split = createFlexPreset<SplitProps>('Split', {
+	direction: 'row',
+	gap: 'md',
+	align: 'center',
+	wrap: true,
+	width: 'auto',
+}, {justify: 'between'});

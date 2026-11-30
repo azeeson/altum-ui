@@ -7,6 +7,7 @@ export type {
 } from './ButtonGroup.types';
 
 import type {HTMLAttributes, KeyboardEvent} from 'react';
+import variants from '../../styles/buttonVariants.module.css';
 import styles from './ButtonGroup.module.css';
 import {cn} from '../../core/utils/cn';
 import {handleRovingFocus} from '../../core/utils/bundle';
@@ -36,20 +37,22 @@ export const ButtonGroup = ({
 	variant = 'secondary',
 	size = 'md',
 	disabled = false,
+	readOnly = false,
 	focusable = true,
 	width = 'auto',
 	itemFit = 'equal',
 	orientation = 'horizontal',
 	role = 'group',
 	'aria-label': ariaLabel,
+	'data-variant': dataVariant,
 	className,
 	onKeyDown,
 	rootRef,
 	...rest
 }: ButtonGroupRootProps) => {
 	const {t} = useLocale(localeFallback);
-	const readOnly = (rest as {'data-readonly'?: unknown})['data-readonly'] != null;
 	const isInteractive = focusable && !disabled && !readOnly;
+	const trackVariant = variant !== 'secondary' ? variant : dataVariant;
 
 	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		onKeyDown?.(event);
@@ -60,17 +63,25 @@ export const ButtonGroup = ({
 	return (
 		<div
 			ref={rootRef}
-			className={cn(styles.group, className)}
+			className={cn(
+				styles.group,
+				trackVariant === 'primary' && variants.primary,
+				trackVariant === 'tinted' && variants.tinted,
+				trackVariant === 'ghost' && variants.ghost,
+				trackVariant === 'danger' && variants.danger,
+				trackVariant === 'danger_tinted' && variants.dangerTinted,
+				className,
+			)}
 			{...rest}
 			role={role}
 			aria-label={ariaLabel ?? t('buttonGroup.ariaLabel')}
 			aria-disabled={disabled || undefined}
-			data-variant={variant}
+			data-variant={trackVariant}
 			data-size={size !== 'md' ? size : undefined}
 			data-disabled={disabled ? '' : undefined}
 			data-width={width === 'full' ? 'full' : undefined}
 			data-fit={itemFit === 'content' ? 'content' : undefined}
-			data-orientation={orientation}
+			data-orientation={orientation !== 'horizontal' ? orientation : undefined}
 			tabIndex={disabled || !focusable ? -1 : 0}
 			onKeyDown={handleKeyDown}
 			{...(disabled ? {inert: ''} as HTMLAttributes<HTMLDivElement> : {})}

@@ -121,7 +121,7 @@ export const Sizes: Story<BadgeProps> = {
 			))}
 		</Inline>
 	),
-	parameters: story('Размеры `sm` / `md`. `sm` — 1–2 цифры; длинные `99+` лучше на `md`.'),
+	parameters: story('Размеры `sm` / `md`; компактный `sm` сохраняет отступы и читаемость счётчика.'),
 };
 
 /** Standalone-цифры sm остаются читаемыми при масштабе 100%. */

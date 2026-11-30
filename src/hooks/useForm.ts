@@ -74,6 +74,7 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 	const [errors, setErrors] = useState<FormErrors<T>>({});
 	const [baseline, setBaseline] = useState<T>(initialValues);
 	const valuesRef = useRef(values);
+	const baselineRef = useRef(baseline);
 	const validatorsRef = useRef<Partial<Record<keyof T, FormRule<T>>>>({});
 	const [registered] = useState(() => new Set<keyof T>());
 	registered.clear();
@@ -126,11 +127,10 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 	};
 
 	const setValues: Dispatch<SetStateAction<T>> = (action) => {
-		setValuesState((prev) => {
-			const next = typeof action === 'function' ? action(prev) : action;
-			valuesRef.current = next;
-			return next;
-		});
+		const current = valuesRef.current;
+		const next = typeof action === 'function' ? action(current) : action;
+		valuesRef.current = next;
+		setValuesState(next);
 	};
 
 	const setValue = <K extends keyof T>(name: K, value: T[K]) => {
@@ -155,11 +155,14 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 	};
 
 	const reset = (next?: T) => {
-		const resolved = next ?? baseline;
+		const resolved = next ?? baselineRef.current;
 		valuesRef.current = resolved;
 		setValuesState(resolved);
 		setErrors({});
-		if (next !== undefined) setBaseline(resolved);
+		if (next !== undefined) {
+			baselineRef.current = resolved;
+			setBaseline(resolved);
+		}
 	};
 
 	const isDirty = !formValuesEqual(values, baseline);

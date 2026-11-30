@@ -1,5 +1,9 @@
 .kbd {
   display: inline-flex;
+  box-sizing: border-box;
+
+  justify-content: center;
+  align-items: center;
 
   min-width: var(--altum-g-space-5);
   min-height: var(--altum-g-space-5);

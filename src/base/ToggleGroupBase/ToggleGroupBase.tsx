@@ -41,7 +41,16 @@ export const ToggleGroupBase = ({
 }: ToggleGroupBaseProps) => {
 	const handleKeyDown = (event: KeyboardEvent<HTMLFieldSetElement>) => {
 		onKeyDown?.(event);
-		if (readOnly || disabled || event.defaultPrevented) return;
+		if (disabled || event.defaultPrevented) return;
+		if (readOnly) {
+			if (
+				event.key === ' '
+				|| event.key === 'Home'
+				|| event.key === 'End'
+				|| event.key.startsWith('Arrow')
+			) event.preventDefault();
+			return;
+		}
 		handleRovingFocus(event, event.currentTarget, INPUT_SELECTOR, onMove);
 	};
 
@@ -49,6 +58,7 @@ export const ToggleGroupBase = ({
 		<fieldset
 			ref={rootRef}
 			className={cn(styles.fieldset, className)}
+			disabled={disabled || undefined}
 			data-orientation={orientation}
 			{...rest}
 			onKeyDown={handleKeyDown}

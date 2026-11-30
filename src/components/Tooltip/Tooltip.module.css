@@ -112,7 +112,7 @@
  * Клик мышью фокусирует кнопку, но не :focus-visible — подсказка не залипает.
  */
 .host:is(:hover, :has(:focus-visible), [data-open]):not(
-  :has(.host:is(:hover, :has(:focus-visible)))
+  :where(:has(.host:is(:hover, :has(:focus-visible))))
 ) > .bubble {
   visibility: visible;
 
@@ -121,8 +121,14 @@
   transition-delay: var(--altum-tooltip-open-delay, 200ms);
 }
 
+.host:has([aria-expanded='true']) > .bubble {
+  visibility: hidden;
+
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .bubble {
+  .bubble[popover] {
     transition: none;
   }
 }

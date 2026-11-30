@@ -38,7 +38,6 @@ export interface TabsPanelProps extends Omit<ComponentPropsWithoutRef<'div'>, 'c
 	value: string;
 	/** Тот же ref, что `rootRef` у `Tabs`. */
 	tabsRef: RefObject<HTMLDivElement | null>;
-	forceMount?: boolean;
 	/** Корень панели. */
 	rootRef?: Ref<HTMLDivElement>;
 }

@@ -1,5 +1,7 @@
 import type {Messages} from './types';
 import {enSlice as common} from './slices/common.en';
+import {enSlice as avatar} from './slices/avatar.en';
+import {enSlice as chart} from './slices/chart.en';
 import {enSlice as calendar} from './slices/calendar.en';
 import {enSlice as calendarBoard} from './slices/calendarBoard.en';
 import {enSlice as dayStrip} from './slices/dayStrip.en';
@@ -45,6 +47,8 @@ import {enSlice as menu} from './slices/menu.en';
  */
 export const en: Messages = {
 	common,
+	avatar,
+	chart,
 	calendar,
 	calendarBoard,
 	dayStrip,

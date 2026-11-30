@@ -9,15 +9,18 @@ export const DEFAULT_CHART_PADDING: ChartPadding = {
 
 /** Равномерные тики от 0 до `maxVal` включительно. */
 export function linearYTicks(maxVal: number, count = 5): number[] {
-	if (count <= 1) return [Math.round(maxVal)];
-	return Array.from({length: count}, (_, index) => Math.round((maxVal / (count - 1)) * index));
+	const roundedMax = Math.round(maxVal);
+	if (count <= 1) return [roundedMax];
+	const tickCount = Math.min(count, Math.floor(roundedMax) + 1);
+	if (tickCount <= 1) return [0];
+	return Array.from({length: tickCount}, (_, index) => Math.round((roundedMax / (tickCount - 1)) * index));
 }
 
 export function chartScale(width: number, height: number, datasets: ChartSeries[]) {
 	const {left, right, top, bottom} = DEFAULT_CHART_PADDING;
 	const plotW = Math.max(0, width - left - right);
 	const plotH = Math.max(0, height - top - bottom);
-	const maxVal = Math.max(1, ...datasets.flatMap((dataset) => dataset.data), 1);
+	const maxVal = Math.max(1, ...datasets.flatMap((dataset) => dataset.data));
 	return {
 		left,
 		right,
