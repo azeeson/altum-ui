@@ -33,8 +33,8 @@ const IconGallery = () => (
 					padding: 'var(--altum-g-space-3)',
 					borderRadius: 'var(--altum-g-radius)',
 					border: '1px solid var(--altum-color-border)',
-					background: 'var(--altum-color-input-bg)',
-					color: 'var(--altum-color-input-text)',
+					background: 'var(--altum-color-surface)',
+					color: 'var(--altum-color-text)',
 					textAlign: 'center',
 				}}
 				title={fileName}

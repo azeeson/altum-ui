@@ -2,12 +2,12 @@ import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {Steps, StepsProps} from './Steps';
 import {Button} from '../Button/Button';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
 import {Card} from '../Card/Card';
 import {IconUser} from '../../icons/icons/IconUser';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const STEPS = [{title: 'Авторизация'}, {title: 'Загрузка документов'}, {title: 'Подписание договора'},];
 
@@ -17,7 +17,7 @@ export default {
 	tags: ['autodocs'],
 	parameters: componentParameters('Пошаговый индикатор прогресса для многоэтапных процессов.'),
 	argTypes: {
-		currentStep: {
+		value: {
 			control: {
 				type: 'number',
 				min: 0,
@@ -49,8 +49,9 @@ export default {
 } satisfies Meta<typeof Steps>;
 
 export const Playground: Story<StepsProps> = {
+	name: 'Playground',
 	args: {
-		currentStep: 1,
+		value: 1,
 		items: STEPS,
 		orientation: 'horizontal',
 		size: 'md',
@@ -60,18 +61,28 @@ export const Playground: Story<StepsProps> = {
 };
 
 export const Interactive: Story<StepsProps> = {
+	name: 'Variants: Interactive',
 	render: function InteractiveRender() {
 		const [current, setCurrent] = useState(0);
 		return (
-			<Stack gap='lg' style={{maxWidth: 600}}>
+			<Flex
+				direction='column'
+				gap='lg'
+				style={{maxWidth: 600}}
+			>
 				<Steps
-					currentStep={current}
+					value={current}
 					items={STEPS}
 					onStepClick={setCurrent}
 				/>
-				<Inline gap='sm'>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						size='sm'
 						disabled={current === 0}
 						onClick={() => setCurrent(current - 1)}
@@ -79,15 +90,15 @@ export const Interactive: Story<StepsProps> = {
 						Назад
 					</Button>
 					<Button
-						variant='primary'
+						
 						size='sm'
 						disabled={current === STEPS.length - 1}
 						onClick={() => setCurrent(current + 1)}
 					>
 						Далее
 					</Button>
-				</Inline>
-			</Stack>
+				</Flex>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -99,13 +110,14 @@ export const Interactive: Story<StepsProps> = {
 };
 
 export const Vertical: Story<StepsProps> = {
+	name: 'Variants: Vertical',
 	render: function VerticalRender() {
 		const [current, setCurrent] = useState(1);
 		return (
 			<div style={{maxWidth: 320}}>
 				<Steps
 					orientation='vertical'
-					currentStep={current}
+					value={current}
 					onStepClick={setCurrent}
 					items={[
 						{
@@ -129,10 +141,11 @@ export const Vertical: Story<StepsProps> = {
 };
 
 export const WithIcons: Story<StepsProps> = {
+	name: 'Variants: With icons',
 	render: () => (
 		<div style={{maxWidth: 640}}>
 			<Steps
-				currentStep={1}
+				value={1}
 				items={[
 					{
 						title: 'Профиль',
@@ -155,10 +168,11 @@ export const WithIcons: Story<StepsProps> = {
 };
 
 export const ErrorStatus: Story<StepsProps> = {
+	name: 'Edge cases: Error status',
 	render: () => (
 		<div style={{maxWidth: 640}}>
 			<Steps
-				currentStep={1}
+				value={1}
 				items={[
 					{
 						title: 'Контакты',
@@ -181,12 +195,13 @@ export const ErrorStatus: Story<StepsProps> = {
 };
 
 export const DisabledStep: Story<StepsProps> = {
+	name: 'Edge cases: Disabled step',
 	render: function DisabledStepRender() {
 		const [current, setCurrent] = useState(0);
 		return (
 			<div style={{maxWidth: 640}}>
 				<Steps
-					currentStep={current}
+					value={current}
 					onStepClick={setCurrent}
 					items={[
 						{title: 'Старт'},
@@ -204,31 +219,37 @@ export const DisabledStep: Story<StepsProps> = {
 };
 
 export const CompactSizes: Story<StepsProps> = {
+	name: 'Variants: Compact sizes',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 640}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 640}}
+		>
 			<Steps
 				size='sm'
-				currentStep={0}
+				value={0}
 				items={STEPS}
 			/>
 			<Steps
 				size='md'
-				currentStep={1}
+				value={1}
 				items={STEPS}
 			/>
 			<Steps
 				size='lg'
-				currentStep={2}
+				value={2}
 				items={STEPS}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры sm / md / lg.'),
 };
 
 export const NoConnectors: Story<StepsProps> = {
+	name: 'Variants: No connectors',
 	args: {
-		currentStep: 1,
+		value: 1,
 		items: STEPS,
 		showConnectors: false,
 	},
@@ -236,10 +257,11 @@ export const NoConnectors: Story<StepsProps> = {
 };
 
 export const OverflowText: Story<StepsProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Steps
-				currentStep={1}
+				value={1}
 				size='sm'
 				items={[
 					{
@@ -260,13 +282,14 @@ export const OverflowText: Story<StepsProps> = {
 };
 
 export const UsageExample: Story<StepsProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [current, setCurrent] = useState(0);
 		return (
 			<Card style={{maxWidth: 480}}>
-				<Stack gap='lg'>
+				<Flex direction='column' gap='lg'>
 					<Steps
-						currentStep={current}
+						value={current}
 						onStepClick={setCurrent}
 						size='sm'
 						items={[{title: 'Контакты'}, {title: 'Адрес'}, {title: 'Оплата'},]}
@@ -288,9 +311,14 @@ export const UsageExample: Story<StepsProps> = {
 							Проверьте данные и подтвердите оплату.
 						</Text>
 					)}
-					<Inline gap='sm'>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							size='sm'
 							disabled={current === 0}
 							onClick={() => setCurrent((step) => step - 1)}
@@ -304,8 +332,8 @@ export const UsageExample: Story<StepsProps> = {
 						>
 							Далее
 						</Button>
-					</Inline>
-				</Stack>
+					</Flex>
+				</Flex>
 			</Card>
 		);
 	},

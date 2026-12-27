@@ -15,14 +15,15 @@ export function isFieldDescriptionText(description: ReactNode): description is s
 export function resolveFieldMessages(
 	id: string,
 	options: {
-		error?: boolean | string;
+		error?: boolean | ReactNode;
 		description?: ReactNode;
 	},
 ) {
 	const {error, description} = options;
 	const hasError = !!error;
 	const isDescriptionText = isFieldDescriptionText(description);
-	const errorId = typeof error === 'string' ? `${id}-error` : undefined;
+	const hasErrorMessage = error != null && typeof error !== 'boolean' && error !== '';
+	const errorId = hasErrorMessage ? `${id}-error` : undefined;
 	const descriptionId = isDescriptionText && !hasError ? `${id}-description` : undefined;
 	const describedBy = ariaIds(errorId, descriptionId);
 	return {

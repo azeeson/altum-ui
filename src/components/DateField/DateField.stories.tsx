@@ -4,7 +4,6 @@ import {DateField, DateFieldProps} from './DateField';
 import {TimeField} from '../TimeField/TimeField';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playClick, playFocus} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 const STORY_DATE = new Date(2026, 8, 8);
 
@@ -36,14 +36,15 @@ export default {
 } satisfies Meta<typeof DateField>;
 
 export const Playground: Story<DateFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [date, setDate] = useState<Date | undefined>(STORY_DATE);
 		return (
 			<DateField
 				{...args}
 				value={date}
-				onChange={(next) => {
-					args.onChange?.(next);
+				onChangeValue={(next) => {
+					args.onChangeValue?.(next);
 					setDate(next);
 				}}
 			/>
@@ -56,69 +57,85 @@ export const Playground: Story<DateFieldProps> = {
 };
 
 export const Sizes: Story<DateFieldProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [date, setDate] = useState<Date | undefined>();
 		return (
-			<Stack gap='sm' style={{maxWidth: 280}}>
+			<Flex
+				direction='column'
+				gap='sm'
+				style={{maxWidth: 280}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<DateField
 						key={size}
 						label={`Размер ${size}`}
 						value={date}
-						onChange={setDate}
+						onChangeValue={setDate}
 						size={size}
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры `ControlSize`: `sm`–`lg`.'),
 };
 
 export const LabelPlacement: Story<DateFieldProps> = {
+	name: 'Variants: Label placement',
 	render: function LabelPlacementRender() {
 		const [withLabel, setWithLabel] = useState<Date | undefined>();
 		const [withoutLabel, setWithoutLabel] = useState<Date | undefined>();
 		return (
-			<Stack gap='md' style={{maxWidth: 280}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 280}}
+			>
 				<DateField
 					label='Дата'
 					value={withLabel}
-					onChange={setWithLabel}
+					onChangeValue={setWithLabel}
 				/>
 				<DateField
 					aria-label='Дата'
 					value={withoutLabel}
-					onChange={setWithoutLabel}
+					onChangeValue={setWithoutLabel}
 					maskAsPlaceholder
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('С `label` — floating-лейбл; без `label` маска видна как placeholder.'),
 };
 
 export const Disabled: Story<DateFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 280}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 280}}
+		>
 			<DateField
 				label='Дата'
 				value={STORY_DATE}
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				disabled
 			/>
 			<DateField
 				label='Дата'
 				value={undefined}
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				error='Укажите дату'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled` и ошибка.'),
 };
 
 export const Empty: Story<DateFieldProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [date, setDate] = useState<Date | undefined>();
 		return (
@@ -126,7 +143,7 @@ export const Empty: Story<DateFieldProps> = {
 				<DateField
 					label='Дата'
 					value={date}
-					onChange={setDate}
+					onChangeValue={setDate}
 					description='Формат ДД.ММ.ГГГГ'
 				/>
 			</div>
@@ -136,6 +153,7 @@ export const Empty: Story<DateFieldProps> = {
 };
 
 export const OverflowText: Story<DateFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [date, setDate] = useState<Date | undefined>(STORY_DATE);
 		return (
@@ -143,7 +161,7 @@ export const OverflowText: Story<DateFieldProps> = {
 				<DateField
 					label={STORY_OVERFLOW_LABEL}
 					value={date}
-					onChange={setDate}
+					onChangeValue={setDate}
 					width='full'
 				/>
 			</div>
@@ -153,6 +171,7 @@ export const OverflowText: Story<DateFieldProps> = {
 };
 
 export const WithClear: Story<DateFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [date, setDate] = useState<Date | undefined>(STORY_DATE);
 		return (
@@ -160,7 +179,7 @@ export const WithClear: Story<DateFieldProps> = {
 				<DateField
 					label='Дата'
 					value={date}
-					onChange={setDate}
+					onChangeValue={setDate}
 					onClear={() => setDate(undefined)}
 				/>
 			</div>
@@ -170,6 +189,7 @@ export const WithClear: Story<DateFieldProps> = {
 };
 
 export const Focused: Story<DateFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: function FocusedRender() {
 		const [date, setDate] = useState<Date | undefined>(STORY_DATE);
 		return (
@@ -177,7 +197,7 @@ export const Focused: Story<DateFieldProps> = {
 				<DateField
 					label='Дата'
 					value={date}
-					onChange={setDate}
+					onChangeValue={setDate}
 				/>
 			</div>
 		);
@@ -189,6 +209,7 @@ export const Focused: Story<DateFieldProps> = {
 };
 
 export const Interaction: Story<DateFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [date, setDate] = useState<Date | undefined>(STORY_DATE);
 		return (
@@ -196,7 +217,7 @@ export const Interaction: Story<DateFieldProps> = {
 				<DateField
 					label='Дата'
 					value={date}
-					onChange={setDate}
+					onChangeValue={setDate}
 				/>
 			</div>
 		);
@@ -208,6 +229,7 @@ export const Interaction: Story<DateFieldProps> = {
 };
 
 export const UsageExample: Story<DateFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [date, setDate] = useState<Date | undefined>(STORY_DATE);
 		const [time, setTime] = useState('09:30');
@@ -217,24 +239,29 @@ export const UsageExample: Story<DateFieldProps> = {
 					legend='Встреча'
 					description='Дата и время начала.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button >
 								Создать
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<DateField
 						label='Дата'
 						value={date}
-						onChange={setDate}
+						onChangeValue={setDate}
 						onClear={() => setDate(undefined)}
 						width='full'
 					/>
 					<TimeField
 						label='Время'
 						value={time}
-						onChange={setTime}
+						onChangeValue={setTime}
 						width='full'
 					/>
 				</Fieldset>

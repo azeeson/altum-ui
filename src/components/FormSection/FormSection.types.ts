@@ -1,4 +1,6 @@
 import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
+import type {Bleed} from '../../types';
+import type {Tone} from '../../types/tone';
 
 /** Поверхность секции: прозрачная или elevated-карточка у `Group`. */
 export type FormSectionVariant = 'card' | 'plain';
@@ -21,9 +23,15 @@ export interface FormSectionProps extends Omit<ComponentPropsWithoutRef<'section
 	 */
 	divided?: boolean;
 	/**
-	 * Только с `variant="plain"`: у `Group` отрицательный `margin-inline`,
-	 * равный горизонтальному padding строк (`Row` / `Action`), чтобы контент
-	 * выровнялся с краем родителя секции.
+	 * Только с `variant="plain"`: оптический выступ `Group` наружу через токены
+	 * `--altum-bleed-{sm,md,lg}` (`margin-inline` и согласованный `padding-inline` у строк),
+	 * чтобы текст и hover-фон оставались на одной оси с заголовком секции.
+	 * @default `'none'`
+	 */
+	bleed?: Bleed;
+	/**
+	 * @deprecated Используй `bleed="lg"`. Только с `variant="plain"`: включает выступ
+	 * `Group` на `--altum-bleed-lg` (`16px`).
 	 */
 	flush?: boolean;
 	/** Заголовок секции (`h2`, uppercase). Связывает секцию через `aria-labelledby`. */
@@ -48,7 +56,7 @@ export interface FormSectionGroupProps extends ComponentPropsWithoutRef<'div'> {
 }
 
 /**
- * Свойства `FormSection.Group.Row` — подпись слева, контрол справа.
+ * Свойства `FormSection.Group.Row` — подпись и контрол в inline/stacked компоновке.
  */
 export interface FormSectionRowProps extends ComponentPropsWithoutRef<'div'> {
 	/** Подпись строки. */
@@ -63,27 +71,20 @@ export interface FormSectionRowProps extends ComponentPropsWithoutRef<'div'> {
 	 */
 	layout?: FormSectionRowLayout;
 	/**
-	 * Выравнивание подписи и контрола.
+	 * Выравнивание подписи и контрола в `inline`; `stacked` всегда выравнивается по началу.
 	 * @default `'center'`
 	 */
 	align?: FormSectionRowAlign;
 	/**
-	 * Фиксированная ширина слота контрола (число → px).
+	 * Фиксированная ширина слота контрола (число → px) в `inline`.
 	 * Одинаковое значение на соседних строках выравнивает правый край.
+	 * В `stacked` слот занимает всю доступную ширину.
 	 */
 	controlWidth?: number | string;
 	children: ReactNode;
 	/** DOM-узел строки. */
 	rootRef?: Ref<HTMLDivElement>;
 }
-
-/** Цвет строки статуса под заголовком `FormSection.Group.Action`. */
-export type FormSectionActionStatusTone =
-	| 'info'
-	| 'success'
-	| 'warning'
-	| 'error'
-	| 'muted';
 
 /**
  * Свойства `FormSection.Group.Action` — кликабельная строка для модалки / аккордеона.
@@ -103,11 +104,8 @@ export interface FormSectionActionProps extends Omit<
 	 * (например «Не подтверждена»).
 	 */
 	status?: ReactNode;
-	/**
-	 * Цвет точки и текста статуса.
-	 * @default `'warning'`
-	 */
-	statusTone?: FormSectionActionStatusTone;
+	/** Тон точки и текста статуса. @default 'warning' */
+	tone?: Tone;
 	/** Иконка или медиа слева. */
 	media?: ReactNode;
 	/**

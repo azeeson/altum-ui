@@ -12,21 +12,21 @@ export type {
 	PaginationProps,
 } from './Pagination.types';
 
-import {createContext, useCallback, useMemo, type MouseEvent} from 'react';
+import {createContext, useMemo, type MouseEvent} from 'react';
 import styles from './Pagination.module.css';
 import {useLocale} from '../../locales/localeContext';
 import {useRequiredContext} from '../../hooks/useRequiredContext';
 import {Button} from '../Button/Button';
 import {Select} from '../Select';
 import {cn} from '../../core/utils/cn';
-import {ruSlice as ru_pagination} from '../../locales/slices/pagination.ru';
+import {paginationRu as ru_pagination} from '../../locales/domains/data';
 
 const localeFallback = {
 	pagination: ru_pagination,
 };
 
 interface PaginationContextValue {
-	currentPage: number;
+	page: number;
 	totalPages: number;
 	onPageChange: (page: number) => void;
 }
@@ -72,13 +72,13 @@ function PaginationSummary({
 	rootRef,
 	...rest
 }: PaginationSummaryProps) {
-	const {currentPage} = usePaginationContext();
+	const {page} = usePaginationContext();
 	const {t} = useLocale(localeFallback);
 
 	if (totalItems == null || pageSize == null || totalItems <= 0) return null;
 
-	const start = Math.min(totalItems, (currentPage - 1) * pageSize + 1);
-	const end = Math.min(totalItems, currentPage * pageSize);
+	const start = Math.min(totalItems, (page - 1) * pageSize + 1);
+	const end = Math.min(totalItems, page * pageSize);
 
 	return (
 		<span
@@ -101,9 +101,9 @@ function PaginationControls({
 	onClick,
 	...rest
 }: PaginationControlsProps) {
-	const {currentPage, totalPages, onPageChange} = usePaginationContext();
+	const {page: activePage, totalPages, onPageChange} = usePaginationContext();
 	const {t} = useLocale(localeFallback);
-	const pages = buildPageItems(currentPage, Math.max(1, totalPages));
+	const pages = buildPageItems(activePage, Math.max(1, totalPages));
 	const goTo = (event: MouseEvent<HTMLDivElement>) => {
 		onClick?.(event);
 		const button = (event.target as HTMLElement).closest('button');
@@ -121,11 +121,12 @@ function PaginationControls({
 			onClick={goTo}
 		>
 			<Button
-				variant='ghost'
+				tone='neutral'
+				appearance='ghost'
 				size='sm'
 				className={styles.pagBtn}
-				data-page={currentPage - 1}
-				disabled={currentPage <= 1}
+				data-page={activePage - 1}
+				disabled={activePage <= 1}
 				aria-label={t('pagination.prev')}
 			>
 				{'<'}
@@ -143,11 +144,12 @@ function PaginationControls({
 						</span>
 					);
 				}
-				const active = page === currentPage;
+				const active = page === activePage;
 				return (
 					<Button
 						key={page}
-						variant='ghost'
+						tone='neutral'
+						appearance='ghost'
 						size='sm'
 						className={styles.pagBtn}
 						data-page={page}
@@ -161,11 +163,12 @@ function PaginationControls({
 			})}
 
 			<Button
-				variant='ghost'
+				tone='neutral'
+				appearance='ghost'
 				size='sm'
 				className={styles.pagBtn}
-				data-page={currentPage + 1}
-				disabled={currentPage >= totalPages}
+				data-page={activePage + 1}
+				disabled={activePage >= totalPages}
 				aria-label={t('pagination.next')}
 			>
 				{'>'}
@@ -183,22 +186,16 @@ function PaginationPageSize({
 	...rest
 }: PaginationPageSizeProps) {
 	const {t} = useLocale(localeFallback);
-	const optionsKey = pageSizeOptions.join(',');
-	const options = useMemo(
-		() => pageSizeOptions.map((size) => ({
-			value: String(size),
-			label: String(size),
-		})),
-		// Инлайновый массив опций не должен пересобирать список на каждый рендер.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[optionsKey],
-	);
+	const options = pageSizeOptions.map((size) => ({
+		value: String(size),
+		label: String(size),
+	}));
 	const label = t('pagination.pageSizeLabel');
-	const handlePageSizeChange = useCallback((next: string | string[]) => {
+	const handlePageSizeChange = (next: string | string[]) => {
 		const raw = Array.isArray(next) ? next[0] : next;
 		const size = Number(raw);
 		if (Number.isFinite(size)) onPageSizeChange(size);
-	}, [onPageSizeChange]);
+	};
 
 	return (
 		<div
@@ -213,14 +210,14 @@ function PaginationPageSize({
 				width='full'
 				options={options}
 				value={String(pageSize)}
-				onChange={handlePageSizeChange}
+				onChangeValue={handlePageSizeChange}
 			/>
 		</div>
 	);
 }
 
 function PaginationRoot({
-	currentPage,
+	page: pageProp,
 	totalPages,
 	onPageChange,
 	className,
@@ -235,6 +232,7 @@ function PaginationRoot({
 	...rest
 }: PaginationRootProps) {
 	const {t} = useLocale(localeFallback);
+	const activePage = pageProp ?? 1;
 	const chrome = children ?? (
 		<>
 			{totalItems != null && pageSize != null ? (
@@ -251,10 +249,10 @@ function PaginationRoot({
 		</>
 	);
 	const contextValue = useMemo(() => ({
-		currentPage,
+		page: activePage,
 		totalPages,
 		onPageChange,
-	}), [currentPage, totalPages, onPageChange]);
+	}), [activePage, onPageChange, totalPages]);
 
 	return (
 		<PaginationContext.Provider value={contextValue}>
@@ -276,7 +274,7 @@ function PaginationRoot({
  *
  * @component
  * @example
- * <Pagination currentPage={page} totalPages={50} onPageChange={setPage}>
+ * <Pagination page={page} totalPages={50} onPageChange={setPage}>
  *   <Pagination.Summary totalItems={1200} pageSize={25} />
  *   <Pagination.Controls />
  *   <Pagination.PageSize pageSize={25} onPageSizeChange={setPageSize} />

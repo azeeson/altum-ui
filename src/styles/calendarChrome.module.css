@@ -12,11 +12,11 @@
   flex: 1 1 auto;
 
   font-size: var(--altum-g-font-size-base);
-  font-weight: var(--altum-g-font-weight-semibold);
+  font-weight: var(--altum-g-font-weight-medium);
   line-height: var(--altum-g-line-height-base);
   text-align: center;
 
-  color: var(--altum-color-ink-default);
+  color: var(--altum-color-text);
 }
 
 .titleSpacer {
@@ -24,23 +24,33 @@
 }
 
 .cell {
-  border-radius: var(--altum-g-radius-sm);
+  border-radius: var(--altum-radius-button);
 
   transition: var(--altum-transition-smooth);
-  &:hover:not(:disabled) {
-    background-color: var(--altum-color-option-hover);
-  }
-
-  &:focus-visible {
-    outline-offset: -2px;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--altum-color-surface-subtle);
+    }
   }
 }
 
 .weekGrid {
   display: grid;
 
-  gap: var(--altum-g-space-1);
-  grid-template-columns: repeat(7, 1fr);
+  row-gap: var(--altum-g-space-1);
+  column-gap: 0;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 
   text-align: center;
+}
+
+.weekday {
+  font-size: var(--altum-g-font-size-xs);
+  font-weight: var(--altum-g-font-weight-medium);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+
+  color: var(--altum-color-muted);
 }

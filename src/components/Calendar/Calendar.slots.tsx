@@ -1,7 +1,9 @@
 import type {MouseEvent, Ref} from 'react';
 import {PeriodHeader, PeriodHeaderNavButton} from '../../base/PeriodHeader';
+import {Button} from '../Button/Button';
 import {cn} from '../../core/utils/cn';
 import {useCalendarContext} from './Calendar.context';
+import {Skeleton} from '../Skeleton/Skeleton';
 import {CalendarDaysPanel, CalendarPeriodPanel} from './Calendar.views';
 import {
 	type CalendarBodyProps,
@@ -12,7 +14,6 @@ import {
 	type CalendarViewMode,
 	YEARS_PER_PAGE,
 } from './Calendar.types';
-import unstyled from '../../styles/unstyledControl.module.css';
 import chrome from '../../styles/calendarChrome.module.css';
 import styles from './Calendar.module.css';
 
@@ -71,16 +72,18 @@ export const CalendarTitle = ({
 }: CalendarTitleProps) => {
 	const {calendar, t, year, month, view, yearPageStart, setView} = useCalendarContext('Calendar.Title');
 	const monthName = calendar.months[month] ?? '';
-	const titleBtnClass = cn(unstyled.control, styles.calendarTitleButton);
 	const titleButton = (label: string | number, mode: CalendarViewMode, aria: string) => (
-		<button
+		<Button
 			type='button'
-			className={titleBtnClass}
+			tone='neutral'
+			appearance='ghost'
+			size='sm'
+			className={styles.calendarTitleButton}
 			onClick={() => setView(mode)}
 			aria-label={aria}
 		>
 			{label}
-		</button>
+		</Button>
 	);
 
 	return (
@@ -139,8 +142,29 @@ export const CalendarBody = ({
 	rootRef,
 	...rest
 }: CalendarBodyProps) => {
-	const {view, renderDayCell: renderDayCellFromContext} = useCalendarContext('Calendar.Body');
+	const {
+		view,
+		renderDayCell: renderDayCellFromContext,
+		loading,
+	} = useCalendarContext('Calendar.Body');
 	const renderDayCell = renderDayCellProp ?? renderDayCellFromContext;
+
+	if (loading) {
+		return (
+			<div
+				{...rest}
+				ref={rootRef}
+				className={className}
+				aria-busy
+			>
+				<Skeleton
+					variant='table'
+					rows={6}
+					columns={7}
+				/>
+			</div>
+		);
+	}
 
 	if (view === 'days') {
 		return (

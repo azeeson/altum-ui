@@ -1,0 +1,15 @@
+/* Колонка CSS Grid: `data-col-span="2"` растягивается на узком экране, `full` — всегда. */
+
+.span {
+  &[data-col-span='2'] {
+    grid-column: span 2;
+
+    @media (max-width: 768px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &[data-col-span='full'] {
+    grid-column: 1 / -1;
+  }
+}

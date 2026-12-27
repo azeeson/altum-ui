@@ -2,11 +2,11 @@ import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {FormMessage, FormMessageProps} from './FormMessage';
 import {TextField} from '../TextField/TextField';
-import {Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormMessage',
@@ -16,7 +16,7 @@ export default {
 		'Inline hint / error / success под полем.',
 	),
 	argTypes: {
-		variant: {
+		tone: {
 			control: 'radio',
 			options: ['hint', 'success', 'error'],
 			description: 'Семантика сообщения',
@@ -29,6 +29,7 @@ export default {
 } satisfies Meta<typeof FormMessage>;
 
 export const Playground: Story<FormMessageProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 360}}>
 			<TextField label='Эл. почта' width='full' />
@@ -36,30 +37,36 @@ export const Playground: Story<FormMessageProps> = {
 		</div>
 	),
 	args: {
-		variant: 'hint',
+		tone: 'hint',
 		children: 'Мы не передаём email третьим лицам',
 	},
 	parameters: story('Подсказка под полем.'),
 };
 
 export const Types: Story<FormMessageProps> = {
+	name: 'Variants: Types',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 360}}>
-			<FormMessage variant='hint'>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 360}}
+		>
+			<FormMessage tone='hint'>
 				Подсказка к полю
 			</FormMessage>
-			<FormMessage variant='success'>
+			<FormMessage tone='success'>
 				Пароль надёжный
 			</FormMessage>
-			<FormMessage variant='error'>
+			<FormMessage tone='error'>
 				Обязательное поле
 			</FormMessage>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Подсказка / успех / ошибка.'),
 };
 
 export const WithError: Story<FormMessageProps> = {
+	name: 'Edge cases: With error',
 	render: function WithErrorRender() {
 		const [email, setEmail] = useState('');
 		const error = email.trim() ? undefined : 'Укажите email';
@@ -74,24 +81,25 @@ export const WithError: Story<FormMessageProps> = {
 					error={!!error}
 				/>
 				{error ? (
-					<FormMessage variant='error'>
+					<FormMessage tone='error'>
 						{error}
 					</FormMessage>
 				) : (
-					<FormMessage variant='hint'>
+					<FormMessage tone='hint'>
 						Введите рабочий email
 					</FormMessage>
 				)}
 			</div>
 		);
 	},
-	parameters: story('Связка поля с FormMessage variant="error".'),
+	parameters: story('Связка поля с FormMessage tone="error".'),
 };
 
 export const OverflowText: Story<FormMessageProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 240}}>
-			<FormMessage variant='error'>
+			<FormMessage tone='error'>
 				Не удалось сохранить черновик: превышена допустимая длина комментария,
 				проверьте формулировку и повторите отправку.
 			</FormMessage>
@@ -101,6 +109,7 @@ export const OverflowText: Story<FormMessageProps> = {
 };
 
 export const UsageExample: Story<FormMessageProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [password, setPassword] = useState('');
 		const tooShort = password.length > 0 && password.length < 8;
@@ -108,41 +117,43 @@ export const UsageExample: Story<FormMessageProps> = {
 		return (
 			<Card
 				variant='outlined'
-				header={(
+				style={{maxWidth: 360}}
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Новый пароль
 					</Text>
-				)}
-				style={{maxWidth: 360}}
-			>
-				<form onSubmit={(event) => event.preventDefault()}>
-					<Stack gap='sm'>
-						<TextField
-							label='Пароль'
-							type='password'
-							value={password}
-							onChange={(event) => setPassword(event.target.value)}
-							error={tooShort ? 'Минимум 8 символов' : undefined}
-							width='full'
-						/>
-						{tooShort ? (
-							<FormMessage variant='error'>
-								Минимум 8 символов
-							</FormMessage>
-						) : password ? (
-							<FormMessage variant='success'>
-								Пароль достаточно длинный
-							</FormMessage>
-						) : (
-							<FormMessage variant='hint'>
-								Используйте буквы, цифры и символ
-							</FormMessage>
-						)}
-						<Button variant='primary' disabled={tooShort || !password}>
-							Сохранить
-						</Button>
-					</Stack>
-				</form>
+				</Card.Header>
+				<Card.Body>
+					<form onSubmit={(event) => event.preventDefault()}>
+						<Flex direction='column' gap='sm'>
+							<TextField
+								label='Пароль'
+								type='password'
+								value={password}
+								onChange={(event) => setPassword(event.target.value)}
+								error={tooShort ? 'Минимум 8 символов' : undefined}
+								width='full'
+							/>
+							{tooShort ? (
+								<FormMessage tone='error'>
+									Минимум 8 символов
+								</FormMessage>
+							) : password ? (
+								<FormMessage tone='success'>
+									Пароль достаточно длинный
+								</FormMessage>
+							) : (
+								<FormMessage tone='hint'>
+									Используйте буквы, цифры и символ
+								</FormMessage>
+							)}
+							<Button  disabled={tooShort || !password}>
+								Сохранить
+							</Button>
+						</Flex>
+					</form>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -150,6 +161,7 @@ export const UsageExample: Story<FormMessageProps> = {
 };
 
 export const Interaction: Story<FormMessageProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [email, setEmail] = useState('');
 		const error = email.includes('@') ? undefined : 'Укажите email';
@@ -164,11 +176,11 @@ export const Interaction: Story<FormMessageProps> = {
 					error={!!error}
 				/>
 				{error ? (
-					<FormMessage variant='error'>
+					<FormMessage tone='error'>
 						{error}
 					</FormMessage>
 				) : (
-					<FormMessage variant='success'>
+					<FormMessage tone='success'>
 						Адрес принят
 					</FormMessage>
 				)}

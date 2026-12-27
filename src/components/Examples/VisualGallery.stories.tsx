@@ -3,7 +3,7 @@
  * Docs отключены — сериализация autodocs/source в Storybook зависает на больших JSX-деревьях.
  */
 import type {Meta} from '@storybook/react';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Alert} from '../Alert/Alert';
 import {Accordion} from '../Accordion/Accordion';
 import {Avatar} from '../Avatar/Avatar';
@@ -26,7 +26,6 @@ import {DescriptionList} from '../DescriptionList/DescriptionList';
 import {EmptyState} from '../EmptyState/EmptyState';
 import {Fieldset} from '../Fieldset/Fieldset';
 import {FormMessage} from '../FormMessage/FormMessage';
-import {ControlRow, Inline, Split, Stack} from '../Layout';
 import {Item} from '../Item/Item';
 import {Kbd, KbdGroup} from '../Kbd/Kbd';
 import {Link} from '../Link/Link';
@@ -55,7 +54,7 @@ import {SortableList} from '../SortableList/SortableList';
 import {Spinner} from '../Spinner/Spinner';
 import {StatBadge} from '../StatBadge/StatBadge';
 import {Steps} from '../Steps/Steps';
-import {SuggestField} from '../SuggestField/SuggestField';
+import {AutocompleteField} from '../AutocompleteField/AutocompleteField';
 import {Switch} from '../Switch/Switch';
 import {Tabs} from '../Tabs/Tabs';
 import {Text} from '../Text/Text';
@@ -77,6 +76,7 @@ import {IconTrash} from '../../icons/icons/IconTrash';
 import {IconUser} from '../../icons/icons/IconUser';
 import {Story} from '../../storybook/meta';
 import styles from './VisualGallery.stories.module.css';
+import {Flex} from '../Flex';
 
 /** Стабильные timestamp фикстур (без нечистых Date.now()/new Date() во время render). */
 const RELATIVE_TIME_HOUR_AGO = new Date(Date.UTC(2026, 7, 10, 11, 0, 0));
@@ -142,32 +142,107 @@ const SECTIONS = [
 ] as const;
 
 const BUTTON_VARIANTS = [
-	'primary',
-	'tinted',
-	'secondary',
-	'danger',
-	'danger_tinted',
-	'ghost',
-	'link'
+	{
+		name: 'brand-solid',
+		tone: 'brand',
+		appearance: 'solid'
+	},
+	{
+		name: 'brand-soft',
+		tone: 'brand',
+		appearance: 'soft'
+	},
+	{
+		name: 'neutral-outline',
+		tone: 'neutral',
+		appearance: 'outline'
+	},
+	{
+		name: 'neutral-ghost',
+		tone: 'neutral',
+		appearance: 'ghost'
+	},
+	{
+		name: 'danger-solid',
+		tone: 'danger',
+		appearance: 'solid'
+	},
+	{
+		name: 'danger-soft',
+		tone: 'danger',
+		appearance: 'soft'
+	},
 ] as const;
 const BUTTON_SIZES = ['sm', 'md', 'lg'] as const;
 const CHIP_VARIANTS = [
-	'primary',
-	'tinted',
-	'secondary',
-	'success',
-	'info',
-	'warning',
-	'error'
+	{
+		name: 'brand-soft',
+		tone: 'brand',
+		appearance: 'soft'
+	},
+	{
+		name: 'neutral-soft',
+		tone: 'neutral',
+		appearance: 'soft'
+	},
+	{
+		name: 'neutral-outline',
+		tone: 'neutral',
+		appearance: 'outline'
+	},
+	{
+		name: 'success-soft',
+		tone: 'success',
+		appearance: 'soft'
+	},
+	{
+		name: 'info-soft',
+		tone: 'info',
+		appearance: 'soft'
+	},
+	{
+		name: 'warning-soft',
+		tone: 'warning',
+		appearance: 'soft'
+	},
+	{
+		name: 'danger-soft',
+		tone: 'danger',
+		appearance: 'soft'
+	},
 ] as const;
 const CHIP_SIZES = ['sm', 'md', 'lg'] as const;
 const BADGE_VARIANTS = [
-	'primary',
-	'secondary',
-	'success',
-	'info',
-	'warning',
-	'error'
+	{
+		name: 'brand',
+		tone: 'brand',
+		appearance: 'soft'
+	},
+	{
+		name: 'neutral',
+		tone: 'neutral',
+		appearance: 'soft'
+	},
+	{
+		name: 'success',
+		tone: 'success',
+		appearance: 'soft'
+	},
+	{
+		name: 'info',
+		tone: 'info',
+		appearance: 'soft'
+	},
+	{
+		name: 'warning',
+		tone: 'warning',
+		appearance: 'soft'
+	},
+	{
+		name: 'danger',
+		tone: 'danger',
+		appearance: 'soft'
+	},
 ] as const;
 const PAD_SPACE = {
 	xs: 'var(--altum-g-space-1)',
@@ -255,7 +330,7 @@ const SWATCH_COLORS = [
 
 const CODE_SNIPPET = `import { Button } from 'altum';
 
-<Button variant="primary">Сохранить</Button>`;
+<Button tone="brand" appearance="solid">Сохранить</Button>`;
 
 function Section({
 	id,
@@ -306,13 +381,13 @@ function Panel({title, children}: {
 function GallerySelect({
 	label,
 	value,
-	onChange,
+	onChangeValue,
 	width = 'full',
 	size = 'md',
 }: {
 	label: string;
 	value: string;
-	onChange: (value: string) => void;
+	onChangeValue: (value: string) => void;
 	width?: 'full' | 'md';
 	size?: 'sm' | 'md' | 'lg';
 }) {
@@ -320,8 +395,8 @@ function GallerySelect({
 		<Select
 			options={SELECT_OPTIONS}
 			value={value}
-			onChange={(next) => {
-				if (!Array.isArray(next) && next != null) onChange(String(next));
+			onChangeValue={(next) => {
+				if (!Array.isArray(next) && next != null) onChangeValue(String(next));
 			}}
 			label={label}
 			width={width}
@@ -338,7 +413,6 @@ function VisualGalleryDemo() {
 	const [rating, setRating] = useState(3);
 	const [page, setPage] = useState(2);
 	const [tab, setTab] = useState('a');
-	const tabsRef = useRef<HTMLDivElement>(null);
 	const [modalOpen, setModalOpen] = useState(false);
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const [date, setDate] = useState<Date | undefined>(new Date());
@@ -447,7 +521,7 @@ function VisualGalleryDemo() {
 				>
 					<div className={styles.grid2}>
 						<Panel title='Уровни Title'>
-							<Stack gap='sm'>
+							<Flex direction='column' gap='sm'>
 								<Title level={1}>
 									Title, уровень 1
 								</Title>
@@ -460,7 +534,7 @@ function VisualGalleryDemo() {
 								<Title level={4}>
 									Title, уровень 4
 								</Title>
-							</Stack>
+							</Flex>
 						</Panel>
 						<Panel title='Размеры Text × цвета'>
 							<div className={styles.col}>
@@ -549,14 +623,14 @@ function VisualGalleryDemo() {
 								border
 								style={{padding: 'var(--altum-g-space-3)'}}
 							>
-								<Stack gap='xs'>
+								<Flex direction='column' gap='xs'>
 									<Text size='sm' weight='semibold'>
 										{variant}
 									</Text>
 									<Text size='sm' color='muted'>
 										padding md
 									</Text>
-								</Stack>
+								</Flex>
 							</Box>
 						))}
 					</div>
@@ -593,15 +667,16 @@ function VisualGalleryDemo() {
 				>
 					<Panel title='Матрица Button'>
 						<div className={styles.matrix}>
-							{BUTTON_VARIANTS.map((variant) => (
-								<div key={variant} className={styles.matrixRow}>
+							{BUTTON_VARIANTS.map((item) => (
+								<div key={item.name} className={styles.matrixRow}>
 									<span className={styles.matrixLabel}>
-										{variant}
+										{item.name}
 									</span>
 									{BUTTON_SIZES.map((size) => (
 										<Button
-											key={`${variant}-${size}`}
-											variant={variant}
+											key={`${item.name}-${size}`}
+											tone={item.tone}
+											appearance={item.appearance}
 											size={size}
 										>
 											{size}
@@ -613,13 +688,14 @@ function VisualGalleryDemo() {
 								<span className={styles.matrixLabel}>
 									disabled
 								</span>
-								{BUTTON_VARIANTS.map((variant) => (
+								{BUTTON_VARIANTS.map((item) => (
 									<Button
-										key={`dis-${variant}`}
-										variant={variant}
+										key={`dis-${item.name}`}
+										tone={item.tone}
+										appearance={item.appearance}
 										disabled
 									>
-										{variant}
+										{item.name}
 									</Button>
 								))}
 							</div>
@@ -632,31 +708,33 @@ function VisualGalleryDemo() {
 									<ButtonIcon
 										key={size}
 										size={size}
-										variant='secondary'
+										tone='neutral'
+										appearance='outline'
 										icon={<IconPlus />}
 										aria-label={`Добавить ${size}`}
 									/>
 								))}
 								<ButtonIcon
-									variant='tinted'
+									tone='brand'
+									appearance='soft'
 									icon={<IconSearch />}
 									aria-label='Поиск'
 								/>
 								<ButtonIcon
-									variant='ghost'
+									tone='neutral'
+									appearance='ghost'
 									icon={<IconBell />}
 									aria-label='Уведомить'
 								/>
 								<ButtonIcon
-									variant='danger'
+									tone='danger'
 									icon={<IconTrash />}
 									aria-label='Удалить'
 								/>
 								<ButtonIcon
-									variant='ghost'
+									tone='neutral'
+									appearance='ghost'
 									className={overlayClose.close}
-									data-shape='circle'
-									data-appearance='diskClose'
 									icon={<IconCross />}
 									aria-label='Закрыть'
 								/>
@@ -693,15 +771,16 @@ function VisualGalleryDemo() {
 				>
 					<Panel title='Варианты Chip × размеры (as=chip)'>
 						<div className={styles.matrix}>
-							{CHIP_VARIANTS.map((variant) => (
-								<div key={variant} className={styles.matrixRow}>
+							{CHIP_VARIANTS.map((item) => (
+								<div key={item.name} className={styles.matrixRow}>
 									<span className={styles.matrixLabel}>
-										{variant}
+										{item.name}
 									</span>
 									{CHIP_SIZES.map((size) => (
 										<Chip
-											key={`${variant}-${size}`}
-											variant={variant}
+											key={`${item.name}-${size}`}
+											tone={item.tone}
+											appearance={item.appearance}
 											size={size}
 										>
 											{size}
@@ -712,23 +791,23 @@ function VisualGalleryDemo() {
 						</div>
 					</Panel>
 					<div className={styles.grid2}>
-						<Panel title='Chip-тег / с удалением / выбранный'>
+						<Panel title='Badge / Chip с удалением / выбранный'>
 							<div className={styles.row}>
-								{CHIP_VARIANTS.map((variant) => (
-									<Chip
-										key={`tag-${variant}`}
-										mode='tag'
-										variant={variant}
+								{BADGE_VARIANTS.map((item) => (
+									<Badge
+										key={`tag-${item.name}`}
+										position='standalone'
+										tone={item.tone}
+										appearance={item.appearance}
 										size='sm'
-									>
-										{variant}
-									</Chip>
+										label={item.name}
+									/>
 								))}
 							</div>
 							<div className={styles.row}>
 								<Chip
-									mode='toggle'
-									variant='tinted'
+									selected
+									tone='brand'
 									onClick={() => undefined}
 								>
 									Активный фильтр
@@ -751,8 +830,7 @@ function VisualGalleryDemo() {
 									<Chip
 										key={label}
 										size='sm'
-										variant='secondary'
-										mode='tag'
+										
 									>
 										{label}
 									</Chip>
@@ -761,47 +839,53 @@ function VisualGalleryDemo() {
 						</Panel>
 						<Panel title='Badge отдельно + оверлей'>
 							<div className={styles.row}>
-								{BADGE_VARIANTS.map((variant) => (
+								{BADGE_VARIANTS.map((item) => (
 									<Badge
-										key={variant}
-										variant={variant}
+										key={item.name}
+										tone={item.tone}
+										appearance={item.appearance}
 										label='3'
 										position='standalone'
 									/>
 								))}
 								<Badge
-									variant='error'
+									tone='danger'
 									dot
 									position='standalone'
 								/>
 								<Badge
-									variant='warning'
+									tone='warning'
 									size='sm'
 									label='9+'
 									position='standalone'
 								/>
 							</div>
 							<div className={styles.row}>
-								<Badge label='2' variant='error'>
+								<Badge label='2' tone='danger'>
 									<Avatar
 										name='Anna K'
 										size='md'
 										status='online'
 									/>
 								</Badge>
-								<Badge label='!' variant='warning'>
+								<Badge label='!' tone='warning'>
 									<ButtonIcon
 										icon={<IconBell />}
 										aria-label='Оповещения'
-										variant='secondary'
+										tone='neutral'
+										appearance='outline'
 									/>
 								</Badge>
 								<Badge
 									label='12'
-									variant='info'
+									tone='info'
 									size='sm'
 								>
-									<Button size='sm' variant='secondary'>
+									<Button
+										size='sm'
+										tone='neutral'
+										appearance='outline'
+									>
 										Входящие
 									</Button>
 								</Badge>
@@ -879,7 +963,7 @@ function VisualGalleryDemo() {
 									label='Количество'
 									width='full'
 									value={qty}
-									onChange={setQty}
+									onChangeValue={setQty}
 									min={1}
 									max={100}
 								/>
@@ -888,7 +972,7 @@ function VisualGalleryDemo() {
 									width='full'
 									mask='+7 (999) 999-99-99'
 									value={masked}
-									onChange={setMasked}
+									onChangeValue={setMasked}
 								/>
 								<SearchField
 									label='Поиск'
@@ -921,7 +1005,7 @@ function VisualGalleryDemo() {
 											length={4}
 											size={size}
 											value={pin}
-											onChange={setPin}
+											onChangeValue={setPin}
 											error={size === 'md' ? 'Неверный код' : undefined}
 										/>
 									</div>
@@ -934,20 +1018,20 @@ function VisualGalleryDemo() {
 									label='Дата'
 									size='md'
 									value={date}
-									onChange={setDate}
+									onChangeValue={setDate}
 								/>
 								<TimeField
 									label='Время'
 									size='md'
 									value={time}
-									onChange={setTime}
+									onChangeValue={setTime}
 								/>
 								<DateRangeField
 									label='Период'
 									layout='split'
 									size='md'
 									value={range}
-									onChange={setRange}
+									onChangeValue={setRange}
 								/>
 								<TextareaField
 									label='Комментарий'
@@ -984,14 +1068,14 @@ function VisualGalleryDemo() {
 											},
 										]}
 										value={checks}
-										onChange={setChecks}
+										onChangeValue={setChecks}
 									/>
 								))}
 								<Checkbox
 									label='Частичный выбор'
 									indeterminate
 									checked={false}
-									onChange={() => undefined}
+									onChangeValue={() => undefined}
 								/>
 								<FormMessage variant='error'>
 									Выберите хотя бы один пункт
@@ -1003,7 +1087,7 @@ function VisualGalleryDemo() {
 								name='gallery-role'
 								label='Роль'
 								value={role}
-								onChange={setRole}
+								onChangeValue={setRole}
 								options={[
 									{
 										value: 'viewer',
@@ -1028,7 +1112,7 @@ function VisualGalleryDemo() {
 										size={size}
 										label={`Switch ${size}`}
 										checked={size === 'md' ? notify : digest}
-										onCheckedChange={(checked) => {
+										onChangeValue={(checked) => {
 											if (size === 'md') setNotify(checked);
 											else setDigest(checked);
 										}}
@@ -1047,7 +1131,7 @@ function VisualGalleryDemo() {
 				<Section
 					id='choosers'
 					title='Выбор'
-					hint='Segmented / ButtonGroup / Select / Suggest / Slider / Color / Rating'
+					hint='Segmented / ButtonGroup / Select / Autocomplete / Slider / Color / Rating'
 				>
 					<div className={styles.grid2}>
 						<Panel title='Размеры SegmentedControl'>
@@ -1057,7 +1141,7 @@ function VisualGalleryDemo() {
 										key={size}
 										size={size}
 										value={segment}
-										onChange={setSegment}
+										onChangeValue={setSegment}
 										aria-label={`Период ${size}`}
 										options={[
 											{
@@ -1082,7 +1166,7 @@ function VisualGalleryDemo() {
 								<ButtonGroup
 									size='md'
 									width='full'
-									variant='secondary'
+									
 								>
 									<Button>
 										Ж
@@ -1106,7 +1190,7 @@ function VisualGalleryDemo() {
 												<Chip
 													key={label}
 													size='sm'
-													variant='secondary'
+													
 												>
 													{label}
 												</Chip>
@@ -1114,30 +1198,31 @@ function VisualGalleryDemo() {
 										)}
 									</Overflow>
 								</div>
-								<Rating value={rating} onChange={setRating} />
+								<Rating value={rating} onChangeValue={setRating} />
 							</div>
 						</Panel>
 					</div>
 					<div className={styles.grid2}>
-						<Panel title='Select / Suggest'>
+						<Panel title='Select / Autocomplete'>
 							<div className={styles.stackGap}>
 								<GallerySelect
 									label='Статус'
 									value={status}
-									onChange={setStatus}
+									onChangeValue={setStatus}
 								/>
-								<SuggestField
+								<AutocompleteField
+									allowCustom={false}
 									label='Город'
 									width='full'
 									options={SUGGEST_OPTIONS}
 									value={suggest}
-									onChange={setSuggest}
+									onChangeValue={setSuggest}
 									placeholder='Начните вводить…'
 								/>
 								<Select
 									options={SUGGEST_OPTIONS}
 									value={region}
-									onChange={(next) => {
+									onChangeValue={(next) => {
 										if (!Array.isArray(next) && next != null) setRegion(String(next));
 									}}
 									label='Регион'
@@ -1151,18 +1236,18 @@ function VisualGalleryDemo() {
 								<Slider
 									aria-label='Громкость'
 									value={slider}
-									onChange={setSlider}
+									onChangeValue={setSlider}
 								/>
 								<Slider
 									aria-label='Диапазон'
 									value={sliderRange}
-									onChange={setSliderRange}
+									onChangeValue={setSliderRange}
 								/>
 								<ColorSwatchGroup
 									label='Цвет метки'
 									colors={SWATCH_COLORS}
 									value={swatch}
-									onChange={setSwatch}
+									onChangeValue={setSwatch}
 								/>
 							</div>
 						</Panel>
@@ -1175,16 +1260,16 @@ function VisualGalleryDemo() {
 					hint='Alert / Progress / Spinner / Skeleton / EmptyState / StatBadge / Notification'
 				>
 					<div className={styles.stackGap}>
-						<Alert variant='info' title='Синхронизация запущена'>
+						<Alert  title='Синхронизация запущена'>
 							Обновляем данные в фоне — можно продолжать работу.
 						</Alert>
-						<Alert variant='success' title='Изменения сохранены'>
+						<Alert tone='success' title='Изменения сохранены'>
 							Команда увидит обновления в течение минуты.
 						</Alert>
-						<Alert variant='warning' title='Срок почти истёк'>
+						<Alert tone='warning' title='Срок почти истёк'>
 							Дедлайн через 2 часа — проверьте статусы задач.
 						</Alert>
-						<Alert variant='error' title='Не удалось отправить'>
+						<Alert tone='danger' title='Не удалось отправить'>
 							Проверьте соединение и повторите попытку.
 						</Alert>
 					</div>
@@ -1205,10 +1290,14 @@ function VisualGalleryDemo() {
 						<Panel title='Skeleton'>
 							<div className={styles.stackGap}>
 								<Skeleton variant='text' lines={3} />
-								<Inline gap='sm' align='center'>
+								<Flex
+									width='auto'
+									gap='sm'
+									align='center'
+								>
 									<Skeleton variant='avatar' />
 									<Skeleton variant='text' lines={2} />
-								</Inline>
+								</Flex>
 							</div>
 						</Panel>
 						<Panel title='EmptyState + StatBadge'>
@@ -1235,7 +1324,8 @@ function VisualGalleryDemo() {
 							</div>
 							<Button
 								size='sm'
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								onClick={() => pushToast.success('Сохранено', 'Изменения применены')}
 							>
 								Показать toast
@@ -1250,53 +1340,52 @@ function VisualGalleryDemo() {
 					hint='Tabs / Steps / Pagination'
 				>
 					<Panel title='Tabs + бейдж'>
-						<Tabs
-							rootRef={tabsRef}
-							value={tab}
-							onChange={setTab}
-							items={[
-								{
-									value: 'a',
-									label: 'Обзор',
-									badge: 3,
-								},
-								{
-									value: 'b',
-									label: 'Детали',
-								},
-								{
-									value: 'c',
-									label: 'Активность',
-									badgeDot: true,
-								},
-							]}
-						/>
-						<Tabs.Panel tabsRef={tabsRef} value='a'>
-							<Text size='sm'>
-								Контент вкладки «Обзор».
-							</Text>
-						</Tabs.Panel>
-						<Tabs.Panel tabsRef={tabsRef} value='b'>
-							<Text size='sm'>
-								Контент вкладки «Детали».
-							</Text>
-						</Tabs.Panel>
-						<Tabs.Panel tabsRef={tabsRef} value='c'>
-							<Text size='sm'>
-								Контент вкладки «Активность».
-							</Text>
-						</Tabs.Panel>
+						<Tabs.Root value={tab} onChangeValue={setTab}>
+							<Tabs
+								items={[
+									{
+										value: 'a',
+										label: 'Обзор',
+										badge: 3,
+									},
+									{
+										value: 'b',
+										label: 'Детали',
+									},
+									{
+										value: 'c',
+										label: 'Активность',
+										badgeDot: true,
+									},
+								]}
+							/>
+							<Tabs.Panel value='a'>
+								<Text size='sm'>
+									Контент вкладки «Обзор».
+								</Text>
+							</Tabs.Panel>
+							<Tabs.Panel value='b'>
+								<Text size='sm'>
+									Контент вкладки «Детали».
+								</Text>
+							</Tabs.Panel>
+							<Tabs.Panel value='c'>
+								<Text size='sm'>
+									Контент вкладки «Активность».
+								</Text>
+							</Tabs.Panel>
+						</Tabs.Root>
 					</Panel>
 					<div className={styles.grid2}>
 						<Panel title='Steps'>
 							<Steps
-								currentStep={1}
+								value={1}
 								items={[{title: 'Черновик'}, {title: 'Проверка'}, {title: 'Публикация'},]}
 							/>
 						</Panel>
 						<Panel title='Pagination'>
 							<Pagination
-								currentPage={page}
+								page={page}
 								totalPages={8}
 								onPageChange={setPage}
 							>
@@ -1353,7 +1442,7 @@ function VisualGalleryDemo() {
 						</Panel>
 						<Panel title='Timeline'>
 							<Timeline
-								currentId='2'
+								value='2'
 								items={[
 									{
 										id: '1',
@@ -1390,7 +1479,7 @@ function VisualGalleryDemo() {
 					<Panel title='DayStripCalendar'>
 						<DayStripCalendar
 							value={date ?? new Date()}
-							onChange={(next) => setDate(next)}
+							onChangeValue={(next) => setDate(next)}
 						/>
 					</Panel>
 				</Section>
@@ -1405,36 +1494,42 @@ function VisualGalleryDemo() {
 							<Card
 								variant='elevated'
 								hoverable
-								header={(
+							>
+								<Card.Header>
 									<Text weight='semibold'>
 										Карточка проекта
 									</Text>
-								)}
-								actions={(
+								</Card.Header>
+								<Card.Body>
+									<Text
+										as='p'
+										size='sm'
+										color='secondary'
+									>
+										Elevated Card с действиями — типичный блок обзора.
+									</Text>
+								</Card.Body>
+								<Card.Footer>
 									<>
-										<Button size='sm' variant='secondary'>
+										<Button
+											size='sm'
+											tone='neutral'
+											appearance='outline'
+										>
 											Открыть
 										</Button>
 										<Button size='sm'>
 											Править
 										</Button>
 									</>
-								)}
-							>
-								<Text
-									as='p'
-									size='sm'
-									color='secondary'
-								>
-									Elevated Card с действиями — типичный блок обзора.
-								</Text>
+								</Card.Footer>
 							</Card>
 						</Panel>
 						<Panel title='Строки Item'>
 							<div className={styles.stackGap}>
 								<Item
 									interactive
-									variant='outlined'
+									appearance='outline'
 									media={<Avatar name='Nina' size='sm' />}
 									mediaVariant='avatar'
 									title='Nina Petrova'
@@ -1444,13 +1539,14 @@ function VisualGalleryDemo() {
 											icon={<IconBell />}
 											aria-label='Уведомить'
 											size='sm'
-											variant='ghost'
+											tone='neutral'
+											appearance='ghost'
 										/>
 									)}
 								/>
 								<Item
 									interactive
-									variant='ghost'
+									
 									media={<IconCheckmark />}
 									mediaVariant='icon'
 									title='Задача закрыта'
@@ -1496,14 +1592,23 @@ function VisualGalleryDemo() {
 				>
 					<div className={styles.row}>
 						<Tooltip content='Подсказка Tooltip'>
-							<Button variant='secondary' size='sm'>
-								Наведите Tooltip
-							</Button>
+							{(props, ref) => (
+								<Button
+									{...props}
+									rootRef={ref}
+									tone='neutral'
+									appearance='outline'
+									size='sm'
+								>
+									Наведите Tooltip
+								</Button>
+							)}
 						</Tooltip>
 						<Popover
 							trigger={(props, ref) => (
 								<Button
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									size='sm'
 									postfix={<IconDots3 />}
 									{...props}
@@ -1513,39 +1618,43 @@ function VisualGalleryDemo() {
 								</Button>
 							)}
 						>
-							<Stack gap='sm'>
+							<Flex direction='column' gap='sm'>
 								<Text size='sm' weight='semibold'>
 									Быстрые действия
 								</Text>
 								<Button
 									size='sm'
-									variant='ghost'
+									tone='neutral'
+									appearance='ghost'
 									fullWidth
 								>
 									Дублировать
 								</Button>
 								<Button
 									size='sm'
-									variant='danger_tinted'
+									tone='danger'
+									appearance='soft'
 									fullWidth
 								>
 									Удалить
 								</Button>
-							</Stack>
+							</Flex>
 						</Popover>
 						<Button size='sm' onClick={() => setModalOpen(true)}>
 							Открыть Modal
 						</Button>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => setSheetOpen(true)}
 						>
 							Открыть Sheet
 						</Button>
 						<Button
 							size='sm'
-							variant='danger_tinted'
+							tone='danger'
+							appearance='soft'
 							prefix={<IconTrash />}
 							onClick={() => setConfirmOpen(true)}
 						>
@@ -1560,7 +1669,7 @@ function VisualGalleryDemo() {
 							</Title>
 						</Modal.Header>
 						<Modal.Body>
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<TextField
 									label='Название'
 									width='full'
@@ -1568,19 +1677,28 @@ function VisualGalleryDemo() {
 								<GallerySelect
 									label='Статус'
 									value={status}
-									onChange={setStatus}
+									onChangeValue={setStatus}
 								/>
-							</Stack>
+							</Flex>
 						</Modal.Body>
 						<Modal.Footer>
-							<ControlRow justify='end'>
-								<Button variant='secondary' onClick={() => setModalOpen(false)}>
+							<Flex
+								gap='sm'
+								align='center'
+								role='group'
+								justify='end'
+							>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									onClick={() => setModalOpen(false)}
+								>
 									Отмена
 								</Button>
 								<Button onClick={() => setModalOpen(false)}>
 									Сохранить
 								</Button>
-							</ControlRow>
+							</Flex>
 						</Modal.Footer>
 					</Modal>
 
@@ -1625,7 +1743,8 @@ function VisualGalleryDemo() {
 							<ButtonIcon
 								icon={<IconHome />}
 								aria-label='Главная'
-								variant='ghost'
+								tone='neutral'
+								appearance='ghost'
 								size='sm'
 							/>
 							<Separator orientation='vertical' />
@@ -1645,11 +1764,12 @@ function VisualGalleryDemo() {
 								onChange={(event) => setSearch(event.target.value)}
 							/>
 							<div className={styles.toolbarSpacer} />
-							<Badge label='4' variant='info'>
+							<Badge label='4' tone='info'>
 								<ButtonIcon
 									icon={<IconBell />}
 									aria-label='Уведомления'
-									variant='ghost'
+									tone='neutral'
+									appearance='ghost'
 									size='sm'
 								/>
 							</Badge>
@@ -1684,7 +1804,7 @@ function VisualGalleryDemo() {
 											<GallerySelect
 												label='Статус'
 												value={status}
-												onChange={setStatus}
+												onChangeValue={setStatus}
 											/>
 										</div>
 										<div className={styles.fieldGrow}>
@@ -1692,11 +1812,11 @@ function VisualGalleryDemo() {
 												label='Дедлайн'
 												size='md'
 												value={date}
-												onChange={setDate}
+												onChangeValue={setDate}
 											/>
 										</div>
 									</div>
-									<Split align='center'>
+									<Flex justify='between' align='center'>
 										<CheckboxGroup
 											options={[
 												{
@@ -1705,17 +1825,21 @@ function VisualGalleryDemo() {
 												}
 											]}
 											value={checks}
-											onChange={setChecks}
+											onChangeValue={setChecks}
 										/>
-										<Inline gap='sm'>
-											<Button variant='secondary'>
+										<Flex
+											align='center'
+											width='auto'
+											gap='sm'
+										>
+											<Button tone='neutral' appearance='outline'>
 												Отмена
 											</Button>
 											<Button prefix={<IconCheckmark />}>
 												Сохранить
 											</Button>
-										</Inline>
-									</Split>
+										</Flex>
+									</Flex>
 								</div>
 							</Fieldset>
 						</div>
@@ -1725,7 +1849,7 @@ function VisualGalleryDemo() {
 								Ряд настроек
 							</p>
 							<div className={styles.stackGap}>
-								<Split align='center'>
+								<Flex justify='between' align='center'>
 									<div>
 										<Text
 											as='p'
@@ -1745,11 +1869,11 @@ function VisualGalleryDemo() {
 									<Switch
 										aria-label='Дайджест'
 										checked={digest}
-										onCheckedChange={setDigest}
+										onChangeValue={setDigest}
 									/>
-								</Split>
+								</Flex>
 								<Separator />
-								<Split align='center'>
+								<Flex justify='between' align='center'>
 									<div>
 										<Text
 											as='p'
@@ -1769,28 +1893,27 @@ function VisualGalleryDemo() {
 									<Switch
 										aria-label='Пуш'
 										checked={notify}
-										onCheckedChange={setNotify}
+										onChangeValue={setNotify}
 									/>
-								</Split>
+								</Flex>
 								<Separator />
 								<div className={styles.row}>
 									<Chip
 										size='sm'
-										variant='tinted'
-										mode='toggle'
+										tone='brand'
+										selected
 									>
 										Продукт
 									</Chip>
-									<Chip size='sm' variant='secondary'>
+									<Chip size='sm' >
 										Дизайн
 									</Chip>
-									<Chip
+									<Badge
+										position='standalone'
 										size='sm'
-										variant='secondary'
-										mode='tag'
-									>
-										v0.5
-									</Chip>
+										tone='neutral'
+										label='v0.5'
+									/>
 									<StatBadge
 										label='SUS'
 										value='82'
@@ -1810,7 +1933,7 @@ function VisualGalleryDemo() {
 					<Panel title='Ещё не в этой галерее'>
 						<ul className={styles.coverageList}>
 							<li>
-								Table / CalendarBoard
+								Table / календарь
 							</li>
 							<li>
 								CommandPalette / Sidebar
@@ -1823,7 +1946,7 @@ function VisualGalleryDemo() {
 							</li>
 						</ul>
 						<p className={styles.caption}>
-							Examples → Compositions / AppExamples закрывают часть сценариев (CalendarBoard,
+							Examples → Compositions / AppExamples закрывают часть сценариев (календарь,
 							CommandPalette, FormHarmony).
 						</p>
 					</Panel>

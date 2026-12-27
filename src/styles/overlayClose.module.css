@@ -1,28 +1,39 @@
-/* Chrome кнопки закрытия overlay (Modal / Sheet / Button data-appearance=diskClose). */
+/* Chrome кнопки закрытия overlay (Modal / Sheet / CloseControl). */
 
 .close {
-  --altum-btn-border: transparent;
-  --altum-btn-shadow: none;
-  --altum-btn-bg: transparent;
-  --altum-btn-bg-hover: var(--altum-overlay-close-bg-hover);
-  --altum-btn-bg-active: var(--altum-overlay-close-bg-hover);
-  --altum-btn-text: var(--altum-overlay-close-fg);
-  --altum-btn-text-hover: var(--altum-overlay-close-fg-hover);
+  &.close {
+    --_bd: transparent;
+    --_bg: transparent;
+    --_fg: var(--altum-color-muted);
+    --altum-btn-shadow: none;
+    --altum-btn-height: var(--altum-overlay-close-size);
+
+    width: var(--altum-overlay-close-size);
+    height: var(--altum-overlay-close-size);
+  }
 
   overflow: visible;
 
-  width: var(--altum-overlay-close-size);
-  height: var(--altum-overlay-close-size);
-
   padding: 0;
 
-  border-radius: var(--altum-g-radius-sm);
+  border-radius: var(--altum-radius-button);
 
-  color: var(--altum-overlay-close-fg);
+  color: var(--_fg);
 
-  &:hover:not(:disabled):not([aria-disabled='true']) {
-    color: var(--altum-overlay-close-fg-hover);
-    background-color: var(--altum-overlay-close-bg-hover);
+  @media (hover: hover) {
+
+    &.close:is(:hover, [data-force-state='hover']):not(:disabled):not([aria-disabled='true']) {
+      --_bg: var(--altum-color-surface-hover);
+      --_fg: var(--altum-color-text);
+
+      background-color: var(--_bg);
+    }
+  }
+
+  &.close:is(:active, [data-force-state='active']):not(:disabled):not([aria-disabled='true']) {
+    --_bg: var(--altum-color-surface-active);
+
+    background-color: var(--_bg);
   }
 
   &:focus-visible {
@@ -39,7 +50,5 @@
 
     width: var(--altum-overlay-close-icon-size);
     height: var(--altum-overlay-close-icon-size);
-
-    transform: translate(0, 0.5px);
   }
 }

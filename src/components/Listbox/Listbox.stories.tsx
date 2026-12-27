@@ -5,8 +5,9 @@ import {componentParameters, story, Story} from '../../storybook/meta';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
 import {Text} from '../Text/Text';
-import {Stack} from '../Layout';
 import {SearchField} from '../SearchField/SearchField';
+import {useVirtualizer} from '../../hooks/useVirtualizer';
+import {Flex} from '../Flex';
 
 const OPTIONS = [
 	{
@@ -79,11 +80,16 @@ const LONG_OPTIONS = [
 	},
 ];
 
+const VIRTUAL_OPTIONS = Array.from({length: 1_000}, (_, index) => ({
+	value: `option-${index}`,
+	label: `Опция ${index + 1}`,
+}));
+
 const frameStyle: React.CSSProperties = {
 	maxWidth: 280,
-	border: '1px solid var(--altum-color-dropdown-border)',
+	border: '1px solid var(--altum-color-border)',
 	borderRadius: 'var(--altum-g-radius)',
-	background: 'var(--altum-color-dropdown-bg)',
+	background: 'var(--altum-color-surface-elevated)',
 };
 
 export default {
@@ -91,7 +97,7 @@ export default {
 	component: Listbox,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Список опций с клавиатурной навигацией и группами. Используется в Select, SuggestField, ActionList.',
+		'Список опций с клавиатурной навигацией и группами. Используется в Select, AutocompleteField, ActionList.',
 	),
 	argTypes: {
 		multiple: {control: 'boolean'},
@@ -109,6 +115,7 @@ export default {
 } satisfies Meta<typeof Listbox>;
 
 export const Playground: Story<ListboxProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender({multiple, showCheck, disabled, loading, navigation}) {
 		const [value, setValue] = useState<string[]>(['dev']);
 		return (
@@ -145,6 +152,7 @@ export const Playground: Story<ListboxProps> = {
 };
 
 export const Single: Story<ListboxProps> = {
+	name: 'Variants: Single',
 	render: function SingleRender() {
 		const [value, setValue] = useState<string[]>(['dev']);
 		return (
@@ -162,6 +170,7 @@ export const Single: Story<ListboxProps> = {
 };
 
 export const Multiple: Story<ListboxProps> = {
+	name: 'Variants: Multiple',
 	render: function MultipleRender() {
 		const [value, setValue] = useState<string[]>(['design', 'qa']);
 		return (
@@ -187,6 +196,7 @@ export const Multiple: Story<ListboxProps> = {
 };
 
 export const WithJsxLabels: Story<ListboxProps> = {
+	name: 'Variants: With JSX labels',
 	render: function JsxRender() {
 		const [value, setValue] = useState<string[]>([]);
 		return (
@@ -208,6 +218,7 @@ export const WithJsxLabels: Story<ListboxProps> = {
 };
 
 export const Groups: Story<ListboxProps> = {
+	name: 'Variants: Groups',
 	render: function GroupsRender() {
 		const [value, setValue] = useState<string[]>(['react']);
 		return (
@@ -266,10 +277,11 @@ export const Groups: Story<ListboxProps> = {
 };
 
 export const Separators: Story<ListboxProps> = {
+	name: 'Variants: Separators',
 	render: function SeparatorsRender() {
 		const [value, setValue] = useState<string[]>(['dev']);
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<div style={frameStyle}>
 					<Listbox
 						aria-label='Роль'
@@ -341,13 +353,14 @@ export const Separators: Story<ListboxProps> = {
 						value={['react']}
 					/>
 				</div>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Линия в начале, между пунктами и в конце; внутри группы — по `groupId`.'),
 };
 
 export const Danger: Story<ListboxProps> = {
+	name: 'Variants: Danger',
 	render: function DangerRender() {
 		const [value, setValue] = useState<string[]>(['edit']);
 		return (
@@ -380,6 +393,7 @@ export const Danger: Story<ListboxProps> = {
 };
 
 export const HighlightNavigation: Story<ListboxProps> = {
+	name: 'Variants: Highlight navigation',
 	render: function HighlightRender() {
 		const listRef = useRef<ListboxHandle | null>(null);
 		const listboxId = 'listbox-highlight-demo';
@@ -414,21 +428,23 @@ export const HighlightNavigation: Story<ListboxProps> = {
 				>
 					<Button
 						size='sm'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						onClick={() => move(-1)}
 					>
 						↑
 					</Button>
 					<Button
 						size='sm'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						onClick={() => move(1)}
 					>
 						↓
 					</Button>
 					<Button
 						size='sm'
-						variant='primary'
+						
 						onClick={() => {
 							if (!activeId) return;
 							document.getElementById(activeId)?.click();
@@ -463,7 +479,27 @@ export const HighlightNavigation: Story<ListboxProps> = {
 	parameters: story('Режим highlight: подсветка через controlRef.scrollToId, фокус остаётся снаружи.'),
 };
 
+export const Virtualized: Story<ListboxProps> = {
+	name: 'Variants: Virtualized',
+	render: function VirtualizedRender() {
+		const [value, setValue] = useState<string[]>([]);
+		return (
+			<div style={frameStyle}>
+				<Listbox
+					aria-label='Большой список'
+					options={VIRTUAL_OPTIONS}
+					value={value}
+					useVirtualizer={useVirtualizer}
+					onSelect={(optionValue) => setValue([optionValue])}
+				/>
+			</div>
+		);
+	},
+	parameters: story('1 000 опций; хук виртуализации передан явно из altum/hooks.'),
+};
+
 export const Empty: Story<ListboxProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={frameStyle}>
 			<Listbox
@@ -477,6 +513,7 @@ export const Empty: Story<ListboxProps> = {
 };
 
 export const Loading: Story<ListboxProps> = {
+	name: 'Edge cases: Loading',
 	render: () => (
 		<div style={frameStyle}>
 			<Listbox
@@ -491,6 +528,7 @@ export const Loading: Story<ListboxProps> = {
 };
 
 export const Disabled: Story<ListboxProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<div style={frameStyle}>
 			<Listbox
@@ -505,6 +543,7 @@ export const Disabled: Story<ListboxProps> = {
 };
 
 export const OverflowText: Story<ListboxProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [value, setValue] = useState<string[]>([]);
 		return (
@@ -526,6 +565,7 @@ export const OverflowText: Story<ListboxProps> = {
 };
 
 export const UsageExample: Story<ListboxProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [query, setQuery] = useState('');
 		const [value, setValue] = useState<string[]>(['dev']);
@@ -536,30 +576,32 @@ export const UsageExample: Story<ListboxProps> = {
 		return (
 			<Card
 				variant='elevated'
-				header={(
+				style={{maxWidth: 320}}
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Назначить роль
 					</Text>
-				)}
-				style={{maxWidth: 320}}
-			>
-				<Stack gap='sm'>
-					<SearchField
-						label='Фильтр'
-						value={query}
-						onChange={(event) => setQuery(event.target.value)}
-						width='full'
-					/>
-					<div style={frameStyle}>
-						<Listbox
-							aria-label='Роль'
-							options={filtered}
-							value={value}
-							noOptionsText='Нет совпадений'
-							onSelect={(optionValue) => setValue([optionValue])}
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='sm'>
+						<SearchField
+							label='Фильтр'
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
+							width='full'
 						/>
-					</div>
-				</Stack>
+						<div style={frameStyle}>
+							<Listbox
+								aria-label='Роль'
+								options={filtered}
+								value={value}
+								noOptionsText='Нет совпадений'
+								onSelect={(optionValue) => setValue([optionValue])}
+							/>
+						</div>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -567,6 +609,7 @@ export const UsageExample: Story<ListboxProps> = {
 };
 
 export const Interaction: Story<ListboxProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState<string[]>(['dev']);
 		return (

@@ -1,6 +1,7 @@
 export {Badge} from './Badge';
 export type {
-	BadgeVariant,
+	BadgeTone,
+	BadgeAppearance,
 	BadgeSize,
 	BadgePosition,
 	BadgeProps,

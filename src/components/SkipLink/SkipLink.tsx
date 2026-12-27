@@ -5,11 +5,10 @@ export type {
 	SkipLinkProps,
 } from './SkipLink.types';
 
-import {Link} from '../Link/Link';
 import styles from './SkipLink.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_skipLink} from '../../locales/slices/skipLink.ru';
+import {skipLinkRu as ru_skipLink} from '../../locales/domains/navigation';
 
 const localeFallback = {
 	skipLink: ru_skipLink,
@@ -17,7 +16,6 @@ const localeFallback = {
 
 /**
  * «Перейти к содержимому» — появляется при фокусе (a11y-база).
- * На базе {@link Link}.
  *
  * @component
  * @example
@@ -34,13 +32,13 @@ export const SkipLink = ({
 }: SkipLinkProps) => {
 	const {t} = useLocale(localeFallback);
 	return (
-		<Link
-			rootRef={rootRef}
+		<a
+			ref={rootRef}
 			href={href}
 			className={cn(styles.skipLink, className)}
 			{...rest}
 		>
 			{children ?? t('skipLink.label')}
-		</Link>
+		</a>
 	);
 };

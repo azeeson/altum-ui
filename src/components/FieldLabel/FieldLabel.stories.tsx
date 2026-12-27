@@ -3,12 +3,12 @@ import React from 'react';
 import {FieldLabel, FieldLabelProps} from './FieldLabel';
 import {TextField} from '../TextField/TextField';
 import {Text} from '../Text/Text';
-import {Stack} from '../Layout';
 import {Switch} from '../Switch/Switch';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
 import {FormMessage} from '../FormMessage/FormMessage';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FieldLabel',
@@ -50,6 +50,7 @@ export default {
 } satisfies Meta<typeof FieldLabel>;
 
 export const Playground: Story<FieldLabelProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 360}}>
 			<FieldLabel {...args}>
@@ -70,6 +71,7 @@ export const Playground: Story<FieldLabelProps> = {
 };
 
 export const VerticalWithField: Story<FieldLabelProps> = {
+	name: 'Compositions: Vertical with field',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<FieldLabel
@@ -87,8 +89,10 @@ export const VerticalWithField: Story<FieldLabelProps> = {
 };
 
 export const HorizontalAlign: Story<FieldLabelProps> = {
+	name: 'Variants: Horizontal align',
 	render: () => (
-		<Stack
+		<Flex
+			direction='column'
 			gap='lg'
 			style={{maxWidth: 520}}
 		>
@@ -132,16 +136,18 @@ export const HorizontalAlign: Story<FieldLabelProps> = {
 					WM-1042-A
 				</Text>
 			</FieldLabel>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('align: start / center / baseline — выравнивание лейбла относительно контента.'),
 };
 
 export const HorizontalBetween: Story<FieldLabelProps> = {
+	name: 'Variants: Horizontal between',
 	render: function BetweenRender() {
 		const [notify, setNotify] = React.useState(true);
 		return (
-			<Stack
+			<Flex
+				direction='column'
 				gap='md'
 				style={{maxWidth: 480}}
 			>
@@ -171,7 +177,7 @@ export const HorizontalBetween: Story<FieldLabelProps> = {
 					justify='between'
 					align='center'
 				>
-					<Switch checked={notify} onCheckedChange={setNotify} />
+					<Switch checked={notify} onChangeValue={setNotify} />
 				</FieldLabel>
 				<FieldLabel
 					label='Адрес'
@@ -184,15 +190,17 @@ export const HorizontalBetween: Story<FieldLabelProps> = {
 						г. Москва, ул. Примерная, д. 12
 					</Text>
 				</FieldLabel>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('justify="between": лейбл слева, контент у правого края.'),
 };
 
 export const HorizontalRows: Story<FieldLabelProps> = {
+	name: 'Variants: Horizontal rows',
 	render: () => (
-		<Stack
+		<Flex
+			direction='column'
 			gap='lg'
 			style={{maxWidth: 520}}
 		>
@@ -236,12 +244,13 @@ export const HorizontalRows: Story<FieldLabelProps> = {
 					Активен
 				</Text>
 			</FieldLabel>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Горизонтальный layout (justify start): лейбл слева, контент заполняет ряд.'),
 };
 
 export const HorizontalWithControl: Story<FieldLabelProps> = {
+	name: 'Compositions: Horizontal with control',
 	render: () => (
 		<div style={{maxWidth: 520}}>
 			<FieldLabel
@@ -261,8 +270,9 @@ export const HorizontalWithControl: Story<FieldLabelProps> = {
 };
 
 export const Sizes: Story<FieldLabelProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='xl'>
+		<Flex direction='column' gap='xl'>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<FieldLabel
 					key={size}
@@ -275,12 +285,13 @@ export const Sizes: Story<FieldLabelProps> = {
 					</Text>
 				</FieldLabel>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры sm / md / lg синхронизированы с полями формы.'),
 };
 
 export const Disabled: Story<FieldLabelProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<FieldLabel
@@ -301,8 +312,13 @@ export const Disabled: Story<FieldLabelProps> = {
 };
 
 export const OverflowText: Story<FieldLabelProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 320}}
+		>
 			<FieldLabel
 				label='Очень длинная подпись поля с единицами измерения, уточнениями и юридическими оговорками'
 				layout='vertical'
@@ -321,12 +337,13 @@ export const OverflowText: Story<FieldLabelProps> = {
 					г. Санкт-Петербург, Невский проспект, дом 28, литера А, офис 412, внутренний двор
 				</Text>
 			</FieldLabel>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Длинная подпись и длинное значение в узком контейнере.'),
 };
 
 export const UsageExample: Story<FieldLabelProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [notify, setNotify] = React.useState(true);
 		const [email, setEmail] = React.useState('alex@example.com');
@@ -334,41 +351,43 @@ export const UsageExample: Story<FieldLabelProps> = {
 		return (
 			<Card
 				variant='outlined'
-				header={(
+				style={{maxWidth: 420}}
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Профиль
 					</Text>
-				)}
-				style={{maxWidth: 420}}
-			>
-				<Stack gap='md'>
-					<FieldLabel
-						label='Эл. почта'
-						layout='vertical'
-						htmlFor='story-field-label-usage-email'
-					>
-						<TextField
-							id='story-field-label-usage-email'
-							value={email}
-							onChange={(event) => setEmail(event.target.value)}
-							width='full'
-						/>
-					</FieldLabel>
-					<FieldLabel
-						label='Уведомления'
-						layout='horizontal'
-						justify='between'
-						align='center'
-					>
-						<Switch checked={notify} onCheckedChange={setNotify} />
-					</FieldLabel>
-					<FormMessage variant='hint'>
-						Письма приходят на рабочий адрес.
-					</FormMessage>
-					<Button variant='primary'>
-						Сохранить
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<FieldLabel
+							label='Эл. почта'
+							layout='vertical'
+							htmlFor='story-field-label-usage-email'
+						>
+							<TextField
+								id='story-field-label-usage-email'
+								value={email}
+								onChange={(event) => setEmail(event.target.value)}
+								width='full'
+							/>
+						</FieldLabel>
+						<FieldLabel
+							label='Уведомления'
+							layout='horizontal'
+							justify='between'
+							align='center'
+						>
+							<Switch checked={notify} onChangeValue={setNotify} />
+						</FieldLabel>
+						<FormMessage tone='hint'>
+							Письма приходят на рабочий адрес.
+						</FormMessage>
+						<Button >
+							Сохранить
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -376,6 +395,7 @@ export const UsageExample: Story<FieldLabelProps> = {
 };
 
 export const Interaction: Story<FieldLabelProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = React.useState('');
 		return (

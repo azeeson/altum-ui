@@ -13,7 +13,7 @@ import {
  *
  * @component
  * @example
- * <Calendar.Provider value={date} onChange={setDate}>
+ * <Calendar.Provider value={date} onChangeValue={setDate}>
  *   <Calendar.Root>
  *     <Calendar.Header>
  *       <Calendar.Nav direction="prev" />

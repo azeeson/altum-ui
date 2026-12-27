@@ -1,13 +1,13 @@
 import type {Meta} from '@storybook/react';
 import React from 'react';
-import {Container, Page, ContainerProps, type ContainerSize} from './Container';
+import {Container, ContainerProps, type ContainerSize} from './Container';
 import {Card} from '../Card/Card';
 import {Grid} from '../Grid/Grid';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 function DemoKpiCard({
 	label,
@@ -22,7 +22,7 @@ function DemoKpiCard({
 }) {
 	return (
 		<Card>
-			<Stack gap='xs'>
+			<Flex direction='column' gap='xs'>
 				<Text size='xs' color='muted'>
 					{label}
 				</Text>
@@ -34,7 +34,7 @@ function DemoKpiCard({
 						{delta}
 					</Text>
 				)}
-			</Stack>
+			</Flex>
 		</Card>
 	);
 }
@@ -51,7 +51,7 @@ export default {
 	title: 'altum/Components/Container',
 	component: Container,
 	tags: ['autodocs'],
-	parameters: componentParameters('Контентная колонка и Page-оболочка.'),
+	parameters: componentParameters('Контентная колонка с горизонтальными и вертикальными отступами.'),
 	argTypes: {
 		size: {
 			control: {
@@ -63,6 +63,10 @@ export default {
 		padded: {
 			control: 'boolean',
 			description: 'Горизонтальные отступы',
+		},
+		verticalPadding: {
+			control: 'boolean',
+			description: 'Вертикальные отступы страницы',
 		},
 		as: {
 			control: {
@@ -80,8 +84,10 @@ export default {
 } satisfies Meta<typeof Container>;
 
 export const Playground: Story<ContainerProps> = {
+	name: 'Playground',
 	render: (args) => (
-		<Page
+		<Container
+			verticalPadding={args.verticalPadding}
 			size={args.size}
 			padded={args.padded}
 		>
@@ -104,18 +110,20 @@ export const Playground: Story<ContainerProps> = {
 					deltaColor='muted'
 				/>
 			</Grid>
-		</Page>
+		</Container>
 	),
 	args: {
 		size: 'lg',
 		padded: true,
+		verticalPadding: true,
 	},
-	parameters: story('Page + KPI Card сетка.'),
+	parameters: story('Container с вертикальным padding + KPI Card сетка.'),
 };
 
 export const Sizes: Story<ContainerProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='lg'>
+		<Flex direction='column' gap='lg'>
 			{SIZES.map((size) => (
 				<Container
 					key={size}
@@ -143,12 +151,13 @@ export const Sizes: Story<ContainerProps> = {
 					</Text>
 				</Container>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Все размеры контентной колонки: sm / md / lg / xl / full.'),
 };
 
 export const Flush: Story<ContainerProps> = {
+	name: 'Variants: Flush',
 	render: () => (
 		<Container
 			size='md'
@@ -167,6 +176,7 @@ export const Flush: Story<ContainerProps> = {
 };
 
 export const Empty: Story<ContainerProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<Container size='sm'>
 			<Text size='sm' color='muted'>
@@ -177,17 +187,18 @@ export const Empty: Story<ContainerProps> = {
 	parameters: story('Минимальное содержимое.'),
 };
 
-export const PageAlias: Story<ContainerProps> = {
+export const VerticalPadding: Story<ContainerProps> = {
+	name: 'Variants: Vertical padding',
 	render: () => (
-		<Page size='xl'>
-			<Stack gap='xs'>
+		<Container verticalPadding size='xl'>
+			<Flex direction='column' gap='xs'>
 				<Title level={3}>
 					Заказы
 				</Title>
 				<Text size='sm' color='muted'>
 					Список заказов за текущий месяц
 				</Text>
-			</Stack>
+			</Flex>
 			<Grid
 				columns={3}
 				gap='md'
@@ -210,39 +221,41 @@ export const PageAlias: Story<ContainerProps> = {
 					delta='+12%'
 				/>
 			</Grid>
-		</Page>
+		</Container>
 	),
-	parameters: story('Экспорт `Page` — полноэкранная оболочка с Container внутри.'),
+	parameters: story('Колонка с вертикальными отступами и KPI-сеткой.'),
 };
 
 export const UsageExample: Story<ContainerProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
-		<Page size='md'>
-			<Stack gap='md'>
+		<Container verticalPadding size='md'>
+			<Flex direction='column' gap='md'>
 				<Title level={2}>
 					Настройки аккаунта
 				</Title>
 				<Text size='sm' color='secondary'>
-					Контент страницы ограничен колонкой Container внутри Page.
+					Контент страницы ограничен колонкой Container.
 				</Text>
-				<Card
-					header={(
+				<Card>
+					<Card.Header>
 						<Text weight='bold'>
 							Профиль
 						</Text>
-					)}
-					actions={(
+					</Card.Header>
+					<Card.Body>
+						<Text size='sm'>
+							Имя, email и уведомления.
+						</Text>
+					</Card.Body>
+					<Card.Footer>
 						<Button size='sm'>
 							Сохранить
 						</Button>
-					)}
-				>
-					<Text size='sm'>
-						Имя, email и уведомления.
-					</Text>
+					</Card.Footer>
 				</Card>
-			</Stack>
-		</Page>
+			</Flex>
+		</Container>
 	),
-	parameters: story('Типовая страница: Title + Card внутри Page.'),
+	parameters: story('Типовая страница: Title + Card внутри Container.'),
 };

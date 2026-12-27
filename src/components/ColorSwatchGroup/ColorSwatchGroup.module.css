@@ -1,5 +1,6 @@
 .group {
-  --altum-swatch-size: var(--altum-g-space-7);
+  --altum-swatch-size: 26px;
+  --local-swatch-hit-size: 44px;
   display: flex;
 
   flex-wrap: wrap;
@@ -7,20 +8,20 @@
   gap: var(--altum-g-space-2);
 
   &[data-size='sm'] {
-    --altum-swatch-size: var(--altum-g-space-5);
+    --altum-swatch-size: 22px;
   }
 
   &[data-size='lg'] {
-    --altum-swatch-size: var(--altum-g-space-9);
+    --altum-swatch-size: 32px;
   }
 
   &[data-readonly] {
     padding: var(--altum-g-space-2);
 
-    border: 1px dashed var(--altum-field-border-readonly);
+    border: 0;
     border-radius: var(--altum-g-radius);
 
-    background-color: var(--altum-field-bg-readonly);
+    background-color: var(--altum-color-readonly-bg);
   }
 
   &[data-disabled] .swatch {
@@ -33,15 +34,16 @@
     position: relative;
 
     display: inline-flex;
+    isolation: isolate;
 
-    flex: 0 0 44px;
+    flex: 0 0 var(--local-swatch-hit-size);
     justify-content: center;
     align-items: center;
 
-    width: 44px;
-    min-width: 44px;
-    height: 44px;
-    min-height: 44px;
+    width: var(--local-swatch-hit-size);
+    min-width: var(--local-swatch-hit-size);
+    height: var(--local-swatch-hit-size);
+    min-height: var(--local-swatch-hit-size);
 
     &::before {
       content: '';
@@ -54,13 +56,16 @@
       border-radius: 50%;
 
       background-color: var(--altum-swatch-color);
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--altum-color-input-text) 8%, transparent);
+      box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--altum-color-text) 8%, transparent);
 
       transition: var(--altum-transition-smooth);
     }
 
-    &:hover:not(:disabled)::before {
-      transform: scale(1.1);
+    @media (hover: hover) {
+
+      &:hover:not(:disabled)::before {
+        transform: scale(1.1);
+      }
     }
 
     &:focus-visible {
@@ -73,14 +78,15 @@
     }
 
     &[data-selected]::before {
-      box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--altum-color-input-text) 14%, transparent),
-        0 0 0 2px color-mix(in srgb, var(--altum-color-bg) 88%, transparent),
-        0 0 0 3.5px color-mix(in srgb, var(--altum-color-text-secondary) 42%, transparent);
+      outline: 2px solid var(--altum-color-focus-border);
+      outline-offset: 2px;
     }
 
-    &[data-selected]:hover:not(:disabled)::before {
-      transform: scale(1.06);
+    @media (hover: hover) {
+
+      &:where([data-selected]):hover:not(:disabled)::before {
+        transform: scale(1.06);
+      }
     }
 
     & .checkmark {
@@ -90,27 +96,51 @@
       width: calc(var(--altum-swatch-size) * 0.5);
       height: calc(var(--altum-swatch-size) * 0.5);
 
-      color: var(--altum-color-tooltip-fg);
+      /* светлый swatch → чёрная галочка, тёмный → белая; пересчёт при смене темы делает браузер */
+      color: oklch(from var(--altum-swatch-color) clamp(0, calc((0.685 - l) * 9999), 1) 0 0);
 
       pointer-events: none;
-    }
-
-    &[data-checkmark='dark'] .checkmark {
-      color: var(--altum-color-tooltip-bg);
     }
   }
 
   &[data-readonly] .swatch,
   &[data-disabled] .swatch {
-    &::before,
-    &:hover::before {
+    @media (hover: hover) {
+    
+      &:hover::before {
+        transform: none;
+      }
+    }
+    &::before {
       transform: none;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .group .swatch:hover:not(:disabled)::before {
-    transform: none;
+  @media (hover: hover) {
+    .group .swatch:hover:not(:disabled)::before {
+      transform: none;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .group .swatch {
+    border-radius: 50%;
+
+    &::before,
+    & .checkmark {
+      forced-color-adjust: none;
+    }
+
+    &:focus-visible::before {
+      outline-color: Highlight;
+    }
+
+    &[data-selected] {
+      outline: 2px solid Highlight;
+      outline-offset: 0;
+    }
   }
 }

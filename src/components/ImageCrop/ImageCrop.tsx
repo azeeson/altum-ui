@@ -16,11 +16,9 @@ import {
 } from 'react';
 import {Button} from '../Button/Button';
 import {DialogLayout} from '../internal/DialogLayout/DialogLayout';
-import {Text} from '../Text/Text';
-import {Title} from '../Title/Title';
 import {cn} from '../../core/utils/cn';
 import {beginPointerDrag} from '../../core/utils/dom';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {
 	clampOffset,
 	exportCroppedImage,
@@ -31,7 +29,7 @@ import {
 import {useObjectUrl} from './useObjectUrl';
 import styles from './ImageCrop.module.css';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_imageCrop} from '../../locales/slices/imageCrop.ru';
+import {imageCropRu as ru_imageCrop} from '../../locales/domains/data';
 
 const localeFallback = {
 	imageCrop: ru_imageCrop,
@@ -65,14 +63,21 @@ interface CropTransform {
 	zoom: number;
 }
 
-interface LoadedFrame extends ImageNaturalSize {
+type ImageLoadState = {
 	src: string;
-}
+	error?: string;
+} & (
+	| ImageNaturalSize
+	| {
+		width?: undefined;
+		height?: undefined;
+	}
+);
 
 /**
  * Модальное окно обрезки изображения с pan/zoom и экспортом в файл.
  * Слой присутствия — `Overlay` (`variant="modal"`, нативный `<dialog>`).
- * Корень — `DialogLayout`, заголовок — `Title`.
+ * Корень — `DialogLayout`, заголовок — нативный `<h3>`.
  * Сдвиг и масштаб пишутся в CSS-переменные сцены и не перерисовывают диалог на каждый пиксель.
  *
  * @component
@@ -107,26 +112,35 @@ export function ImageCrop({
 	const titleId = useFallbackId(rest.id ? `${rest.id}-title` : undefined);
 	const stageRef = useRef<HTMLDivElement>(null);
 	const imageElRef = useRef<HTMLImageElement | null>(null);
-	const sourceRef = useRef<string | null>(null);
 	const transformRef = useRef<CropTransform>({
 		x: 0,
 		y: 0,
 		zoom: 1,
 	});
 
-	const [frame, setFrame] = useState<LoadedFrame | null>(null);
-	const [failure, setFailure] = useState<{
-		src: string;
-		message: string;
-	} | null>(null);
+	const [loadState, setLoadState] = useState<ImageLoadState | null>(null);
 	const [busy, setBusy] = useState(false);
 
 	const objectUrl = useObjectUrl(file, open);
 	const imageSrc = objectUrl ?? src ?? null;
-	const natural: ImageNaturalSize | null = open && frame && imageSrc === frame.src
-		? frame
+	const sourceKey = open && imageSrc ? imageSrc : null;
+	const sessionRef = useRef({
+		src: sourceKey,
+		cancelled: false,
+	});
+	if (sessionRef.current.src !== sourceKey) {
+		transformRef.current = {
+			x: 0,
+			y: 0,
+			zoom: 1
+		};
+	}
+	const natural: ImageNaturalSize | null = open
+		&& loadState?.src === imageSrc
+		&& loadState.width !== undefined
+		? loadState
 		: null;
-	const error = failure && failure.src === imageSrc ? failure.message : null;
+	const error = loadState?.src === imageSrc ? loadState.error ?? null : null;
 	const baseScale = natural ? getMinCoverScale(natural, cropSize) : 1;
 
 	const close = useCallback(() => onOpenChange(false), [onOpenChange]);
@@ -173,36 +187,29 @@ export function ImageCrop({
 
 	const readImage = useCallback((image: HTMLImageElement) => {
 		const shown = image.getAttribute('src');
-		if (!shown || shown !== imageSrc) return;
+		const session = sessionRef.current;
+		if (!shown || shown !== imageSrc || session.cancelled || session.src !== shown) return;
 		const width = image.naturalWidth;
 		const height = image.naturalHeight;
-		if (width > 0 && height > 0) {
-			setFrame((prev) => {
-				if (
-					prev
-					&& prev.src === shown
-					&& prev.width === width
-					&& prev.height === height
-				) return prev;
-				return {
-					src: shown,
-					width,
-					height,
-				};
-			});
-			setFailure((prev) => (prev && prev.src === shown ? null : prev));
-			return;
-		}
-		if (!image.complete) return;
-		const message = t('imageCrop.loadError');
-		setFailure((prev) => {
-			if (prev && prev.src === shown && prev.message === message) return prev;
-			return {
+		if ((width <= 0 || height <= 0) && !image.complete) return;
+		const next: ImageLoadState = width > 0 && height > 0
+			? {
 				src: shown,
-				message,
+				width,
+				height,
+			}
+			: {
+				src: shown,
+				error: t('imageCrop.loadError'),
 			};
-		});
-		setFrame((prev) => (prev && prev.src === shown ? null : prev));
+		setLoadState((prev) => (
+			prev?.src === next.src
+			&& prev.width === next.width
+			&& prev.height === next.height
+			&& prev.error === next.error
+				? prev
+				: next
+		));
 	}, [imageSrc, t]);
 
 	const assignImage = useCallback((node: HTMLImageElement | null) => {
@@ -216,24 +223,23 @@ export function ImageCrop({
 	};
 
 	useLayoutEffect(() => {
-		const sourceKey = open && imageSrc ? imageSrc : null;
-		if (sourceRef.current !== sourceKey) {
-			sourceRef.current = sourceKey;
-			transformRef.current = {
-				x: 0,
-				y: 0,
-				zoom: 1,
-			};
-		}
+		const session = {
+			src: sourceKey,
+			cancelled: false,
+		};
+		sessionRef.current = session;
+		const image = imageElRef.current;
+		if (image) readImage(image);
+		return () => {
+			session.cancelled = true;
+		};
+	}, [sourceKey, readImage]);
+
+	useLayoutEffect(() => {
 		if (!natural) return;
 		const {x, y, zoom} = transformRef.current;
 		commitTransform(x, y, zoom);
-	}, [
-		open,
-		imageSrc,
-		natural,
-		commitTransform,
-	]);
+	}, [natural, commitTransform]);
 
 	const startPanDrag = (event: ReactPointerEvent) => {
 		if (event.button !== 0 || !natural) return;
@@ -247,10 +253,15 @@ export function ImageCrop({
 			onMove: ({dx, dy}) => {
 				commitTransform(originX + dx, originY + dy, zoom);
 			},
+			onCancel: () => commitTransform(originX, originY, zoom),
 		});
 	};
 
-	const startScaleDrag = (event: ReactPointerEvent) => {
+	const startScaleDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		const handle = target.closest<HTMLElement>('[data-corner]');
+		if (!handle || handle.parentElement !== event.currentTarget) return;
 		event.stopPropagation();
 		if (event.button !== 0 || !natural || !stageRef.current) return;
 		const stage = stageRef.current.getBoundingClientRect();
@@ -260,7 +271,7 @@ export function ImageCrop({
 		const vectorX = event.clientX - centerX;
 		const vectorY = event.clientY - centerY;
 		beginPointerDrag({
-			target: event.currentTarget,
+			target: handle,
 			pointerId: event.pointerId,
 			startX: event.clientX,
 			startY: event.clientY,
@@ -270,10 +281,15 @@ export function ImageCrop({
 				const ratio = Math.hypot(nextX, nextY) / (Math.hypot(vectorX, vectorY) || 1);
 				commitTransform(originX, originY, originZoom * ratio);
 			},
+			onCancel: () => commitTransform(originX, originY, originZoom),
 		});
 	};
 
 	const handleScaleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		const target = event.target;
+		if (!(target instanceof Element)) return;
+		const handle = target.closest<HTMLElement>('[data-corner]');
+		if (!handle || handle.parentElement !== event.currentTarget) return;
 		const {x, y, zoom} = transformRef.current;
 		let next = zoom;
 		if (event.key === 'ArrowUp' || event.key === 'ArrowRight') next = zoom + ZOOM_STEP;
@@ -287,10 +303,12 @@ export function ImageCrop({
 
 	const handleConfirm = async () => {
 		const image = imageElRef.current;
+		const session = sessionRef.current;
 		if (!natural || !image || !imageSrc || !onCrop) {
 			close();
 			return;
 		}
+		const exportSrc = imageSrc;
 		const baseName = file?.name?.replace(/\.\w+$/, '');
 		const fileName = baseName ? `${baseName}-cropped.png` : 'cropped.png';
 		setBusy(true);
@@ -309,12 +327,20 @@ export function ImageCrop({
 				exportErrorMessage: t('imageCrop.exportError'),
 				fileName,
 			});
+			if (session.cancelled) return;
 			onCrop(result);
 			close();
 		} catch (err: unknown) {
-			setFailure({
-				src: imageSrc,
-				message: err instanceof Error ? err.message : t('imageCrop.cropError'),
+			if (session.cancelled) return;
+			const message = err instanceof Error ? err.message : t('imageCrop.cropError');
+			setLoadState((prev) => {
+				if (prev && prev.src !== exportSrc) return prev;
+				if (prev?.error === message) return prev;
+				return {
+					...prev,
+					src: exportSrc,
+					error: message,
+				};
 			});
 		} finally {
 			setBusy(false);
@@ -340,16 +366,12 @@ export function ImageCrop({
 		>
 			<div className={styles.container}>
 				<header className={styles.header}>
-					<Title level={3} id={titleId}>
+					<h3 id={titleId} className={styles.title}>
 						{title ?? t('imageCrop.title')}
-					</Title>
-					<Text
-						as='p'
-						size='sm'
-						color='muted'
-					>
+					</h3>
+					<p className={styles.hint}>
 						{t('imageCrop.hint')}
-					</Text>
+					</p>
 				</header>
 				<main className={styles.content}>
 					<div
@@ -384,7 +406,9 @@ export function ImageCrop({
 								</div>
 							)}
 							{natural && (
-								<div className={styles.cropFrame} data-shape={shape} />
+								<div className={styles.cropFrame} data-shape={shape}>
+									<span className={styles.thirds} aria-hidden />
+								</div>
 							)}
 							{!imageSrc && !error && (
 								<div className={styles.status}>
@@ -393,7 +417,11 @@ export function ImageCrop({
 							)}
 						</div>
 						{natural && (
-							<div className={styles.handleLayer}>
+							<div
+								className={styles.handleLayer}
+								onPointerDown={startScaleDrag}
+								onKeyDown={handleScaleKeyDown}
+							>
 								{HANDLES.map((corner) => (
 									<div
 										key={corner}
@@ -404,8 +432,6 @@ export function ImageCrop({
 										aria-label={t('imageCrop.scaleHandle', {corner})}
 										aria-valuemin={MIN_ZOOM}
 										aria-valuemax={MAX_ZOOM}
-										onPointerDown={startScaleDrag}
-										onKeyDown={handleScaleKeyDown}
 									/>
 								))}
 							</div>
@@ -414,7 +440,8 @@ export function ImageCrop({
 				</main>
 				<footer className={styles.footer}>
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						size='sm'
 						onClick={close}
 						disabled={busy}
@@ -422,7 +449,7 @@ export function ImageCrop({
 						{cancelLabel ?? t('imageCrop.cancel')}
 					</Button>
 					<Button
-						variant='primary'
+						
 						size='sm'
 						onClick={handleConfirm}
 						disabled={busy || !natural}

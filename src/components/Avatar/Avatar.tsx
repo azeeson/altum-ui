@@ -1,4 +1,5 @@
 import type {
+	AvatarSize,
 	AvatarProps,
 	AvatarGroupProps,
 } from './Avatar.types';
@@ -9,10 +10,16 @@ export type {
 	AvatarGroupProps,
 } from './Avatar.types';
 
-import type {CSSProperties, SyntheticEvent} from 'react';
+import {
+	Children,
+	cloneElement,
+	isValidElement,
+	type CSSProperties,
+	type SyntheticEvent,
+} from 'react';
 import {IconUser} from '../../icons/icons/IconUser';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_avatar} from '../../locales/slices/avatar.ru';
+import {avatarRu as ru_avatar} from '../../locales/domains/data';
 import styles from './Avatar.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -46,6 +53,7 @@ export function Avatar({
 	name,
 	size = 'md',
 	status,
+	shape = 'circle',
 	className,
 	icon,
 	style,
@@ -67,6 +75,7 @@ export function Avatar({
 				...style,
 			} as CSSProperties}
 			data-status={status}
+			data-shape={shape !== 'circle' ? shape : undefined}
 			data-size={!isCustomSize && size !== 'md' ? size : undefined}
 		>
 			{src ? (
@@ -90,13 +99,34 @@ export function Avatar({
 export function AvatarGroup({
 	className,
 	rootRef,
+	max,
+	size,
+	spacing,
+	children,
+	style,
 	...rest
 }: AvatarGroupProps) {
+	const items = Children.toArray(children);
+	const visible = max != null ? items.slice(0, Math.max(0, max)) : items;
+	const rendered = size == null
+		? visible
+		: visible.map((child) => (
+			isValidElement<{size?: AvatarSize}>(child)
+				? cloneElement(child, {size: child.props.size ?? size})
+				: child
+		));
+
 	return (
 		<div
 			ref={rootRef}
 			{...rest}
 			className={cn(styles.group, className)}
-		/>
+			style={{
+				...(spacing !== undefined ? {['--altum-avatar-group-spacing' as string]: `${spacing}px`} : null),
+				...style,
+			} as CSSProperties}
+		>
+			{rendered}
+		</div>
 	);
 }

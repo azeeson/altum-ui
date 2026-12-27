@@ -9,7 +9,7 @@
   box-sizing: border-box;
 
   align-items: center;
-  gap: var(--altum-media-item-gap, var(--altum-g-space-3));
+  gap: var(--_gap, var(--altum-media-item-gap, var(--altum-g-space-3)));
 
   width: 100%;
   min-width: 0;

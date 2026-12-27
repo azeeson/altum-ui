@@ -3,20 +3,25 @@ import React from 'react';
 import {Badge, BadgeProps} from './Badge';
 import {Button} from '../Button/Button';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {IconBell} from '../../icons/icons/IconBell';
 import {IconMail} from '../../icons/icons/IconMail';
 import {IconMessage} from '../../icons/icons/IconMessage';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {
+	StorySection,
+	ToneAppearanceCases,
+	ValueCases,
+} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
-const VARIANTS = [
-	'error',
+const TONES = [
+	'danger',
 	'success',
 	'info',
 	'warning',
-	'primary',
-	'secondary',
+	'brand',
+	'neutral',
 ] as const;
 
 export default {
@@ -37,16 +42,29 @@ export default {
 			control: 'boolean',
 			description: 'Показать точку вместо числа',
 		},
-		variant: {
+		tone: {
 			control: {
 				type: 'select',
-				options: [...VARIANTS]
+				options: [...TONES],
 			},
+			description: 'Семантический тон',
+		},
+		appearance: {
+			control: {
+				type: 'select',
+				options: [
+					'solid',
+					'soft',
+					'outline',
+					'ghost'
+				],
+			},
+			description: 'Поверхность бейджа',
 		},
 		size: {
 			control: {
 				type: 'select',
-				options: ['sm', 'md']
+				options: ['sm', 'md', 'lg']
 			},
 		},
 		position: {
@@ -59,16 +77,18 @@ export default {
 } satisfies Meta<typeof Badge>;
 
 export const Playground: Story<BadgeProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<Badge {...args}>
-			<Button variant='secondary'>
+			<Button tone='neutral' appearance='outline'>
 				Входящие
 			</Button>
 		</Badge>
 	),
 	args: {
 		label: 9,
-		variant: 'error',
+		tone: 'danger',
+		appearance: 'soft',
 		size: 'md',
 		dot: false,
 	},
@@ -76,42 +96,163 @@ export const Playground: Story<BadgeProps> = {
 };
 
 export const Variants: Story<BadgeProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Inline
-			gap='md'
-			wrap
-			align='center'
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 860}}
 		>
-			<Badge label={3} position='standalone' />
-			<Badge
-				label='Готово'
-				variant='success'
-				position='standalone'
-			/>
-			<Badge
-				label='Инфо'
-				variant='info'
-				position='standalone'
-			/>
-			<Badge
-				label='Внимание'
-				variant='warning'
-				position='standalone'
-			/>
-			<Badge
-				label='Ошибка'
-				variant='error'
-				position='standalone'
-			/>
-		</Inline>
+			<StorySection
+				title='Тон × поверхность'
+				description='Тон отвечает за статус, поверхность — за насыщенность бейджа.'
+			>
+				<ToneAppearanceCases
+					render={({tone, appearance}) => (
+						<Badge
+							label='Новое'
+							tone={tone}
+							appearance={appearance}
+							position='standalone'
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер меняет диаметр и высоту пилюли, не меняя семантику.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Самый компактный бейдж для плотных строк.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупный бейдж для акцентированных счётчиков.',
+						},
+					]}
+					render={(size) => (
+						<Badge
+							label={12}
+							tone='brand'
+							appearance='soft'
+							size={size}
+							position='standalone'
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Позиция'
+				description='Overlay накладывается на дочерний элемент, standalone остаётся в строке.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'overlay',
+							description: 'Счётчик поверх кнопки или иконки, с вырезом под поверхность.',
+						},
+						{
+							value: 'standalone',
+							description: 'Бейдж в обычном потоке рядом с текстом или в таблице.',
+						},
+					]}
+					render={(position) => (
+						position === 'overlay'
+							? (
+								<Badge
+									label={3}
+									tone='danger'
+									appearance='solid'
+								>
+									<ButtonIcon
+										tone='neutral'
+										appearance='ghost'
+										size='sm'
+										aria-label='Уведомления'
+										icon={<IconBell size={18} />}
+									/>
+								</Badge>
+							)
+							: (
+								<Badge
+									label='Бета'
+									tone='info'
+									appearance='soft'
+									position='standalone'
+								/>
+							)
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Содержимое'
+				description='Число, текст и точка — три способа сообщить о статусе.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'count',
+							description: 'Числовой счётчик; значения больше `max` превращаются в `max+`.',
+						},
+						{
+							value: 'text',
+							description: 'Короткая текстовая метка статуса.',
+						},
+						{
+							value: 'dot',
+							description: 'Точка без текста — только факт наличия события.',
+						},
+					]}
+					render={(content) => (
+						content === 'count'
+							? (
+								<Badge
+									label={12}
+									tone='danger'
+									position='standalone'
+								/>
+							)
+							: content === 'text'
+								? (
+									<Badge
+										label='Готово'
+										tone='success'
+										position='standalone'
+									/>
+								)
+								: (
+									<Badge
+										dot
+										tone='warning'
+										position='standalone'
+									/>
+								)
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Счётчик один. Статус — слово, не разноцветная цифра.'),
+	parameters: story(
+		'Все сочетания тона и поверхности, размеры, позиции и виды содержимого бейджа.',
+	),
 };
 
 export const Sizes: Story<BadgeProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Inline gap='md' align='center'>
-			{(['sm', 'md'] as const).map((size) => (
+		<Flex
+			width='auto'
+			gap='md'
+			align='center'
+		>
+			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<Badge
 					key={size}
 					label={5}
@@ -119,107 +260,133 @@ export const Sizes: Story<BadgeProps> = {
 					position='standalone'
 				/>
 			))}
-		</Inline>
+		</Flex>
 	),
-	parameters: story('Размеры `sm` / `md`; компактный `sm` сохраняет отступы и читаемость счётчика.'),
+	parameters: story('Размеры `sm` / `md` / `lg`; `sm` — самый компактный, `lg` — прежний `md`.'),
 };
 
-/** Standalone-цифры sm остаются читаемыми при масштабе 100%. */
+/** Standalone-цифры sm читаются при масштабе 100%. */
 export const SmStandaloneCounts: Story<BadgeProps> = {
+	name: 'Variants: SM standalone counts',
 	render: () => (
-		<Inline gap='md' align='center'>
+		<Flex
+			width='auto'
+			gap='md'
+			align='center'
+		>
 			{[1, 9, 99].map((n) => (
 				<Badge
 					key={n}
 					label={n}
 					size='sm'
-					variant='secondary'
+					tone='neutral'
 					position='standalone'
 				/>
 			))}
 			<Badge
 				label='9+'
 				size='sm'
-				variant='warning'
+				tone='warning'
 				position='standalone'
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('`size="sm"` standalone — 1 / 9 / 99 читаемы.'),
 };
 
 export const DotBadge: Story<BadgeProps> = {
+	name: 'Variants: Dot badge',
 	render: () => (
-		<Stack gap='sm'>
-			<Inline gap='md'>
-				{VARIANTS.map((variant) => (
+		<Flex direction='column' gap='sm'>
+			<Flex
+				align='center'
+				width='auto'
+				gap='md'
+			>
+				{TONES.map((tone) => (
 					<Badge
-						key={variant}
+						key={tone}
 						dot
-						variant={variant}
+						tone={tone}
 					>
-						<Button variant='secondary' size='sm'>
-							{variant}
+						<Button
+							tone='neutral'
+							appearance='outline'
+							size='sm'
+						>
+							{tone}
 						</Button>
 					</Badge>
 				))}
-			</Inline>
-		</Stack>
+			</Flex>
+		</Flex>
 	),
 	parameters: story('Точечный индикатор без числового значения.'),
 };
 
 export const Standalone: Story<BadgeProps> = {
+	name: 'Variants: Standalone',
 	render: () => (
-		<Inline gap='sm' wrap>
+		<Flex
+			align='center'
+			width='auto'
+			gap='sm'
+			wrap
+		>
 			<Badge
 				label='Бета'
-				variant='info'
+				tone='info'
 				position='standalone'
 			/>
 			<Badge
 				label={12}
-				variant='primary'
+				tone='brand'
 				position='standalone'
 				size='sm'
 			/>
 			<Badge
 				label='99+'
-				variant='error'
+				tone='danger'
 				position='standalone'
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('`position="standalone"` — inline без overlay.'),
 };
 
 /** Числовой ноль должен рисовать глиф «0», а не пустую пилюлю. */
 export const ZeroContent: Story<BadgeProps> = {
+	name: 'Edge cases: Zero content',
 	render: () => (
-		<Inline gap='md' align='center'>
+		<Flex
+			width='auto'
+			gap='md'
+			align='center'
+		>
 			<Badge
 				label={0}
-				variant='secondary'
+				tone='neutral'
 				position='standalone'
 			/>
 			<Badge
 				label={5}
-				variant='secondary'
+				tone='neutral'
 				position='standalone'
 			/>
 			<Badge
 				label={0}
 				size='sm'
-				variant='info'
+				tone='info'
 				position='standalone'
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('`label={0}` рядом с `label={5}` — глиф «0» виден.'),
 };
 
 /** Overlay-бейдж должен полностью оставаться видимым у краёв / overflow-родителей. */
 export const OverlayNearEdge: Story<BadgeProps> = {
+	name: 'Edge cases: Overlay near edge',
 	render: () => (
 		<div
 			style={{
@@ -230,22 +397,35 @@ export const OverlayNearEdge: Story<BadgeProps> = {
 				maxWidth: 200,
 			}}
 		>
-			<Inline gap='md' style={{justifyContent: 'flex-end'}}>
-				<Badge label={9} variant='error'>
-					<Button variant='secondary' size='sm'>
+			<Flex
+				align='center'
+				width='auto'
+				gap='md'
+				style={{justifyContent: 'flex-end'}}
+			>
+				<Badge label={9} tone='danger'>
+					<Button
+						tone='neutral'
+						appearance='outline'
+						size='sm'
+					>
 						Входящие
 					</Button>
 				</Badge>
 				<Badge
 					label={3}
 					size='sm'
-					variant='info'
+					tone='info'
 				>
-					<Button variant='ghost' size='sm'>
+					<Button
+						tone='neutral'
+						appearance='ghost'
+						size='sm'
+					>
 						Алерты
 					</Button>
 				</Badge>
-			</Inline>
+			</Flex>
 		</div>
 	),
 	parameters: story(
@@ -255,17 +435,22 @@ export const OverlayNearEdge: Story<BadgeProps> = {
 
 /** Плотный icon-rail — бейджи sm + числовой max → 9+. */
 export const DenseIconRail: Story<BadgeProps> = {
+	name: 'Edge cases: Dense icon rail',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<p style={{
 				margin: 0,
-				color: 'var(--altum-color-ink-muted)',
+				color: 'var(--altum-color-muted)',
 				fontSize: 'var(--altum-g-font-size-sm)'
 			}}
 			>
 				gap ≥ --altum-g-space-3; content 31 → 9+; prefer size=&quot;sm&quot; on icon-only Button sm.
 			</p>
-			<Stack gap='md' style={{width: 'fit-content'}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{width: 'fit-content'}}
+			>
 				{(
 					[[1, IconBell, 'Алерты'], [6, IconMail, 'Почта'], [31, IconMessage, 'Чат'],] as const
 				).map(([count, Icon, label]) => (
@@ -274,18 +459,19 @@ export const DenseIconRail: Story<BadgeProps> = {
 						label={count}
 						size='sm'
 						max={9}
-						variant='error'
+						tone='danger'
 					>
 						<ButtonIcon
-							variant='ghost'
+							tone='neutral'
+							appearance='ghost'
 							size='sm'
 							icon={<Icon size={18}/>}
 							aria-label={label}
 						/>
 					</Badge>
 				))}
-			</Stack>
-		</Stack>
+			</Flex>
+		</Flex>
 	),
 	parameters: story(
 		'Вертикальный rail icon-only Button sm + Badge sm; `max={9}` для двухзначных счётчиков.',
@@ -293,52 +479,68 @@ export const DenseIconRail: Story<BadgeProps> = {
 };
 
 export const OverflowLabel: Story<BadgeProps> = {
+	name: 'Edge cases: Overflow label',
 	render: () => (
-		<Inline
+		<Flex
+			width='auto'
 			gap='sm'
 			wrap
 			align='center'
 		>
 			<Badge
 				label='Очень длинная метка статуса'
-				variant='warning'
+				tone='warning'
 				position='standalone'
 			/>
 			<Badge
 				label={128}
 				max={99}
-				variant='error'
+				tone='danger'
 				position='standalone'
 			/>
 			<Badge
 				label={128}
 				max={false}
-				variant='info'
+				tone='info'
 				position='standalone'
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Длинный текст; `max={99}` → 99+; `max={false}` без ограничения.'),
 };
 
 export const UsageExample: Story<BadgeProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
-			<Inline gap='sm' align='center'>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
+			<Flex
+				width='auto'
+				gap='sm'
+				align='center'
+			>
 				<Text size='md' weight='medium'>
 					Входящие
 				</Text>
 				<Badge
 					label={12}
-					variant='error'
+					tone='danger'
 					position='standalone'
 					size='sm'
 				/>
-			</Inline>
-			<Inline gap='md'>
-				<Badge label={3} variant='error'>
+			</Flex>
+			<Flex
+				align='center'
+				width='auto'
+				gap='md'
+			>
+				<Badge label={3} tone='danger'>
 					<ButtonIcon
-						variant='ghost'
+						tone='neutral'
+						appearance='ghost'
 						size='sm'
 						icon={<IconBell size={18}/>}
 						aria-label='Уведомления'
@@ -346,15 +548,18 @@ export const UsageExample: Story<BadgeProps> = {
 				</Badge>
 				<Badge
 					label={9}
-					variant='info'
+					tone='info'
 				>
-					<Button variant='secondary' size='sm'>
+					<Button
+						tone='neutral'
+						appearance='outline'
+						size='sm'
+					>
 						Сообщения
 					</Button>
 				</Badge>
-			</Inline>
-		</Stack>
+			</Flex>
+		</Flex>
 	),
 	parameters: story('Заголовок со standalone-счётчиком и overlay на кнопках.'),
 };
-

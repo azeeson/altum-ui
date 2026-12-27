@@ -1,7 +1,9 @@
-import {createContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject, type MouseEvent, type SyntheticEvent, useContext,} from 'react';
+import {createContext, useEffect, useLayoutEffect, useRef, useState, type RefObject, type MouseEvent, type SyntheticEvent, useContext,} from 'react';
 import {createPortal} from 'react-dom';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {useOverlayFocus} from './useOverlayFocus';
+import {hidePopover, showPopover} from '../../core/utils/popover';
 import type {OverlayProps} from './Overlay.types';
 import styles from './Overlay.module.css';
 import overlayTransition from '../../styles/overlayTransition.module.css';
@@ -37,10 +39,17 @@ function overlayPortalParent(from: HTMLElement | null): HTMLElement | null {
  * стили обёртки не наследуются содержимым, токены темы остаются. Внутри диалога панель
  * не уходит под модалку.
  * Фокус, Escape и scroll lock у modal/sheet — браузер (`showModal`); отдельный FocusTrap не нужен.
+ * Приоритет начального фокуса: `initialFocusRef`, затем `autofocus` (у modal также стандартный React `autoFocus`),
+ * затем панель с `tabIndex={-1}`. Недоступная ref-цель не блокирует autofocus; если и он недоступен, фокус получает панель.
+ * У modal при каждом открытии содержимое перемонтируется после `showModal`, поэтому обычный React `autoFocus`
+ * выполняется на открытом dialog. Локальное состояние содержимого при этом сбрасывается; при закрытии содержимое
+ * остаётся смонтированным для exit transition.
  * Без иконок закрытия, шапок и Box — поверхность и chrome у потребителей (`Modal`, `Sheet`, `Popover`, …).
  * Floating: `open` опционален — без него показ через `popovertarget` / `showPopover`.
  * Визуальный `::backdrop` — `hostClassName` + `overlayScrim` у потребителей.
  * Появление и уход — CSS `@starting-style`, без таймера присутствия.
+ * Для exit transition держите компонент смонтированным и закрывайте через `open={false}`.
+ * Условный `{open && <Overlay>}` удаляет Top Layer сразу и не поддерживается для анимированного закрытия.
  *
  * @component
  * @example
@@ -63,17 +72,28 @@ export function Overlay(props: OverlayProps) {
 		'aria-label': ariaLabel,
 		'aria-labelledby': ariaLabelledBy,
 		'aria-describedby': ariaDescribedBy,
+		side: sideProp,
+		...rest
 	} = props;
-	const nodeRef = useRef<HTMLElement | null>(null);
-	const composedRootRef = useMemo(() => uRef(rootRef, nodeRef), [rootRef]);
+	const [nodeRef, composedRootRef] = useJoinedRef(rootRef);
 	const anchorRef = useRef<HTMLSpanElement>(null);
 	const contextNode = useContext(PortalNode)
 	const [portalParent, setPortalParent] = useState<HTMLElement | null>(
-		() => contextNode?.current ?? overlayPortalParent(anchorRef.current),
+		() => contextNode?.current ?? null,
 	);
 	const onOpenChangeRef = useRef(onOpenChange);
 	onOpenChangeRef.current = onOpenChange;
-	const side = props.variant === 'sheet' ? (props.side ?? 'bottom') : undefined;
+	const {
+		contentKey: modalContentKey,
+		beginOpen,
+		needsFocusAfterRemount,
+		focusInitial,
+		reset: resetFocus,
+	} = useOverlayFocus({
+		variant,
+		initialFocusRef,
+	});
+	const side = props.variant === 'sheet' ? (sideProp ?? 'bottom') : undefined;
 	const floatingId = props.variant === 'floating' ? props.id : undefined;
 	const floatingDataSide = props.variant === 'floating' ? props['data-side'] : undefined;
 	const floatingDataWidthMode = props.variant === 'floating' ? props['data-width-mode'] : undefined;
@@ -91,20 +111,20 @@ export function Overlay(props: OverlayProps) {
 		if (node instanceof HTMLDialogElement) {
 			// showModal(): native focus move into dialog, focus restore on close, Escape, top layer.
 			if (open) {
+				const panel = node.querySelector<HTMLElement>(`:scope > [data-kind='${variant}']`);
+				let opened = false;
 				if (!node.open) {
 					node.showModal();
-					const initialFocus = initialFocusRef?.current;
-					if (initialFocus) {
-						initialFocus.focus({preventScroll: true});
-					} else if (!node.querySelector('[autofocus]')) {
-						const panel = node.querySelector<HTMLElement>(`:scope > [data-kind='${variant}']`);
-						if (panel) {
-							panel.tabIndex = -1;
-							panel.focus({preventScroll: true});
-						}
-					}
+					opened = true;
 				}
+				if (opened && variant === 'modal') {
+					beginOpen(panel);
+					return;
+				}
+				if (!opened && !needsFocusAfterRemount()) return;
+				focusInitial(node, panel);
 			} else if (node.open) {
+				resetFocus();
 				node.close();
 			}
 			return;
@@ -113,16 +133,19 @@ export function Overlay(props: OverlayProps) {
 		// Без controlled `open` показ ведёт popovertarget / showPopover снаружи.
 		if (open === undefined) return;
 
-		if (open) {
-			if (!node.matches(':popover-open')) node.showPopover();
-		} else if (node.matches(':popover-open')) {
-			node.hidePopover();
-		}
+		if (open) showPopover(node);
+		else hidePopover(node);
 	}, [
 		open,
 		variant,
 		portalParent,
-		initialFocusRef
+		initialFocusRef,
+		modalContentKey,
+		nodeRef,
+		beginOpen,
+		needsFocusAfterRemount,
+		focusInitial,
+		resetFocus,
 	]);
 
 	const hasOpenChange = onOpenChange != null;
@@ -137,7 +160,12 @@ export function Overlay(props: OverlayProps) {
 		};
 		node.addEventListener('toggle', onToggle);
 		return () => node.removeEventListener('toggle', onToggle);
-	}, [variant, hasOpenChange, portalParent]);
+	}, [
+		variant,
+		hasOpenChange,
+		nodeRef,
+		portalParent
+	]);
 
 	const handleCancel = (event: SyntheticEvent) => {
 		event.preventDefault();
@@ -150,6 +178,7 @@ export function Overlay(props: OverlayProps) {
 
 	const layer = variant === 'floating' ? (
 		<div
+			{...rest}
 			id={floatingId}
 			ref={composedRootRef}
 			popover='auto'
@@ -180,6 +209,7 @@ export function Overlay(props: OverlayProps) {
 				aria-describedby={ariaDescribedBy}
 			>
 				<div
+					key={variant === 'modal' ? modalContentKey : undefined}
 					className={cn(
 						styles.panel,
 						variant === 'modal' && overlayTransition.fadeScale,
@@ -188,6 +218,7 @@ export function Overlay(props: OverlayProps) {
 					style={style}
 					data-kind={variant}
 					data-side={side}
+					tabIndex={-1}
 				>
 					{children}
 				</div>

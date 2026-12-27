@@ -9,6 +9,7 @@ export default tseslint.config(
 	{
 		ignores: [
 			'dist',
+			'dist-demo',
 			'dist-storybook',
 			'dist-test-types',
 			'node_modules',

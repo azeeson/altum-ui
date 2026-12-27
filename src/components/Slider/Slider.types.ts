@@ -1,4 +1,5 @@
 import type {
+	ChangeEventHandler,
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
@@ -14,6 +15,8 @@ type SliderSharedProps = Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'def
 	readOnly?: boolean;
 	/** Показывать значения над ползунками. @default true */
 	showValues?: boolean;
+	/** Нативное событие `change` range-input. */
+	onChange?: ChangeEventHandler<HTMLInputElement>;
 	/** Корень. */
 	rootRef?: Ref<HTMLDivElement>;
 };
@@ -21,11 +24,11 @@ type SliderSharedProps = Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'def
 type SliderSingleValueProps = {
 	value: number;
 	defaultValue?: number;
-	onChange: (value: number) => void;
+	onChangeValue: (value: number) => void;
 } | {
 	value?: undefined;
 	defaultValue?: number;
-	onChange?: (value: number) => void;
+	onChangeValue?: (value: number) => void;
 };
 
 /**
@@ -36,11 +39,11 @@ export type SliderSingleProps = SliderSharedProps & SliderSingleValueProps;
 type SliderRangeValueProps = {
 	value: RangeValue;
 	defaultValue?: RangeValue;
-	onChange: (value: RangeValue) => void;
+	onChangeValue: (value: RangeValue) => void;
 } | {
 	value?: undefined;
 	defaultValue?: RangeValue;
-	onChange?: (value: RangeValue) => void;
+	onChangeValue?: (value: RangeValue) => void;
 };
 
 /**

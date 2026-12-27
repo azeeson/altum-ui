@@ -22,21 +22,23 @@ import {
 	type MouseEvent,
 	type ReactNode,
 	type Ref,
-	useCallback,
-	useMemo,
 } from 'react';
 import styles from './TextField.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
+import fieldChrome from '../../styles/fieldChrome.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import {IconCross} from '../../icons/icons/IconCross';
 import {useLocale} from '../../locales/localeContext';
-import {useControlledState} from '../../hooks/useControlledState';
-import {FormMessage} from '../FormMessage/FormMessage';
+import {FieldMessages} from '../internal/FieldMessages/FieldMessages';
+import {FieldChrome} from '../internal/FieldChrome/FieldChrome';
 import {getFormControlState} from '../../core/utils/form';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {ariaIds, uEv} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
 import {resolveFieldMessages} from '../../core/utils/fieldMessage';
-import {ruSlice as ru_common} from '../../locales/slices/common.ru';
+import {commonRu as ru_common} from '../../locales/domains/common';
+import {useThemeOptional} from '../ThemeProvider/themeContext';
 
 const localeFallback = {
 	common: ru_common,
@@ -83,7 +85,7 @@ export function FieldBaseButton({
 		<button
 			ref={rootRef}
 			type={type}
-			className={cn(unstyled.control, styles.affixButton, className)}
+			className={cn(unstyled.control, focusRing.outline, styles.affixButton, className)}
 			{...props}
 		>
 			{icon ?? children}
@@ -135,12 +137,16 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 	const {
 		as = 'input',
 		label,
+		labelPosition,
+		variant = 'default',
 		size = 'md',
 		width = 'full',
+		colSpan,
 		prefix,
 		postfix,
 		wrapperClassName,
 		rootRef,
+		chromeRef,
 		wrapperProps,
 		className,
 		id: providedId,
@@ -151,9 +157,11 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 		error,
 		description,
 		active,
+		highlighted,
 		value,
 		defaultValue,
 		onChange,
+		onChangeValue,
 		onFocus,
 		onBlur,
 		onClear,
@@ -166,16 +174,20 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 		inputRef,
 		'aria-describedby': ariaDescribedBy,
 		'aria-label': ariaLabelProp,
+		'aria-labelledby': ariaLabelledByProp,
 		...restProps
 	} = props as TextFieldRenderProps;
 	const {t} = useLocale(localeFallback);
+	const theme = useThemeOptional();
+	const resolvedLabelPosition = labelPosition ?? theme?.labelPosition ?? 'floating';
 	const isTextControl = as === 'input' || as === 'textarea';
 	const hasLabel = Boolean(label);
 	const id = useFallbackId(providedId);
-	const [currentValue, setUncontrolled, isControlled] = useControlledState(
-		isTextControl && value !== undefined ? String(value) : undefined,
-		isTextControl && defaultValue !== undefined ? String(defaultValue) : '',
+	const labelId = `${id}-label`;
+	const [localInputRef, composedInputRef] = useJoinedRef<HTMLInputElement | HTMLTextAreaElement>(
+		isTextControl ? (inputRef as Ref<HTMLInputElement | HTMLTextAreaElement>) : null,
 	);
+	const isControlled = value !== undefined;
 	const {isReadOnly} = getFormControlState({
 		disabled,
 		readOnly,
@@ -183,12 +195,7 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 	/* Пробел — для `:placeholder-shown` (clear) и маски, когда placeholder не задан. */
 	const resolvedPlaceholder = placeholder?.trim() ? placeholder : ' ';
 	const {
-		className: wrapperPropsClassName,
-		...wrapperRest
-	} = wrapperProps ?? {};
-	const {
 		hasError,
-		isDescriptionText,
 		errorId,
 		descriptionId,
 		describedBy,
@@ -196,154 +203,138 @@ export function TextField<T extends TextFieldAs = 'input'>(props: TextFieldProps
 		error,
 		description,
 	});
-	const filled = hasValue || (isTextControl && String(isControlled ? value : currentValue).length > 0);
+	const dataHasValue = hasValue || (isTextControl && isControlled && String(value).length > 0);
 	const interactive = !disabled && !isReadOnly;
-	const showClear = Boolean(onClear && filled && interactive);
-	const controlClassName = cn(styles.controlSurface, className);
-	const clearField = useCallback(() => {
-		if (!isControlled) setUncontrolled('');
+	/* Пустое состояние input/textarea скрывает крестик через `:placeholder-shown`,
+	   для не-input поверхностей — явный `data-has-value`/`hasValue`. */
+	const showClear = Boolean(onClear && interactive && (dataHasValue || isTextControl));
+	const controlClassName = cn(fieldChrome.controlSurface, className);
+	const clearField = () => {
+		if (isTextControl && !isControlled && localInputRef.current) {
+			localInputRef.current.value = '';
+		}
 		onClear?.();
-	}, [isControlled, onClear, setUncontrolled]);
-	const keepChromeEvent = useCallback((event: MouseEvent<HTMLDivElement>) => {
+	};
+	const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+		onChange?.(event as ChangeEvent<HTMLInputElement>);
+		onChangeValue?.(event.currentTarget.value);
+	};
+	const keepChromeEvent = (event: MouseEvent<HTMLDivElement>) => {
 		if (event.target !== event.currentTarget) return;
 		event.stopPropagation();
-	}, []);
-	const focusControl = useCallback((event: MouseEvent<HTMLDivElement>) => {
+	};
+	const focusControl = (event: MouseEvent<HTMLDivElement>) => {
 		if (event.target !== event.currentTarget) return;
 		const control = event.currentTarget.querySelector<HTMLElement>('[data-field-control]');
 		if (!control || control.hasAttribute('disabled')) return;
 		control.focus();
 		control.click();
-	}, []);
-	const handleTextChange = useCallback((event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-		(onChange as ((event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void) | undefined)?.(event);
-		if (!isControlled) setUncontrolled(event.target.value);
-	}, [isControlled, onChange, setUncontrolled]);
-	const handleClearClick = useMemo(
-		() => uEv<MouseEvent<HTMLButtonElement>>(clearField, true),
-		[clearField],
-	);
+	};
+	const handleClearClick = uEv<MouseEvent<HTMLButtonElement>>(clearField, true);
+	const shouldUseLabelId = as === 'div'
+		&& restProps.role !== undefined
+		&& hasLabel
+		&& ariaLabelProp === undefined
+		&& ariaLabelledByProp === undefined;
 	const commonControlProps = {
 		id,
 		style,
 		'aria-invalid': hasError || undefined,
 		'aria-describedby': ariaIds(describedBy, ariaDescribedBy),
 		'data-keep-placeholder': keepPlaceholder ? '' : undefined,
-		'aria-label': hasLabel ? undefined : ariaLabelProp,
+		'aria-label': ariaLabelProp,
+		'aria-labelledby': ariaLabelledByProp ?? (shouldUseLabelId ? labelId : undefined),
 		'aria-readonly': isReadOnly || undefined,
 		className: controlClassName,
 		onFocus,
 		onBlur,
 		'data-field-control': '',
 	};
-	const inputControlProps: ComponentPropsWithRef<'input'> = {
+	const controlProps = {
 		...(restProps as ComponentPropsWithRef<'input'>),
 		...commonControlProps,
-		ref: inputRef as Ref<HTMLInputElement>,
-		disabled,
-		readOnly: isReadOnly,
-		value: isControlled ? value : currentValue,
-		placeholder: resolvedPlaceholder,
-		type: type ?? 'text',
-		onChange: handleTextChange,
+		ref: isTextControl ? composedInputRef : inputRef,
+		...(isTextControl ? {
+			disabled,
+			readOnly: isReadOnly,
+			placeholder: resolvedPlaceholder,
+			onChange: handleChange,
+			...(isControlled ? {value} : {defaultValue}),
+			...(as === 'input' ? {type: type ?? 'text'} : {}),
+		} : {
+			children,
+			...(as === 'button' ? {
+				disabled,
+				type: (type as 'button' | 'submit' | 'reset' | undefined) ?? 'button',
+			} : {}),
+		}),
 	};
-	const textareaControlProps: ComponentPropsWithRef<'textarea'> = {
-		...(restProps as ComponentPropsWithRef<'textarea'>),
-		...commonControlProps,
-		ref: inputRef as Ref<HTMLTextAreaElement>,
-		disabled,
-		readOnly: isReadOnly,
-		value: isControlled ? value : currentValue,
-		placeholder: resolvedPlaceholder,
-		onChange: handleTextChange,
-	};
-	const buttonControlProps: ComponentPropsWithRef<'button'> = {
-		...(restProps as ComponentPropsWithRef<'button'>),
-		...commonControlProps,
-		ref: inputRef as Ref<HTMLButtonElement>,
-		disabled,
-		type: (type as 'button' | 'submit' | 'reset' | undefined) ?? 'button',
-		children,
-	};
-	const divControlProps: ComponentPropsWithRef<'div'> = {
-		...(restProps as ComponentPropsWithRef<'div'>),
-		...commonControlProps,
-		ref: inputRef as Ref<HTMLDivElement>,
-		children,
-	};
-	const controlProps = as === 'input'
-		? inputControlProps
-		: as === 'textarea'
-			? textareaControlProps
-			: as === 'button'
-				? buttonControlProps
-				: divControlProps;
 	const Control = as;
 
 	return (
-		<div
-			ref={rootRef as Ref<HTMLDivElement>}
-			className={cn(styles.root, wrapperClassName, wrapperPropsClassName)}
-			{...wrapperRest}
-			data-field=''
-			data-field-label={hasLabel ? '' : undefined}
-			data-size={size !== 'md' ? size : undefined}
-			data-width={width !== 'full' ? width : undefined}
-			data-error={hasError ? '' : undefined}
-			data-disabled={disabled ? '' : undefined}
-			data-readonly={isReadOnly ? '' : undefined}
-			data-has-value={filled ? '' : undefined}
-			data-active={active ? '' : undefined}
+		<FieldChrome
+			size={size}
+			width={width}
+			colSpan={colSpan}
+			hasLabel={hasLabel}
+			label={label}
+			labelId={labelId}
+			labelHtmlFor={id}
+			labelPosition={resolvedLabelPosition}
+			variant={variant}
+			error={hasError}
+			disabled={disabled}
+			readOnly={isReadOnly}
+			hasValue={dataHasValue}
+			active={active}
+			highlighted={highlighted}
+			wrapperClassName={wrapperClassName}
+			wrapperProps={wrapperProps}
+			rootRef={rootRef as Ref<HTMLDivElement>}
+			chromeRef={chromeRef}
+			onChromeMouseDown={keepChromeEvent}
+			onChromeClick={focusControl}
+			footer={(
+				<FieldMessages
+					description={description}
+					error={error}
+					descriptionId={descriptionId}
+					errorId={errorId}
+				/>
+			)}
 		>
-			<div
-				className={styles.chrome}
-				data-field-chrome=''
-				onMouseDown={keepChromeEvent}
-				onClick={focusControl}
-			>
-				{prefix ? (
-					<span className={styles.prefix}>
-						{prefix}
-					</span>
+			{prefix ? (
+				<span className={styles.prefix} data-field-affix='prefix'>
+					{prefix}
+				</span>
+			) : null}
+			<div className={fieldChrome.controlSlot} data-field-slot=''>
+				{hasLabel && resolvedLabelPosition === 'floating' ? (
+					<label
+						id={labelId}
+						className={fieldChrome.label}
+						htmlFor={id}
+					>
+						{label}
+					</label>
 				) : null}
-				<div className={styles.controlSlot}>
-					{hasLabel ? (
-						<label
-							className={styles.label}
-							htmlFor={id}
-						>
-							{label}
-						</label>
-					) : null}
-					<Control {...(controlProps as CombinedControlProps)} />
-					{controlOverlay}
-				</div>
-				{(showClear || postfix) ? (
-					<span className={styles.postfix}>
-						{showClear ? (
-							<FieldBaseButton
-								className={styles.clearButton}
-								aria-label={clearLabel ?? t('common.clear')}
-								icon={<IconCross size={12} aria-hidden />}
-								onClick={handleClearClick}
-								onMouseDown={preventDefaultMouseDown}
-							/>
-						) : null}
-						{postfix}
-					</span>
-				) : null}
+				<Control {...(controlProps as CombinedControlProps)} />
+				{controlOverlay}
 			</div>
-			{isDescriptionText && !hasError ? (
-				<FormMessage id={descriptionId}>
-					{description}
-				</FormMessage>
+			{(showClear || postfix) ? (
+				<span className={styles.postfix} data-field-affix='postfix'>
+					{showClear ? (
+						<FieldBaseButton
+							className={styles.clearButton}
+							aria-label={clearLabel ?? t('common.clear')}
+							icon={<IconCross size={12} aria-hidden />}
+							onClick={handleClearClick}
+							onMouseDown={preventDefaultMouseDown}
+						/>
+					) : null}
+					{postfix}
+				</span>
 			) : null}
-			{typeof error === 'string' ? (
-				<FormMessage variant='error' id={errorId}>
-					{error}
-				</FormMessage>
-			) : null}
-			{!isDescriptionText ? description : null}
-		</div>
+		</FieldChrome>
 	);
 }

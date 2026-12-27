@@ -19,7 +19,7 @@
   font-weight: var(--altum-form-legend-weight, var(--altum-g-font-weight-semibold));
   line-height: var(--altum-form-legend-line-height, var(--altum-g-line-height-base));
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
 }
 
 .stack {

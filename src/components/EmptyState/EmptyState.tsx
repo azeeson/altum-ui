@@ -1,8 +1,6 @@
 import type {EmptyStateProps} from './EmptyState.types';
 export type {EmptyStateSize, EmptyStateProps} from './EmptyState.types';
 
-import {Text} from '../Text/Text';
-import {Title} from '../Title/Title';
 import styles from './EmptyState.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -35,17 +33,13 @@ export function EmptyState({
 					{icon}
 				</div>
 			) : null}
-			<Title level={3} className={styles.title}>
+			<h3 className={styles.title}>
 				{title}
-			</Title>
+			</h3>
 			{description ? (
-				<Text
-					as='p'
-					color='secondary'
-					className={styles.description}
-				>
+				<p className={styles.description}>
 					{description}
-				</Text>
+				</p>
 			) : null}
 			{action ? (
 				<div className={styles.action}>

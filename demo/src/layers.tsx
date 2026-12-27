@@ -79,31 +79,29 @@ const MENU_ITEMS = [
 ];
 
 function ThemeSwitch() {
-	const {theme, setTheme} = useTheme();
+	const {setTheme} = useTheme();
 
 	return (
-		<SegmentedTheme theme={theme} setTheme={setTheme} />
+		<SegmentedTheme setTheme={setTheme} />
 	);
 }
 
 function SegmentedTheme({
-	theme,
 	setTheme,
 }: {
-	theme: Theme;
 	setTheme: (next: Theme) => void;
 }) {
 	return (
 		<Inline gap='sm' wrap>
 			<Button
-				variant={theme === 'light' ? 'primary' : 'secondary'}
+				
 				size='sm'
 				onClick={() => setTheme('light')}
 			>
 				Light
 			</Button>
 			<Button
-				variant={theme === 'dark' ? 'primary' : 'secondary'}
+				
 				size='sm'
 				onClick={() => setTheme('dark')}
 			>
@@ -174,7 +172,7 @@ function LayersPage() {
 				<ThemeSwitch />
 			</ControlRow>
 
-			<Button variant='primary' onClick={() => setSheetOpen(true)}>
+			<Button  onClick={() => setSheetOpen(true)}>
 				Открыть Sheet
 			</Button>
 
@@ -200,17 +198,29 @@ function LayersPage() {
 						<div className='clip clipShort'>
 							<div className='clipInner'>
 								<Hint content='Подсказка над верхним краем обрезанного блока.' side='top'>
-									<Button size='sm' variant='secondary'>
+									<Button
+										size='sm'
+										tone='neutral'
+										appearance='outline'
+									>
 										Сверху, у края
 									</Button>
 								</Hint>
 								<Hint content='Подсказка справа: блок режет содержимое, пузырь остаётся снаружи.' side='right'>
-									<Button size='sm' variant='tinted'>
+									<Button
+										size='sm'
+										tone='brand'
+										appearance='soft'
+									>
 										Справа
 									</Button>
 								</Hint>
 								<Hint content='Эта кнопка ниже видимой области. Подсказка всё равно в top layer.' side='bottom'>
-									<Button size='sm' variant='ghost'>
+									<Button
+										size='sm'
+										tone='neutral'
+										appearance='ghost'
+									>
 										Ниже сгиба
 									</Button>
 								</Hint>
@@ -220,16 +230,28 @@ function LayersPage() {
 						<div className='clip clipRow'>
 							<div className='clipRowInner'>
 								<Hint content='Узкая лента скрывает хвост, подсказка не обрезается.' side='top'>
-									<Button size='sm' variant='secondary'>
+									<Button
+										size='sm'
+										tone='neutral'
+										appearance='outline'
+									>
 										Видимая
 									</Button>
 								</Hint>
 								<Hint content='Кнопка у правого среза ленты.' side='bottom'>
-									<Button size='sm' variant='secondary'>
+									<Button
+										size='sm'
+										tone='neutral'
+										appearance='outline'
+									>
 										У среза
 									</Button>
 								</Hint>
-								<Button size='sm' variant='ghost'>
+								<Button
+									size='sm'
+									tone='neutral'
+									appearance='ghost'
+								>
 									Спрятана лентой
 								</Button>
 							</div>
@@ -237,11 +259,15 @@ function LayersPage() {
 					</Stack>
 				</Sheet.Body>
 				<Sheet.Footer align='between'>
-					<Button variant='secondary' onClick={() => setSheetOpen(false)}>
+					<Button
+						tone='neutral'
+						appearance='outline'
+						onClick={() => setSheetOpen(false)}
+					>
 						Закрыть
 					</Button>
 					<Hint content='Модальное окно открывается поверх Sheet.' side='top'>
-						<Button variant='primary' onClick={() => setModalOpen(true)}>
+						<Button  onClick={() => setModalOpen(true)}>
 							Открыть форму
 						</Button>
 					</Hint>
@@ -284,7 +310,8 @@ function LayersPage() {
 									<Hint content='Имя попадёт в карточку обращения.' side='right'>
 										<Button
 											size='sm'
-											variant='ghost'
+											tone='neutral'
+											appearance='ghost'
 											type='button'
 											aria-label='Подсказка про имя'
 										>
@@ -318,14 +345,15 @@ function LayersPage() {
 												label='Отдел'
 												options={DEPARTMENTS}
 												value={department}
-												onChange={(value) => setDepartment(String(value))}
+												onChangeValue={(value) => setDepartment(String(value))}
 												width='full'
 											/>
 										</div>
 										<Hint content='Список Select открывается поверх обрезанного блока и поверх Sheet.' side='top'>
 											<Button
 												size='sm'
-												variant='ghost'
+												tone='neutral'
+												appearance='ghost'
 												type='button'
 												aria-label='Подсказка про отдел'
 											>
@@ -338,7 +366,7 @@ function LayersPage() {
 									label='Канал'
 									options={CHANNELS}
 									value={channel}
-									onChange={(value) => setChannel(String(value))}
+									onChangeValue={(value) => setChannel(String(value))}
 									width='full'
 								/>
 								<NumberField
@@ -346,7 +374,7 @@ function LayersPage() {
 									value={amount}
 									min={1}
 									max={99}
-									onChange={setAmount}
+									onChangeValue={setAmount}
 									width='full'
 								/>
 								<RadioGroup
@@ -354,7 +382,7 @@ function LayersPage() {
 									label='Приоритет'
 									orientation='horizontal'
 									value={priority}
-									onChange={setPriority}
+									onChangeValue={setPriority}
 									options={[
 										{
 											value: 'low',
@@ -389,7 +417,8 @@ function LayersPage() {
 												trigger={(
 													<Button
 														type='button'
-														variant='secondary'
+														tone='neutral'
+														appearance='outline'
 														size='sm'
 													>
 														Действия
@@ -416,7 +445,8 @@ function LayersPage() {
 				<Modal.Footer>
 					<ControlRow justify='end'>
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							type='button'
 							onClick={() => setModalOpen(false)}
 						>
@@ -424,7 +454,7 @@ function LayersPage() {
 						</Button>
 						<Hint content='Сохраняет форму, Sheet под окном остаётся открытым.' side='top'>
 							<Button
-								variant='primary'
+								
 								type='button'
 								onClick={() => setSaved(true)}
 							>

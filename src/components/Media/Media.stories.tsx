@@ -3,10 +3,10 @@ import React from 'react';
 import {Media, MediaProps} from './Media';
 import {Card} from '../Card/Card';
 import {Grid} from '../Grid/Grid';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {demoImage, demoThumb} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Media',
@@ -52,6 +52,7 @@ export default {
 } satisfies Meta<typeof Media>;
 
 export const Playground: Story<MediaProps> = {
+	name: 'Playground',
 	args: {
 		src: demoImage(1),
 		alt: 'Превью изображения',
@@ -69,8 +70,13 @@ export const Playground: Story<MediaProps> = {
 };
 
 export const FitContain: Story<MediaProps> = {
+	name: 'Variants: Fit contain',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 320}}
+		>
 			<Media
 				src={demoImage(2)}
 				alt='Фото в широкой рамке'
@@ -83,14 +89,19 @@ export const FitContain: Story<MediaProps> = {
 				ratio={16 / 9}
 				fit='cover'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Сравнение `fit="contain"` и `fit="cover"`.'),
 };
 
 export const Ratios: Story<MediaProps> = {
+	name: 'Variants: Ratios',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			<Media
 				src={demoImage(3)}
 				alt='16:9'
@@ -106,12 +117,13 @@ export const Ratios: Story<MediaProps> = {
 				alt='4:3'
 				ratio={4 / 3}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Типовые соотношения сторон.'),
 };
 
 export const SquareNoRadius: Story<MediaProps> = {
+	name: 'Variants: Square no radius',
 	render: () => (
 		<div style={{maxWidth: 240}}>
 			<Media
@@ -126,6 +138,7 @@ export const SquareNoRadius: Story<MediaProps> = {
 };
 
 export const Video: Story<MediaProps> = {
+	name: 'Variants: Video',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Media
@@ -141,6 +154,7 @@ export const Video: Story<MediaProps> = {
 };
 
 export const UsageExample: Story<MediaProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Grid
 			columns={2}
@@ -151,28 +165,55 @@ export const UsageExample: Story<MediaProps> = {
 				<Card
 					key={n}
 					variant='outlined'
-					media={(
+				>
+					<Card.Header>
+						<Text weight='bold'>
+							Материал
+							{' '}
+							{n}
+						</Text>
+					</Card.Header>
+					<Card.Media>
 						<Media
 							src={demoImage(n)}
 							alt={`Обложка ${n}`}
 							ratio={16 / 9}
 							rounded={false}
 						/>
-					)}
-					header={(
-						<Text weight='bold'>
-							Материал
-							{' '}
-							{n}
+					</Card.Media>
+					<Card.Body>
+						<Text size='sm' color='secondary'>
+							Превью в слоте media карточки.
 						</Text>
-					)}
-				>
-					<Text size='sm' color='secondary'>
-						Превью в слоте media карточки.
-					</Text>
+					</Card.Body>
 				</Card>
 			))}
 		</Grid>
 	),
 	parameters: story('Media как обложка Card в сетке.'),
+};
+
+export const EdgeCases: Story<MediaProps> = {
+	name: 'Edge cases: Extreme ratios',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 200}}
+		>
+			<Media
+				src={demoImage(5)}
+				alt='Панорамное изображение'
+				ratio={21 / 9}
+				fit='contain'
+			/>
+			<Media
+				src={demoImage(5)}
+				alt='Вертикальное изображение'
+				ratio={1 / 2}
+				fit='contain'
+			/>
+		</Flex>
+	),
+	parameters: story('Экстремальные соотношения 21:9 и 1:2 в узкой рамке.'),
 };

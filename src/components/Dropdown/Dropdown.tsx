@@ -17,22 +17,22 @@ export type {
 } from './Dropdown.types';
 
 import {
-	useCallback,
 	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
 	type MouseEvent as ReactMouseEvent,
-	type MutableRefObject,
 	type ReactNode,
 } from 'react';
 import {Box} from '../Box/Box';
 import {Popover} from '../Popover/Popover';
-import {Title} from '../Title/Title';
+import floating from '../../styles/floating.module.css';
 import styles from './Dropdown.module.css';
 import scroll from '../../styles/scrollable.module.css';
 import {cn} from '../../core/utils/cn';
 import {hidePopover, showPopover} from '../../core/utils/popover';
+import {setRef} from '../../core/utils/bundle';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 
 const ITEM_SELECTOR = '[role="option"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
 
@@ -40,20 +40,25 @@ const ITEM_SELECTOR = '[role="option"], [role="menuitem"], [role="menuitemcheckb
  * Список или меню у кнопки: выбрать значение или одну команду.
  * Панель — `Popover` (`popover="auto"`): клик снаружи и Escape закрывает браузер.
  * Выбор пункта закрывает панель, только если пункт принадлежит ей, а не вложенному поповеру.
- * На узком экране та же панель становится нижней шторкой силами CSS.
- * На широком вход идёт от стороны, с которой панель реально открылась.
+ * На узком экране та же панель становится нижней шторкой силами общего `floating.mobileSheet`.
+ * На широком сторона и flip задаются CSS Anchor Positioning.
  * Стрелки по пунктам ходят у списка внутри (`Listbox`, `ActionList`).
  * Форма, фильтры и календарь — это `Popover`, не список.
+ * Триггер рендерится без собственной DOM-обёртки: `className`, `panelClassName` и `rootRef` относятся к панели.
  *
  * @component
  * @example
- * <Dropdown trigger={<Button>Язык</Button>} widthMode="content">
+ * <Dropdown
+ *   trigger={(props, ref) => <Button {...props} rootRef={ref}>Язык</Button>}
+ *   widthMode="content"
+ * >
  *   <ActionList items={languages} />
  * </Dropdown>
  */
 export function Dropdown({
 	children,
 	trigger,
+	open: openProp,
 	defaultOpen = false,
 	closeOnSelect = true,
 	onOpenChange,
@@ -70,11 +75,14 @@ export function Dropdown({
 	mobileRightControls,
 	panelClassName,
 	rootRef,
-	...rest
+	'aria-label': ariaLabel,
+	'aria-labelledby': ariaLabelledBy,
 }: DropdownProps) {
 	const isCombobox = triggerMode === 'combobox';
 	const renderPanel = typeof children === 'function' ? children : null;
-	const [open, setOpen] = useState(defaultOpen);
+	const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+	const controlledOpen = openProp !== undefined;
+	const open = controlledOpen ? openProp : uncontrolledOpen;
 	const panelRef = useRef<HTMLElement | null>(null);
 	const api = useMemo<DropdownPopup>(() => ({
 		show: () => showPopover(panelRef.current),
@@ -82,22 +90,15 @@ export function Dropdown({
 	}), []);
 
 	useLayoutEffect(() => {
-		const node = api;
-		if (typeof popupRef === 'function') {
-			popupRef(node);
-			return () => popupRef(null);
-		}
-		if (popupRef) (popupRef as MutableRefObject<DropdownPopup | null>).current = node;
-		return () => {
-			if (popupRef) (popupRef as MutableRefObject<DropdownPopup | null>).current = null;
-		};
+		setRef(popupRef, api);
+		return () => setRef(popupRef, null);
 	}, [api, popupRef]);
 
-	const triggerAttrs = useMemo<DropdownTriggerAttrs>(() => ({
+	const triggerAttrs: DropdownTriggerAttrs = {
 		type: 'button',
 		'aria-haspopup': popupRole === 'menu' || popupRole === 'dialog' ? popupRole : 'listbox',
 		...(isCombobox ? {} : {tabIndex: 0}),
-	}), [isCombobox, popupRole]);
+	};
 	const panelRole = popupRole === 'none' ? undefined : popupRole;
 	const popoverAlign = align === 'end'
 		? 'end'
@@ -105,6 +106,7 @@ export function Dropdown({
 			? 'center'
 			: 'start';
 	const titled = typeof mobileTitle === 'string' || typeof mobileTitle === 'number';
+	const mobileTitleId = useFallbackId(undefined, 'mobile-title');
 	const hasMobileChrome = mobileTitle != null
 		|| mobileLeftControls != null
 		|| mobileRightControls != null;
@@ -114,94 +116,79 @@ export function Dropdown({
 		onMouseDown: boxOnMouseDown,
 		...boxRest
 	} = boxProps ?? {};
-	const latestRef = useRef({
-		onOpenChange,
-		closeOnSelect,
-		isCombobox,
-		renderPanel,
-		boxOnClick,
-		boxOnMouseDown,
-	});
-	latestRef.current = {
-		onOpenChange,
-		closeOnSelect,
-		isCombobox,
-		renderPanel,
-		boxOnClick,
-		boxOnMouseDown,
-	};
-
 	/** Свой Listbox/Menu — закрыть; вложенный PopupSwitch или портал чужого Select — нет. */
-	const closeOnItem = useCallback((event: ReactMouseEvent) => {
-		if (!latestRef.current.closeOnSelect) return;
+	const closeOnItem = (event: ReactMouseEvent) => {
+		if (!closeOnSelect) return;
 		const panel = panelRef.current;
 		if (!(event.target instanceof Element) || !panel) return;
 		const item = event.target.closest(ITEM_SELECTOR);
 		if (!(item instanceof Element) || !panel.contains(item)) return;
 		if (item.closest('[popover]') !== panel || item.hasAttribute('data-keep-open')) return;
 		hidePopover(panel);
-	}, []);
-	const onClick = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-		latestRef.current.boxOnClick?.(event);
+	};
+	const onClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+		boxOnClick?.(event);
 		if (!event.defaultPrevented) closeOnItem(event);
-	}, [closeOnItem]);
-	const onMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-		latestRef.current.boxOnMouseDown?.(event);
-		if (!event.defaultPrevented && latestRef.current.isCombobox) event.preventDefault();
-	}, []);
-	const onToggle = useCallback((next: boolean) => {
-		if (latestRef.current.renderPanel) setOpen(next);
-		latestRef.current.onOpenChange?.(next);
-	}, []);
+	};
+	const onMouseDown = (event: ReactMouseEvent<HTMLDivElement>) => {
+		boxOnMouseDown?.(event);
+		if (!event.defaultPrevented && isCombobox) event.preventDefault();
+	};
+	const handleOpenChange = (next: boolean) => {
+		if (!controlledOpen) setUncontrolledOpen(next);
+		onOpenChange?.(next);
+	};
 
 	return (
-		<div
-			ref={rootRef}
-			{...rest}
-			className={cn(styles.root, className)}
+		<Popover
+			variant='plain'
+			rootRef={rootRef}
+			open={openProp}
+			defaultOpen={controlledOpen ? false : defaultOpen}
+			popoverTargetAction={isCombobox ? 'show' : 'toggle'}
+			side='bottom'
+			align={popoverAlign}
+			widthMode={widthMode}
+			role={panelRole ?? 'presentation'}
+			aria-label={popupRole === 'dialog'
+				? ariaLabel ?? (titled && ariaLabelledBy === undefined ? String(mobileTitle) : undefined)
+				: undefined}
+			aria-labelledby={popupRole === 'dialog'
+				? ariaLabelledBy ?? (!titled && mobileTitle != null && ariaLabel === undefined ? mobileTitleId : undefined)
+				: undefined}
+			className={cn(styles.panel, floating.mobileSheet, className, panelClassName)}
+			panelRef={panelRef}
+			onOpenChange={handleOpenChange}
+			trigger={trigger}
+			triggerProps={triggerAttrs}
 		>
-			<Popover
-				variant='plain'
-				defaultOpen={defaultOpen}
-				popoverTargetAction={isCombobox ? 'show' : 'toggle'}
-				side='bottom'
-				align={popoverAlign}
-				widthMode={widthMode}
-				role={panelRole ?? 'presentation'}
-				className={cn(styles.panel, panelClassName)}
-				panelRef={panelRef}
-				onToggle={onToggle}
-				trigger={trigger}
-				triggerProps={triggerAttrs}
+			{hasMobileChrome ? (
+				<header className={styles.mobileHeader}>
+					{mobileLeftControls}
+					{mobileTitle != null ? (
+						<div id={mobileTitleId} className={styles.mobileTitle}>
+							{titled ? <h3 className={styles.mobileHeading}>
+								{mobileTitle}
+							</h3> : mobileTitle}
+						</div>
+					) : null}
+					{mobileRightControls}
+				</header>
+			) : null}
+			<Box
+				variant='floating'
+				{...boxRest}
+				data-scroll={panelScroll}
+				className={cn(
+					panelScroll === 'content' && scroll.area,
+					styles.box,
+					boxClassName,
+				)}
+				onClick={onClick}
+				onMouseDown={onMouseDown}
 			>
-				{hasMobileChrome ? (
-					<header className={styles.mobileHeader}>
-						{mobileLeftControls}
-						{mobileTitle != null ? (
-							<div className={styles.mobileTitle}>
-								{titled ? <Title level={3}>
-									{mobileTitle}
-								</Title> : mobileTitle}
-							</div>
-						) : null}
-						{mobileRightControls}
-					</header>
-				) : null}
-				<Box
-					variant='floating'
-					{...boxRest}
-					data-scroll={panelScroll}
-					className={cn(
-						panelScroll === 'content' && scroll.area,
-						styles.box,
-						boxClassName,
-					)}
-					onClick={onClick}
-					onMouseDown={onMouseDown}
-				>
-					{renderPanel ? renderPanel({open}) : children as ReactNode}
-				</Box>
-			</Popover>
-		</div>
+				{renderPanel ? renderPanel({open}) : children as ReactNode}
+			</Box>
+		</Popover>
 	);
 }

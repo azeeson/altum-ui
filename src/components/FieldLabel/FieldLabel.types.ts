@@ -24,6 +24,8 @@ export interface FieldLabelProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 	labelClassName?: string;
 	contentClassName?: string;
 	id?: string;
+	/** Показать обязательную отметку `*` в цвете ошибки. @default false */
+	required?: boolean;
 	/** DOM-узел обёртки. */
 	rootRef?: Ref<HTMLDivElement>;
 }

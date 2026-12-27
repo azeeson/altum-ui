@@ -72,14 +72,16 @@ export type BeginPointerDragOptions = {
 	pointerId: number;
 	startX: number;
 	startY: number;
+	axis?: 'x' | 'y' | 'both';
+	threshold?: number;
 	onStart?: () => void;
 	onMove?: (ctx: PointerDragMoveContext) => void;
 	onEnd?: (event: PointerEvent) => void;
-	onCancel?: (event: PointerEvent) => void;
+	onCancel?: (event: PointerEvent | globalThis.KeyboardEvent) => void;
 };
 
 /**
- * Сессия Pointer Capture: move / up / cancel / lostpointercapture.
+ * Сессия Pointer Capture с axis/threshold lock и отменой по pointercancel/Escape.
  * Возвращает dispose (снять слушатели и capture).
  */
 export function beginPointerDrag({
@@ -87,6 +89,8 @@ export function beginPointerDrag({
 	pointerId,
 	startX,
 	startY,
+	axis = 'both',
+	threshold = 0,
 	onStart,
 	onMove,
 	onEnd,
@@ -94,26 +98,41 @@ export function beginPointerDrag({
 }: BeginPointerDragOptions): () => void {
 	onStart?.();
 	setPointerCapture(target, pointerId);
+	const doc = target.ownerDocument;
+	let active = threshold <= 0;
+	let disposed = false;
 
 	const onPointerMove = (event: PointerEvent) => {
 		if (event.pointerId !== pointerId) return;
+		const dx = pointerDelta(event.clientX, startX);
+		const dy = pointerDelta(event.clientY, startY);
+		if (!active) {
+			const x = Math.abs(dx);
+			const y = Math.abs(dy);
+			if (Math.max(x, y) < threshold) return;
+			if ((axis === 'x' && y > x) || (axis === 'y' && x > y)) {
+				cancel(event);
+				return;
+			}
+			active = true;
+		}
 		onMove?.({
-			dx: pointerDelta(event.clientX, startX),
-			dy: pointerDelta(event.clientY, startY),
+			dx,
+			dy,
 			startX,
 			startY,
-			event,
+			event
 		});
 	};
 
-	let disposed = false;
 	const dispose = () => {
 		if (disposed) return;
 		disposed = true;
 		target.removeEventListener('pointermove', onPointerMove as EventListener);
 		target.removeEventListener('pointerup', end as EventListener);
 		target.removeEventListener('pointercancel', cancel as EventListener);
-		target.removeEventListener('lostpointercapture', end as EventListener);
+		target.removeEventListener('lostpointercapture', cancel as EventListener);
+		doc.removeEventListener('keydown', onKeyDown);
 		releasePointerCapture(target, pointerId);
 	};
 
@@ -126,203 +145,52 @@ export function beginPointerDrag({
 	const cancel = (event: PointerEvent) => {
 		if (event.pointerId !== pointerId) return;
 		dispose();
-		(onCancel ?? onEnd)?.(event);
+		onCancel?.(event);
+	};
+
+	const onKeyDown = (event: globalThis.KeyboardEvent) => {
+		if (event.key !== 'Escape') return;
+		dispose();
+		onCancel?.(event);
 	};
 
 	target.addEventListener('pointermove', onPointerMove as EventListener);
 	target.addEventListener('pointerup', end as EventListener);
 	target.addEventListener('pointercancel', cancel as EventListener);
-	target.addEventListener('lostpointercapture', end as EventListener);
+	target.addEventListener('lostpointercapture', cancel as EventListener);
+	doc.addEventListener('keydown', onKeyDown);
 
 	return dispose;
 }
 
-type ReorderSession = {
-	pointerId: number;
-	done: boolean;
-	from: number;
-	hover: number;
-	startY: number;
-	step: number;
-	list: HTMLElement;
-	row: HTMLElement;
-	nodes: HTMLElement[];
-	onCommit: (from: number, hover: number) => void;
-	onEnd?: () => void;
-	onMove: (event: PointerEvent) => void;
-	onUp: (event: PointerEvent) => void;
-	onLost: (event: PointerEvent) => void;
-};
-
-let reorderSession: ReorderSession | null = null;
-
-function listGap(list: HTMLElement) {
-	const gap = parseFloat(getComputedStyle(list).gap);
-	return Number.isFinite(gap) ? gap : 8;
-}
-
-/**
- * Индекс слота по layout-боксу строки (без transform в mid).
- */
-function resolveHoverIndex(
-	nodes: readonly HTMLElement[],
-	listTop: number,
-	from: number,
-	clientY: number,
-) {
-	let hover = from;
-	for (let index = 0; index < nodes.length; index++) {
-		if (index === from) continue;
-		const node = nodes[index];
-		if (!node) continue;
-		const mid = listTop + node.offsetTop + node.offsetHeight / 2;
-		if (index < from && clientY < mid) hover = Math.min(hover, index);
-		else if (index > from && clientY > mid) hover = Math.max(hover, index);
-	}
-	return hover;
-}
-
-function shiftNeighbors(
-	nodes: readonly HTMLElement[],
-	from: number,
-	hover: number,
-	step: number,
-) {
-	for (let index = 0; index < nodes.length; index++) {
-		if (index === from) continue;
-		const node = nodes[index];
-		if (!node) continue;
-		if (index >= hover && index < from) {
-			setTranslate3d(node, 0, step);
-		} else if (index <= hover && index > from) {
-			setTranslate3d(node, 0, -step);
-		} else {
-			node.style.transform = '';
-		}
-	}
-}
-
-function placeRows(list: HTMLElement, nodes: readonly HTMLElement[], from: number, hover: number) {
-	if (from === hover) return;
-	const next = nodes.slice();
-	const [moved] = next.splice(from, 1);
-	if (!moved) return;
-	next.splice(hover, 0, moved);
-	for (const node of next) list.appendChild(node);
-}
-
-function clearReorderVisual(current: ReorderSession) {
-	current.list.removeAttribute('data-layout-active');
-	current.row.removeAttribute('data-dragging');
-	current.row.removeAttribute('aria-grabbed');
-	for (const node of current.nodes) node.style.transform = '';
-}
-
-function detachReorder(current: ReorderSession) {
-	current.list.removeEventListener('pointermove', current.onMove);
-	current.list.removeEventListener('pointerup', current.onUp);
-	current.list.removeEventListener('lostpointercapture', current.onLost);
-	releasePointerCapture(current.list, current.pointerId);
-}
-
-function finishReorder(event: PointerEvent) {
-	const current = reorderSession;
-	if (!current || event.pointerId !== current.pointerId || current.done) return;
-	current.done = true;
-	if (event.type === 'pointerup') {
-		const listTop = current.list.getBoundingClientRect().top;
-		current.hover = resolveHoverIndex(current.nodes, listTop, current.from, event.clientY);
-	}
-	const {from, hover, list, nodes, onCommit, onEnd} = current;
-	detachReorder(current);
-	clearReorderVisual(current);
-	placeRows(list, nodes, from, hover);
-	reorderSession = null;
-	if (from !== hover) onCommit(from, hover);
-	onEnd?.();
-}
-
-export function isReorderDragActive() {
-	return reorderSession !== null;
-}
-
-/** Сбрасывает жест перестановки без смены порядка. */
-export function cancelReorderDrag(list?: HTMLElement | null) {
-	const current = reorderSession;
-	if (!current || current.done) return;
-	if (list && current.list !== list) return;
-	current.done = true;
-	detachReorder(current);
-	clearReorderVisual(current);
-	const onEnd = current.onEnd;
-	reorderSession = null;
-	onEnd?.();
-}
-
-export type BeginSortableDragOptions = {
-	list: HTMLElement;
-	from: number;
-	pointerId: number;
-	clientY: number;
-	/** CSS-селектор строк внутри списка. @default `:scope [data-sortable-index]` */
-	rowSelector?: string;
-	onCommit: (from: number, hover: number) => void;
-	onEnd?: () => void;
-};
-
-/**
- * Жест перестановки на корне списка.
- * Сдвиг пишется в `transform`, React не рендерит строки до отпускания.
- */
-export function beginSortableDrag({
-	list,
-	from,
-	pointerId,
-	clientY,
-	rowSelector = ':scope [data-sortable-index]',
-	onCommit,
-	onEnd,
-}: BeginSortableDragOptions) {
-	if (reorderSession) return;
-	const nodes = Array.from(list.querySelectorAll<HTMLElement>(rowSelector));
-	const row = nodes[from];
-	if (!row) return;
-
-	setPointerCapture(list, pointerId);
-	if (!hasPointerCapture(list, pointerId)) return;
-
-	const current: ReorderSession = {
-		pointerId,
-		done: false,
-		from,
-		hover: from,
-		startY: clientY,
-		step: row.offsetHeight + listGap(list),
-		list,
-		row,
-		nodes,
-		onCommit,
-		onEnd,
-		onMove: (event) => {
-			const active = reorderSession;
-			if (!active || event.pointerId !== active.pointerId || active.done) return;
-			const dy = pointerDelta(event.clientY, active.startY);
-			setTranslate3d(active.row, 0, dy);
-			const listTop = active.list.getBoundingClientRect().top;
-			const hover = resolveHoverIndex(active.nodes, listTop, active.from, event.clientY);
-			if (hover === active.hover) return;
-			active.hover = hover;
-			shiftNeighbors(active.nodes, active.from, hover, active.step);
-		},
-		onUp: finishReorder,
-		onLost: finishReorder,
+export function createDragSession() {
+	let dispose: (() => void) | null = null;
+	const stop = () => {
+		const current = dispose;
+		dispose = null;
+		current?.();
 	};
-
-	reorderSession = current;
-	list.setAttribute('data-layout-active', '');
-	row.setAttribute('data-dragging', '');
-	row.setAttribute('aria-grabbed', 'true');
-	list.addEventListener('pointermove', current.onMove);
-	list.addEventListener('pointerup', current.onUp);
-	list.addEventListener('lostpointercapture', current.onLost);
+	return {
+		begin(options: BeginPointerDragOptions) {
+			stop();
+			const {onStart, onEnd, onCancel, ...dragOptions} = options;
+			let currentDispose: () => void;
+			const clear = () => {
+				if (dispose === currentDispose) dispose = null;
+			};
+			dispose = currentDispose = beginPointerDrag({
+				...dragOptions,
+				onEnd: (event) => {
+					clear();
+					onEnd?.(event);
+				},
+				onCancel: (event) => {
+					clear();
+					onCancel?.(event);
+				},
+			});
+			onStart?.();
+		},
+		stop,
+	};
 }

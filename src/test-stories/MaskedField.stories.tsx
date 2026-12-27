@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from '@storybook/react';
 import React, {useState} from 'react';
 import {MaskedField} from '../components/MaskedField/MaskedField';
 import {Button} from '../components/Button/Button';
-import {Inline, Stack} from '../components/Layout';
 import {Text} from '../components/Text/Text';
+import {Flex} from '../components/Flex';
 
 const meta = {
 	title: 'altum/Test/MaskedField',
@@ -44,13 +44,15 @@ export const PhoneControlled: Story = {
 					label='Телефон'
 					mask='+7 (999) 999-99-99'
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					id='test-masked-phone'
 					data-testid='masked-input'
 					width='full'
 				/>
 				<DigitsOutput value={value} />
-				<Inline
+				<Flex
+					align='center'
+					width='auto'
 					gap='sm'
 					wrap
 					style={{marginTop: 12}}
@@ -78,13 +80,14 @@ export const PhoneControlled: Story = {
 					</Button>
 					<Button
 						size='sm'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						data-testid='reset'
 						onClick={() => setValue('')}
 					>
 						Сбросить
 					</Button>
-				</Inline>
+				</Flex>
 			</div>
 		);
 	},
@@ -100,7 +103,7 @@ export const DateControlled: Story = {
 					label='Дата'
 					mask='99.99.9999'
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					id='test-masked-date'
 					data-testid='masked-input'
 					width='full'
@@ -121,7 +124,7 @@ export const TimeControlled: Story = {
 					label='Время'
 					mask='99:99'
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					id='test-masked-time'
 					data-testid='masked-input'
 					width='full'
@@ -142,7 +145,7 @@ export const WithClear: Story = {
 					label='Телефон'
 					mask='+7 (999) 999-99-99'
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					onClear={() => setValue('')}
 					clearLabel='Очистить'
 					id='test-masked-clear'
@@ -165,7 +168,7 @@ export const MaskAsPlaceholder: Story = {
 					aria-label='Дата'
 					mask='99.99.9999'
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					maskAsPlaceholder
 					id='test-masked-placeholder'
 					data-testid='masked-input'
@@ -183,7 +186,11 @@ export const DisabledAndReadOnly: Story = {
 		const [readOnlyValue, setReadOnlyValue] = useState('9123456789');
 
 		return (
-			<Stack gap='lg' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='lg'
+				style={{maxWidth: 360}}
+			>
 				<div>
 					<Text size='sm'>
 						disabled
@@ -192,7 +199,7 @@ export const DisabledAndReadOnly: Story = {
 						label='Телефон (disabled)'
 						mask='+7 (999) 999-99-99'
 						value={disabledValue}
-						onChange={setDisabledValue}
+						onChangeValue={setDisabledValue}
 						disabled
 						id='test-masked-disabled'
 						data-testid='masked-input-disabled'
@@ -208,7 +215,7 @@ export const DisabledAndReadOnly: Story = {
 						label='Телефон (readOnly)'
 						mask='+7 (999) 999-99-99'
 						value={readOnlyValue}
-						onChange={setReadOnlyValue}
+						onChangeValue={setReadOnlyValue}
 						readOnly
 						id='test-masked-readonly'
 						data-testid='masked-input-readonly'
@@ -216,7 +223,7 @@ export const DisabledAndReadOnly: Story = {
 					/>
 					<DigitsOutput value={readOnlyValue} testId='masked-digits-readonly' />
 				</div>
-			</Stack>
+			</Flex>
 		);
 	},
 };

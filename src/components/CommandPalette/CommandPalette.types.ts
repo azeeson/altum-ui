@@ -20,6 +20,10 @@ export interface CommandPaletteProps extends Omit<
 	groups?: ActionListGroup[];
 	placeholder?: string;
 	emptyText?: string;
+	/** Узел пустого состояния вместо `emptyText`. */
+	empty?: ReactNode;
+	/** Показать Skeleton вместо списка. @default false */
+	loading?: boolean;
 	footer?: ReactNode;
 	onAction?: (item: ActionListItem) => void;
 	className?: string;

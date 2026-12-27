@@ -4,7 +4,9 @@ import {visitStory} from '../helpers/storybook';
 test.describe('Popover', () => {
 	test('открывается по клику на триггер и закрывается по Escape', async ({page}) => {
 		await visitStory(page, 'altum-components-popover--playground');
-		await page.getByRole('button', {name: /Открыть popover/i}).click();
+		const trigger = page.getByRole('button', {name: /Открыть popover/i});
+		await expect(trigger).toHaveAttribute('popovertarget', /.+/);
+		await trigger.click();
 		await expect(page.getByText('Описание или форма внутри всплывающей панели')).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(page.getByText('Описание или форма внутри всплывающей панели')).toBeHidden();
@@ -87,18 +89,48 @@ test.describe('CommandPalette', () => {
 	});
 });
 
-test.describe('Collapse', () => {
-	test('переключает контент', async ({page}) => {
-		await visitStory(page, 'altum-components-collapse--playground');
-		await page.getByRole('button', {name: /Показать спойлер/i}).click();
-		await expect(page.getByText('Плавный раскрывающийся текст под спойлером!')).toBeVisible();
-	});
-});
-
 test.describe('Tooltip', () => {
 	test('показывается при наведении', async ({page}) => {
 		await visitStory(page, 'altum-components-tooltip--playground');
-		await page.getByRole('button', {name: 'Наведи на меня'}).hover();
+		const trigger = page.getByRole('button', {name: 'Наведи на меня'});
+		await trigger.hover();
 		await expect(page.getByText('Полезная подсказка сверху')).toBeVisible();
+		await expect(trigger).toHaveAttribute('aria-describedby', /.+/);
+		await expect(page.locator('[data-arrow]')).toHaveCount(0);
+	});
+});
+
+test.describe('Popconfirm', () => {
+	test('подтверждает действие и закрывает панель', async ({page}) => {
+		await visitStory(page, 'altum-components-popconfirm--playground');
+		const trigger = page.getByRole('button', {name: 'Удалить'});
+		await expect(trigger).toHaveAttribute('popovertarget', /.+/);
+		await trigger.click();
+
+		const dialog = page.getByRole('alertdialog', {name: 'Удалить файл?'});
+		await expect(dialog).toBeVisible();
+		await page.getByRole('button', {name: 'Подтвердить'}).click();
+		await expect(page.getByTestId('popconfirm-result')).toHaveText('confirmed');
+		await expect(dialog).toBeHidden();
+	});
+
+	test('отмена не вызывает onConfirm', async ({page}) => {
+		await visitStory(page, 'altum-components-popconfirm--playground');
+		const trigger = page.getByRole('button', {name: 'Удалить'});
+		await trigger.click();
+		await page.getByRole('button', {name: 'Отмена'}).click();
+		await expect(page.getByTestId('popconfirm-result')).toHaveText('cancelled');
+		await expect(page.getByRole('alertdialog')).toBeHidden();
+	});
+
+	test('кнопки действий стоят в ряд', async ({page}) => {
+		await visitStory(page, 'altum-components-popconfirm--playground');
+		await page.getByRole('button', {name: 'Удалить'}).click();
+		const cancel = await page.getByRole('button', {name: 'Отмена'}).boundingBox();
+		const confirm = await page.getByRole('button', {name: 'Подтвердить'}).boundingBox();
+		expect(cancel).not.toBeNull();
+		expect(confirm).not.toBeNull();
+		expect(Math.abs(cancel!.y - confirm!.y)).toBeLessThanOrEqual(1);
+		expect(confirm!.x).toBeGreaterThan(cancel!.x);
 	});
 });

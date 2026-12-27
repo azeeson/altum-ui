@@ -5,6 +5,7 @@ export {
 	SELECTION_VALUE_ATTR,
 	SELECTION_LIST_ATTR,
 	SELECTION_SELECTED_ATTR,
+	SELECTION_TOKEN_ATTR,
 	selectionItemTabIndex,
 	isSelectionSelected,
 	nextSelectionValue,

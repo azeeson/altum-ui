@@ -4,8 +4,8 @@ import {Modal, ModalProps} from './Modal';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
-import {ControlRow, Stack, Inline} from '../Layout';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Modal',
@@ -26,11 +26,12 @@ export default {
 } satisfies Meta<typeof Modal>;
 
 export const Playground: Story<ModalProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Показать диалог
 				</Button>
 				<Modal open={isOpen} onOpenChange={setIsOpen}>
@@ -46,7 +47,7 @@ export const Playground: Story<ModalProps> = {
 					</Modal.Body>
 					<Modal.Footer>
 						<Button
-							variant='primary'
+							
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
@@ -61,11 +62,16 @@ export const Playground: Story<ModalProps> = {
 };
 
 export const Sizes: Story<ModalProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [size, setSize] = useState<'sm' | 'md' | 'lg' | null>(null);
 		return (
 			<>
-				<Inline gap='sm'>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
 					<Button onClick={() => setSize('sm')}>
 						sm
 					</Button>
@@ -75,7 +81,7 @@ export const Sizes: Story<ModalProps> = {
 					<Button onClick={() => setSize('lg')}>
 						lg
 					</Button>
-				</Inline>
+				</Flex>
 				<Modal
 					open={size != null}
 					size={size ?? 'md'}
@@ -95,7 +101,7 @@ export const Sizes: Story<ModalProps> = {
 					</Modal.Body>
 					<Modal.Footer>
 						<Button
-							variant='primary'
+							
 							size='sm'
 							onClick={() => setSize(null)}
 						>
@@ -106,15 +112,16 @@ export const Sizes: Story<ModalProps> = {
 			</>
 		);
 	},
-	parameters: story('`size`: sm 400px, md 500px, lg 600px. Уже окна — с отступом 16px.'),
+	parameters: story('`size`: sm 440px, md 520px, lg 720px. Уже окна — с отступом 16px.'),
 };
 
 export const WithFooter: Story<ModalProps> = {
+	name: 'Compositions: With footer',
 	render: function WithFooterRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Редактировать профиль
 				</Button>
 				<Modal open={isOpen} onOpenChange={setIsOpen}>
@@ -130,14 +137,15 @@ export const WithFooter: Story<ModalProps> = {
 					</Modal.Body>
 					<Modal.Footer>
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
 							Отмена
 						</Button>
 						<Button
-							variant='primary'
+							
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
@@ -152,11 +160,16 @@ export const WithFooter: Story<ModalProps> = {
 };
 
 export const FooterAlignment: Story<ModalProps> = {
+	name: 'Variants: Footer alignment',
 	render: function FooterAlignmentRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
 			<>
-				<Button variant='secondary' onClick={() => setIsOpen(true)}>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					onClick={() => setIsOpen(true)}
+				>
 					Удалить аккаунт
 				</Button>
 				<Modal open={isOpen} onOpenChange={setIsOpen}>
@@ -172,14 +185,15 @@ export const FooterAlignment: Story<ModalProps> = {
 					</Modal.Body>
 					<Modal.Footer align='between'>
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
 							Отмена
 						</Button>
 						<Button
-							variant='danger'
+							tone='danger'
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
@@ -194,11 +208,12 @@ export const FooterAlignment: Story<ModalProps> = {
 };
 
 export const StickySections: Story<ModalProps> = {
+	name: 'Variants: Sticky sections',
 	render: function StickySectionsRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Длинный контент
 				</Button>
 				<Modal open={isOpen} onOpenChange={setIsOpen}>
@@ -227,14 +242,15 @@ export const StickySections: Story<ModalProps> = {
 					</Modal.Body>
 					<Modal.Footer>
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
 							Отмена
 						</Button>
 						<Button
-							variant='primary'
+							
 							size='sm'
 							onClick={() => setIsOpen(false)}
 						>
@@ -249,6 +265,7 @@ export const StickySections: Story<ModalProps> = {
 };
 
 export const FormFooter: Story<ModalProps> = {
+	name: 'Compositions: Form footer',
 	render: function FormFooterRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		const [dirty, setDirty] = useState(true);
@@ -266,7 +283,7 @@ export const FormFooter: Story<ModalProps> = {
 		return (
 			<>
 				<Button
-					variant='primary'
+					
 					onClick={() => {
 						setDirty(true);
 						setIsOpen(true);
@@ -280,66 +297,84 @@ export const FormFooter: Story<ModalProps> = {
 							Настройки профиля
 						</Modal.Header.Title>
 					</Modal.Header>
-					<Modal.Body>
-						<Text size='md'>
-							Измените поля и сохраните. В футере — статус несохранённых изменений.
-						</Text>
-						<label style={{
-							display: 'flex',
-							alignItems: 'center',
-							gap: 'var(--altum-g-space-2)',
-							marginTop: 'var(--altum-g-space-3)',
-							fontSize: 13,
+					<form
+						noValidate
+						onSubmit={(event) => {
+							event.preventDefault();
+							handleSubmit();
 						}}
-						>
-							<input
-								type='checkbox'
-								checked={dirty}
-								onChange={(event) => setDirty(event.target.checked)}
-							/>
-							Есть несохранённые изменения
-						</label>
-					</Modal.Body>
-					<Modal.Footer>
-						<ControlRow justify='between'>
-							<Text
-								size='sm'
-								color='muted'
-								role='status'
-							>
-								{dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
+					>
+						<Modal.Body>
+							<Text size='md'>
+								Измените поля и сохраните. В футере — статус несохранённых изменений.
 							</Text>
-							<ControlRow>
-								<Button
-									type='button'
-									variant='secondary'
+							<label style={{
+								display: 'flex',
+								alignItems: 'center',
+								gap: 'var(--altum-g-space-2)',
+								marginTop: 'var(--altum-g-space-3)',
+								fontSize: 13,
+							}}
+							>
+								<input
+									type='checkbox'
+									checked={dirty}
+									onChange={(event) => setDirty(event.target.checked)}
+								/>
+								Есть несохранённые изменения
+							</label>
+						</Modal.Body>
+						<Modal.Footer>
+							<Flex
+								gap='sm'
+								align='center'
+								role='group'
+								justify='between'
+							>
+								<Text
 									size='sm'
-									onClick={() => setIsOpen(false)}
-									disabled={loading}
+									color='muted'
+									role='status'
 								>
-									Отмена
-								</Button>
-								<Button
-									type='button'
-									variant='primary'
-									size='sm'
-									onClick={handleSubmit}
-									disabled={!dirty || loading}
-									loading={loading}
+									{dirty ? 'Есть несохранённые изменения' : 'Все изменения сохранены'}
+								</Text>
+								<Flex
+									gap='sm'
+									align='center'
+									role='group'
 								>
-									Сохранить
-								</Button>
-							</ControlRow>
-						</ControlRow>
-					</Modal.Footer>
+									<Button
+										type='button'
+										tone='neutral'
+										appearance='outline'
+										size='sm'
+										onClick={() => setIsOpen(false)}
+										disabled={loading}
+									>
+										Отмена
+									</Button>
+									<Button
+										type='submit'
+										
+										size='sm'
+										disabled={!dirty || loading}
+										loading={loading}
+									>
+										Сохранить
+									</Button>
+								</Flex>
+							</Flex>
+						</Modal.Footer>
+					</form>
 				</Modal>
 			</>
 		);
 	},
-	parameters: story('Статус и кнопки в `Modal.Footer` через `ControlRow`.'),
+	parameters: story('`<form>` вокруг `Modal.Body` и `Modal.Footer`: submit из футера, отступы и sticky сохраняются.'),
 };
 
 export const Opened: Story<ModalProps> = {
+	name: 'Variants: Opened',
 	render: () => (
 		<Modal open onOpenChange={() => undefined}>
 			<Modal.Header>
@@ -353,7 +388,7 @@ export const Opened: Story<ModalProps> = {
 				</Text>
 			</Modal.Body>
 			<Modal.Footer>
-				<Button variant='primary' size='sm'>
+				<Button  size='sm'>
 					Закрыть
 				</Button>
 			</Modal.Footer>
@@ -362,7 +397,65 @@ export const Opened: Story<ModalProps> = {
 	parameters: story('Открытая модалка для визуальной регрессии chrome.'),
 };
 
+export const ExplicitLabel: Story<ModalProps> = {
+	name: 'Variants: Explicit label',
+	render: () => (
+		<Modal
+			open
+			aria-label='Явное имя диалога'
+			onOpenChange={() => undefined}
+		>
+			<Modal.Header>
+				<Modal.Header.Title level={3}>
+					Видимый заголовок
+				</Modal.Header.Title>
+			</Modal.Header>
+			<Modal.Body>
+				<Text>
+					aria-label имеет приоритет над автоматическим title.
+				</Text>
+			</Modal.Body>
+		</Modal>
+	),
+};
+
+export const ExplicitLabelledBy: Story<ModalProps> = {
+	name: 'Variants: Explicit labelled-by',
+	render: () => (
+		<Modal
+			open
+			aria-labelledby='explicit-modal-name'
+			onOpenChange={() => undefined}
+		>
+			<Modal.Header>
+				<Modal.Header.Title level={3}>
+					Автоматический заголовок
+				</Modal.Header.Title>
+			</Modal.Header>
+			<Modal.Body>
+				<Text id='explicit-modal-name'>
+					Явное имя через aria-labelledby
+				</Text>
+			</Modal.Body>
+		</Modal>
+	),
+};
+
+export const WithoutTitle: Story<ModalProps> = {
+	name: 'Variants: Without title',
+	render: () => (
+		<Modal open onOpenChange={() => undefined}>
+			<Modal.Body>
+				<Text>
+					Диалог без заголовка использует локализованный fallback.
+				</Text>
+			</Modal.Body>
+		</Modal>
+	),
+};
+
 export const OverflowText: Story<ModalProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<Modal open onOpenChange={() => undefined}>
 			<Modal.Header>
@@ -376,7 +469,7 @@ export const OverflowText: Story<ModalProps> = {
 				</Text>
 			</Modal.Body>
 			<Modal.Footer>
-				<Button variant='primary' size='sm'>
+				<Button  size='sm'>
 					Понятно
 				</Button>
 			</Modal.Footer>
@@ -386,13 +479,14 @@ export const OverflowText: Story<ModalProps> = {
 };
 
 export const UsageExample: Story<ModalProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [open, setOpen] = useState(false);
 		const [name, setName] = useState('Мария Иванова');
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Редактировать имя
 				</Button>
 				<Modal open={open} onOpenChange={setOpen}>
@@ -402,7 +496,7 @@ export const UsageExample: Story<ModalProps> = {
 						</Modal.Header.Title>
 					</Modal.Header>
 					<Modal.Body>
-						<Stack gap='md'>
+						<Flex direction='column' gap='md'>
 							<TextField
 								label='ФИО'
 								value={name}
@@ -412,25 +506,30 @@ export const UsageExample: Story<ModalProps> = {
 							<Text size='sm' color='muted'>
 								Имя отображается в шапке кабинета и в уведомлениях.
 							</Text>
-						</Stack>
+						</Flex>
 					</Modal.Body>
 					<Modal.Footer>
-						<Inline gap='sm'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
 							<Button
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								size='sm'
 								onClick={() => setOpen(false)}
 							>
 								Отмена
 							</Button>
 							<Button
-								variant='primary'
+								
 								size='sm'
 								onClick={() => setOpen(false)}
 							>
 								Сохранить
 							</Button>
-						</Inline>
+						</Flex>
 					</Modal.Footer>
 				</Modal>
 			</>
@@ -440,13 +539,14 @@ export const UsageExample: Story<ModalProps> = {
 };
 
 export const InitialFocus: Story<ModalProps> = {
+	name: 'Compositions: Initial focus',
 	render: function InitialFocusRender() {
 		const [open, setOpen] = useState(false);
 		const nameInputRef = useRef<HTMLInputElement>(null);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Изменить имя
 				</Button>
 				<Modal
@@ -468,10 +568,14 @@ export const InitialFocus: Story<ModalProps> = {
 						/>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button variant='secondary' onClick={() => setOpen(false)}>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							onClick={() => setOpen(false)}
+						>
 							Отмена
 						</Button>
-						<Button variant='primary' onClick={() => setOpen(false)}>
+						<Button  onClick={() => setOpen(false)}>
 							Сохранить
 						</Button>
 					</Modal.Footer>
@@ -479,15 +583,16 @@ export const InitialFocus: Story<ModalProps> = {
 			</>
 		);
 	},
-	parameters: story('`initialFocusRef` переводит фокус на поле имени сразу после открытия.'),
+	parameters: story('`initialFocusRef` переводит фокус на поле имени; без него и `autofocus` фокус получает контейнер диалога.'),
 };
 
 export const Interaction: Story<ModalProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Показать диалог
 				</Button>
 				<Modal open={open} onOpenChange={setOpen}>
@@ -503,7 +608,7 @@ export const Interaction: Story<ModalProps> = {
 					</Modal.Body>
 					<Modal.Footer>
 						<Button
-							variant='primary'
+							
 							size='sm'
 							onClick={() => setOpen(false)}
 						>

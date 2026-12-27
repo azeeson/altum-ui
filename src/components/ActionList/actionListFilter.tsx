@@ -2,9 +2,6 @@ import type {ListboxEntry} from '../Listbox/Listbox.types';
 import type {ActionListEntry, ActionListItem} from './ActionList.types';
 import {ActionItem} from './ActionItem';
 
-/** Пустое состояние фильтра (`data-action-list-empty`). */
-export const ACTION_LIST_EMPTY_ATTR = 'data-action-list-empty';
-
 /** Корень списка: подсветка пункта активна — гасим visual focus-chrome фильтра. */
 export const ACTION_LIST_FOCUS_ATTR = 'data-list-focus';
 
@@ -25,7 +22,7 @@ export function actionListItemText(item: ActionListItem): string {
 	].join(' ');
 }
 
-/** Опции Listbox; DOM-фильтр использует те же `textValue`, не пересобирая массив. */
+/** Опции Listbox с текстом для стандартной фильтрации по `filterQuery`. */
 export function buildActionListOptions(items: readonly ActionListEntry[]): ListboxEntry[] {
 	return items.map((item) => {
 		if (!isActionListItem(item)) {

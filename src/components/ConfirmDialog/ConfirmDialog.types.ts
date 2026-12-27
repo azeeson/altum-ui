@@ -3,7 +3,7 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
-import {ButtonProps} from '../Button/Button';
+import type {ButtonAppearance, ButtonTone} from '../Button/Button';
 import type {ControlSize} from '../../types';
 
 /**
@@ -12,7 +12,10 @@ import type {ControlSize} from '../../types';
 export interface ConfirmDialogSecondaryAction {
 	label: string;
 	onClick: () => void;
-	variant?: ButtonProps['variant'];
+	/** Семантический тон дополнительного действия. @default 'neutral' */
+	tone?: ButtonTone;
+	/** Поверхность дополнительного действия. @default 'outline' */
+	appearance?: ButtonAppearance;
 	disabled?: boolean;
 }
 
@@ -26,7 +29,13 @@ export interface ConfirmDialogProps extends Omit<ComponentPropsWithoutRef<'div'>
 	message: React.ReactNode;
 	confirmLabel?: string;
 	cancelLabel?: string;
-	/** `danger` — красная кнопка подтверждения для необратимых действий */
+	/** Тон подтверждения: `danger` — красная кнопка. */
+	tone?: 'brand' | 'danger';
+	/** Семантический тон кнопки подтверждения. @default 'danger' при status/tone=danger, иначе 'brand' */
+	confirmTone?: ButtonTone;
+	/** Поверхность кнопки подтверждения. @default 'solid' */
+	confirmAppearance?: ButtonAppearance;
+	/** @deprecated Используйте `tone`. */
 	status?: 'default' | 'danger';
 	secondaryAction?: ConfirmDialogSecondaryAction;
 	onConfirm: () => void;

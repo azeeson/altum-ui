@@ -13,6 +13,8 @@
 }
 
 .item {
+  position: relative;
+
   display: flex;
   overflow: hidden;
 
@@ -21,79 +23,38 @@
 
   min-width: 0;
 
-  border: 1px solid var(--altum-color-panel-border);
-  border-radius: var(--altum-g-radius);
+  border: 0;
+  border-radius: var(--altum-radius-surface);
 
-  background-color: var(--altum-color-panel-bg);
+  background-color: var(--altum-color-surface-subtle);
 
-  /* Row owns chrome; nested Attachment is content-only. */
-  &:not([data-preview]) .attachment {
-    width: 100%;
-    max-width: none;
+  transition: var(--altum-transition-smooth);
 
-    border: none;
-    border-radius: 0;
+  @media (hover: hover) {
 
-    background: transparent;
-
-    &:hover:not(:disabled),
-    &[data-status='error'],
-    &[data-status='error']:hover:not(:disabled) {
-      border: none;
-
-      background: transparent;
+    &:not([data-status='error']):hover {
+      background-color: var(--altum-color-surface-hover);
     }
   }
 
-  &:hover:not([data-status='error']):not([data-preview]) {
-    background-color: var(--altum-color-panel-bg-hover);
-  }
-
-  &[data-status='error']:not([data-preview]) {
-    border-color: color-mix(in srgb, var(--altum-color-status-error) 40%, var(--altum-color-panel-border));
-
-    background-color: color-mix(in srgb, var(--altum-color-status-error) 8%, var(--altum-color-panel-bg));
-  }
-
-  /* Квадратная плитка: хром у Attachment, li без второй рамки */
-  &[data-preview] {
-    position: relative;
-
-    overflow: hidden;
-
-    flex: 0 0 auto;
-
-    width: auto;
-
-    border: none;
-    border-radius: var(--altum-g-radius);
-
-    background: transparent;
-
-    & .progress {
-      position: absolute;
-      right: var(--altum-g-space-2);
-      bottom: var(--altum-g-space-2);
-      left: var(--altum-g-space-2);
-      z-index: 2;
-
-      width: auto;
-
-      padding: 0;
-    }
-
-    & .metaContainer span + span::before {
-      color: inherit;
-    }
+  &[data-status='error'] {
+    background-color: color-mix(in oklch, var(--altum-color-status-error) var(--altum-tint-rest), transparent);
   }
 }
 
 .progress {
-  box-sizing: border-box;
+  --altum-progress-height: 3px;
+  --altum-progress-radius: 0;
+
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
 
   width: 100%;
 
-  padding: 0 var(--altum-g-space-3) var(--altum-g-space-2);
+  padding: 0;
+
+  pointer-events: none;
 }
 
 .metaContainer {
@@ -101,10 +62,12 @@
 
   gap: var(--altum-g-space-1);
 
+  font-variant-numeric: tabular-nums;
+
   & span + span::before {
     content: ' · ';
 
-    margin-right: var(--altum-g-space-1);
+    margin-inline-end: var(--altum-g-space-1);
 
     color: var(--altum-color-muted);
   }

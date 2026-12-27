@@ -1,0 +1,201 @@
+.page {
+  overflow-x: auto;
+}
+
+.fit.fit {
+  width: max-content;
+}
+
+.matrix.matrix {
+  justify-items: center;
+  align-items: center;
+
+  width: max-content;
+  max-width: 100%;
+}
+
+.matrix.sizes {
+  justify-items: start;
+}
+
+.openSelectMatrix .matrix.matrix {
+  align-items: start;
+}
+
+.catalogColumn.catalogColumn {
+  flex: none;
+
+  width: 18rem;
+}
+
+.fieldGroupDemo {
+  --local-field-width: var(--altum-field-width-default);
+}
+
+.fieldGroupDemo > * {
+  --altum-field-width-default: calc(var(--local-field-width) / 2);
+}
+
+.statusCard {
+  flex: none;
+
+  width: 18rem;
+}
+
+.statusCard > * {
+  width: 100%;
+  max-width: 100%;
+}
+
+.beside.beside {
+  align-items: flex-start;
+  gap: var(--altum-g-space-8);
+}
+
+.label {
+  justify-self: start;
+
+  white-space: nowrap;
+}
+
+.header {
+  white-space: nowrap;
+}
+
+/*
+ * Покой :hover, :active и :focus-visible без указателя.
+ * Двойной класс держит специфичность выше живого :hover у Button,
+ * чтобы подписанная строка не менялась под курсором.
+ */
+.matrix button.hover.hover {
+  color: var(--_fg);
+}
+
+.matrix button.active.active[data-variant='link'] {
+  color: light-dark(color-mix(in oklch, var(--altum-color-brand) 28%, var(--altum-color-text)), color-mix(in oklch, var(--altum-color-link) 30%, white));
+}
+
+.matrix button.hover.hover {
+  border-color: var(--_bd);
+
+  background-color: var(--_bg);
+}
+
+.matrix button.active.active {
+  border-color: var(--_bd);
+
+  color: var(--_fg);
+  background-color: var(--_bg);
+}
+
+.matrix button.focus.focus {
+  box-shadow: var(--altum-btn-shadow, 0 0 0 0 transparent), 0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg), 0 0 0 var(--altum-button-focus-outer) var(--altum-btn-focus-ring);
+}
+
+.matrix button.focus.focus[data-variant='link'] {
+  border-radius: var(--altum-g-radius-sm);
+  outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
+  outline-offset: 4px;
+
+  box-shadow: none;
+}
+
+.matrix button.hover.hover[data-variant='link'],
+.matrix button.active.active[data-variant='link'] {
+  text-decoration-color: currentColor;
+}
+
+.matrix.matrix [data-force-state='focus'][data-force-state='focus']:not([data-segmented-control]) > :is(button, a):first-child {
+  z-index: var(--altum-g-z-raised-above);
+
+  isolation: isolate;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg),
+    0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+}
+
+/* SegmentedControl: hover/active невыбранного сегмента и внешнее кольцо фокуса. */
+.matrix.matrix [data-segmented-control][data-force-state='hover'][data-force-state='hover'] > button:first-child {
+  color: var(--local-segment-hover-fg);
+  background-color: var(--local-segment-hover);
+}
+
+.matrix.matrix [data-segmented-control][data-force-state='active'][data-force-state='active'] > button:first-child {
+  color: var(--local-segment-active-fg);
+  background-color: var(--local-segment-active);
+}
+
+.matrix.matrix [data-segmented-control][data-force-state='focus'][data-force-state='focus'] > button:first-child {
+  z-index: var(--altum-g-z-raised-above);
+
+  isolation: isolate;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg),
+    0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+}
+
+.matrix.matrix [data-segmented-control][data-variant='secondary'][data-force-state='focus'][data-force-state='focus'] > button:first-child[data-selected] {
+  box-shadow:
+    0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg),
+    0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+}
+
+/* Chip: transient-состояния кликабельного чипа. Атрибут на самом чипе, не на треке группы. */
+.matrix.matrix :is(button, span)[data-force-state='hover'][data-force-state='hover'] {
+  border-color: var(--_bd);
+
+  color: var(--_fg);
+  background-color: var(--_bg);
+}
+
+.matrix.matrix :is(button, span)[data-force-state='active'][data-force-state='active'] {
+  border-color: var(--_bd);
+
+  color: var(--_fg);
+  background-color: var(--_bg);
+}
+
+.matrix.matrix :is(button, span)[data-force-state='focus'][data-force-state='focus'] {
+  outline: none;
+
+  box-shadow:
+    0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg),
+    0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+}
+
+.openStates {
+  display: grid;
+
+  align-items: start;
+  gap: var(--altum-g-space-8);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  min-height: 320px;
+}
+
+.fieldCell {
+  width: 13rem;
+}
+
+.fieldCell [data-field] {
+  width: 100%;
+  max-width: none;
+}
+
+/* Поле: hover — рамка, active/focus — рамка и кольцо, как у :focus-within / data-active. */
+.matrix .fieldHover [data-field][data-field] {
+  --altum-field-control-border: light-dark(var(--altum-color-brand), var(--altum-color-muted));
+  --altum-field-control-bg: light-dark(var(--altum-color-surface), color-mix(in oklch, var(--altum-color-text) 2%, var(--altum-color-surface-subtle)));
+}
+
+.matrix .fieldActive [data-field][data-field] {
+  --altum-field-control-border: var(--altum-color-brand);
+  --altum-field-control-shadow: 0 0 0 1px var(--altum-color-brand);
+  --altum-field-label-color: var(--altum-color-brand);
+}

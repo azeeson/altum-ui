@@ -1,11 +1,10 @@
-import type {ReactNode, Ref} from 'react';
-import type {ButtonGroupRootProps} from '../../components/ButtonGroup/ButtonGroup.types';
+import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
 
 export type {SelectionType} from './SelectionGroup.utils';
 
 export type SelectionGroupOrientation = 'horizontal' | 'vertical';
 
-/** Корень при `customRenderOption`: `div` или семантический `fieldset`. */
+/** Нативный корень: `div` или семантический `fieldset`. */
 export type SelectionGroupRootAs = 'div' | 'fieldset';
 
 /**
@@ -46,31 +45,22 @@ export type SelectionOptionRenderState = {
 	optionProps: SelectionOptionRenderProps;
 };
 
-/**
- * Общие свойства `SelectionGroup`, без значения выбора.
- * Вид трека — пропсы `ButtonGroup`. Пункты рисуются `Button`.
- */
+/** Общие свойства `SelectionGroup`, без значения выбора. */
 type SelectionGroupBaseProps<T extends string | number = string> = Omit<
-	ButtonGroupRootProps,
-	'children' | 'focusable' | 'onChange' | 'defaultValue' | 'rootRef'
+	ComponentPropsWithoutRef<'div'>,
+	'children' | 'onChange' | 'defaultValue'
 > & {
 	options: readonly SelectionOption<T>[];
-	/**
-	 * Узел внутри трека перед пунктами.
-	 */
+	/** Ряд или колонка. @default 'horizontal' */
+	orientation?: SelectionGroupOrientation;
+	disabled?: boolean;
+	/** Дополнительный узел перед пунктами. */
 	children?: ReactNode;
-	/**
-	 * Корень при `customRenderOption`. `fieldset` — нативный каскад `disabled`.
-	 * Без `customRenderOption` игнорируется (трек — `ButtonGroup` / `div`).
-	 * @default 'div'
-	 */
+	/** Нативный корень. `fieldset` сохраняет каскад `disabled`. @default 'div' */
 	as?: SelectionGroupRootAs;
 	/** Корень группы (`div` или `fieldset` при `as="fieldset"`). */
 	rootRef?: Ref<HTMLDivElement | HTMLFieldSetElement>;
-	/**
-	 * Выбор нельзя менять. Это не проп `ButtonGroup`: группа кнопок не поле.
-	 * @default false
-	 */
+	/** Выбор нельзя менять. @default false */
 	readOnly?: boolean;
 	/**
 	 * Менять value при навигации стрелками.
@@ -78,9 +68,8 @@ type SelectionGroupBaseProps<T extends string | number = string> = Omit<
 	 */
 	activateOnFocus?: boolean;
 	/**
-	 * Свой элемент пункта вместо `Button`.
+	 * Свой элемент пункта вместо нативной кнопки.
 	 * На элемент нужно разложить `optionProps`: роль, aria, tabindex и `disabled`.
-	 * Трек `ButtonGroup` в этом режиме не используется.
 	 */
 	customRenderOption?: (
 		option: SelectionOption<T>,
@@ -100,7 +89,7 @@ export interface SelectionGroupRadioProps<T extends string | number = string> ex
 	type?: 'radio';
 	value?: T;
 	defaultValue?: T;
-	onChange?: (value: T) => void;
+	onChangeValue?: (value: T) => void;
 }
 
 /**
@@ -110,7 +99,7 @@ export interface SelectionGroupCheckboxProps extends SelectionGroupBaseProps {
 	type: 'checkbox';
 	value?: readonly string[];
 	defaultValue?: readonly string[];
-	onChange?: (value: string[]) => void;
+	onChangeValue?: (value: string[]) => void;
 }
 
 /**

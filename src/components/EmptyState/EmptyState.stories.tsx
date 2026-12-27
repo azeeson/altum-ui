@@ -3,11 +3,11 @@ import React from 'react';
 import {EmptyState, EmptyStateProps} from './EmptyState';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {IconChecklist} from '../../icons/icons/IconChecklist';
 import {IconSearch} from '../../icons/icons/IconSearch';
 import {IconInbox} from '../../icons/icons/IconInbox';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const LONG_TITLE = 'Ничего не найдено по запросу «ежеквартальный финансовый отчёт за прошлый год»';
 const LONG_DESCRIPTION = 'Попробуйте изменить фильтры, сократить поисковый запрос или сбросить все ограничения. '.repeat(3);
@@ -37,12 +37,13 @@ export default {
 } satisfies Meta<typeof EmptyState>;
 
 export const Playground: Story<EmptyStateProps> = {
+	name: 'Playground',
 	args: {
 		icon: <IconChecklist size={48} />,
 		title: 'Пока нет задач',
 		description: 'Создайте первую задачу, чтобы начать работу с проектом.',
 		action: (
-			<Button variant='primary' size='sm'>
+			<Button  size='sm'>
 				Добавить задачу
 			</Button>
 		),
@@ -52,8 +53,9 @@ export const Playground: Story<EmptyStateProps> = {
 };
 
 export const Sizes: Story<EmptyStateProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='lg'>
+		<Flex direction='column' gap='lg'>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<EmptyState
 					key={size}
@@ -63,7 +65,7 @@ export const Sizes: Story<EmptyStateProps> = {
 					description='Размер влияет на плотность иконки и типографику.'
 					action={(
 						<Button
-							variant='primary'
+							
 							size='sm'
 						>
 							Создать
@@ -71,12 +73,13 @@ export const Sizes: Story<EmptyStateProps> = {
 					)}
 				/>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры sm / md / lg.'),
 };
 
 export const Minimal: Story<EmptyStateProps> = {
+	name: 'Variants: Minimal',
 	args: {
 		title: 'Здесь пока пусто',
 	},
@@ -84,6 +87,7 @@ export const Minimal: Story<EmptyStateProps> = {
 };
 
 export const WithoutIcon: Story<EmptyStateProps> = {
+	name: 'Variants: Without icon',
 	args: {
 		title: 'Ничего не найдено',
 		description: (
@@ -97,7 +101,7 @@ export const WithoutIcon: Story<EmptyStateProps> = {
 			</>
 		),
 		action: (
-			<Button variant='primary' size='sm'>
+			<Button  size='sm'>
 				Сбросить фильтры
 			</Button>
 		),
@@ -106,6 +110,7 @@ export const WithoutIcon: Story<EmptyStateProps> = {
 };
 
 export const OverflowText: Story<EmptyStateProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<EmptyState
@@ -113,7 +118,7 @@ export const OverflowText: Story<EmptyStateProps> = {
 				title={LONG_TITLE}
 				description={LONG_DESCRIPTION}
 				action={(
-					<Button variant='primary' size='sm'>
+					<Button  size='sm'>
 						Сбросить длинный фильтр поиска
 					</Button>
 				)}
@@ -124,12 +129,13 @@ export const OverflowText: Story<EmptyStateProps> = {
 };
 
 export const Interaction: Story<EmptyStateProps> = {
+	name: 'Interaction',
 	args: {
 		icon: <IconChecklist size={48} />,
 		title: 'Пока нет задач',
 		description: 'Создайте первую задачу, чтобы начать работу с проектом.',
 		action: (
-			<Button variant='primary' size='sm'>
+			<Button  size='sm'>
 				Добавить задачу
 			</Button>
 		),
@@ -146,23 +152,28 @@ export const Interaction: Story<EmptyStateProps> = {
 };
 
 export const UsageExample: Story<EmptyStateProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			variant='outlined'
-			header='Входящие'
 			style={{maxWidth: 420}}
 		>
-			<EmptyState
-				size='sm'
-				icon={<IconInbox size={32} />}
-				title='Писем нет'
-				description='Новые сообщения появятся здесь.'
-				action={(
-					<Button variant='primary' size='sm'>
-						Написать
-					</Button>
-				)}
-			/>
+			<Card.Header>
+				Входящие
+			</Card.Header>
+			<Card.Body>
+				<EmptyState
+					size='sm'
+					icon={<IconInbox size={32} />}
+					title='Писем нет'
+					description='Новые сообщения появятся здесь.'
+					action={(
+						<Button  size='sm'>
+							Написать
+						</Button>
+					)}
+				/>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Компактный EmptyState внутри Card.'),

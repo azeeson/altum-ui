@@ -1,5 +1,4 @@
 import type {ComponentPropsWithoutRef, ElementType, ReactNode, Ref} from 'react';
-import type {FlexAlign, FlexJustify, SpacingToken} from '../../types';
 
 /**
  * Корень layout-узла.
@@ -22,6 +21,8 @@ export interface LayoutRootProps extends ComponentPropsWithoutRef<'div'> {
 	children?: ReactNode;
 	/** DOM-узел корня. */
 	rootRef?: LayoutNodeRef;
+	/** Реф на scrollport корня — тот же узел, что в `LayoutScrollContext`. */
+	scrollRef?: Ref<HTMLElement>;
 	as?: ElementType;
 	/** Отступ панели. На секциях, не на scrollport — при скролле контент не вылезает к краям. */
 	padding?: LayoutSpacing;
@@ -70,79 +71,4 @@ export interface LayoutFooterProps extends Omit<ComponentPropsWithoutRef<'footer
 	 */
 	align?: LayoutFooterAlign;
 	as?: ElementType;
-}
-
-export interface StackProps extends ComponentPropsWithoutRef<'div'> {
-	children?: ReactNode;
-	/** DOM-узел стека. */
-	rootRef?: LayoutNodeRef;
-	/** Вертикальный промежуток (8pt-токены). @default 'md' */
-	gap?: SpacingToken;
-	/** Выравнивание по поперечной оси. @default 'stretch' */
-	align?: FlexAlign;
-	/** Распределение по главной оси. @default 'start' */
-	justify?: FlexJustify;
-	as?: 'div' | 'section' | 'ul' | 'ol' | 'nav';
-}
-
-export interface InlineProps extends ComponentPropsWithoutRef<'div'> {
-	children?: ReactNode;
-	/** DOM-узел ряда. */
-	rootRef?: LayoutNodeRef;
-	/** Горизонтальный промежуток. @default 'sm' */
-	gap?: SpacingToken;
-	/** Выравнивание по поперечной оси. @default 'center' */
-	align?: FlexAlign;
-	/** Распределение по главной оси. @default 'start' */
-	justify?: FlexJustify;
-	/** Перенос на следующую строку. @default true */
-	wrap?: boolean;
-	/** Ширина ряда. @default 'auto' */
-	width?: 'auto' | 'full';
-	as?: 'div' | 'ul' | 'ol' | 'nav' | 'span';
-}
-
-export interface SplitProps extends ComponentPropsWithoutRef<'div'> {
-	children?: ReactNode;
-	/** DOM-узел ряда. */
-	rootRef?: LayoutNodeRef;
-	/** Промежуток между блоками. @default 'md' */
-	gap?: SpacingToken;
-	/** Выравнивание по поперечной оси. @default 'center' */
-	align?: FlexAlign;
-}
-
-export interface LayoutItemProps extends ComponentPropsWithoutRef<'div'> {
-	children?: ReactNode;
-	/** DOM-узел ячейки. */
-	rootRef?: LayoutNodeRef;
-	/**
-	 * Занять оставшееся место по главной оси (`flex: 1`).
-	 * Типично для поля поиска в тулбаре или основного блока рядом с кнопкой.
-	 */
-	grow?: boolean;
-	/**
-	 * Разрешить сжатие. `false` — кнопка/чип не сжимаются при нехватке места.
-	 * @default true
-	 */
-	shrink?: boolean;
-	/** Корень. Для `Stack as="ul"` / `ol` передайте `'li'`. @default `'div'` */
-	as?: 'div' | 'li';
-}
-
-export interface ControlRowProps extends ComponentPropsWithoutRef<'div'> {
-	children?: ReactNode;
-	/** DOM-узел ряда. */
-	rootRef?: LayoutNodeRef;
-	/** Промежуток между контролами. @default 'sm' */
-	gap?: SpacingToken;
-	/**
-	 * Выравнивание по высоте.
-	 * @default 'center'
-	 */
-	align?: FlexAlign;
-	/** Распределение по главной оси. @default 'start' */
-	justify?: FlexJustify;
-	/** Перенос. @default true */
-	wrap?: boolean;
 }

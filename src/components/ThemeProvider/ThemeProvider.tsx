@@ -1,68 +1,62 @@
 import type {
 	Theme,
+	ThemeDensity,
 	ThemeProviderProps,
+	ThemeShape,
 } from './ThemeProvider.types';
 export type {
 	Theme,
 	ThemeApplyTarget,
+	ThemeDensity,
 	ThemeProviderProps,
+	ThemeShape,
 } from './ThemeProvider.types';
 
-import {useRequiredContext} from '../../hooks/useRequiredContext';
+import {useControlledStateWithCallback} from '../../hooks/useControlledState';
 import {
-	createContext,
-	useCallback,
+	useEffect,
 	useLayoutEffect,
 	useMemo,
-	useRef,
-	useState,
 } from 'react';
 import styles from './ThemeProvider.module.css';
+import tokensCss from '../../styles/tokens.css';
+import {injectCssRaw} from '../../core/utils/injectCss';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import type {FieldLabelPosition} from '../../types';
+import {ThemeContext, type ThemeContextProps} from './themeContext';
+export {useTheme, useThemeOptional} from './themeContext';
 
-interface ThemeContextProps {
-	theme: Theme;
-	setTheme: (theme: Theme) => void;
-	toggleTheme: () => void;
-}
+injectCssRaw(tokensCss);
 
-const ThemeContext = createContext<ThemeContextProps | null>(null);
-
-/**
- * Доступ к текущей теме и методам переключения.
- * Должен вызываться внутри {@link ThemeProvider}.
- */
-export const useTheme = () => useRequiredContext(
-	ThemeContext,
-	'useTheme должен вызываться внутри ThemeProvider',
-);
-
-function applyThemeToElement(el: Element, theme: Theme): void {
-	el.classList.add(styles.themeProvider);
-	if (el instanceof HTMLElement) {
-		el.dataset.theme = theme;
-	}
-}
-
-function clearThemeFromElement(el: Element): void {
-	el.classList.remove(styles.themeProvider);
-	if (el instanceof HTMLElement) {
-		delete el.dataset.theme;
-	}
-}
-
-function applyThemeToDocument(theme: Theme): void {
+function syncDocumentTheme(
+	theme?: Theme,
+	labelPosition?: FieldLabelPosition,
+	density?: ThemeDensity,
+	shape?: ThemeShape,
+): void {
 	if (typeof document === 'undefined') return;
 	for (const el of [document.documentElement, document.body]) {
-		applyThemeToElement(el, theme);
-	}
-}
-
-function clearThemeFromDocument(): void {
-	if (typeof document === 'undefined') return;
-	for (const el of [document.documentElement, document.body]) {
-		clearThemeFromElement(el);
+		if (theme === undefined) {
+			el.classList.remove(styles.themeProvider);
+			if (el instanceof HTMLElement) {
+				delete el.dataset.theme;
+				delete el.dataset.labelPosition;
+				delete el.dataset.density;
+				delete el.dataset.shape;
+			}
+			continue;
+		}
+		el.classList.add(styles.themeProvider);
+		if (el instanceof HTMLElement) {
+			el.dataset.theme = theme;
+			if (labelPosition && labelPosition !== 'floating') el.dataset.labelPosition = labelPosition;
+			else delete el.dataset.labelPosition;
+			if (density && density !== 'default') el.dataset.density = density;
+			else delete el.dataset.density;
+			if (shape && shape !== 'default') el.dataset.shape = shape;
+			else delete el.dataset.shape;
+		}
 	}
 }
 
@@ -75,40 +69,73 @@ export const ThemeProvider = ({
 	initialTheme = 'light',
 	theme: themeProp,
 	onThemeChange,
+	labelPosition = 'floating',
+	density = 'default',
+	shape = 'default',
 	applyTo = 'wrapper',
 	children,
 	className,
 	rootRef,
 	...rest
 }: ThemeProviderProps) => {
-	const isControlled = themeProp !== undefined;
-	const [uncontrolledTheme, setUncontrolledTheme] = useState<Theme>(initialTheme);
-	const theme = isControlled ? themeProp : uncontrolledTheme;
-	const wrapperRef = useRef<HTMLDivElement>(null);
-	const composedRootRef = useMemo(() => uRef(rootRef, wrapperRef), [rootRef]);
-
-	const setTheme = useCallback((newTheme: Theme) => {
-		if (!isControlled) setUncontrolledTheme(newTheme);
-		onThemeChange?.(newTheme);
-	}, [isControlled, onThemeChange]);
-
-	const toggleTheme = useCallback(() => {
-		setTheme(theme === 'light' ? 'dark' : 'light');
-	}, [setTheme, theme]);
+	const [theme, setTheme] = useControlledStateWithCallback(themeProp, initialTheme, onThemeChange);
+	const [rootNode, composedRootRef] = useJoinedRef(rootRef);
 
 	const value = useMemo<ThemeContextProps>(() => ({
 		theme,
 		setTheme,
-		toggleTheme,
-	}), [theme, setTheme, toggleTheme]);
+		toggleTheme: () => setTheme(theme === 'light' ? 'dark' : 'light'),
+		labelPosition,
+	}), [theme, setTheme, labelPosition]);
 
 	useLayoutEffect(() => {
 		if (applyTo !== 'document') return;
-		applyThemeToDocument(theme);
+		syncDocumentTheme(theme, labelPosition, density, shape);
 		return () => {
-			clearThemeFromDocument();
+			syncDocumentTheme();
 		};
-	}, [applyTo, theme]);
+	}, [
+		applyTo,
+		theme,
+		labelPosition,
+		density,
+		shape
+	]);
+
+	useEffect(() => {
+		const setModality = (mode: 'pointer' | 'keyboard') => {
+			document.documentElement.dataset.focusModality = mode;
+			if (rootNode.current) rootNode.current.dataset.focusModality = mode;
+		};
+		const onPointer = () => setModality('pointer');
+		const onKey = (event: KeyboardEvent) => {
+			if (event.metaKey || event.ctrlKey || event.altKey) return;
+			if ([
+				'Tab',
+				'ArrowUp',
+				'ArrowDown',
+				'ArrowLeft',
+				'ArrowRight',
+				'Enter',
+				' ',
+			].includes(event.key)) {
+				setModality('keyboard');
+			}
+		};
+		setModality('pointer');
+		document.addEventListener('pointerdown', onPointer, {
+			capture: true,
+			passive: true,
+		});
+		document.addEventListener('keydown', onKey, {
+			capture: true,
+			passive: true,
+		});
+		return () => {
+			document.removeEventListener('pointerdown', onPointer, true);
+			document.removeEventListener('keydown', onKey, true);
+		};
+	}, [rootNode]);
 
 	const themeOnWrapper = applyTo !== 'document';
 
@@ -118,6 +145,9 @@ export const ThemeProvider = ({
 				ref={composedRootRef}
 				className={cn(themeOnWrapper && styles.themeProvider, className)}
 				data-theme={themeOnWrapper ? theme : undefined}
+				data-label-position={themeOnWrapper && labelPosition !== 'floating' ? labelPosition : undefined}
+				data-density={themeOnWrapper && density !== 'default' ? density : undefined}
+				data-shape={themeOnWrapper && shape !== 'default' ? shape : undefined}
 				{...rest}
 			>
 				{children}

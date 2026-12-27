@@ -6,7 +6,7 @@
  *
  * Consumer chrome: поверхность Box / DialogLayout у Modal, Sheet, CommandPalette;
  * визуальный scrim — `src/styles/overlayScrim.module.css` через `hostClassName`.
- * Sheet.module.css докручивает mobile `data-mode="auto"` через :global(dialog…).
+ * Sheet.module.css докручивает mobile `data-mode="auto"` через dialog….
  *
  * Layer motion: opacity/scale — `overlayTransition.fadeScale` (floating host + modal panel).
  * Sheet slide — translate на `.scrim` ниже.
@@ -14,10 +14,11 @@
 
 /* --- platform: dialog host --- */
 .scrim {
-  --altum-overlay-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --altum-overlay-ease: var(--altum-motion-overlay-ease, cubic-bezier(0.22, 1, 0.36, 1));
 
   display: none;
   overflow: hidden;
+  overscroll-behavior: contain;
 
   width: 100%;
   max-width: none;
@@ -61,6 +62,10 @@
 
     translate: 0 100%;
 
+    &:not([data-side='left'], [data-side='right']) {
+      justify-content: center;
+    }
+
     transition:
       translate var(--altum-motion-overlay) var(--altum-overlay-ease),
       display var(--altum-motion-overlay) allow-discrete,
@@ -100,7 +105,7 @@
 }
 
 /* platform: ::backdrop reset — заливка/blur у потребителей (overlayScrim) */
-.scrim::backdrop {
+:where(.scrim)::backdrop {
   background: transparent;
 }
 
@@ -132,7 +137,7 @@
     width: fit-content;
     height: fit-content;
 
-    margin: 0;
+    /* margin принадлежит floating.module.css (position-area + side offsets). */
     padding: 0;
 
     border: none;
@@ -186,4 +191,15 @@
   .scrim {
     transition: none;
   }
+}
+
+/*
+ * platform: scroll-lock под open modal/sheet — только CSS, без мутаций html/body.
+ * Правило действует лишь пока показан `dialog:modal`; `scrollbar-gutter: stable`
+ * удерживает ширину исчезнувшего скроллбара, чтобы фон не сдвигался.
+ */
+:root:has(dialog:modal) {
+  overflow: hidden;
+
+  scrollbar-gutter: stable;
 }

@@ -1,5 +1,6 @@
 
-export type {FlexAlign, FlexJustify} from './types';
+export type {AltumAppearance, AltumTone, Bleed, Density, FieldLabelPosition, FlexAlign, FlexJustify, GridColSpan} from './types';
+export type {AltumTokenName} from './tokens/tokenNames';
 
 export {Accordion} from './components/Accordion';
 export type {
@@ -13,12 +14,14 @@ export {Avatar, AvatarGroup} from './components/Avatar';
 export type {AvatarProps, AvatarSize, AvatarStatus, AvatarGroupProps} from './components/Avatar';
 
 export {Badge} from './components/Badge';
-export type {BadgeProps, BadgeVariant, BadgeSize, BadgePosition} from './components/Badge';
+export type {BadgeProps, BadgeTone, BadgeAppearance, BadgeSize, BadgePosition} from './components/Badge';
 
 export {Button} from './components/Button';
 export type {
 	ButtonProps,
-	ButtonVariant,
+	ButtonTone,
+	ButtonAppearance,
+	ButtonAs,
 } from './components/Button';
 
 export {ButtonIcon} from './components/ButtonIcon';
@@ -28,12 +31,16 @@ export {ButtonGroup} from './components/ButtonGroup';
 export type {
 	ButtonGroupOrientation,
 	ButtonGroupItemFit,
-	ButtonGroupVariant,
+	ButtonGroupTone,
+	ButtonGroupAppearance,
 	ButtonGroupRootProps,
 } from './components/ButtonGroup';
 
 export {Chip, ChipGroup} from './components/Chip';
-export type {ChipProps, ChipVariant, ChipMode, ChipGroupProps} from './components/Chip';
+export type {ChipProps, ChipTone, ChipAppearance, ChipMode, ChipGroupProps} from './components/Chip';
+
+export {Collapse} from './components/Collapse';
+export type {CollapseProps} from './components/Collapse';
 
 export {ColorSwatchGroup} from './components/ColorSwatchGroup';
 export type {ColorSwatchGroupProps} from './components/ColorSwatchGroup';
@@ -54,7 +61,7 @@ export {FormSection} from './components/FormSection';
 export type {
 	FormSectionVariant,
 	FormSectionRowAlign,
-	FormSectionActionStatusTone,
+	FormSectionRowLayout,
 	FormSectionProps,
 	FormSectionGroupProps,
 	FormSectionRowProps,
@@ -82,13 +89,14 @@ export {StatBadge} from './components/StatBadge';
 export type {StatBadgeProps} from './components/StatBadge';
 
 export {Card} from './components/Card';
-export type {CardProps, CardVariant} from './components/Card';
+export type {CardProps, CardVariant, CardLoadingMode, CardSectionProps} from './components/Card';
 
 export {FileList} from './components/FileList';
 export type {
 	FileListRootProps,
 	FileListItemProps,
 	FileListItemStatus,
+	FileStatus,
 } from './components/FileList';
 
 export {FileUploader} from './components/FileUploader';
@@ -118,9 +126,6 @@ export type {AspectRatioProps} from './components/AspectRatio';
 export {Media} from './components/Media';
 export type {MediaProps} from './components/Media';
 
-export {ScrollArea} from './components/ScrollArea';
-export type {ScrollAreaProps} from './components/ScrollArea';
-
 export {VisuallyHidden} from './components/VisuallyHidden';
 export type {VisuallyHiddenProps} from './components/VisuallyHidden';
 
@@ -137,9 +142,6 @@ export type {
 	CheckboxMode,
 	LabelSide,
 } from './components/Checkbox';
-
-export {Collapse} from './components/Collapse';
-export type {CollapseProps} from './components/Collapse';
 
 export {Dropdown} from './components/Dropdown';
 export type {
@@ -165,7 +167,7 @@ export {ImageLightbox} from './components/ImageLightbox';
 export type {ImageLightboxProps} from './components/ImageLightbox';
 
 export {Link} from './components/Link';
-export type {LinkProps, LinkVariant, LinkSize, LinkStatus} from './components/Link';
+export type {LinkProps, LinkVariant, LinkSize, LinkStatus, LinkTone} from './components/Link';
 
 export {SwipeToAction} from './components/SwipeToAction';
 export type {SwipeToActionProps, SwipeAction} from './components/SwipeToAction';
@@ -186,7 +188,7 @@ export type {
 } from './components/Pagination';
 
 export {Progress, ProgressCircle} from './components/Progress';
-export type {ProgressProps, ProgressCircleProps, ProgressVariant} from './components/Progress';
+export type {ProgressProps, ProgressCircleProps, ProgressVariant, ProgressTone} from './components/Progress';
 
 export {Radio, RadioGroup} from './components/Radio';
 export type {RadioProps, RadioGroupProps} from './components/Radio';
@@ -201,6 +203,7 @@ export type {
 export {Sidebar} from './components/Sidebar';
 export type {
 	SidebarProps,
+	SidebarProviderProps,
 	SidebarHeaderProps,
 	SidebarTitleProps,
 	SidebarContentProps,
@@ -248,6 +251,7 @@ export type {SwitchProps} from './components/Switch';
 export {Tabs} from './components/Tabs';
 export type {
 	TabsProps,
+	TabsRootProps,
 	TabsVariant,
 	TabsOrientation,
 	TabsItem,
@@ -283,13 +287,20 @@ export {FormMessage} from './components/FormMessage';
 export type {
 	FormMessageProps,
 	FormMessageVariant,
+	FormMessageTone,
 } from './components/FormMessage';
 
 export {TextareaField} from './components/TextareaField';
 export type {TextareaFieldProps} from './components/TextareaField';
 
 export {ThemeProvider, useTheme} from './components/ThemeProvider';
-export type {Theme, ThemeApplyTarget, ThemeProviderProps} from './components/ThemeProvider';
+export type {
+	Theme,
+	ThemeApplyTarget,
+	ThemeDensity,
+	ThemeProviderProps,
+	ThemeShape,
+} from './components/ThemeProvider';
 
 export {
 	LocaleProvider,
@@ -304,14 +315,18 @@ export type {
 	TranslationParams,
 } from './components/LocaleProvider';
 
-export {Header, HeaderRoot, HeaderTitle, HeaderSubtitle, HeaderTabs} from './components/Header';
+export {Header} from './components/Header';
 export type {HeaderProps} from './components/Header';
+export type {Tone} from './types/tone';
 
 export {Title} from './components/Title';
-export type {TitleProps} from './components/Title';
+export type {TitleProps, TitleSize} from './components/Title';
 
-export {Type} from './components/Type';
-export type {TypeName, TypeProps} from './components/Type';
+export {TYPE} from './components/Type';
+export type {TypePresetName} from './components/Type';
+
+export {Flex, FlexItem} from './components/Flex';
+export type {FlexDirection, FlexItemProps, FlexProps} from './components/Flex';
 
 export {Tooltip} from './components/Tooltip';
 export type {
@@ -329,16 +344,10 @@ export type {
 	SeparatorOrientation,
 } from './components/Separator';
 
-export {Gap} from './components/Gap';
-export type {
-	GapProps,
-	GapOrientation,
-} from './components/Gap';
-
 export {Alert} from './components/Alert';
 export type {
 	AlertProps,
-	AlertVariant,
+	AlertTone,
 	AlertLayout,
 } from './components/Alert';
 
@@ -350,7 +359,8 @@ export type {
 	ItemProps,
 	ItemSize,
 	ItemMediaVariant,
-	ItemVariant,
+	ItemTone,
+	ItemAppearance,
 } from './components/Item';
 
 export {Attachment} from './components/Attachment';
@@ -376,6 +386,8 @@ export type {
 } from './components/Marker';
 
 export {Popover} from './components/Popover';
+export {Popconfirm} from './components/Popconfirm';
+export type {PopconfirmProps} from './components/Popconfirm';
 export type {
 	PopoverProps,
 	PopoverTriggerSlotProps,
@@ -387,7 +399,8 @@ export {PopupSwitch} from './components/PopupSwitch';
 export type {
 	PopupSwitchProps,
 	PopupSwitchOption,
-	PopupSwitchVariant,
+	PopupSwitchTone,
+	PopupSwitchAppearance,
 	PopupSwitchAlign,
 	PopupSwitchWidth,
 } from './components/PopupSwitch';
@@ -420,8 +433,6 @@ export type {
 	SelectOption,
 	SelectSelectionMode,
 } from './components/Select';
-export {SuggestField} from './components/SuggestField';
-export type {SuggestFieldProps, SuggestFieldOption} from './components/SuggestField';
 export {AutocompleteField} from './components/AutocompleteField';
 export type {
 	AutocompleteFieldProps,
@@ -449,15 +460,7 @@ export type {
 
 export {
 	Layout,
-	LayoutRoot,
-	LayoutHeader,
-	LayoutContent,
-	LayoutFooter,
-	LayoutItem,
-	Stack,
-	Inline,
-	Split,
-	ControlRow,
+	LayoutScrollContext,
 } from './components/Layout';
 export type {
 	LayoutFooterAlign,
@@ -467,18 +470,12 @@ export type {
 	LayoutHeaderProps,
 	LayoutContentProps,
 	LayoutFooterProps,
-	LayoutItemProps,
-	StackProps,
-	InlineProps,
-	SplitProps,
-	ControlRowProps,
 } from './components/Layout';
 export {Box} from './components/Box';
 export type {
 	BoxProps,
 	BoxVariant,
 	BoxShadow,
-	BoxBorderStyle,
 	BoxRadius,
 	BoxAs,
 } from './components/Box';
@@ -488,11 +485,10 @@ export type {
 	GridItemProps,
 	GridMode,
 } from './components/Grid';
-export {Container, Page} from './components/Container';
+export {Container} from './components/Container';
 export type {
 	ContainerProps,
 	ContainerSize,
-	PageProps,
 } from './components/Container';
 
 export {Modal} from './components/Modal';
@@ -583,6 +579,7 @@ export {Notification} from './components/Notification';
 export type {
 	NotificationViewportProps,
 	NotificationProps,
+	NotificationTone,
 	NotificationItem,
 	NotificationAction,
 	NotificationPosition,
@@ -599,9 +596,26 @@ export type {
 	NotifyInput,
 } from './components/Notification';
 
+/** Публичные алиасы тостов: та же реализация, что `Notification` / `notify`. */
+export {
+	Notification as Toast,
+	NotificationProvider as ToastProvider,
+	notify as toast,
+} from './components/Notification';
+export type {
+	NotificationProps as ToastProps,
+	NotificationItem as ToastItem,
+	NotificationAction as ToastAction,
+	NotificationPosition as ToastPosition,
+	NotificationViewportProps as ToastViewportProps,
+	NotificationProviderProps as ToastProviderProps,
+	NotifyInput as ToastInput,
+} from './components/Notification';
+
 export {Table} from './components/Table';
 export type {
 	TableProps,
+	TableVariant,
 	TableRowActionsProps,
 	TableEmptyConfig,
 	Column,
@@ -623,9 +637,6 @@ export type {
 	VirtualListRenderItemInfo,
 	VirtualListAlign,
 	VirtualListRange,
-	VirtualScrollMetrics,
-	VirtualScrollMetricsStore,
-	VirtualListOnRangeChangeOptions,
 } from './components/VirtualList';
 
 export {ImageCrop} from './components/ImageCrop';
@@ -635,30 +646,41 @@ export type {
 	ImageCropShape,
 } from './components/ImageCrop';
 
-export {CalendarBoard} from './components/CalendarBoard';
-export type {
-	CalendarBoardView,
-	CalendarBoardTask,
-	CalendarBoardTaskLayout,
-	CalendarBoardTaskRenderProps,
-	CalendarBoardDayCellRenderProps,
-	CalendarBoardYearMonthRenderProps,
-	CalendarBoardProviderProps,
-	CalendarBoardTaskChipProps,
-	CalendarBoardMonthProps,
-	CalendarBoardWeekProps,
-	CalendarBoardDayProps,
-	CalendarBoardYearProps,
-	CalendarBoardBodyProps,
-	CalendarBoardRootProps,
-	CalendarBoardHeaderProps,
-	CalendarBoardTitleProps,
-	CalendarBoardNavProps,
-} from './components/CalendarBoard';
-export {
-	useCalendarBoardContext,
-	useCalendarBoardTaskHover,
-} from './components/CalendarBoard';
+
 
 export {ru} from './locales/ru';
 export {en} from './locales/en';
+
+/*
+ * Безопасные алиасы Roadmap v3: старые имена продолжают работать на один релиз.
+ */
+/** @deprecated Используйте `CompactSelect`. */
+export {PopupSwitch as CompactSelect} from './components/PopupSwitch';
+export type {PopupSwitchProps as CompactSelectProps} from './components/PopupSwitch';
+/** @deprecated Используйте `OverflowMenu`. */
+export {Overflow as OverflowMenu} from './components/Overflow';
+export type {OverflowProps as OverflowMenuProps} from './components/Overflow';
+/** @deprecated Используйте `Stat` или `Metric`. */
+export {StatBadge as Stat, StatBadge as Metric} from './components/StatBadge';
+export type {StatBadgeProps as StatProps, StatBadgeProps as MetricProps} from './components/StatBadge';
+/** @deprecated Используйте `InputGroup`. */
+export {FieldGroup as InputGroup} from './components/FieldGroup';
+export type {FieldGroupProps as InputGroupProps} from './components/FieldGroup';
+/** @deprecated Используйте `PanelLayout`. */
+export {Layout as PanelLayout} from './components/Layout';
+export type {LayoutRootProps as PanelLayoutProps} from './components/Layout';
+/** @deprecated Используйте `FeedNote`. */
+export {Marker as FeedNote} from './components/Marker';
+export type {MarkerProps as FeedNoteProps} from './components/Marker';
+/** @deprecated Используйте `PageHeader`. */
+export {Header as PageHeader} from './components/Header';
+export type {HeaderProps as PageHeaderProps} from './components/Header';
+/** @deprecated Используйте `Surface`. */
+export {Box as Surface} from './components/Box';
+export type {BoxProps as SurfaceProps} from './components/Box';
+/** @deprecated Используйте `ImageCarousel`. */
+export {ImageGallery as ImageCarousel} from './components/ImageGallery';
+export type {ImageGalleryProps as ImageCarouselProps} from './components/ImageGallery';
+/** @deprecated Используйте `LongPressMenu`. */
+export {ActionSheetTrigger as LongPressMenu} from './components/ActionSheetTrigger';
+export type {ActionSheetTriggerProps as LongPressMenuProps} from './components/ActionSheetTrigger';

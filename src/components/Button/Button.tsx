@@ -1,48 +1,49 @@
 import type {
 	ButtonProps,
 } from './Button.types';
-import type {ElementType, Ref} from 'react';
 export type {
-	ButtonVariant,
+	ButtonTone,
+	ButtonAppearance,
 	ButtonAs,
 	ButtonProps,
 } from './Button.types';
 
-import variants from '../../styles/buttonVariants.module.css';
-import textLink from '../../styles/textLink.module.css';
+import type {ElementType, Ref} from 'react';
+import surface from '../../styles/surfaceRecipe.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import styles from './Button.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
- * Кнопка действия с вариантами оформления и loading-состоянием.
+ * Кнопка действия с ортогональной парой `tone × appearance` и loading-состоянием.
  * Корень — нативный `button` или `a`.
  *
  * @component
  * @example
- * <Button variant="danger" loading={saving} onClick={handleDelete}>
+ * <Button tone="danger" loading={saving} onClick={handleDelete}>
  *   Удалить
  * </Button>
  */
-export const Button = ({
+export const Button = <IconOnly extends boolean = false>({
 	as = 'button',
 	rootRef,
-	variant = 'primary',
+	tone = 'brand',
+	appearance = 'solid',
 	size = 'md',
 	active,
 	disabled,
 	loading = false,
 	fullWidth,
+	iconOnly,
+	shape,
+	bleed = 'none',
 	className,
 	prefix,
 	postfix,
 	children,
 	type = 'button',
-	href,
-	target,
-	rel,
-	download,
 	...rest
-}: ButtonProps) => {
+}: ButtonProps<IconOnly>) => {
 	const isDisabled = Boolean(disabled || loading);
 	const isAnchor = as === 'a';
 	const isButton = as === 'button';
@@ -50,8 +51,8 @@ export const Button = ({
 	const content = (
 		<>
 			{!loading && prefix}
-			{children}
-			{postfix}
+			{!(iconOnly && loading) && children}
+			{!(iconOnly && loading) && postfix}
 		</>
 	);
 
@@ -60,24 +61,20 @@ export const Button = ({
 			ref={rootRef as Ref<HTMLElement>}
 			className={cn(
 				styles.btn,
-				variants.primary,
-				variant === 'link' && textLink.link,
+				surface.surface,
+				focusRing.outerDouble,
 				className,
 			)}
-			data-variant={variant !== 'primary' ? variant : undefined}
+			data-tone={tone}
+			data-appearance={appearance}
 			data-size={size !== 'md' ? size : undefined}
 			data-disabled={disabled && !loading ? '' : undefined}
 			data-full-width={fullWidth ? '' : undefined}
+			data-icon-only={iconOnly ? '' : undefined}
+			data-shape={shape && shape !== 'default' ? shape : undefined}
+			data-bleed={bleed !== 'none' ? bleed : undefined}
 			data-loading={loading ? '' : undefined}
 			{...rest}
-			{...(isAnchor || isButton
-				? {
-					href,
-					target,
-					rel,
-					download,
-				}
-				: null)}
 			{...(isAnchor && isDisabled
 				? {
 					'aria-disabled': true,
@@ -90,7 +87,7 @@ export const Button = ({
 					disabled: isDisabled,
 				}
 				: null)}
-			aria-pressed={active}
+			aria-pressed={active ?? rest['aria-pressed']}
 			aria-busy={loading || undefined}
 		>
 			{content}

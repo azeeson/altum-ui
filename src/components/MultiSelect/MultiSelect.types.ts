@@ -1,4 +1,4 @@
-import type {ReactNode, Ref} from 'react';
+import type {FocusEventHandler, ReactNode, Ref} from 'react';
 import type {
 	DropdownAlign,
 	DropdownPanelScroll,
@@ -22,7 +22,11 @@ export interface MultiSelectProps extends FieldBaseProps {
 	groups?: ListboxGroup[];
 	value?: string[];
 	defaultValue?: string[];
-	onChange?: (value: string[]) => void;
+	onChangeValue?: (value: string[]) => void;
+	/** Фокус control-триггера, без обращения к внутреннему `Select`. */
+	onFocus?: FocusEventHandler<HTMLElement>;
+	/** Уход фокуса с control-триггера. */
+	onBlur?: FocusEventHandler<HTMLElement>;
 	placeholder?: string;
 	loading?: boolean;
 	defaultOpen?: boolean;
@@ -41,6 +45,13 @@ export interface MultiSelectProps extends FieldBaseProps {
 	mobileRightControls?: ReactNode;
 	panelScroll?: DropdownPanelScroll;
 	showCheck?: boolean;
+	/**
+	 * Раскладка чипов в триггере.
+	 * `single` — одна строка: видимые чипы и плашка `+N`.
+	 * `wrap` — перенос чипов, поле растёт по высоте.
+	 * @default 'single'
+	 */
+	chipLayout?: 'single' | 'wrap';
 	noOptionsText?: string;
 	listAriaLabel?: string;
 	popupClassName?: string;
@@ -48,4 +59,5 @@ export interface MultiSelectProps extends FieldBaseProps {
 	className?: string;
 	id?: string;
 	'aria-label'?: string;
+	'aria-labelledby'?: string;
 }

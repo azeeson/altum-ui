@@ -59,47 +59,6 @@ export function positionArea(side: AnchorSide, align: AnchorAlign): string {
 	return POSITION_AREA[side][align];
 }
 
-const PLACED_SIDE = /^(top|bottom|left|right)$/;
-
-/** Сторона из вычисленного `position-area`: `span-right` — выравнивание, не сторона. */
-function sideFromPositionArea(area: string, preferred: AnchorSide): AnchorSide | null {
-	const words = area.trim().split(/\s+/).filter((word) => PLACED_SIDE.test(word));
-	if (words.length === 0) return null;
-	if (words.length === 1) return words[0] as AnchorSide;
-	const block = words.find((word) => word === 'top' || word === 'bottom');
-	const inline = words.find((word) => word === 'left' || word === 'right');
-	if (preferred === 'left' || preferred === 'right') return (inline ?? words[0]) as AnchorSide;
-	return (block ?? words[0]) as AnchorSide;
-}
-
-/**
- * Фактическая сторона после flip. При переданном DOMRect якоря отсутствие
- * `position-area` компенсируется зазорами с допуском для стрелки Tooltip.
- */
-export function readPlacedSide(
-	node: HTMLElement,
-	preferred: AnchorSide,
-	anchor?: DOMRect,
-): AnchorSide {
-	const style = getComputedStyle(node) as CSSStyleDeclaration & {positionArea?: string};
-	const placed = sideFromPositionArea(style.positionArea ?? '', preferred);
-	if (placed) return placed;
-	if (!anchor) return preferred;
-
-	const bubble = node.getBoundingClientRect();
-	const gaps: Array<[AnchorSide, number]> = [
-		['top', anchor.top - bubble.bottom],
-		['bottom', bubble.top - anchor.bottom],
-		['left', anchor.left - bubble.right],
-		['right', bubble.left - anchor.right],
-	];
-	const touching = gaps
-		.filter(([, gap]) => gap >= -2)
-		.sort((a, b) => a[1] - b[1]);
-	if (touching.length > 0) return touching[0][0];
-	return gaps.sort((a, b) => b[1] - a[1])[0][0];
-}
-
 /** Стабильный id панели из `useId` — годится и как HTML id, и как хвост `anchor-name`. */
 export function popoverDomId(reactId: string): string {
 	return `altum-popover-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -138,26 +97,23 @@ function canPopover(node: HTMLElement | null): node is HTMLElement {
 	return node != null && node.hasAttribute('popover');
 }
 
+/** Открыт ли нативный popover. */
+export function isPopoverOpen(node: HTMLElement | null): boolean {
+	return canPopover(node) && node.matches(':popover-open');
+}
+
 /**
  * Открыть нативный popover. Повторный вызов на уже открытом — no-op.
  * `source` — опциональный invoker (`popovertarget`); без него панель тоже открывается.
  */
 export function showPopover(node: HTMLElement | null, source?: Element | null) {
-	if (!canPopover(node) || node.matches(':popover-open')) return;
-	if (source instanceof Element) {
-		try {
-			node.showPopover({source});
-			if (node.matches(':popover-open')) return;
-		} catch {
-			/* Safari / старые движки без ShowPopoverOptions.source */
-		}
-	}
-	node.showPopover();
+	if (!canPopover(node) || isPopoverOpen(node)) return;
+	node.showPopover(source instanceof Element ? {source} : undefined);
 }
 
 /** Закрыть нативный popover. Повторный вызов на закрытом — no-op. */
 export function hidePopover(node: HTMLElement | null) {
-	if (!canPopover(node) || !node.matches(':popover-open')) return;
+	if (!canPopover(node) || !isPopoverOpen(node)) return;
 	node.hidePopover();
 }
 

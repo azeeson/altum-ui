@@ -1,5 +1,5 @@
 .calendar {
-  --altum-calendar-width: 280px;
+  --altum-calendar-width: 252px;
 
   width: var(--altum-calendar-width);
   max-width: 100%;
@@ -7,49 +7,43 @@
   font-family: var(--altum-g-font-family-ui);
   user-select: none;
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
 
   & .calendarHeader {
     margin-bottom: var(--altum-g-space-3);
 
-    font-size: var(--altum-g-font-size-sm);
-    font-weight: var(--altum-g-font-weight-semibold);
+    font-size: var(--altum-g-font-size-base);
+    font-weight: var(--altum-g-font-weight-medium);
 
-    color: var(--altum-color-ink-default);
+    color: var(--altum-color-text);
   }
 
   & .calendarTitle[data-view='days'] {
     display: inline-flex;
 
     align-items: center;
-    gap: var(--altum-g-space-1);
+    gap: 0;
   }
 
   & .calendarTitleButton {
-    padding: var(--altum-control-inset) var(--altum-g-space-1);
+    --altum-btn-pad-x: var(--altum-g-space-1);
+    --altum-btn-font-size: var(--altum-g-font-size-base);
 
-    border-radius: var(--altum-g-radius-sm);
+    --_fg: var(--altum-color-text);
+
+    padding-inline: var(--altum-g-space-1);
 
     font-size: var(--altum-g-font-size-base);
-    font-weight: var(--altum-g-font-weight-semibold);
-
-    color: var(--altum-color-ink-default);
-
-    transition: var(--altum-transition-smooth);
-
-    &:hover:not(:disabled) {
-      background-color: var(--altum-color-option-hover);
-    }
-
-    &:focus-visible {
-      outline-offset: -2px;
-    }
+    font-weight: var(--altum-g-font-weight-medium);
   }
 
   & .calendarWeekdays {
     margin-bottom: var(--altum-g-space-2);
 
     font-size: var(--altum-g-font-size-xs);
+    font-weight: var(--altum-g-font-weight-medium);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 
     color: var(--altum-color-muted);
   }
@@ -78,23 +72,13 @@
 
     padding: var(--altum-g-space-2) var(--altum-g-space-1);
 
-    border-radius: var(--altum-g-radius-sm);
-
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-sm);
     font-weight: var(--altum-g-font-weight-medium);
-
-    transition: var(--altum-transition-smooth);
-
-    &:hover:not(:disabled) {
-      background-color: var(--altum-color-option-hover);
-    }
-
-    &:focus-visible {
-      outline-offset: -2px;
-    }
   }
 
   & .dayCell {
+    position: relative;
+
     display: inline-flex;
 
     justify-content: center;
@@ -103,53 +87,138 @@
     width: 100%;
     aspect-ratio: 1;
 
-    border-radius: var(--altum-g-radius-sm);
+    font-size: var(--altum-g-font-size-sm);
+    font-variant-numeric: tabular-nums;
 
-    font-size: var(--altum-g-font-size-2xs);
+    @media (hover: hover) {
 
-    transition: var(--altum-transition-smooth);
-
-    &:hover:not(:disabled):not([data-in-range]) {
-      background-color: var(--altum-color-option-hover);
+      &:hover:not(:disabled):not([data-selected]) {
+        color: var(--altum-color-text);
+        background-color: var(--altum-color-surface-subtle);
+      }
     }
 
-    &:focus-visible {
-      outline-offset: -2px;
+    &:active:not(:disabled):not([data-selected]) {
+      color: var(--altum-color-text);
+      background-color: var(--altum-color-surface-active);
+    }
+
+    &:disabled {
+      color: var(--altum-color-disabled-fg);
     }
   }
 
+  & .dayCell[data-selected]:not([data-range-start]):not([data-range-end]):not([data-in-range]) {
+    border-radius: var(--altum-radius-button);
+  }
+
+  & .dayCell[data-selected]:not([data-in-range]):not([data-range-start]):not([data-range-end]),
+  & .periodCell[data-selected] {
+    font-weight: var(--altum-g-font-weight-medium);
+
+    color: var(--altum-color-brand-text);
+    background-color: var(--altum-color-brand);
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        color: var(--altum-color-brand-text);
+        background-color: var(--altum-color-brand-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      color: var(--altum-color-brand-text);
+      background-color: var(--altum-color-brand-active);
+    }
+  }
+
+  /* Лента диапазона: средняя зона спокойная, края — сплошной brand (как одиночный selected). */
   & .dayCell[data-in-range] {
     border-radius: 0;
 
-    background-color: color-mix(in srgb, var(--altum-color-brand) 16%, transparent);
+    color: var(--altum-color-text);
+    background-color: color-mix(in oklch, var(--altum-color-brand-fg) var(--altum-tint-rest), transparent);
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        border-radius: 0;
+
+        background-color: color-mix(in oklch, var(--altum-color-brand-fg) var(--altum-tint-hover), transparent);
+      }
+    }
+
+    &:active:not(:disabled) {
+      border-radius: 0;
+
+      background-color: color-mix(in oklch, var(--altum-color-brand-fg) var(--altum-tint-active), transparent);
+    }
+  }
+
+  & .dayCell:is([data-range-start], [data-range-end]) {
+    font-weight: var(--altum-g-font-weight-medium);
+
+    color: var(--altum-color-brand-text);
+    background-color: var(--altum-color-brand);
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        color: var(--altum-color-brand-text);
+        background-color: var(--altum-color-brand-hover);
+      }
+    }
+
+    &:active:not(:disabled) {
+      color: var(--altum-color-brand-text);
+      background-color: var(--altum-color-brand-active);
+    }
   }
 
   & .dayCell[data-range-start] {
-    border-radius: var(--altum-g-radius-sm) 0 0 var(--altum-g-radius-sm);
-
-    &[data-range-end] {
-      border-radius: var(--altum-g-radius-sm);
-    }
+    border-start-start-radius: var(--altum-radius-button);
+    border-start-end-radius: 0;
+    border-end-start-radius: var(--altum-radius-button);
+    border-end-end-radius: 0;
   }
 
   & .dayCell[data-range-end] {
-    border-radius: 0 var(--altum-g-radius-sm) var(--altum-g-radius-sm) 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--altum-radius-button);
+    border-end-start-radius: 0;
+    border-end-end-radius: var(--altum-radius-button);
   }
 
-  & .dayCell[data-selected],
-  & .periodCell[data-selected] {
-    color: var(--altum-color-selection-fill-fg);
-    background-color: var(--altum-color-selection-fill);
+  & .dayCell[data-range-start][data-range-end] {
+    border-radius: var(--altum-radius-button);
+  }
 
-    &:hover:not(:disabled) {
-      color: var(--altum-color-selection-fill-fg);
-      background-color: var(--altum-color-selection-fill-emphasis);
+  /* Точка сегодня не показывается поверх выбранного дня или краёв диапазона. */
+  & .dayCell[data-today]:not([data-selected], [data-range-start], [data-range-end]),
+  & .periodCell[data-today]:not([data-selected]) {
+    position: relative;
+
+    &::after {
+      position: absolute;
+      inset-block-end: 4px;
+      inset-inline-start: 50%;
+
+      content: '';
+
+      width: 4px;
+      height: 4px;
+
+      border-radius: 9999px;
+
+      background: var(--altum-color-brand-fg);
+
+      translate: -50% 0;
     }
   }
 
-  & .dayCell[data-today]:not([data-selected]),
-  & .periodCell[data-today]:not([data-selected]) {
-    box-shadow: inset 0 0 0 1px var(--altum-color-brand);
+  & .periodCell:disabled {
+    color: var(--altum-color-disabled-fg);
   }
 
   & .dayEmpty {
@@ -158,7 +227,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    & .calendarTitleButton,
     & .periodCell,
     & .dayCell {
       transition: none;

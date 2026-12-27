@@ -53,20 +53,6 @@ export function valueFromTrackClientX(
 }
 
 /**
- * Блокировка оси жеста после порога: горизонталь / вертикаль / ещё рано.
- */
-export function lockPointerAxis(
-	dx: number,
-	dy: number,
-	threshold: number,
-): 'horizontal' | 'vertical' | null {
-	const absX = Math.abs(dx);
-	const absY = Math.abs(dy);
-	if (absX <= threshold && absY <= threshold) return null;
-	return absX > absY ? 'horizontal' : 'vertical';
-}
-
-/**
  * Сопротивление pull-to-refresh: damp × delta, capped по threshold.
  */
 export function pullDistance(

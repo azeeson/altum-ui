@@ -1,5 +1,5 @@
 /**
- * Общие правила CSS Anchor для плавающих панелей (popover / dropdown).
+ * Общие правила CSS Anchor для плавающих панелей (popover / dropdown / tooltip).
  */
 .panel {
   position: fixed;
@@ -20,23 +20,57 @@
   border: none;
 
   background: transparent;
-  box-shadow: var(--altum-shadow-dropdown);
+
+  &::backdrop {
+    background: transparent;
+    background-color: transparent;
+    backdrop-filter: none;
+  }
+
+  &[data-side='top'] {
+    margin-block-end: var(--altum-overlay-offset-popover, 6px);
+  }
+
+  &[data-side='bottom'] {
+    margin-block-start: var(--altum-overlay-offset-popover, 6px);
+  }
+
+  &[data-side='left'],
+  &[data-side='right'] {
+    position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block;
+  }
+
+  &[data-side='left'] {
+    margin-inline-end: var(--altum-overlay-offset-popover, 6px);
+  }
+
+  &[data-side='right'] {
+    margin-inline-start: var(--altum-overlay-offset-popover, 6px);
+  }
 }
 
 
 @media (max-width: 768px) {
   .mobileSheet[popover] {
-    position-anchor: --altum-popover-detached !important;
-    position-area: none !important;
-    position-try-fallbacks: none !important;
-    inset: auto 0 0 0 !important;
+    position-anchor: auto;
+    position-area: none;
+    position-try-fallbacks: none;
+    inset-block: auto 0;
+    inset-inline: 0;
 
-    width: 100% !important;
-    max-width: 100% !important;
+    width: 100%;
+    max-width: 100%;
 
-    margin: 0 !important;
+    margin: 0;
 
-    border-radius: var(--altum-g-radius-lg) var(--altum-g-radius-lg) 0 0;
+    border-radius: var(--altum-radius-large) var(--altum-radius-large) 0 0;
+
+    background-color: var(--altum-color-surface);
+    box-shadow: var(--altum-shadow-lg);
+
+    &::backdrop {
+      background-color: var(--altum-overlay-scrim);
+    }
 
     transform: translateY(100%);
 
@@ -46,10 +80,10 @@
       overlay 0.25s allow-discrete;
 
     &:popover-open {
-      transform: translateY(0) !important;
+      transform: translateY(0);
 
       @starting-style {
-        transform: translateY(100%) !important;
+        transform: translateY(100%);
       }
     }
   }
@@ -57,15 +91,15 @@
 
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {
   .mobileSheet[popover] {
-    transform: none !important;
+    transform: none;
 
-    transition: none !important;
+    transition: none;
 
     &:popover-open {
-      transform: none !important;
+      transform: none;
 
       @starting-style {
-        transform: none !important;
+        transform: none;
       }
     }
   }

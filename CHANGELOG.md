@@ -6,7 +6,101 @@
 
 ---
 
-## [Unreleased]
+## [0.0.21] — 2026-12-27
+
+Полная таблица миграции с `0.0.20` — [MIGRATION.md](docs/MIGRATION.md).
+
+### Несовместимые изменения
+
+- **`tone × appearance` вместо `variant`.** У `Button`, `ButtonIcon`, `ButtonGroup`, `PopupSwitch`, `Badge`, `Chip`, `Alert`, `Item` удалён `variant`; вместо него независимые `tone` (`neutral` / `brand` / `success` / `info` / `warning` / `danger`) и `appearance` (`solid` / `soft` / `outline` / `ghost`). `Button`/`ButtonIcon` по умолчанию `brand` + `solid`, `ButtonGroup`/`PopupSwitch` — `neutral` + `outline`, `Badge` — `danger` + `soft`, `Chip` — `neutral` + `soft`, `Item` — `neutral` + `ghost`. `Button variant="link"` заменён на `<Link as="button">`. Удалены типы `ButtonVariant`, `ButtonGroupVariant`, `AlertVariant`, `BadgeVariant`, `ChipVariant`, `ItemVariant`, `PopupSwitchVariant`; новые типы — `*Tone` / `*Appearance`, `AltumTone`, `AltumAppearance`.
+- **События изменения.** `onChange(value)` переименован в `onChangeValue(value)`, а `onChange` теперь означает нативное событие: у `Checkbox`/`Switch`/`Radio`, групп, полей с нативным input, `PinInput`, `Rating`, `Slider` и `UploadZone`; у составных `Select`/`MultiSelect`/`Tabs`/`SegmentedControl`/`PopupSwitch`/`Calendar`/`DayStripCalendar`/`ColorSwatchGroup`/`WheelTimePicker`/`Sidebar` остаётся только `onChangeValue`. `Checkbox`/`Switch`/`Radio` заменили `onCheckedChange` на `onChangeValue(checked)`.
+- **`Button` и `ButtonIcon`.** Литерал `iconOnly` требует `aria-label` на уровне типов; `ButtonIcon` — всегда.
+- **`ButtonGroup`.** Проп `readOnly` удалён; для выбора значения используйте `SegmentedControl` или `RadioGroup`.
+- **`Item`.** `onClick` срабатывает только при `interactive`; без него строка статична. `Item` больше не рендерит `Box` и не использует `::after`.
+- **`Card`.** `loading` принимает `"spinner"` (прежний `true` сохранён) и `"skeleton"`; добавлены `fallback` и `overlay`. `hoverable` оставлен deprecated; интерактивность — `onClick` / `href`.
+- **`Tabs`.** `Tabs.Panel` больше не принимает `tabsRef`; панели вкладывайте в `<Tabs items={...}>` или размещайте рядом внутри `<Tabs.Root>`.
+- **`Accordion`.** `headingLevel` теперь число `1…6` вместо `"h2"…"h6"`.
+- **`Popover`, `Dropdown`, `Menu`, `Popconfirm`, `Tooltip`.** Триггер теперь только render-prop `(props, ref) => …`; `Popover` заменил `onToggle` на `onOpenChange(open)`, `Tooltip.defaultOpen` удалён.
+- **`Link`.** Единственный ребёнок больше не клонируется; корень задаётся полиморфным `as` и получает пропсы напрямую (`<Link as={RouterLink} to="...">`).
+- **`Select`.** `SelectProps<Mode>` выводит `value`/`defaultValue`/`onChangeValue` из `selectionMode`: `single` → `string`, `multiple` и `path` → `string[]`; ручные касты уберите. `className` и `colSpan` относятся к полю, `popupClassName` — к панели; `rootRef` указывает на панель.
+- **`Dropdown` и `Select`.** Отдельной div-обёртки вокруг поля или триггера нет: у `Dropdown` `className`, `panelClassName` и `rootRef` относятся к панели, `style`/`data-*` не пробрасываются; для поверхности панели используйте `boxProps`.
+- **`DateField`, `MultiSelect`, `Select`.** Ширина по умолчанию — `full`; для прежнего ограничения передайте `width="md"`.
+- **`SegmentedControl`.** `width` по умолчанию — `auto` (для растяжения — `width="full"`). Удалены варианты `pill`, `plain` и `ghost`; `pill` заменяйте на `secondary`, прямой замены для `plain`/`ghost` нет.
+- **`TextareaField`.** `autoResize` по умолчанию теперь `false`; чтобы сохранить прежний рост, передайте `autoResize`.
+- **`Sidebar`.** Состояние нескольких `Sidebar` и внешнего `MobileTrigger` задаётся на `Sidebar.Provider`; вложенный `Sidebar` больше не перекрывает состояние провайдера.
+- **`Modal` и `Sheet`.** Содержимое modal перемонтируется при каждом открытии, локальное состояние внутри сбрасывается. Держите слой смонтированным и закрывайте через `open={false}`; условный `{open && <Modal>}` не поддерживается для exit-transition.
+- **`Overlay`.** Scroll-lock теперь только CSS `:root:has(dialog:modal)` + `scrollbar-gutter: stable`; не управляйте `html.style.overflow` и `body.style.paddingRight` вручную.
+- **`required()` и `fieldRules({required})`.** Строка из одних пробелов теперь считается пустой; для старой проверки `required(message, {trim: false})`.
+- **`Text.as`.** Закрытый union `TextAs` вместо произвольного `ElementType`; полиморфными остаются `Link.as` и `Flex.as`.
+- **`altum/locales`.** Вход стал чистым (без client-хуков): `useLocale` и `useT` импортируйте из `altum`, словари и `translate` — из `altum/locales`.
+- **CSS-слои и токены.** Стили идут в слоях `altum.reset → altum.tokens → altum.base → altum.recipes → altum.components → altum.overrides`. Свои правила без `@layer` имеют приоритет; если используете слои, размещайте их после `altum.overrides`. Удалены старые компонентные цветовые алиасы состояний и палитра `--altum-g-color-*`; переопределяйте семантические `--altum-color-*` или публичные `--altum-[component]-*`. Полный список удалённых токенов — в [THEMING.md](docs/THEMING.md).
+- **Браузеры.** Минимум — Chrome/Edge 125+, Safari 26+, Firefox 148+. Используются `light-dark()`, `color-mix()`, CSS Anchor Positioning, Popover API и `@starting-style` без полифилов.
+- **`ActionList` и `SwipeToAction`.** `ActionList.onAction` теперь вызывается до `item.onSelect`; callback действия `SwipeToAction` вызывается сразу после threshold или прямого клика, без ожидания анимации закрытия.
+
+### Добавлено
+
+- **`Collapse`** — управляемое раскрытие по `open` без собственного состояния и встроенного триггера; закрытый контент остаётся в DOM, но получает `inert` и `aria-hidden`.
+- **`Popconfirm`** — подтверждение действия в `Popover`: `title`, `description`, `confirmLabel`/`cancelLabel`, `tone`, `onConfirm`/`onCancel`, `loading`, `open`/`defaultOpen`/`onOpenChange`.
+- **`Flex` / `Flex.Item`** — единый публичный flex-примитив; `Container` получил `verticalPadding`.
+- **`TYPE` и `TypePresetName`** — словарь ролей для `<Title {...TYPE.page}>` и `<Text {...TYPE.lead}>`; `Title` получил независимый `size`, `Text` — `caps`, `tabular`, `dateTime` и размеры `2xs`/`kpi`.
+- **`Toast` / `ToastProvider` / `toast()`** — публичные алиасы `Notification` / `NotificationProvider` / `notify()` и типы `Toast*`.
+- **`ThemeProvider`** — `labelPosition`, `density` (`compact`/`spacious`) и `shape` (`pill`); у полей, `FieldGroup` и `TextField` появился `labelPosition`, у полей — `variant="subtle"`, у `FieldLabel` — `required`.
+- **`Tabs.Root`** — общее состояние списка и панелей в разных ветках; **`Sidebar.Provider`** — общее состояние нескольких сайдбаров и внешнего `MobileTrigger` (`mobileBreakpoint`).
+- **`Layout`** — `scrollRef` на scrollport, `data-scrolled-top`/`data-scrolled-bottom` и публичный `LayoutScrollContext`.
+- **`Card`** — слоты `Header` / `Body` / `Footer` / `Media`, `loading="skeleton"`, `fallback`, `overlay`, `href` / `target` / `rel` / `download`.
+- **`useVirtualizer`** и типы `UseVirtualizerHook`, `UseVirtualizerOptions`, `VirtualizerInstance`, `VirtualizerRange` в `altum/hooks`; проп `useVirtualizer` у `Listbox`, `SortableList`, `Table`, `Select`.
+- **`useFormSummary`** — итог ошибок и фокус на первом невалидном поле; у `handleSubmit` — второй колбэк `onInvalid(errors, values)`.
+- **Состояния списков.** `loading`, `loadingRows`, `empty` у `VirtualList`, `Listbox`, `Select`, `ActionList`, `CommandPalette`; `Calendar.Provider.loading` показывает `Skeleton`.
+- **`Select`, `Dropdown`, `Popover`** — управляемая видимость `open`; у `Dropdown` — `closeOnSelect` и `data-keep-open`, у `Popover` — `rootRef`.
+- **`Modal`, `Sheet`, `Overlay`** — `initialFocusRef`, `scrollRef` у `Modal`/`Sheet`; у `Sheet.Header` — слоты `Title`/`Subtitle`.
+- **`Button`** — `iconOnly`, `shape` (`default`/`square`/`circle`) и `bleed`; **`Item`** — `divider` и `bleed`; **`Chip`** — `preventBlur`, `showCheck`; **`Alert`** — `description`, `colSpan`; **`Avatar`** — `shape`, у `AvatarGroup` — `max`/`size`/`spacing`.
+- **`SegmentedControl`** — `multiple`, `defaultValue`, `icon`/`iconOnly` у опций; **`PopupSwitch`** — `defaultValue`, `disabled` у опций, `label: ReactNode`; **`MultiSelect`** — `chipLayout`.
+- **`Listbox`** — `autoHighlight`, `highlightOnHover`, `preventOptionMouseDown`, `bleed`; **`Table`** — `variant` и `Column.align`; **`GridColSpan`** и `colSpan` у полей, `Alert` и переключателей.
+- **Поля и данные.** `TextField.highlighted`; `MaskedField` — слот `A` и `mono`; `DateRangeField` — пресеты периода; `TimeField` — `loop`/`compact`/`minuteStep`; `UploadZone` — `accept`/`inputLabel`; `RelativeTime` — точная дата в `Tooltip`.
+- **`ColorSwatchGroup`** — `as="fieldset"`, `showCheckmark`, размеры `sm`/`md`/`lg`, безопасная hit-зона 44×44 px и поддержка любых CSS colors (включая `var()` и `color-mix()`).
+- **`FormSection.Group.Row`** — `layout="inline" | "stacked"`; **`required()`** — опция `{trim?: boolean}`.
+- **Типы и тональные пропсы.** `FileStatus` для статусов файлов, `Tone` для статусных тонов; `FormMessage.tone`, `Link.tone`, `ConfirmDialog.tone`/`confirmTone`/`confirmAppearance`, `Progress.tone`, `Notification.tone`, `StatBadge.tone`.
+- **Токены.** Добавлены `--altum-color-focus-border`, `--altum-color-brand-fg`, `--altum-color-status-*-fg`, `--altum-color-segment-*`, `--altum-color-chart-1..6` и `chart-neutral`, `--altum-font-sans`/`--altum-font-mono`, `--altum-z-*`, `--altum-icon-*`, `--altum-bleed-*`, `--altum-radius-*`, токены геометрии контролов и `--altum-focus-gap-color`.
+- **Доступность.** `prefers-contrast: more`, `forced-colors`, расширенные hit-зоны на coarse-указателях и hover-состояния под `@media (hover: hover)`.
+
+### Изменено
+
+- **Фокус.** `ThemeProvider` выставляет `data-focus-modality="pointer" | "keyboard"`: указатель даёт спокойную рамку и кольцо на полях, клавиатура — внешнее двойное кольцо; встроенный фильтр `CommandPalette`/`ActionList` остаётся без внешней рамки.
+- **Оверлеи.** `Modal`, `Sheet` и `Overlay` получили спокойный фокус и scrim с `blur(2px)`, `ConfirmDialog` по умолчанию — `440px`, `Sheet` — скругление и ручку по умолчанию, `Notification` — доступный крестик на touch.
+- **Визуальная система.** Приведены к общей палитре поверхностей и tint-формулам `Box`, `Card`, `Item`, `Chip`, `Badge`, `Alert`, `Notification`, `Bubble`, `Listbox`, `Table`, `Button`, `ButtonGroup` и поля; primary steel сохранён. `Badge dot` стал solid с cutout-кольцом, `ButtonGroup` подсвечивает отдельную кнопку, `FieldGroup` — общую рамку ряда.
+- **Типографика.** Шкала текста — `2xs` 11px … `4xl` 32px, вес 700 убран из UI-контролов; `TYPE.page` — 26px, `TYPE.modal` — 18px, `TYPE.section` — 16px, `TYPE.card` — 15px; `Header.Title` — 26px, `Header.Subtitle` — 14px muted.
+- **Геометрия.** `sm/md/lg` контролов — 32/36/42px, `Spinner` default/sm/lg — 16/14/20px, `Badge` `sm/md` — 18/20px и добавлен `lg` (22px), `Switch` — 32×18 / 40×22 / 48×26px, toggle-box — 16/18/20px, иконки контролов — 13/14/16px. `Badge.max` по умолчанию — `99`, `Card` — радиус `md`, `ConfirmDialog` — размер `sm`.
+- **Поля.** `TextField` и наследники получили более спокойный hover/focus, `readonly`/`disabled` без dashed-рамки, error без цветной заливки, оптически выровненные аффиксы; `FieldGroup` использует общую рамку без нахлёста. `error` у полей и переключателей принимает `boolean | ReactNode` и выводит `FormMessage`.
+- **Поля и списки.** `Select`, `Listbox` и `ActionList` используют общий поиск/highlight по актуальным отфильтрованным опциям; выбранная строка `Listbox` в single-режиме показывается фоном без галки, `showCheck` относится к multiple. `MultiSelect` получил компактную шкалу встроенных чипов.
+- **`Tabs`.** Список выбирает первую доступную вкладку и использует нейтральный счётчик, `pill` визуально совпадает с `line`.
+- **`Table`.** Числовые колонки выравниваются по `end`, `Column.align` задаёт выравнивание явно; sticky-тени появляются только при горизонтальном скролле, overflow-scrollport получает клавиатурный доступ и touch-подсказку.
+- **`Calendar`** — непрерывная range-лента, корректные средние дни и hover/selected; **`DateRangeField`** — корректные ошибки split-режима; **`TimeField`** показывает ошибку диапазона вместо молчаливого отката.
+- **`Tooltip`** скрывается при открытом `Popover`/`Dropdown`, в тёмной теме использует тёмный пузырь, больше не рисует стрелку и не теряет host/trigger при `disabled` или пустом `content`.
+- **`Slider`.** Ползунки — нативные `<input type="range">`; `onChangeValue` вызывается на каждом изменении (drag, клик, клавиатура), `onChange` — нативное событие, `readOnly` работает через `aria-readonly` и блокировку range-клавиш.
+- **`Button`/`Chip`/`Listbox`/`Sidebar`.** `Button` при `iconOnly` + `loading` оставляет только спиннер; `Chip` корректно разделяет клик по телу и удалению; `Listbox` в single-режиме не рисует галку; `Sidebar.Item` закрывает мобильный `Sheet`.
+- **Устаревшие алиасы сохранены:** `FormMessage.variant`, `Progress.variant`, `Notification.variant`, `StatBadge.variant`, `Link.status`, `ConfirmDialog.status`, `Popconfirm.status`, `Card.hoverable`, `FormSection.flush`, `FileList.Item.itemRef`, `AttachmentStatus`, `FileListItemStatus`.
+
+### Удалено
+
+- **Компоненты:** `CalendarBoard` (вместе с типами и хуками; для выбора дат — `Calendar`/`DayStripCalendar`), `Type` → `TYPE`, `SuggestField` → `AutocompleteField allowCustom={false}`, `Gap` → `gap`, `Stack`/`Inline`/`Split`/`ControlRow`/`LayoutItem` → `Flex`/`Flex.Item`, `Page` → `Container verticalPadding`, `ScrollArea` → `div` с `overflow: auto`.
+- **Значения слотов:** `HeaderRoot`, `HeaderTitle`, `HeaderSubtitle`, `HeaderTabs`, `LayoutRoot`, `LayoutHeader`, `LayoutContent`, `LayoutFooter` из главного барреля; используйте compound-форму.
+- **Пропсы:** `Card.header`/`media`/`actions` → `Card.Header`/`Media`/`Body`/`Footer`; `Tabs.Panel.tabsRef` → `Tabs.Root` или вложенные панели; `Chip.mode="toggle"` → `selected`, `ChipGroup.mode` удалён; `Box.borderStyle`; `ButtonGroup.readOnly` → `SegmentedControl`/`RadioGroup`; `ConfirmDialog.secondaryAction.variant` → `tone`/`appearance`; `Tooltip.defaultOpen` → `open`; `Overflow.Item` → `Overflow.items`; `Listbox.filterMode`/`onFilterChange` → `filterQuery`/`filterFn`; `virtualized` у `Listbox`/`Table` и `virtualThreshold` у `SortableList` → `useVirtualizer`; `VirtualList.scrollMetrics`/`scrollMetricsStore`/`onRangeChangeOptions`; `Spinner` `pulse`/`typing` → `dots`; `SegmentedControl` `pill`/`plain`/`ghost` → `secondary` (для `pill`); `Steps.currentStep` → `value`, `Timeline.currentId` → `value`, `Pagination.currentPage` → `page`, `FormSection.statusTone` → `tone`.
+- **Типы:** `SurfaceVariant`, `BoxBorderStyle`, `FormSectionActionStatusTone`, `TypeProps`, `TypeName`, `VirtualScrollMetrics`, `VirtualScrollMetricsStore`, `VirtualListOnRangeChangeOptions`, старые `*Variant`-типы кнопочных и статусных компонентов.
+- **Хуки:** `useIsSidebarLarge`, `useIsSidebarMedium`, `SIDEBAR_LARGE_MEDIA_QUERY`, `SIDEBAR_MEDIUM_MEDIA_QUERY`, `useCalendarBoardContext`, `useCalendarBoardTaskHover`.
+- **Токены:** `--altum-scrim` → `--altum-overlay-scrim`, `--altum-g-color-*`, старые `--altum-color-button-*`, `--altum-color-chip-*`, `--altum-color-control-*`, `--altum-color-field-*`, `--altum-color-panel-*`, `--altum-color-segmented-*`, `--altum-color-selection-*`, `--altum-color-type-*`, `--altum-color-status-*-strong`; `--altum-scrim` и `--altum-color-input-border-focus` заменены на `--altum-overlay-scrim` и `--altum-color-focus-border`.
+
+### Исправлено
+
+- **`DonutChart`** больше не теряет нулевые сегменты и корректно замыкает кольцо из одного сегмента; **`LineChart`** снова показывает точки первой серии под курсором.
+- **`Calendar`** снова рисует диапазон непрерывной лентой, а `Card` загрузка использует приглушение контента и спиннер без вуали.
+- **`TextField`**, **`NumberField`** и **`PasswordField`** сохраняют uncontrolled `defaultValue`, корректно работают с autofill/очисткой и показывают поднятый лейбл; `NumberField` шагает через `stepDown()`.
+- **`Select`**, **`DateField`**, **`TimeField`** и общие панели выровнены по тексту и шеврону; всплывающая панель не перекрывает ошибку поля.
+- **`PopupSwitch`** не меняет ширину при `width="options"`, корректно возвращает `aria-expanded` и выравнивает выбранный пункт до первой отрисовки.
+- **`WheelTimePicker`** не откатывает scroll и не публикует `onChangeValue` при программном центрировании; пользовательский скролл, клик и клавиатура обновляют значение.
+- **`Table`** корректно прокручивает страницу колесом без собственного overflow, восстанавливает sticky header и доступен с клавиатуры при горизонтальном overflow.
+- **`Tooltip`**, **`Popover`**, **`Dropdown`** и **`Overflow`** корректно работают с вложенными слоями, произвольными `mobileTitle` и ARIA-именами; `Overflow.Item` с inline `style` пересчитывает ширину.
+- **`TextField`**, **`Select`**, **`MultiSelect`** и **`Checkbox`**/**`Switch`**/**`Radio`** получили корректные accessible name, `aria-describedby`, disabled/read-only/error и `name` для формы.
+- **`useForm` и `useFormProvider`** не теряют последовательные `setValue`/`setValues`/`reset` в одном тике; `reset(next)` обновляет baseline атомарно.
 
 ## [0.0.20] — 2026-11-30
 

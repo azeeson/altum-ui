@@ -3,11 +3,11 @@ import React, {useState} from 'react';
 import {Accordion, type AccordionProps} from './Accordion';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Accordion',
@@ -49,6 +49,7 @@ function DemoItems() {
 }
 
 export const Playground: Story<AccordionProps> = {
+	name: 'Playground',
 	args: {
 		multiple: false,
 		variant: 'flush',
@@ -64,6 +65,7 @@ export const Playground: Story<AccordionProps> = {
 };
 
 export const MultipleExpanded: Story<AccordionProps> = {
+	name: 'Variants: Multiple expanded',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Accordion multiple defaultOpenIds={['a', 'b']}>
@@ -80,6 +82,7 @@ export const MultipleExpanded: Story<AccordionProps> = {
 };
 
 export const Flush: Story<AccordionProps> = {
+	name: 'Variants: Flush',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Accordion variant='flush' defaultOpenIds={['1']}>
@@ -91,6 +94,7 @@ export const Flush: Story<AccordionProps> = {
 };
 
 export const Bordered: Story<AccordionProps> = {
+	name: 'Variants: Bordered',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Accordion variant='bordered' defaultOpenIds={['1']}>
@@ -102,6 +106,7 @@ export const Bordered: Story<AccordionProps> = {
 };
 
 export const DisabledItem: Story<AccordionProps> = {
+	name: 'Edge cases: Disabled item',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Accordion defaultOpenIds={['1']}>
@@ -125,6 +130,7 @@ export const DisabledItem: Story<AccordionProps> = {
 };
 
 export const OverflowText: Story<AccordionProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<Accordion defaultOpenIds={['long']}>
@@ -145,22 +151,24 @@ export const OverflowText: Story<AccordionProps> = {
 };
 
 export const Compound: Story<AccordionProps> = {
+	name: 'Compositions: Compound',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Accordion>
 				<Accordion.Item value='custom' title='Кастомная разметка в Content'>
-					<Stack gap='sm'>
+					<Flex direction='column' gap='sm'>
 						<Text size='sm'>
 							Любой React-узел внутри Content.
 						</Text>
 						<Button
 							type='button'
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 						>
 							Действие
 						</Button>
-					</Stack>
+					</Flex>
 				</Accordion.Item>
 			</Accordion>
 		</div>
@@ -169,10 +177,15 @@ export const Compound: Story<AccordionProps> = {
 };
 
 export const Controlled: Story<AccordionProps> = {
+	name: 'Compositions: Controlled',
 	render: function ControlledRender() {
 		const [openIds, setOpenIds] = useState<string[]>(['1']);
 		return (
-			<Stack gap='sm' style={{maxWidth: 480}}>
+			<Flex
+				direction='column'
+				gap='sm'
+				style={{maxWidth: 480}}
+			>
 				<Accordion defaultOpenIds={['1']} onOpenChange={setOpenIds}>
 					<DemoItems />
 				</Accordion>
@@ -181,13 +194,14 @@ export const Controlled: Story<AccordionProps> = {
 					{' '}
 					{JSON.stringify(openIds)}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Неконтролируемый режим: `defaultOpenIds` и `onOpenChange`.'),
 };
 
 export const Interaction: Story<AccordionProps> = {
+	name: 'Interaction',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<Accordion>
@@ -202,40 +216,46 @@ export const Interaction: Story<AccordionProps> = {
 };
 
 export const UsageExample: Story<AccordionProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 480}}>
-			<Card
-				header={(
+			<Card>
+				<Card.Header>
 					<Title level={3}>
 						Частые вопросы
 					</Title>
-				)}
-			>
-				<Accordion variant='flush'>
-					<Accordion.Item value='billing' title='Когда списывается оплата?'>
-						<Text
-							as='p'
-							size='sm'
-							color='secondary'
-						>
-							Списание в день продления. За 3 дня приходит письмо-напоминание.
-						</Text>
-					</Accordion.Item>
-					<Accordion.Item value='cancel' title='Как отменить подписку?'>
-						<Stack gap='sm'>
+				</Card.Header>
+				<Card.Body>
+					<Accordion variant='flush'>
+						<Accordion.Item value='billing' title='Когда списывается оплата?'>
 							<Text
 								as='p'
 								size='sm'
 								color='secondary'
 							>
-								В разделе «Тариф» нажмите «Отменить». Доступ сохранится до конца периода.
+								Списание в день продления. За 3 дня приходит письмо-напоминание.
 							</Text>
-							<Button size='sm' variant='secondary'>
-								Открыть тариф
-							</Button>
-						</Stack>
-					</Accordion.Item>
-				</Accordion>
+						</Accordion.Item>
+						<Accordion.Item value='cancel' title='Как отменить подписку?'>
+							<Flex direction='column' gap='sm'>
+								<Text
+									as='p'
+									size='sm'
+									color='secondary'
+								>
+									В разделе «Тариф» нажмите «Отменить». Доступ сохранится до конца периода.
+								</Text>
+								<Button
+									size='sm'
+									tone='neutral'
+									appearance='outline'
+								>
+									Открыть тариф
+								</Button>
+							</Flex>
+						</Accordion.Item>
+					</Accordion>
+				</Card.Body>
 			</Card>
 		</div>
 	),

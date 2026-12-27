@@ -63,6 +63,22 @@ export default defineConfig({
 			},
 			testMatch: /dark-theme\.spec\.ts/,
 		},
+		// Кросс-браузерный smoke включается явно: нужны установленные WebKit/Firefox.
+		// ALTUM_CROSS_BROWSER=1 npx playwright test tests/smoke --project=webkit --project=firefox
+		...(process.env.ALTUM_CROSS_BROWSER === '1'
+			? [
+				{
+					name: 'webkit',
+					use: {...devices['Desktop Safari']},
+					testMatch: /smoke\//,
+				},
+				{
+					name: 'firefox',
+					use: {...devices['Desktop Firefox']},
+					testMatch: /smoke\//,
+				},
+			]
+			: []),
 	],
 	webServer: {
 		command: `npx http-server dist-storybook -p ${STORYBOOK_PORT} -c-1 --silent`,

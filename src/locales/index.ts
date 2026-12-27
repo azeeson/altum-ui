@@ -14,5 +14,4 @@ export {
 	translate,
 } from './translate';
 export type {TranslateFn} from './translate';
-export {useLocale, useT} from './localeContext';
 export type {LocaleContextValue} from './localeContext';

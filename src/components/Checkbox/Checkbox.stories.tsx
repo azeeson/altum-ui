@@ -1,11 +1,11 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {Checkbox, CheckboxGroup, CheckboxProps} from './Checkbox';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Checkbox',
@@ -27,6 +27,9 @@ export default {
 		},
 		readOnly: {
 			control: 'boolean',
+		},
+		error: {
+			control: 'text',
 		},
 		indeterminate: {
 			control: 'boolean',
@@ -63,13 +66,14 @@ export default {
 				options: ['start', 'center'],
 			},
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 		},
 	},
 } satisfies Meta<typeof Checkbox>;
 
 export const Playground: Story<CheckboxProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState(false);
 		return (
@@ -77,9 +81,9 @@ export const Playground: Story<CheckboxProps> = {
 				{...args}
 				label={args.label ?? 'Запомнить меня на 30 дней'}
 				checked={val}
-				onChange={(event) => {
-					setVal(event.target.checked);
-					args.onChange?.(event);
+				onChangeValue={(checked) => {
+					setVal(checked);
+					args.onChangeValue?.(checked);
 				}}
 			/>
 		);
@@ -95,6 +99,7 @@ export const Playground: Story<CheckboxProps> = {
 };
 
 export const Group: Story<CheckboxProps> = {
+	name: 'Compositions: Group',
 	render: function GroupRender() {
 		const [val, setVal] = useState<string[]>([]);
 		return (
@@ -115,7 +120,7 @@ export const Group: Story<CheckboxProps> = {
 					},
 				]}
 				value={val}
-				onChange={setVal}
+				onChangeValue={setVal}
 			/>
 		);
 	},
@@ -123,6 +128,7 @@ export const Group: Story<CheckboxProps> = {
 };
 
 export const UncontrolledGroup: Story<CheckboxProps> = {
+	name: 'Variants: Uncontrolled group',
 	render: () => (
 		<CheckboxGroup
 			label={(
@@ -160,6 +166,7 @@ export const UncontrolledGroup: Story<CheckboxProps> = {
 };
 
 export const Horizontal: Story<CheckboxProps> = {
+	name: 'Variants: Horizontal',
 	render: function HorizontalRender() {
 		const [val, setVal] = useState<string[]>(['a']);
 		return (
@@ -180,7 +187,7 @@ export const Horizontal: Story<CheckboxProps> = {
 					},
 				]}
 				value={val}
-				onChange={setVal}
+				onChangeValue={setVal}
 			/>
 		);
 	},
@@ -188,6 +195,7 @@ export const Horizontal: Story<CheckboxProps> = {
 };
 
 export const Indeterminate: Story<CheckboxProps> = {
+	name: 'Variants: Indeterminate',
 	render: function IndeterminateRender() {
 		const [selected, setSelected] = useState<string[]>(['email']);
 		const allValues = ['email', 'sms', 'push'];
@@ -199,20 +207,20 @@ export const Indeterminate: Story<CheckboxProps> = {
 		};
 
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Checkbox
 					label='Выбрать все каналы'
 					checked={allChecked}
 					indeterminate={indeterminate}
-					onChange={toggleAll}
+					onChangeValue={toggleAll}
 				/>
 				{allValues.map((value) => (
 					<Checkbox
 						key={value}
 						label={value.toUpperCase()}
 						checked={selected.includes(value)}
-						onChange={(event) => {
-							if (event.target.checked) {
+						onChangeValue={(checked) => {
+							if (checked) {
 								setSelected([...selected, value]);
 							} else {
 								setSelected(selected.filter((item) => item !== value));
@@ -220,80 +228,95 @@ export const Indeterminate: Story<CheckboxProps> = {
 						}}
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`indeterminate` — частичный выбор в «Выбрать все».'),
 };
 
 export const Sizes: Story<CheckboxProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [sm, setSm] = useState(false);
 		const [md, setMd] = useState(true);
 		const [lg, setLg] = useState(false);
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<Checkbox
 					label='Маленький'
 					size='sm'
 					checked={sm}
-					onChange={(event) => setSm(event.target.checked)}
+					onChangeValue={setSm}
 				/>
 				<Checkbox
 					label='Средний'
 					size='md'
 					checked={md}
-					onChange={(event) => setMd(event.target.checked)}
+					onChangeValue={setMd}
 				/>
 				<Checkbox
 					label='Большой'
 					size='lg'
 					checked={lg}
-					onChange={(event) => setLg(event.target.checked)}
+					onChangeValue={setLg}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры sm / md / lg.'),
 };
 
 export const States: Story<CheckboxProps> = {
+	name: 'Variants: States',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<Checkbox
 				label='Не выбран'
 				checked={false}
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Checkbox
 				label='Выбран'
 				checked
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Checkbox
 				label='Disabled'
 				checked={false}
 				disabled
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Checkbox
 				label='Disabled + checked'
 				checked
 				disabled
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Checkbox
 				label='Read-only'
 				checked
 				readOnly
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
-		</Stack>
+			<Checkbox
+				label='Ошибка'
+				error='Проверьте значение'
+				checked={false}
+				onChangeValue={() => {}}
+			/>
+			<Checkbox
+				label='Ошибка выбрано'
+				error='Проверьте значение'
+				checked
+				onChangeValue={() => {}}
+			/>
+		</Flex>
 	),
-	parameters: story('Обычный, выбранный, disabled и readOnly.'),
+	parameters: story('Обычный, выбранный, disabled, readOnly и error.'),
 };
 
 export const TaskMode: Story<CheckboxProps> = {
+	name: 'Variants: Task mode',
 	render: function TaskModeRender() {
 		const [tasks, setTasks] = useState([
 			{
@@ -314,9 +337,10 @@ export const TaskMode: Story<CheckboxProps> = {
 		]);
 
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				{tasks.map((task) => (
-					<Inline
+					<Flex
+						width='auto'
 						key={task.id}
 						gap='sm'
 						align='center'
@@ -325,7 +349,7 @@ export const TaskMode: Story<CheckboxProps> = {
 							mode='task'
 							checked={task.done}
 							aria-label={task.title}
-							onChange={() =>
+							onChangeValue={() =>
 								setTasks((prev) =>
 									prev.map((item) => (item.id === task.id ? {
 										...item,
@@ -342,15 +366,16 @@ export const TaskMode: Story<CheckboxProps> = {
 						>
 							{task.title}
 						</Text>
-					</Inline>
+					</Flex>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`mode="task"` — круглый чекбокс для списков задач.'),
 };
 
 export const LabelHidden: Story<CheckboxProps> = {
+	name: 'Variants: Label hidden',
 	render: function LabelHiddenRender() {
 		const [checked, setChecked] = useState(false);
 		return (
@@ -359,7 +384,7 @@ export const LabelHidden: Story<CheckboxProps> = {
 				labelVisibility='hidden'
 				aria-label='Отметить задачу'
 				checked={checked}
-				onChange={(event) => setChecked(event.target.checked)}
+				onChangeValue={setChecked}
 			/>
 		);
 	},
@@ -367,28 +392,37 @@ export const LabelHidden: Story<CheckboxProps> = {
 };
 
 export const TaskMultiLineAlign: Story<CheckboxProps> = {
+	name: 'Variants: Task multi-line align',
 	render: function TaskMultiLineAlignRender() {
 		const [done, setDone] = useState(false);
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
-				<Inline gap='sm' align='start'>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
+				<Flex
+					width='auto'
+					gap='sm'
+					align='start'
+				>
 					<Checkbox
 						mode='task'
 						align='start'
 						labelVisibility='hidden'
 						aria-label='Задача'
 						checked={done}
-						onChange={(event) => setDone(event.target.checked)}
+						onChangeValue={setDone}
 					/>
-					<Stack gap='xs'>
+					<Flex direction='column' gap='xs'>
 						<Text weight='bold'>
 							Многострочная задача с длинным заголовком
 						</Text>
 						<Text size='sm' color='muted'>
 							Мета: сегодня · проект Design System · 2 комментария
 						</Text>
-					</Stack>
-				</Inline>
+					</Flex>
+				</Flex>
 				<Checkbox
 					mode='task'
 					align='center'
@@ -404,19 +438,20 @@ export const TaskMultiLineAlign: Story<CheckboxProps> = {
 					checked={false}
 					readOnly
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`align` start (default для task) | center.'),
 };
 
 export const OverflowText: Story<CheckboxProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 240}}>
 			<Checkbox
 				label='Согласен с политикой конфиденциальности и условиями обработки персональных данных'
 				checked={false}
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 		</div>
 	),
@@ -424,19 +459,20 @@ export const OverflowText: Story<CheckboxProps> = {
 };
 
 export const Interaction: Story<CheckboxProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [checked, setChecked] = useState(false);
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Checkbox
 					label='Принять условия'
 					checked={checked}
-					onChange={(event) => setChecked(event.target.checked)}
+					onChangeValue={setChecked}
 				/>
 				<Text size='sm' color='muted'>
 					{checked ? 'принято' : 'не принято'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -448,30 +484,33 @@ export const Interaction: Story<CheckboxProps> = {
 };
 
 export const UsageExample: Story<CheckboxProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [accepted, setAccepted] = useState(false);
 		return (
 			<Card
 				style={{maxWidth: 400}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Регистрация
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<Checkbox
-						label='Согласен с условиями использования'
-						checked={accepted}
-						onChange={(event) => setAccepted(event.target.checked)}
-					/>
-					<Button
-						size='sm'
-						disabled={!accepted}
-					>
-						Продолжить
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<Checkbox
+							label='Согласен с условиями использования'
+							checked={accepted}
+							onChangeValue={setAccepted}
+						/>
+						<Button
+							size='sm'
+							disabled={!accepted}
+						>
+							Продолжить
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

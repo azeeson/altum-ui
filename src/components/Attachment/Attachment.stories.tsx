@@ -3,7 +3,6 @@ import React, {useState} from 'react';
 import {Attachment, AttachmentProps} from './Attachment';
 import {Box} from '../Box/Box';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {IconDocument} from '../../icons/icons/IconDocument';
@@ -13,11 +12,13 @@ import {demoThumb} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
+import {Flex} from '../Flex';
 
 function RemoveAction({onClick}: {onClick?: () => void}) {
 	return (
 		<ButtonIcon
-			variant='ghost'
+			tone='neutral'
+			appearance='ghost'
 			size='sm'
 			aria-label='Удалить'
 			icon={<IconCross size={14}/>}
@@ -79,6 +80,7 @@ export default {
 } satisfies Meta<typeof Attachment>;
 
 export const Playground: Story<AttachmentProps> = {
+	name: 'Playground',
 	args: {
 		...attachmentArgs,
 		size: 'md',
@@ -96,8 +98,13 @@ export const Playground: Story<AttachmentProps> = {
 };
 
 export const Sizes: Story<AttachmentProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 320}}
+		>
 			<Attachment
 				size='md'
 				{...attachmentArgs}
@@ -113,14 +120,19 @@ export const Sizes: Story<AttachmentProps> = {
 				{...attachmentArgs}
 				actions={<RemoveAction />}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры md / sm / xs.'),
 };
 
 export const Statuses: Story<AttachmentProps> = {
+	name: 'Variants: Statuses',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 320}}
+		>
 			<Attachment
 				status='idle'
 				{...attachmentArgs}
@@ -144,12 +156,13 @@ export const Statuses: Story<AttachmentProps> = {
 				media={<IconDocument size={20} />}
 				actions={<RemoveAction />}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Все статусы: idle / uploading / done / error.'),
 };
 
 export const OverflowText: Story<AttachmentProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<Attachment
@@ -164,8 +177,14 @@ export const OverflowText: Story<AttachmentProps> = {
 };
 
 export const Preview: Story<AttachmentProps> = {
+	name: 'Variants: Preview',
 	render: () => (
-		<Inline gap='md' wrap>
+		<Flex
+			align='center'
+			width='auto'
+			gap='md'
+			wrap
+		>
 			<Attachment
 				variant='preview'
 				title='photo.jpg'
@@ -199,12 +218,13 @@ export const Preview: Story<AttachmentProps> = {
 				media={<img src={demoThumb(4)} alt='' />}
 				actions={<RemoveAction />}
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Квадратное превью: подпись снизу, крестик в углу, статусы uploading / error.'),
 };
 
 export const Interaction: Story<AttachmentProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [removed, setRemoved] = useState(false);
 		if (removed) {
@@ -230,47 +250,54 @@ export const Interaction: Story<AttachmentProps> = {
 };
 
 export const UsageExample: Story<AttachmentProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 400}}>
-			<Card
-				header={(
+			<Card>
+				<Card.Header>
 					<Title level={4}>
 						Вложения к задаче
 					</Title>
-				)}
-			>
-				<Stack gap='sm'>
-					<Attachment
-						size='sm'
-						status='done'
-						title='brief.pdf'
-						description='PDF · 420 КБ'
-						media={<IconDocument size={18} />}
-						actions={(
-							<Inline gap='xs'>
-								<ButtonIcon
-									variant='ghost'
-									size='sm'
-									aria-label='Скачать'
-									icon={<IconDownload size={14}/>}
-								/>
-								<RemoveAction />
-							</Inline>
-						)}
-					/>
-					<Attachment
-						size='sm'
-						status='uploading'
-						title='mockup.png'
-						description='PNG · загрузка…'
-						media={<IconDocument size={18} />}
-					/>
-					<Box variant='muted' style={{padding: 'var(--altum-g-space-2)'}}>
-						<Text size='xs' color='muted'>
-							Можно перетащить ещё файлы в задачу.
-						</Text>
-					</Box>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='sm'>
+						<Attachment
+							size='sm'
+							status='done'
+							title='brief.pdf'
+							description='PDF · 420 КБ'
+							media={<IconDocument size={18} />}
+							actions={(
+								<Flex
+									align='center'
+									width='auto'
+									gap='xs'
+								>
+									<ButtonIcon
+										tone='neutral'
+										appearance='ghost'
+										size='sm'
+										aria-label='Скачать'
+										icon={<IconDownload size={14}/>}
+									/>
+									<RemoveAction />
+								</Flex>
+							)}
+						/>
+						<Attachment
+							size='sm'
+							status='uploading'
+							title='mockup.png'
+							description='PNG · загрузка…'
+							media={<IconDocument size={18} />}
+						/>
+						<Box variant='muted' style={{padding: 'var(--altum-g-space-2)'}}>
+							<Text size='xs' color='muted'>
+								Можно перетащить ещё файлы в задачу.
+							</Text>
+						</Box>
+					</Flex>
+				</Card.Body>
 			</Card>
 		</div>
 	),

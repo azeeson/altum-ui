@@ -11,7 +11,7 @@ export interface DayStripDayRenderProps {
 
 export interface DayStripCalendarProps extends Omit<React.ComponentPropsWithoutRef<'div'>, 'onChange'> {
 	value?: Date;
-	onChange: (date: Date) => void;
+	onChangeValue: (date: Date) => void;
 	/**
 	 * Первая видимая дата полосы (контролируемая).
 	 * Без пропа окно начинается с недели `value` или сегодня и дальше не возвращается к выбранному дню.

@@ -1,8 +1,58 @@
-/* Кольцо :focus-visible на том же узле. Сосед и ::before остаются в компоненте. */
+/* Кольцо :focus-visible на том же узле; групповой рецепт охватывает прямых потомков. */
 
-.ring {
+.inset {
   &:focus-visible {
     outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-    outline-offset: var(--altum-focus-ring-offset);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+
+.outerDouble {
+  &:focus-visible,
+  &:not([data-removable]) > :is(button, a, [role='button']):focus-visible {
+    outline: none;
+
+    box-shadow:
+      0 0 0 var(--altum-button-focus-inner) var(--altum-focus-gap-color, var(--altum-color-bg)),
+      0 0 0 var(--altum-button-focus-outer) var(--altum-btn-focus-ring, var(--altum-focus-ring-color));
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible,
+    &:not([data-removable]) > :is(button, a, [role='button']):focus-visible {
+      outline: var(--altum-focus-ring-width) solid Highlight;
+      outline-offset: var(--altum-focus-ring-offset);
+    }
+  }
+}
+
+.outline {
+  /* Вложенные контролы и toggle-box получают то же двойное кольцо клавиатуры. */
+  &:focus-visible,
+  :focus-visible ~ & {
+    outline: none;
+
+    box-shadow:
+      0 0 0 var(--altum-button-focus-inner) var(--altum-focus-gap-color, var(--altum-color-bg)),
+      0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible,
+    :focus-visible ~ & {
+      outline: var(--altum-focus-ring-width) solid Highlight;
+      outline-offset: var(--altum-focus-ring-offset);
+    }
+
+    &:has(:focus-visible) {
+      outline: var(--altum-focus-ring-width) solid Highlight;
+      outline-offset: var(--altum-focus-ring-offset);
+    }
   }
 }

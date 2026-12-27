@@ -29,11 +29,10 @@ const ICONS: Record<string, FC<IconProps>> = {
 	ButtonGroup: icons.IconViewApps,
 	ButtonIcon: icons.IconPlus,
 	Calendar: icons.IconCalendar,
-	CalendarBoard: icons.IconCalendar,
 	Card: icons.IconCard,
 	Checkbox: icons.IconChecklist,
 	Chip: icons.IconTag,
-	Collapse: icons.IconChevronUp,
+	Collapse: icons.IconChevronDown,
 	ColorSwatchGroup: icons.IconBrush,
 	CommandPalette: icons.IconSearch,
 	ConfirmDialog: icons.IconQuestion,
@@ -50,9 +49,9 @@ const ICONS: Record<string, FC<IconProps>> = {
 	Fieldset: icons.IconFolder,
 	FileList: icons.IconDocument,
 	FileUploader: icons.IconBox,
+	Flex: icons.IconBox,
 	FormMessage: icons.IconInformation,
 	FormSection: icons.IconFolder,
-	Gap: icons.IconMove,
 	Grid: icons.IconViewThumb,
 	Header: icons.IconBox,
 	ImageCrop: icons.IconCrop,
@@ -79,6 +78,7 @@ const ICONS: Record<string, FC<IconProps>> = {
 	Pagination: icons.IconDirection,
 	PasswordField: icons.IconLock,
 	PinInput: icons.IconPin,
+	Popconfirm: icons.IconBox,
 	Popover: icons.IconConversation,
 	PopupSwitch: icons.IconSwap,
 	Progress: icons.IconMeter,
@@ -87,7 +87,6 @@ const ICONS: Record<string, FC<IconProps>> = {
 	Rating: icons.IconStar,
 	RelativeTime: icons.IconClock,
 	SafeArea: icons.IconDeviceMobile,
-	ScrollArea: icons.IconArrowDown,
 	SearchField: icons.IconSearch,
 	SegmentedControl: icons.IconViewApps,
 	Select: icons.IconChevronDown,
@@ -101,7 +100,6 @@ const ICONS: Record<string, FC<IconProps>> = {
 	Spinner: icons.IconLoading,
 	StatBadge: icons.IconPulse,
 	Steps: icons.IconDirection,
-	SuggestField: icons.IconSearch,
 	SwipeToAction: icons.IconArrowLeft,
 	Switch: icons.IconToggles,
 	Table: icons.IconViewListLarge,
@@ -114,7 +112,6 @@ const ICONS: Record<string, FC<IconProps>> = {
 	Timeline: icons.IconFeed,
 	Title: icons.IconBold,
 	Tooltip: icons.IconHelp,
-	Type: icons.IconArticle,
 	UploadZone: icons.IconUpload,
 	VirtualList: icons.IconViewList,
 	VisuallyHidden: icons.IconPreviewOff,
@@ -211,7 +208,7 @@ function ComponentsPage() {
 						},
 					]}
 					value={sortKey}
-					onChange={setSortKey}
+					onChangeValue={setSortKey}
 				/>
 				<SegmentedControl
 					size='sm'
@@ -220,7 +217,7 @@ function ComponentsPage() {
 					aria-label='Порядок сортировки'
 					options={directionOptions}
 					value={sortDir}
-					onChange={setSortDir}
+					onChangeValue={setSortDir}
 				/>
 			</div>
 			<ul className={styles.list}>
@@ -249,13 +246,23 @@ function ComponentsPage() {
 									{item.description}
 								</Text>
 							</span>
-							<Text
-								className={styles.size}
-								size='sm'
-								color='secondary'
-							>
-								{formatSize(item.bytes)}
-							</Text>
+							<span className={styles.size}>
+								<Text size='sm'>
+									{formatSize(item.bytes)}
+								</Text>
+								<Text
+									size='sm'
+									color='secondary'
+								>
+									{`JS ${formatSize(item.jsBytes)}`}
+								</Text>
+								<Text
+									size='sm'
+									color='secondary'
+								>
+									{`CSS ${formatSize(item.cssBytes)}`}
+								</Text>
+							</span>
 						</li>
 					);
 				})}

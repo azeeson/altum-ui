@@ -9,12 +9,12 @@ export type TimeValue = {
 };
 
 /**
- * Контракт попапа времени: значение снаружи, изменения только через `onChange`.
+ * Контракт попапа времени: значение снаружи, изменения только через `onChangeValue`.
  */
 export type TimePopupProps = {
 	/** `null`, если черновик поля пустой или невалидный */
 	value: TimeValue | null;
-	onChange: (next: TimeValue) => void;
+	onChangeValue: (next: TimeValue) => void;
 };
 
 /**

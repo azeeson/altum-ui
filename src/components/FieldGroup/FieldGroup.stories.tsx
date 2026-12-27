@@ -6,11 +6,13 @@ import {Button} from '../Button/Button';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {ButtonGroup} from '../ButtonGroup/ButtonGroup';
 import {Select} from '../Select/Select';
+import {MultiSelect} from '../MultiSelect/MultiSelect';
 import {NumberField} from '../NumberField/NumberField';
 import {PopupSwitch} from '../PopupSwitch/PopupSwitch';
 import {IconPlus} from '../../icons/icons/IconPlus';
-import {Stack} from '../Layout';
+import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const CITIES = [
 	{
@@ -69,6 +71,7 @@ export default {
 } satisfies Meta<typeof FieldGroup>;
 
 export const Playground: Story<FieldGroupProps> = {
+	name: 'Playground',
 	args: {
 		width: 'auto',
 	},
@@ -79,7 +82,7 @@ export const Playground: Story<FieldGroupProps> = {
 					aria-label='Сумма'
 					placeholder='Сумма'
 				/>
-				<Button variant='secondary'>
+				<Button tone='neutral' appearance='outline'>
 					OK
 				</Button>
 			</FieldGroup>
@@ -88,6 +91,7 @@ export const Playground: Story<FieldGroupProps> = {
 };
 
 export const SelectWithIconButton: Story<FieldGroupProps> = {
+	name: 'Compositions: Select with icon button',
 	render: () => (
 		<FieldGroup>
 			<Select
@@ -96,7 +100,8 @@ export const SelectWithIconButton: Story<FieldGroupProps> = {
 				defaultValue='msk'
 			/>
 			<ButtonIcon
-				variant='secondary'
+				tone='neutral'
+				appearance='outline'
 				aria-label='Добавить'
 				icon={<IconPlus/>}
 			/>
@@ -106,6 +111,7 @@ export const SelectWithIconButton: Story<FieldGroupProps> = {
 };
 
 export const NumberWithPopupSwitch: Story<FieldGroupProps> = {
+	name: 'Compositions: Number with PopupSwitch',
 	render: function NumberWithPopupSwitchRender() {
 		const [qty, setQty] = useState(2);
 		const [period, setPeriod] = useState('week');
@@ -117,7 +123,7 @@ export const NumberWithPopupSwitch: Story<FieldGroupProps> = {
 					value={qty}
 					min={1}
 					max={99}
-					onChange={(next) => {
+					onChangeValue={(next) => {
 						if (next !== undefined) setQty(next);
 					}}
 				/>
@@ -125,7 +131,7 @@ export const NumberWithPopupSwitch: Story<FieldGroupProps> = {
 					aria-label='Период'
 					options={PERIODS}
 					value={period}
-					onChange={setPeriod}
+					onChangeValue={setPeriod}
 				/>
 			</FieldGroup>
 		);
@@ -134,6 +140,7 @@ export const NumberWithPopupSwitch: Story<FieldGroupProps> = {
 };
 
 export const TwoSelects: Story<FieldGroupProps> = {
+	name: 'Compositions: Two selects',
 	render: () => (
 		<FieldGroup>
 			<Select
@@ -152,6 +159,7 @@ export const TwoSelects: Story<FieldGroupProps> = {
 };
 
 export const WithButtonGroup: Story<FieldGroupProps> = {
+	name: 'Compositions: With ButtonGroup',
 	render: () => (
 		<FieldGroup>
 			<TextField
@@ -172,13 +180,14 @@ export const WithButtonGroup: Story<FieldGroupProps> = {
 };
 
 export const FullWidth: Story<FieldGroupProps> = {
+	name: 'Variants: Full width',
 	render: () => (
 		<FieldGroup width='full'>
 			<TextField
 				aria-label='Запрос'
 				placeholder='Запрос'
 			/>
-			<Button variant='primary'>
+			<Button >
 				Найти
 			</Button>
 		</FieldGroup>
@@ -187,17 +196,19 @@ export const FullWidth: Story<FieldGroupProps> = {
 };
 
 export const ThreeSegments: Story<FieldGroupProps> = {
+	name: 'Compositions: Three segments',
 	render: () => (
 		<FieldGroup>
 			<TextField
 				aria-label='Название'
 				placeholder='Название'
 			/>
-			<Button variant='secondary'>
+			<Button tone='neutral' appearance='outline'>
 				Проверить
 			</Button>
 			<ButtonIcon
-				variant='secondary'
+				tone='neutral'
+				appearance='outline'
 				aria-label='Добавить'
 				icon={<IconPlus/>}
 			/>
@@ -207,6 +218,7 @@ export const ThreeSegments: Story<FieldGroupProps> = {
 };
 
 export const DisabledButton: Story<FieldGroupProps> = {
+	name: 'Edge cases: Disabled button',
 	render: () => (
 		<FieldGroup>
 			<TextField
@@ -214,7 +226,8 @@ export const DisabledButton: Story<FieldGroupProps> = {
 				placeholder='Своё значение'
 			/>
 			<Button
-				variant='secondary'
+				tone='neutral'
+				appearance='outline'
 				disabled
 			>
 				Добавить
@@ -225,6 +238,7 @@ export const DisabledButton: Story<FieldGroupProps> = {
 };
 
 export const Circle: Story<FieldGroupProps> = {
+	name: 'Variants: Circle',
 	render: () => (
 		<FieldGroup>
 			<TextField
@@ -232,7 +246,8 @@ export const Circle: Story<FieldGroupProps> = {
 				placeholder='Тег'
 			/>
 			<ButtonIcon
-				variant='secondary'
+				tone='neutral'
+				appearance='outline'
 				data-shape='circle'
 				aria-label='Добавить'
 				icon={<IconPlus/>}
@@ -242,14 +257,58 @@ export const Circle: Story<FieldGroupProps> = {
 	parameters: story('Круглый icon-only Button на стыке прямой, снаружи остаётся полукругом.'),
 };
 
+export const EditorSynchronization: Story<FieldGroupProps> = {
+	name: 'Compositions: Editor synchronization',
+	render: function EditorSynchronizationRender() {
+		const [active, setActive] = useState('');
+		return (
+			<Flex direction='column' gap='md'>
+				<FieldGroup width='full'>
+					<TextField
+						label='Название'
+						highlighted={active === 'name'}
+						onFocus={() => setActive('name')}
+						onBlur={() => setActive('')}
+					/>
+					<Select
+						label='Город'
+						options={CITIES}
+						defaultValue='msk'
+						highlighted={active === 'city'}
+						onFocus={() => setActive('city')}
+						onBlur={() => setActive('')}
+					/>
+					<MultiSelect
+						label='Районы'
+						options={DISTRICTS}
+						defaultValue={['center']}
+						highlighted={active === 'districts'}
+						onFocus={() => setActive('districts')}
+						onBlur={() => setActive('')}
+					/>
+				</FieldGroup>
+				<Text
+					size='sm'
+					color='muted'
+					aria-live='polite'
+				>
+					{`Справочник: ${active || 'поле не выбрано'}`}
+				</Text>
+			</Flex>
+		);
+	},
+	parameters: story('Верхнеуровневые `highlighted`, `onFocus` и `onBlur` синхронизируют поле со справочником без потребительской DOM-обёртки. Подсвеченный сегмент остаётся над швом FieldGroup.'),
+};
+
 export const Interaction: Story<FieldGroupProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [query, setQuery] = useState('');
 		const [city, setCity] = useState('msk');
 		const [period, setPeriod] = useState('day');
 
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<FieldGroup>
 					<TextField
 						aria-label='Запрос'
@@ -259,7 +318,7 @@ export const Interaction: Story<FieldGroupProps> = {
 							setQuery(event.target.value);
 						}}
 					/>
-					<Button variant='secondary'>
+					<Button tone='neutral' appearance='outline'>
 						Найти
 					</Button>
 				</FieldGroup>
@@ -268,12 +327,13 @@ export const Interaction: Story<FieldGroupProps> = {
 						aria-label='Город'
 						options={CITIES}
 						value={city}
-						onChange={(next) => {
+						onChangeValue={(next) => {
 							if (typeof next === 'string') setCity(next);
 						}}
 					/>
 					<ButtonIcon
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						aria-label='Добавить'
 						icon={<IconPlus/>}
 					/>
@@ -283,13 +343,13 @@ export const Interaction: Story<FieldGroupProps> = {
 						aria-label='Период'
 						options={PERIODS}
 						value={period}
-						onChange={setPeriod}
+						onChangeValue={setPeriod}
 					/>
-					<Button variant='primary'>
+					<Button >
 						Применить
 					</Button>
 				</FieldGroup>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Ввод, список Select и панель PopupSwitch не ломают стык ряда.'),

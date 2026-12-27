@@ -1,43 +1,74 @@
 .attachment {
   --altum-attachment-max-width: 360px;
-  --altum-attachment-max-width-sm: 280px;
-  --altum-attachment-max-width-xs: 220px;
   --altum-attachment-preview-size: 168px;
-  --altum-attachment-preview-size-sm: 128px;
-  --altum-attachment-preview-size-xs: 96px;
+  --_icon: var(--altum-g-space-8); /* 32px */
+  --_gap: var(--altum-g-space-2_5); /* 10px */
+  --altum-media-item-content-gap: 1px;
 
   max-width: var(--altum-attachment-max-width);
+  min-height: 48px;
 
-  &:hover:not(:disabled):not([data-status='error']) {
-    background: var(--altum-color-panel-bg-hover);
+  padding: var(--altum-g-space-2) var(--altum-g-space-3);
+
+  border-radius: var(--altum-radius-surface);
+
+  background-color: var(--altum-color-surface-subtle);
+
+  &[data-flat] {
+    max-width: none;
+
+    border: 0;
+    border-radius: 0;
+
+    background-color: transparent;
+  }
+
+  @media (hover: hover) {
+
+    &:not([data-flat]):hover:not(:disabled):not([data-status='error']) {
+      background-color: var(--altum-color-surface-hover);
+    }
   }
 
   &[data-size='sm'] {
-    max-width: var(--altum-attachment-max-width-sm);
+    --altum-attachment-max-width: 300px;
+    --altum-attachment-preview-size: 128px;
+    --_icon: 28px;
+    --_gap: var(--altum-g-space-2);
+    --altum-media-item-content-gap: 0;
+
+    min-height: 40px;
+
+    padding: var(--altum-g-space-1_5) var(--altum-g-space-2_5);
+
+    border-radius: var(--altum-radius-control);
   }
 
   &[data-size='xs'] {
-    --altum-item-row-gap: var(--altum-g-space-2);
-    --altum-item-body-gap: 0;
+    --altum-attachment-max-width: 240px;
+    --altum-attachment-preview-size: 96px;
+    --_icon: 22px;
+    --_gap: var(--altum-g-space-2);
+    --altum-media-item-content-gap: 0;
 
-    max-width: var(--altum-attachment-max-width-xs);
+    min-height: 32px;
 
     padding: var(--altum-g-space-1) var(--altum-g-space-2);
 
+    border-radius: var(--altum-radius-control);
+
     & .media {
-      width: var(--altum-g-space-5);
-      height: var(--altum-g-space-5);
+      width: 22px;
+      height: 22px;
     }
 
     & .title {
-      font-size: var(--altum-g-font-size-2xs);
+      font-size: var(--altum-g-font-size-xs);
     }
   }
 
-  &[data-status='error'] {
-    border-color: color-mix(in srgb, var(--altum-color-status-error) 40%, var(--altum-color-panel-border));
-
-    background: color-mix(in srgb, var(--altum-color-status-error) 8%, var(--altum-color-panel-bg));
+  &[data-status='error']:not([data-flat]) {
+    background: color-mix(in oklch, var(--altum-color-status-error) var(--altum-tint-rest), transparent);
   }
 
   & .media {
@@ -54,7 +85,28 @@
     justify-content: center;
     align-items: center;
 
-    background: color-mix(in srgb, var(--altum-color-panel-bg) 55%, transparent);
+    background: color-mix(in oklch, var(--altum-color-surface) 55%, transparent);
+
+    &::after {
+      content: '';
+      box-sizing: border-box;
+
+      width: 16px;
+      height: 16px;
+
+      border: 2px solid currentColor;
+      border-inline-end-color: transparent;
+      border-radius: 50%;
+
+      animation: global(altum-spin) 0.75s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      &::after {
+        animation: none;
+      }
+    }
   }
 
   & .title,
@@ -67,147 +119,22 @@
     font-size: var(--altum-g-font-size-xs);
     line-height: 1.3;
 
-    color: var(--altum-field-label);
+    color: var(--altum-color-muted);
   }
 
-  /* Квадратное превью изображения */
-  &[data-variant='preview'] {
-    overflow: hidden;
+  /* Строка списка: миниатюра 40×40, не квадратная плитка preview. */
+  &[data-thumb] {
+    min-height: 52px;
 
-    width: var(--altum-attachment-preview-size);
-    max-width: none;
-    aspect-ratio: 1;
-
-    padding: 0;
-
-    &:hover:not(:disabled):not([data-status='error']) {
-      background: transparent;
-    }
-
-    &[data-status='error'] {
-      background: transparent;
-
-      &:hover:not(:disabled) {
-        background: transparent;
-      }
-    }
-
-    &[data-size='sm'] {
-      width: var(--altum-attachment-preview-size-sm);
-    }
-
-    &[data-size='xs'] {
-      width: var(--altum-attachment-preview-size-xs);
-    }
+    padding: var(--altum-g-space-1_5) var(--altum-g-space-2_5);
 
     & .media {
-      position: absolute;
-      inset: 0;
+      width: var(--altum-g-space-10);
+      height: var(--altum-g-space-10);
 
-      width: 100%;
-      height: 100%;
-
-      border-radius: 0;
+      border-radius: var(--altum-g-radius-sm);
 
       background: var(--altum-color-surface-active);
-    }
-
-    & .body {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 1;
-
-      flex: none;
-      gap: 0;
-
-      width: auto;
-
-      padding: var(--altum-g-space-6) var(--altum-g-space-2) var(--altum-g-space-2);
-
-      background: linear-gradient(
-        to top,
-        color-mix(in srgb, var(--altum-g-color-black) 72%, transparent),
-        transparent
-      );
-
-      pointer-events: none;
-    }
-
-    & .title,
-    & .description {
-      color: var(--altum-overlay-on-scrim);
-    }
-
-    & .title {
-      font-size: var(--altum-g-font-size-xs);
-    }
-
-    & .description {
-      font-size: var(--altum-g-font-size-2xs);
-    }
-
-    &[data-size='xs'] .title {
-      font-size: var(--altum-g-font-size-2xs);
-    }
-
-    &[data-size='xs'] .description {
-      font-size: var(--altum-g-font-size-3xs);
-    }
-
-    & .actions {
-      --altum-attachment-preview-action: 22px;
-      --altum-attachment-preview-action-icon: 12px;
-
-      position: absolute;
-      top: var(--altum-g-space-1);
-      right: var(--altum-g-space-1);
-      z-index: 2;
-
-      gap: 2px;
-
-      padding: 0;
-
-      background: transparent;
-      box-shadow: none;
-
-      /* Компактные кнопки поверх фото; size у ButtonIcon игнорируем. */
-      & > * {
-        --altum-btn-height: var(--altum-attachment-preview-action);
-        --altum-btn-icon-size: var(--altum-attachment-preview-action-icon);
-        --altum-btn-pad-x: 0;
-        --altum-btn-border: transparent;
-        --altum-btn-shadow: none;
-        --altum-btn-bg: color-mix(in srgb, var(--altum-g-color-black) 45%, transparent);
-        --altum-btn-bg-hover: color-mix(in srgb, var(--altum-g-color-black) 70%, transparent);
-        --altum-btn-bg-active: color-mix(in srgb, var(--altum-g-color-black) 78%, transparent);
-        --altum-btn-text: var(--altum-overlay-on-scrim);
-        --altum-btn-text-hover: var(--altum-overlay-on-scrim);
-
-        box-sizing: border-box;
-
-        width: var(--altum-attachment-preview-action);
-        min-width: var(--altum-attachment-preview-action);
-
-        border-radius: var(--altum-g-radius-sm);
-      }
-    }
-
-    &[data-size='sm'] .actions {
-      --altum-attachment-preview-action: 20px;
-      --altum-attachment-preview-action-icon: 11px;
-    }
-
-    &[data-size='xs'] .actions {
-      --altum-attachment-preview-action: 18px;
-      --altum-attachment-preview-action-icon: 10px;
-    }
-
-    & .uploadOverlay {
-      z-index: 1;
-
-      background: color-mix(in srgb, var(--altum-g-color-black) 40%, transparent);
     }
   }
 }

@@ -1,4 +1,6 @@
 .numberInput {
+  font-variant-numeric: tabular-nums;
+
   -moz-appearance: textfield;
   &::-webkit-outer-spin-button,
   &::-webkit-inner-spin-button {
@@ -6,4 +8,11 @@
 
     -webkit-appearance: none;
   }
+}
+
+.unit {
+  margin-inline-end: 6px;
+  padding-inline-end: 8px;
+
+  border-inline-end: 1px solid var(--altum-color-border-hairline);
 }

@@ -1,55 +1,58 @@
-import type {PopupSwitchOption, PopupSwitchProps} from './PopupSwitch.types';
+import type {PopupSwitchProps} from './PopupSwitch.types';
 export type {
 	PopupSwitchAlign,
 	PopupSwitchOption,
 	PopupSwitchProps,
-	PopupSwitchVariant,
+	PopupSwitchTone,
+	PopupSwitchAppearance,
 	PopupSwitchWidth,
 } from './PopupSwitch.types';
 
 import {
+	useCallback,
 	useLayoutEffect,
-	useMemo,
 	useRef,
 	useState,
-	type CSSProperties,
-	type KeyboardEvent,
-	type MouseEvent,
-	type PointerEvent,
+	type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
-import {flushSync} from 'react-dom';
 import {Button} from '../Button/Button';
+import {Popover} from '../Popover/Popover';
+import {Listbox} from '../Listbox/Listbox';
 import {IconChevronUpDown} from '../../icons/icons/IconChevronUpDown';
-import {useAnchor} from '../../hooks/useAnchor';
-import {useFallbackId} from '../../hooks/useFallbackId';
-import {handleRovingListKeyDown, ROVING_ITEM_ATTR} from '../../hooks/useRovingList';
+import {useControlledStateWithCallback} from '../../hooks/useControlledState';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {cn} from '../../core/utils/cn';
 import scroll from '../../styles/scrollable.module.css';
-import {uRef} from '../../core/utils/bundle';
-import {
-	anchorNameFor,
-	hidePopover,
-	popoverDomId,
-	showPopover,
-} from '../../core/utils/popover';
+import focusRing from '../../styles/focusRing.module.css';
+import {uEvMerge, uRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {hidePopover, isPopoverOpen, popoverDomId, showPopover} from '../../core/utils/popover';
 import styles from './PopupSwitch.module.css';
 
-function optionIndex(node: Element | null): number | null {
-	if (!(node instanceof HTMLElement)) return null;
-	const index = Number(node.dataset.index);
-	return Number.isInteger(index) ? index : null;
-}
-
 function alignSelected(panel: HTMLDivElement, trigger: HTMLButtonElement, index: number) {
+	const scroller = panel.querySelector<HTMLElement>('[role="listbox"]') ?? panel;
 	const selected = panel.querySelector<HTMLElement>(`[data-index="${index}"]`)
 		?? panel.querySelector<HTMLElement>('[role="option"]');
 	const itemTop = selected?.offsetTop ?? 0;
-	if (panel.scrollHeight - panel.offsetHeight > 0) panel.setAttribute('data-scroll', '');
-	else panel.removeAttribute('data-scroll');
-	const maxScroll = Math.max(0, panel.scrollHeight - panel.offsetHeight);
+	if (scroller.scrollHeight - scroller.clientHeight > 0) scroller.setAttribute('data-scroll', '');
+	else scroller.removeAttribute('data-scroll');
+	const maxScroll = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
 	const triggerTop = trigger.getBoundingClientRect().top;
-	const panelTop = panel.getBoundingClientRect().top;
-	panel.scrollTop = Math.min(Math.max(itemTop - (triggerTop - panelTop), 0), maxScroll);
+	const scrollerTop = scroller.getBoundingClientRect().top;
+	scroller.scrollTop = Math.min(
+		Math.max(itemTop + scroller.clientTop - (triggerTop - scrollerTop), 0),
+		maxScroll,
+	);
+}
+
+function clearClosePin(node: HTMLDivElement) {
+	node.style.removeProperty('position-anchor');
+	node.style.removeProperty('inset-block-start');
+	node.style.removeProperty('inset-inline-start');
+	node.style.removeProperty('inset-inline-end');
+	node.style.removeProperty('width');
+	node.style.removeProperty('min-width');
+	node.style.removeProperty('justify-self');
 }
 
 /**
@@ -63,206 +66,149 @@ function alignSelected(panel: HTMLDivElement, trigger: HTMLButtonElement, index:
  * <PopupSwitch
  *   options={[{value: 'day', label: 'День'}, {value: 'week', label: 'Неделя'}]}
  *   value={period}
- *   onChange={setPeriod}
+ *   onChangeValue={setPeriod}
  * />
  */
 export function PopupSwitch<T extends string | number = string>({
 	value,
+	defaultValue,
 	options,
-	onChange,
+	onChangeValue,
 	disabled = false,
 	className,
 	placeholder,
+	label,
 	size = 'md',
-	variant = 'secondary',
+	tone = 'neutral',
+	appearance = 'outline',
 	width = 'auto',
 	align = 'start',
 	rootRef,
+	onKeyDown,
 	'aria-label': ariaLabel,
+	...rest
 }: PopupSwitchProps<T>) {
 	const listId = popoverDomId(useFallbackId());
 	const triggerId = `${listId}-trigger`;
-	const anchorName = anchorNameFor(listId);
-	const triggerRef = useRef<HTMLButtonElement>(null);
-	const panelRef = useRef<HTMLDivElement>(null);
-	const setTriggerRefs = useMemo(() => uRef(rootRef, triggerRef), [rootRef]);
-	// Пока панель гаснет, в списке остаётся прежний пункт — иначе ряд сдвигается.
-	// Кнопка показывает новое значение сразу. Актуальное значение попадает в список
-	// на следующем открытии (`beforetoggle`).
-	const [visibleValue, setVisibleValue] = useState(value);
-	const valueRef = useRef(value);
-	const optionsRef = useRef(options);
-	const closeTokenRef = useRef(0);
-	const commitCloseRef = useRef(false);
-	const reopenGuardRef = useRef(false);
-	const disabledRef = useRef(disabled);
-	const placeRef = useRef<() => void>(() => {});
-	valueRef.current = value;
-	optionsRef.current = options;
-	disabledRef.current = disabled;
-	const visibleIndex = options.findIndex((option) => option.value === visibleValue);
-	const panelSelectedIndex = visibleIndex >= 0 ? visibleIndex : 0;
-	const selectedIndex = options.findIndex((option) => option.value === value);
+	const [selectedValue, setSelectedValue] = useControlledStateWithCallback<T>(
+		value,
+		defaultValue ?? options[0]?.value ?? ('' as T),
+		onChangeValue,
+	);
+	const [triggerRef, setTriggerRefs] = useJoinedRef(rootRef);
+	const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+	const setPanelRef = useCallback((node: HTMLElement | null) => {
+		setPanel(node instanceof HTMLDivElement ? node : null);
+	}, []);
+	const selectedIndex = options.findIndex((option) => option.value === selectedValue);
 	const selected = selectedIndex >= 0 ? options[selectedIndex] : undefined;
+	const activeIndex = selectedIndex >= 0 && !selected?.disabled
+		? selectedIndex
+		: options.findIndex((option) => !option.disabled);
+	const activeIndexRef = useRef(activeIndex);
+	activeIndexRef.current = activeIndex;
+	const isClosingRef = useRef(false);
 	const stableWidth = width === 'options';
 	const reserveIcon = stableWidth && options.some((option) => option.icon != null);
+	const iconSwitch = selected != null
+		&& (selected.label == null || selected.label === '')
+		&& (!stableWidth || options.every((option) => option.label == null || option.label === ''));
 
-	useAnchor(anchorName, triggerRef);
+	const listboxOptions = options.map((option, index) => ({
+		value: String(option.value),
+		label: option.label,
+		textValue: typeof option.label === 'string' ? option.label : String(option.value),
+		disabled: option.disabled,
+		sourceIndex: index,
+		buttonProps: {
+			className: focusRing.inset,
+		},
+	}));
+
+	const applyPanelState = useCallback((node: HTMLDivElement) => {
+		node.setAttribute('aria-orientation', 'vertical');
+		node.style.setProperty('--altum-popup-switch-count', String(options.length));
+		if (!isClosingRef.current && !isPopoverOpen(node)) {
+			node.style.setProperty('--altum-popup-switch-selected', String(Math.max(0, activeIndex)));
+		}
+		if (size === 'md') node.removeAttribute('data-size');
+		else node.setAttribute('data-size', size);
+		node.setAttribute('data-appearance', appearance);
+		if (width === 'options') node.setAttribute('data-width', 'options');
+		else node.removeAttribute('data-width');
+		if (align === 'start') node.removeAttribute('data-align');
+		else node.setAttribute('data-align', align);
+	}, [
+		activeIndex,
+		align,
+		appearance,
+		options.length,
+		size,
+		width
+	]);
 
 	useLayoutEffect(() => {
-		const node = triggerRef.current;
-		if (node && !node.hasAttribute('aria-expanded')) node.setAttribute('aria-expanded', 'false');
-	}, [anchorName]);
+		if (panel) applyPanelState(panel);
+	}, [panel, applyPanelState]);
 
 	useLayoutEffect(() => {
-		if (!disabled) return;
-		closeTokenRef.current += 1;
-		const panel = panelRef.current;
-		panel?.removeAttribute('data-closing');
-		hidePopover(panel);
-	}, [disabled]);
+		if (!panel) return;
+		const expanded = isPopoverOpen(panel);
+		triggerRef.current?.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+		triggerRef.current?.toggleAttribute('data-selected', expanded);
+	}, [panel, triggerRef]);
+
+	useLayoutEffect(() => {
+		if (!panel) return;
+		const onBeforeToggle = (event: Event) => {
+			if ((event as Event & {newState?: string}).newState !== 'open') return;
+			isClosingRef.current = false;
+			clearClosePin(panel);
+			panel.style.setProperty('--altum-popup-switch-selected', String(Math.max(0, activeIndexRef.current)));
+		};
+		panel.addEventListener('beforetoggle', onBeforeToggle);
+		return () => {
+			panel.removeEventListener('beforetoggle', onBeforeToggle);
+		};
+	}, [panel]);
 
 	const selectAt = (index: number) => {
 		const option = options[index];
-		if (!option) return;
-		onChange(option.value);
-		hidePopover(panelRef.current);
+		if (!option || option.disabled) return;
+		isClosingRef.current = true;
+		if (panel && isPopoverOpen(panel)) {
+			const rect = panel.getBoundingClientRect();
+			panel.style.setProperty('position-anchor', 'none');
+			panel.style.insetBlockStart = `${rect.top}px`;
+			panel.style.insetInlineStart = `${rect.left}px`;
+			panel.style.insetInlineEnd = 'auto';
+			panel.style.width = `${rect.width}px`;
+			panel.style.minWidth = `${rect.width}px`;
+			panel.style.justifySelf = 'start';
+		}
+		setSelectedValue(option.value);
+		hidePopover(panel);
 	};
 
-	const syncVisibleValue = () => {
-		flushSync(() => setVisibleValue(valueRef.current));
-	};
-
-	const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+	const onTriggerKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
 		if (disabled) return;
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
 		event.preventDefault();
-		const panel = panelRef.current;
-		if (panel?.hasAttribute('data-closing')) {
-			closeTokenRef.current += 1;
-			panel.removeAttribute('data-closing');
-			syncVisibleValue();
-			placeRef.current();
-		}
 		showPopover(panel);
 	};
 
-	const onTriggerPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
-		if (disabled || event.button !== 0) return;
-		const panel = panelRef.current;
-		if (!panel?.hasAttribute('data-closing')) return;
-		reopenGuardRef.current = true;
-		closeTokenRef.current += 1;
-		panel.removeAttribute('data-closing');
-		syncVisibleValue();
-		placeRef.current();
-		requestAnimationFrame(() => {
-			reopenGuardRef.current = false;
-			// Клик по кнопке забирает фокус после pointerdown — вернуть его пункту до кадра.
-			placeRef.current();
-		});
-	};
-
-	const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		if (options.length === 0) return;
-		if (event.key === 'Enter' || event.key === ' ') {
-			const option = (event.target as HTMLElement).closest('[role="option"]');
-			const index = optionIndex(option);
-			if (index == null || !event.currentTarget.contains(option)) return;
-			event.preventDefault();
-			selectAt(index);
-			return;
-		}
-		handleRovingListKeyDown(event, 'vertical');
-	};
-
-	const onOptionClick = (event: MouseEvent<HTMLDivElement>) => {
-		const option = (event.target as HTMLElement).closest('[role="option"]');
-		if (!(option instanceof HTMLElement) || !event.currentTarget.contains(option)) return;
-		if (option.hasAttribute('disabled')) return;
-		const index = optionIndex(option);
-		if (index == null) return;
-		selectAt(index);
-	};
-
-	placeRef.current = () => {
-		const panel = panelRef.current;
+	const handleOpenChange = (next: boolean) => {
 		const trigger = triggerRef.current;
-		if (!panel || !trigger || !panel.matches(':popover-open')) return;
-		const nextIndex = optionsRef.current.findIndex((option) => option.value === valueRef.current);
-		const resolvedIndex = nextIndex >= 0 ? nextIndex : 0;
-		alignSelected(panel, trigger, resolvedIndex);
-		panel.setAttribute('data-ready', '');
-		const current = panel.querySelector<HTMLElement>(
-			nextIndex >= 0 ? `[data-index="${resolvedIndex}"]` : '[role="option"]',
-		);
-		current?.focus({preventScroll: true});
+		trigger?.setAttribute('aria-expanded', next ? 'true' : 'false');
+		trigger?.toggleAttribute('data-selected', next);
+		if (!next || !panel) return;
+		isClosingRef.current = false;
+		clearClosePin(panel);
+		panel.style.setProperty('--altum-popup-switch-selected', String(Math.max(0, activeIndex)));
+		if (activeIndex < 0 || !trigger) return;
+		alignSelected(panel, trigger, activeIndex);
+		panel.querySelector<HTMLElement>(`[data-index="${activeIndex}"]`)?.focus({preventScroll: true});
 	};
-
-	useLayoutEffect(() => {
-		const panel = panelRef.current;
-		if (!panel) return;
-
-		const finishClose = (token: number) => {
-			if (closeTokenRef.current !== token || !panel.isConnected) return;
-			commitCloseRef.current = true;
-			// 0s на время hide: иначе display/overlay держат top layer ещё 0.2s.
-			// Снимать inline-длительность только после flush, иначе к кадру она уже пустая.
-			panel.style.transitionDuration = '0s';
-			try {
-				hidePopover(panel);
-			} finally {
-				commitCloseRef.current = false;
-			}
-			if (!panel.isConnected) return;
-			void panel.offsetWidth;
-			panel.style.transitionDuration = '';
-			panel.removeAttribute('data-closing');
-		};
-
-		const onBeforeToggle = (event: Event) => {
-			const toggle = event as ToggleEvent;
-			if (toggle.newState === 'open') {
-				closeTokenRef.current += 1;
-				panel.removeAttribute('data-closing');
-				syncVisibleValue();
-				return;
-			}
-			if (commitCloseRef.current || disabledRef.current) return;
-			if (reopenGuardRef.current) {
-				toggle.preventDefault();
-				reopenGuardRef.current = false;
-				return;
-			}
-			toggle.preventDefault();
-			if (panel.hasAttribute('data-closing')) return;
-			const token = ++closeTokenRef.current;
-			panel.setAttribute('data-closing', '');
-			void panel.offsetWidth;
-			const animations = panel.getAnimations?.() ?? [];
-			void Promise.allSettled(animations.map((animation) => animation.finished)).then(() => {
-				finishClose(token);
-			});
-		};
-
-		const onToggle = (event: Event) => {
-			const open = (event as ToggleEvent).newState === 'open';
-			triggerRef.current?.setAttribute('aria-expanded', open ? 'true' : 'false');
-			if (!open) {
-				panel.removeAttribute('data-ready');
-				return;
-			}
-			placeRef.current();
-		};
-
-		panel.addEventListener('beforetoggle', onBeforeToggle);
-		panel.addEventListener('toggle', onToggle);
-		return () => {
-			closeTokenRef.current += 1;
-			panel.removeEventListener('beforetoggle', onBeforeToggle);
-			panel.removeEventListener('toggle', onToggle);
-		};
-	}, []);
 
 	const triggerPrefix = reserveIcon
 		? (
@@ -281,139 +227,114 @@ export function PopupSwitch<T extends string | number = string>({
 			)
 			: undefined;
 
-	const triggerLabel = stableWidth
-		? (
-			<span className={styles.value}>
-				{options.map((option) => {
-					const current = option.value === value;
-					return (
-						<span
-							key={String(option.value)}
-							className={current ? undefined : styles.valueReserve}
-							aria-hidden={current ? undefined : true}
-						>
-							{option.label}
-						</span>
-					);
-				})}
-				{placeholder
-					? (
-						<span
-							className={selected ? styles.valueReserve : undefined}
-							aria-hidden={selected ? true : undefined}
-						>
-							{placeholder}
-						</span>
-					)
-					: null}
-			</span>
-		)
-		: selected?.label ?? placeholder ?? '';
-
-	const panelStyle = {
-		'--altum-popover-anchor': anchorName,
-		'--altum-popup-switch-selected': panelSelectedIndex,
-		'--altum-popup-switch-count': options.length,
-	} as CSSProperties;
-
-	return (
-		<div className={styles.root}>
-			<Button
-				rootRef={setTriggerRefs}
-				id={triggerId}
-				type='button'
-				variant={variant}
-				size={size}
-				disabled={disabled}
-				className={cn(styles.trigger, className)}
-				prefix={triggerPrefix}
-				postfix={<IconChevronUpDown aria-hidden />}
-				popovertarget={disabled ? undefined : listId}
-				aria-haspopup='listbox'
-				aria-controls={listId}
-				aria-label={ariaLabel}
-				onKeyDown={onTriggerKeyDown}
-				onPointerDown={onTriggerPointerDown}
-			>
-				{triggerLabel}
-			</Button>
-			<div
-				ref={panelRef}
-				id={listId}
-				popover='auto'
-				role='listbox'
-				aria-orientation='vertical'
-				aria-label={ariaLabel}
-				aria-labelledby={ariaLabel ? undefined : triggerId}
-				className={cn(styles.panel, scroll.area)}
-				style={panelStyle}
-				data-size={size === 'md' ? undefined : size}
-				data-align={align === 'start' ? undefined : align}
-				data-scroll={options.length > 6 ? ('' as const) : undefined}
-				onKeyDown={onListKeyDown}
-				onClick={onOptionClick}
-			>
-				{options.map((option, index) => (
-					<PopupOption
-						key={String(option.value)}
-						option={option}
-						optionId={`${listId}-option-${index}`}
-						index={index}
-						selected={visibleIndex >= 0 && index === visibleIndex}
-						tabIndex={index === panelSelectedIndex ? 0 : -1}
-						size={size}
-						variant={variant}
-					/>
-				))}
-			</div>
-		</div>
-	);
-}
-
-function PopupOption<T extends string | number>({
-	option,
-	optionId,
-	index,
-	selected,
-	tabIndex,
-	size,
-	variant,
-}: {
-	option: PopupSwitchOption<T>;
-	optionId: string;
-	index: number;
-	selected: boolean;
-	tabIndex: number;
-	size: NonNullable<PopupSwitchProps<T>['size']>;
-	variant: NonNullable<PopupSwitchProps<T>['variant']>;
-}) {
-	return (
-		<Button
-			type='button'
-			role='option'
-			id={optionId}
-			data-index={index}
-			{...{[ROVING_ITEM_ATTR]: ''}}
-			aria-selected={selected}
-			tabIndex={tabIndex}
-			variant={variant}
-			size={size}
-			fullWidth
-			className={styles.option}
-			prefix={option.icon
-				? <span aria-hidden>
-					{option.icon}
+	const triggerLabel = iconSwitch
+		? null
+		: stableWidth
+			? (
+				<span className={styles.value}>
+					{options.map((option) => {
+						const current = option.value === selectedValue;
+						return (
+							<span
+								key={String(option.value)}
+								className={current ? undefined : styles.valueReserve}
+								aria-hidden={current ? undefined : true}
+							>
+								{option.label}
+							</span>
+						);
+					})}
+					{placeholder
+						? (
+							<span
+								className={selected ? styles.valueReserve : undefined}
+								aria-hidden={selected ? true : undefined}
+							>
+								{placeholder}
+							</span>
+						)
+						: null}
 				</span>
-				: undefined}
-			postfix={(
-				<span className={styles.chevron} aria-hidden>
-					{selected ? <IconChevronUpDown /> : null}
-				</span>
-			)}
+			)
+			: selected?.label ?? placeholder ?? '';
+
+	const selectedLabel = typeof selected?.label === 'string' ? selected.label : undefined;
+	const accessibleLabel = label ?? ariaLabel;
+	const triggerAriaLabel = accessibleLabel ?? selectedLabel ?? placeholder ?? '';
+	return (
+		<div
+			className={styles.root}
+			data-size={size === 'md' ? undefined : size}
 		>
-			<span className={styles.text}>
-				{option.label}
-			</span>
-		</Button>
+			<Popover
+				id={listId}
+				variant='plain'
+				trigger={(props, ref) => (
+					<Button
+						{...rest}
+						{...props}
+						rootRef={uRef(setTriggerRefs, ref)}
+						id={triggerId}
+						type='button'
+						tone={tone}
+						appearance={appearance}
+						size={size}
+						disabled={disabled}
+						iconOnly={iconSwitch}
+						data-icon-switch={iconSwitch ? ('' as const) : undefined}
+						className={cn(styles.trigger, className)}
+						prefix={triggerPrefix}
+						postfix={<IconChevronUpDown className={styles.triggerChevron} aria-hidden />}
+						aria-haspopup='listbox'
+						aria-controls={listId}
+						aria-label={iconSwitch ? triggerAriaLabel : accessibleLabel}
+						onKeyDown={uEvMerge(onKeyDown, onTriggerKeyDown)}
+					>
+						{triggerLabel}
+					</Button>
+				)}
+				panelRef={setPanelRef}
+				role='presentation'
+				className={cn(styles.panel, scroll.area)}
+				onOpenChange={handleOpenChange}
+			>
+				<Listbox
+					options={listboxOptions}
+					value={[String(selectedValue)]}
+					navigation='roving'
+					showCheck={false}
+					aria-label={accessibleLabel}
+					aria-labelledby={accessibleLabel ? undefined : triggerId}
+					onSelect={(nextValue) => {
+						const nextIndex = listboxOptions.findIndex((option) => option.value === nextValue);
+						if (nextIndex >= 0) selectAt(nextIndex);
+					}}
+					customRenderOption={(option: (typeof listboxOptions)[number]) => {
+						const source = options[(option as (typeof listboxOptions)[number]).sourceIndex];
+						if (!source) return null;
+						return (
+							<>
+								{source.icon
+									? (
+										<span aria-hidden>
+											{source.icon}
+										</span>
+									)
+									: null}
+								<span className={styles.text}>
+									{source.label}
+								</span>
+								<span
+									className={styles.chevron}
+									aria-hidden
+								>
+									{source.value === selectedValue ? <IconChevronUpDown /> : null}
+								</span>
+							</>
+						);
+					}}
+				/>
+			</Popover>
+		</div>
 	);
 }

@@ -1,17 +1,29 @@
+.root {
+  width: 100%;
+
+  font-family: inherit;
+
+  & svg {
+    display: block;
+    overflow: visible;
+  }
+}
+
 .grid {
-  stroke: var(--altum-color-border);
+  stroke: var(--altum-color-border-hairline);
   stroke-width: 1;
-  stroke-dasharray: 3 4;
 }
 
 .tick {
-  font-size: var(--altum-g-font-size-3xs);
+  font-size: var(--altum-g-font-size-2xs);
+  font-variant-numeric: tabular-nums;
 
   fill: var(--altum-color-muted);
 }
 
 .category {
-  font-size: var(--altum-g-font-size-xs);
+  font-size: var(--altum-g-font-size-2xs);
+  font-variant-numeric: tabular-nums;
 
-  fill: var(--altum-color-text-secondary);
+  fill: var(--altum-color-muted);
 }

@@ -2,6 +2,7 @@
   position: relative;
 
   display: flex;
+  isolation: isolate;
 
   flex-direction: column;
 
@@ -19,25 +20,37 @@
     border-radius: 0;
 
     &[data-direction='start'] {
-      border-left: none;
+      border-inline-start: none;
+      border-start-end-radius: var(--altum-radius-large);
+      border-end-end-radius: var(--altum-radius-large);
     }
 
     &[data-direction='end'] {
-      border-right: none;
+      border-inline-end: none;
+      border-start-start-radius: var(--altum-radius-large);
+      border-end-start-radius: var(--altum-radius-large);
     }
+  }
+
+  &[data-direction='end'] {
+    --local-sheet-border-width: 1px 1px 0;
+    --local-sheet-radius: var(--altum-radius-large) var(--altum-radius-large) 0 0;
+  }
+
+  &[data-direction='start'] {
+    --local-sheet-border-width: 0 1px 1px;
+    --local-sheet-radius: 0 0 var(--altum-radius-large) var(--altum-radius-large);
+    --local-sheet-handle-block: auto var(--altum-g-space-2);
   }
 
   &[data-mode='sheet'] {
     height: var(--altum-sheet-height, auto);
 
-    &[data-direction='end'] {
-      border-bottom: none;
-      border-radius: var(--altum-g-radius) var(--altum-g-radius) 0 0;
-    }
+    margin-inline: auto;
 
-    &[data-direction='start'] {
-      border-top: none;
-      border-radius: 0 0 var(--altum-g-radius) var(--altum-g-radius);
+    &[data-direction] {
+      border-width: var(--local-sheet-border-width);
+      border-radius: var(--local-sheet-radius);
     }
   }
 
@@ -47,11 +60,11 @@
     --local-handle-height: var(--altum-g-space-1);
 
     position: absolute;
-    top: var(--altum-g-space-2);
-    left: 50%;
+    inset-block-start: var(--altum-g-space-2);
+    inset-inline-start: 50%;
     z-index: var(--altum-g-z-raised-above);
 
-    display: block;
+    display: none;
     content: '';
 
     width: var(--local-handle-width);
@@ -59,16 +72,19 @@
 
     border-radius: var(--altum-g-radius);
 
-    background-color: var(--altum-color-input-border);
+    background-color: var(--altum-color-border-strong);
 
     pointer-events: none;
 
-    transform: translateX(-50%);
+    translate: -50% 0;
+  }
+
+  &[data-handle][data-mode='sheet']::before {
+    display: block;
   }
 
   &[data-handle][data-mode='sheet'][data-direction='start']::before {
-    top: auto;
-    bottom: var(--altum-g-space-2);
+    inset-block: var(--local-sheet-handle-block);
   }
 
   & .headerSlot {
@@ -122,7 +138,6 @@
 
         flex: 1 1 auto;
         flex-direction: column;
-        justify-self: stretch;
         gap: var(--altum-g-space-1);
 
         min-width: 0;
@@ -135,7 +150,7 @@
     }
 
     &[data-sheet-header-variant='plain'] .centerSide :is(h2, h3, h4) {
-      text-align: left;
+      text-align: start;
     }
   }
 
@@ -147,7 +162,11 @@
 /* Диалог живёт в портале. :has достаёт его с поверхности data-mode=auto.
    Узкий экран меняет бок (X) на шторку (Y): закрытый сдвиг в --local-sheet-translate. */
 @media (max-width: 768px) {
-  :global(dialog[data-kind='sheet'][data-side]):has(.sheet[data-mode='auto']) {
+  .sheet[data-handle][data-mode='auto']::before {
+    display: block;
+  }
+
+  dialog[data-kind='sheet'][data-side]:has(.sheet[data-mode='auto']) {
     /* end: снизу */
     --local-sheet-translate: 0 100%;
 
@@ -165,15 +184,15 @@
     }
   }
 
-  :global(dialog[data-kind='sheet'][data-side]):has(.sheet[data-mode='auto'][data-direction='start']) {
+  dialog[data-kind='sheet'][data-side]:has(.sheet[data-mode='auto'][data-direction='start']) {
     /* start: сверху */
     --local-sheet-translate: 0 -100%;
 
     inset: 0 0 auto 0;
   }
 
-  :global(dialog[data-kind='sheet'] > [data-kind='sheet'][data-side]):has(.sheet[data-mode='auto']),
-  :global(dialog[data-kind='sheet'] > [data-kind='sheet'][data-side]):has(.sheet[data-mode='auto']) > * {
+  dialog[data-kind='sheet'] > [data-kind='sheet'][data-side]:has(.sheet[data-mode='auto']),
+  dialog[data-kind='sheet'] > [data-kind='sheet'][data-side]:has(.sheet[data-mode='auto']) > * {
     width: 100%;
     height: auto;
     max-height: inherit;
@@ -185,31 +204,28 @@
     height: var(--altum-sheet-height, auto);
     max-height: 95dvh;
 
-    &[data-handle]::before {
-      top: var(--altum-g-space-2);
-      bottom: auto;
+    &[data-direction] {
+      border-width: var(--local-sheet-border-width);
+      border-radius: var(--local-sheet-radius);
     }
   }
 
   .sheet[data-mode='auto'][data-direction='end'] {
-    border-right: 1px solid var(--altum-box-border-color);
-    border-bottom: none;
-    border-radius: var(--altum-g-radius) var(--altum-g-radius) 0 0;
+    border-block-start: 1px solid var(--altum-color-border-hairline);
+    border-inline: 0;
   }
 
   .sheet[data-mode='auto'][data-direction='start'] {
-    border-top: none;
-    border-left: 1px solid var(--altum-box-border-color);
-    border-radius: 0 0 var(--altum-g-radius) var(--altum-g-radius);
+    border-block-end: 1px solid var(--altum-color-border-hairline);
+    border-inline: 0;
 
     &[data-handle]::before {
-      top: auto;
-      bottom: var(--altum-g-space-2);
+      inset-block: var(--local-sheet-handle-block);
     }
   }
 
   @starting-style {
-    :global(dialog[data-kind='sheet'][data-side][open]):has(.sheet[data-mode='auto']) {
+    dialog[data-kind='sheet'][data-side][open]:has(.sheet[data-mode='auto']) {
       translate: var(--local-sheet-translate);
     }
   }

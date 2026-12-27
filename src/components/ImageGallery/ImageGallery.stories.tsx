@@ -2,10 +2,10 @@ import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {ImageGallery, type ImageGalleryProps} from './ImageGallery';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {demoGalleryItem, demoImage} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const DEMO_IMAGES = [
 	demoGalleryItem(1, 'Горный пейзаж'),
@@ -20,7 +20,7 @@ export default {
 	component: ImageGallery,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Галерея изображений: основное фото по центру, стрелки поверх кадра (появляются при наведении), миниатюры снизу, смена слайда с fade.',
+		'Галерея изображений: основное фото по центру, стрелки поверх кадра, миниатюры снизу, смена слайда с fade.',
 	),
 	argTypes: {
 		chrome: {
@@ -64,6 +64,7 @@ function Gallery({
 }
 
 export const Playground: Story<ImageGalleryProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<Gallery
 			chrome={args.chrome}
@@ -81,6 +82,7 @@ export const Playground: Story<ImageGalleryProps> = {
 };
 
 export const Controlled: Story<ImageGalleryProps> = {
+	name: 'Compositions: Controlled',
 	render: function ControlledRender() {
 		const [index, setIndex] = useState(0);
 
@@ -100,11 +102,13 @@ export const Controlled: Story<ImageGalleryProps> = {
 };
 
 export const SingleImage: Story<ImageGalleryProps> = {
+	name: 'Edge cases: Single image',
 	render: () => <Gallery images={[demoGalleryItem(8, 'Одно фото')]} />,
 	parameters: story('Одно изображение — без стрелок и миниатюр.'),
 };
 
 export const StringUrls: Story<ImageGalleryProps> = {
+	name: 'Variants: String URLs',
 	render: () => (
 		<ImageGallery
 			images={[demoImage(6), demoImage(7)]}
@@ -115,6 +119,7 @@ export const StringUrls: Story<ImageGalleryProps> = {
 };
 
 export const Empty: Story<ImageGalleryProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<ImageGallery images={[]} />
@@ -124,6 +129,7 @@ export const Empty: Story<ImageGalleryProps> = {
 };
 
 export const NavOnly: Story<ImageGalleryProps> = {
+	name: 'Variants: Nav only',
 	render: () => (
 		<Gallery
 			showThumbnails={false}
@@ -134,6 +140,7 @@ export const NavOnly: Story<ImageGalleryProps> = {
 };
 
 export const Interaction: Story<ImageGalleryProps> = {
+	name: 'Interaction',
 	render: () => (
 		<div style={{maxWidth: 720}}>
 			<Gallery />
@@ -150,22 +157,25 @@ export const Interaction: Story<ImageGalleryProps> = {
 };
 
 export const UsageExample: Story<ImageGalleryProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			variant='outlined'
-			header={(
+			style={{maxWidth: 560}}
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Фото объекта
 				</Text>
-			)}
-			style={{maxWidth: 560}}
-		>
-			<Stack gap='sm'>
-				<ImageGallery images={DEMO_IMAGES.slice(0, 3)} />
-				<Text size='sm' color='secondary'>
-					Стрелки поверх кадра, миниатюры снизу.
-				</Text>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='sm'>
+					<ImageGallery images={DEMO_IMAGES.slice(0, 3)} />
+					<Text size='sm' color='secondary'>
+						Стрелки поверх кадра, миниатюры снизу.
+					</Text>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Галерея внутри Card.'),

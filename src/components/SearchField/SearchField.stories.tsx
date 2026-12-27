@@ -3,7 +3,6 @@ import React, {useState} from 'react';
 import {SearchField, SearchFieldProps} from './SearchField';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Stack, Inline} from '../Layout';
 import {Text} from '../Text/Text';
 import {
 	componentParameters,
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playFocus, playType} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/SearchField',
@@ -30,6 +30,7 @@ export default {
 } satisfies Meta<typeof SearchField>;
 
 export const Playground: Story<SearchFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState('');
 		return (
@@ -51,12 +52,18 @@ export const Playground: Story<SearchFieldProps> = {
 };
 
 export const Sizes: Story<SearchFieldProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [val, setVal] = useState('');
 		return (
-			<Stack gap='sm' style={{maxWidth: 320}}>
+			<Flex
+				direction='column'
+				gap='sm'
+				style={{maxWidth: 320}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
-					<Inline
+					<Flex
+						width='auto'
 						key={size}
 						gap='sm'
 						align='center'
@@ -71,20 +78,25 @@ export const Sizes: Story<SearchFieldProps> = {
 						<Button size={size}>
 							OK
 						</Button>
-					</Inline>
+					</Flex>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`sm`–`lg` рядом с Button.'),
 };
 
 export const LabelPlacement: Story<SearchFieldProps> = {
+	name: 'Variants: Label placement',
 	render: function LabelPlacementRender() {
 		const [withLabel, setWithLabel] = useState('');
 		const [withoutLabel, setWithoutLabel] = useState('');
 		return (
-			<Stack gap='md' style={{maxWidth: 320}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 320}}
+			>
 				<SearchField
 					label='Поиск'
 					value={withLabel}
@@ -97,15 +109,20 @@ export const LabelPlacement: Story<SearchFieldProps> = {
 					onChange={(e) => setWithoutLabel(e.target.value)}
 					width='full'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('С `label` — статическая подпись; без `label` — тулбарный вид с placeholder.'),
 };
 
 export const Disabled: Story<SearchFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			<SearchField
 				disabled
 				value='дизайн-система'
@@ -117,12 +134,13 @@ export const Disabled: Story<SearchFieldProps> = {
 				value='xyz'
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Заблокированное поле и ошибка поиска.'),
 };
 
 export const Empty: Story<SearchFieldProps> = {
+	name: 'Edge cases: Empty',
 	args: {
 		placeholder: 'Поиск…',
 		width: 'full',
@@ -131,6 +149,7 @@ export const Empty: Story<SearchFieldProps> = {
 };
 
 export const OverflowText: Story<SearchFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [val, setVal] = useState(STORY_OVERFLOW_VALUE);
 		return (
@@ -147,6 +166,7 @@ export const OverflowText: Story<SearchFieldProps> = {
 };
 
 export const FullWidth: Story<SearchFieldProps> = {
+	name: 'Variants: Full width',
 	args: {
 		width: 'full',
 		placeholder: 'Поиск…',
@@ -155,6 +175,7 @@ export const FullWidth: Story<SearchFieldProps> = {
 };
 
 export const WithClear: Story<SearchFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [val, setVal] = useState('дизайн-система');
 		return (
@@ -173,6 +194,7 @@ export const WithClear: Story<SearchFieldProps> = {
 };
 
 export const Focused: Story<SearchFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<SearchField
@@ -189,6 +211,7 @@ export const Focused: Story<SearchFieldProps> = {
 };
 
 export const Interaction: Story<SearchFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [val, setVal] = useState('');
 		return (
@@ -210,30 +233,39 @@ export const Interaction: Story<SearchFieldProps> = {
 };
 
 export const UsageExample: Story<SearchFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [query, setQuery] = useState('');
 		return (
 			<Card
-				header='Задачи'
 				style={{maxWidth: 480}}
 			>
-				<Stack gap='md'>
-					<Inline gap='sm' align='center'>
-						<SearchField
-							value={query}
-							onChange={(e) => setQuery(e.target.value)}
-							onClear={() => setQuery('')}
-							placeholder='Название или исполнитель'
-							width='full'
-						/>
-						<Button variant='primary'>
-							Найти
-						</Button>
-					</Inline>
-					<Text size='sm' color='muted'>
-						{query ? `Фильтр: ${query}` : 'Введите запрос, чтобы отфильтровать список'}
-					</Text>
-				</Stack>
+				<Card.Header>
+					Задачи
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<Flex
+							width='auto'
+							gap='sm'
+							align='center'
+						>
+							<SearchField
+								value={query}
+								onChange={(e) => setQuery(e.target.value)}
+								onClear={() => setQuery('')}
+								placeholder='Название или исполнитель'
+								width='full'
+							/>
+							<Button >
+								Найти
+							</Button>
+						</Flex>
+						<Text size='sm' color='muted'>
+							{query ? `Фильтр: ${query}` : 'Введите запрос, чтобы отфильтровать список'}
+						</Text>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

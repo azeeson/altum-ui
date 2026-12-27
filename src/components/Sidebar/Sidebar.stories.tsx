@@ -4,21 +4,21 @@ import {Sidebar, type SidebarProps} from './Sidebar';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {IconBox} from '../../icons/icons/IconBox';
 import {IconCard} from '../../icons/icons/IconCard';
 import {IconGear} from '../../icons/icons/IconGear';
 import {IconGraphBar} from '../../icons/icons/IconGraphBar';
 import {IconUserGroup} from '../../icons/icons/IconUserGroup';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const NAV_ICON = 18;
 
-function SidebarNavigation({value, onChange}: Pick<SidebarProps, 'value' | 'onChange'>) {
+function SidebarNavigation({value, onChangeValue}: Pick<SidebarProps, 'value' | 'onChangeValue'>) {
 	return (
 		<Sidebar
 			value={value}
-			onChange={onChange}
+			onChangeValue={onChangeValue}
 			mobileDrawer={false}
 		>
 			<Sidebar.Header>
@@ -81,17 +81,19 @@ export default {
 	argTypes: {
 		collapsed: {control: 'boolean'},
 		mobileDrawer: {control: 'boolean'},
-		onChange: {action: 'onChange'},
+		mobileBreakpoint: {control: 'number'},
+		onChangeValue: {action: 'onChangeValue'},
 		onCollapsedChange: {action: 'onCollapsedChange'},
 	},
 } satisfies Meta<typeof Sidebar>;
 
 export const Playground: Story<SidebarProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [active, setActive] = useState('overview');
 		return (
 			<div style={frameStyle}>
-				<SidebarNavigation value={active} onChange={setActive} />
+				<SidebarNavigation value={active} onChangeValue={setActive} />
 			</div>
 		);
 	},
@@ -99,6 +101,7 @@ export const Playground: Story<SidebarProps> = {
 };
 
 export const Collapsed: Story<SidebarProps> = {
+	name: 'Variants: Collapsed',
 	render: function CollapsedRender() {
 		const [active, setActive] = useState('overview');
 		return (
@@ -106,7 +109,7 @@ export const Collapsed: Story<SidebarProps> = {
 				<Sidebar
 					defaultCollapsed
 					value={active}
-					onChange={setActive}
+					onChangeValue={setActive}
 					mobileDrawer={false}
 				>
 					<Sidebar.Header>
@@ -136,13 +139,14 @@ export const Collapsed: Story<SidebarProps> = {
 };
 
 export const WithFooter: Story<SidebarProps> = {
+	name: 'Compositions: With footer',
 	render: function WithFooterRender() {
 		const [active, setActive] = useState('overview');
 		return (
 			<div style={frameStyle}>
 				<Sidebar
 					value={active}
-					onChange={setActive}
+					onChangeValue={setActive}
 					mobileDrawer={false}
 				>
 					<Sidebar.Header>
@@ -160,7 +164,8 @@ export const WithFooter: Story<SidebarProps> = {
 							alex@example.com
 						</Text>
 						<Button
-							variant='ghost'
+							tone='neutral'
+							appearance='ghost'
 							size='sm'
 							fullWidth
 						>
@@ -175,13 +180,14 @@ export const WithFooter: Story<SidebarProps> = {
 };
 
 export const Disabled: Story<SidebarProps> = {
+	name: 'Edge cases: Disabled',
 	render: function DisabledRender() {
 		const [active, setActive] = useState('overview');
 		return (
 			<div style={frameStyle}>
 				<Sidebar
 					value={active}
-					onChange={setActive}
+					onChangeValue={setActive}
 					mobileDrawer={false}
 				>
 					<Sidebar.Header>
@@ -212,6 +218,7 @@ export const Disabled: Story<SidebarProps> = {
 };
 
 export const OverflowText: Story<SidebarProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [active, setActive] = useState('overview');
 		return (
@@ -222,7 +229,7 @@ export const OverflowText: Story<SidebarProps> = {
 			>
 				<Sidebar
 					value={active}
-					onChange={setActive}
+					onChangeValue={setActive}
 					mobileDrawer={false}
 				>
 					<Sidebar.Header>
@@ -246,6 +253,7 @@ export const OverflowText: Story<SidebarProps> = {
 };
 
 export const UsageExample: Story<SidebarProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [active, setActive] = useState('overview');
 		const titles: Record<string, string> = {
@@ -264,7 +272,7 @@ export const UsageExample: Story<SidebarProps> = {
 			>
 				<Sidebar
 					value={active}
-					onChange={setActive}
+					onChangeValue={setActive}
 					mobileDrawer={false}
 				>
 					<Sidebar.Header>
@@ -301,14 +309,14 @@ export const UsageExample: Story<SidebarProps> = {
 				}}
 				>
 					<Card variant='outlined'>
-						<Stack gap='sm'>
+						<Flex direction='column' gap='sm'>
 							<Text weight='bold'>
 								{titles[active]}
 							</Text>
 							<Text size='sm' color='muted'>
 								Контент раздела рядом с навигацией.
 							</Text>
-						</Stack>
+						</Flex>
 					</Card>
 				</div>
 			</div>
@@ -317,12 +325,166 @@ export const UsageExample: Story<SidebarProps> = {
 	parameters: story('Сайдбар и карточка контента в каркасе кабинета.'),
 };
 
+export const InternalMobileTrigger: Story<SidebarProps> = {
+	name: 'Compositions: Internal mobile trigger',
+	render: function InternalMobileTriggerRender() {
+		return (
+			<div style={frameStyle}>
+				<Sidebar defaultValue='overview'>
+					<Sidebar.MobileTrigger />
+					<Sidebar.Header>
+						<Sidebar.Title>
+							Админка
+						</Sidebar.Title>
+					</Sidebar.Header>
+					<Sidebar.Content>
+						<Sidebar.Item
+							value='overview'
+							icon={<IconGraphBar size={NAV_ICON} />}
+						>
+							Обзор
+						</Sidebar.Item>
+						<Sidebar.Item
+							value='orders'
+							icon={<IconBox size={NAV_ICON} />}
+						>
+							Заказы
+						</Sidebar.Item>
+					</Sidebar.Content>
+				</Sidebar>
+			</div>
+		);
+	},
+	parameters: story('Прежнее размещение MobileTrigger в children без внешнего Provider.'),
+};
+
+export const ExternalMobileTrigger: Story<SidebarProps> = {
+	name: 'Compositions: External mobile trigger',
+	render: function ExternalMobileTriggerRender() {
+		const [active, setActive] = useState('overview');
+		const [changeCount, setChangeCount] = useState(0);
+		return (
+			<Sidebar.Provider
+				value={active}
+				onChangeValue={(next) => {
+					setActive(next);
+					setChangeCount((count) => count + 1);
+				}}
+				mobileBreakpoint={1024}
+			>
+				<div style={{
+					...frameStyle,
+					flexDirection: 'column',
+				}}
+				>
+					<header style={{
+						display: 'flex',
+						alignItems: 'center',
+						gap: 'var(--altum-g-space-2)',
+						padding: 'var(--altum-g-space-3)',
+						borderBottom: '1px solid var(--altum-color-border)',
+					}}
+					>
+						<Sidebar.MobileTrigger />
+						<Text weight='bold'>
+							Кабинет
+						</Text>
+					</header>
+					<div style={{
+						display: 'flex',
+						flex: 1,
+						minHeight: 0,
+					}}
+					>
+						<Sidebar>
+							<Sidebar.Header>
+								<Sidebar.Title>
+									Кабинет
+								</Sidebar.Title>
+							</Sidebar.Header>
+							<Sidebar.Content>
+								<Sidebar.Item
+									value='overview'
+									icon={<IconGraphBar size={NAV_ICON} />}
+								>
+									Обзор
+								</Sidebar.Item>
+								<Sidebar.Item
+									value='orders'
+									icon={<IconBox size={NAV_ICON} />}
+								>
+									Заказы
+								</Sidebar.Item>
+							</Sidebar.Content>
+						</Sidebar>
+						<div style={{
+							flex: 1,
+							padding: 'var(--altum-g-space-4)',
+						}}
+						>
+							<Flex direction='column' gap='xs'>
+								<Text size='sm' color='muted'>
+									Мобильная кнопка находится во внешней шапке.
+								</Text>
+								<Text
+									size='xs'
+									color='muted'
+									data-testid='external-active'
+								>
+									{`Active: ${active}`}
+								</Text>
+								<Text
+									size='xs'
+									color='muted'
+									data-testid='external-calls'
+								>
+									{`Calls: ${changeCount}`}
+								</Text>
+							</Flex>
+						</div>
+					</div>
+				</div>
+			</Sidebar.Provider>
+		);
+	},
+	parameters: story('Provider связывает внешний MobileTrigger и Sidebar с breakpoint 1024px; выбор Item закрывает drawer.'),
+};
+
+export const UncontrolledProvider: Story<SidebarProps> = {
+	name: 'Compositions: Uncontrolled provider',
+	render: () => (
+		<Sidebar.Provider
+			defaultValue='overview'
+			defaultCollapsed
+			mobileDrawer={false}
+			aria-label='Общая навигация'
+		>
+			<div style={frameStyle}>
+				{(['first', 'second'] as const).map((id) => (
+					<Sidebar key={id} data-testid={`provider-${id}`}>
+						<Sidebar.Content>
+							<Sidebar.Item value='overview' icon={<IconGraphBar size={NAV_ICON} />}>
+								Обзор
+							</Sidebar.Item>
+							<Sidebar.Item value='orders' icon={<IconBox size={NAV_ICON} />}>
+								Заказы
+							</Sidebar.Item>
+						</Sidebar.Content>
+					</Sidebar>
+				))}
+			</div>
+		</Sidebar.Provider>
+	),
+	parameters: story('Два Sidebar используют uncontrolled store одного Provider.'),
+};
+
 export const Interaction: Story<SidebarProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [active, setActive] = useState('overview');
 		return (
 			<div style={frameStyle}>
-				<SidebarNavigation value={active} onChange={setActive} />
+				<SidebarNavigation value={active} onChangeValue={setActive} />
 			</div>
 		);
 	},

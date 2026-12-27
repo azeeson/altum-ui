@@ -1,17 +1,11 @@
-import {test, expect} from '@playwright/test';
+import {test, expect, type Page} from '@playwright/test';
 import {visitStory} from '../helpers/storybook';
-import {
-	MOBILE_MEDIA_QUERY,
-	SIDEBAR_LARGE_MEDIA_QUERY,
-	SIDEBAR_MEDIUM_MEDIA_QUERY,
-} from '../../src/hooks/useMediaQuery';
+import {MOBILE_MEDIA_QUERY} from '../../src/hooks/useMediaQuery';
 import {REDUCED_MOTION_QUERY} from '../../src/hooks/usePrefersReducedMotion';
 
 test.describe('media query constants', () => {
 	test('брейкпоинты совпадают с публичным контрактом', () => {
 		expect(MOBILE_MEDIA_QUERY).toBe('(max-width: 768px)');
-		expect(SIDEBAR_LARGE_MEDIA_QUERY).toBe('(min-width: 1280px)');
-		expect(SIDEBAR_MEDIUM_MEDIA_QUERY).toBe('(min-width: 1024px) and (max-width: 1279px)');
 		expect(REDUCED_MOTION_QUERY).toBe('(prefers-reduced-motion: reduce)');
 	});
 });
@@ -53,6 +47,30 @@ test.describe('useStickyChrome', () => {
 	});
 });
 
+const queueInitialValues = {
+	name: 'initial',
+	count: 0,
+	profile: {city: 'Initial'},
+};
+
+const queueBaseValues = {
+	name: 'base',
+	count: 10,
+	profile: {city: 'Base'},
+};
+
+const runQueueAction = (page: Page, name: string) => (
+	page.getByRole('button', {
+		name,
+		exact: true
+	}).click()
+);
+
+const expectQueueState = async (page: Page, values: unknown, isDirty: boolean) => {
+	await expect(page.getByTestId('form-queue-values')).toHaveText(JSON.stringify(values));
+	await expect(page.getByTestId('form-queue-dirty')).toHaveText(String(isDirty));
+};
+
 test.describe('useForm', () => {
 	test('показывает ошибку шаблона для неверного email', async ({page}) => {
 		await visitStory(page, 'altum-hooks-useform--playground');
@@ -74,5 +92,83 @@ test.describe('useForm', () => {
 		const field = page.getByLabel(/Электронная почта/);
 		await field.fill('not-an-email');
 		await expect(page.getByText(/Неверный формат почты/)).toBeVisible();
+	});
+
+	test.describe('функциональная очередь', () => {
+		test('reset(B) → setValue сохраняет B с next и подменяет baseline', async ({page}) => {
+			await visitStory(page, 'altum-hooks-useform--functional-queue');
+			await runQueueAction(page, 'reset(B) → setValue');
+			await expectQueueState(page, {
+				...queueBaseValues,
+				name: 'next'
+			}, true);
+
+			await runQueueAction(page, 'reset()');
+			await expectQueueState(page, queueBaseValues, false);
+		});
+
+		test('два functional setValues применяются последовательно без смены baseline', async ({page}) => {
+			await visitStory(page, 'altum-hooks-useform--functional-queue');
+			await runQueueAction(page, 'setValues ×2');
+			await expectQueueState(page, {
+				...queueInitialValues,
+				name: 'first → second',
+				count: 2,
+			}, true);
+
+			await runQueueAction(page, 'reset()');
+			await expectQueueState(page, queueInitialValues, false);
+		});
+
+		test('setValues → reset() использует текущий baseline', async ({page}) => {
+			await visitStory(page, 'altum-hooks-useform--functional-queue');
+			await runQueueAction(page, 'reset(B)');
+			await expectQueueState(page, queueBaseValues, false);
+
+			await runQueueAction(page, 'setValues → reset()');
+			await expectQueueState(page, queueBaseValues, false);
+		});
+
+		test('reset(B) → setValues через FormProvider стартует от B и считает dirty от B', async ({page}) => {
+			await visitStory(page, 'altum-hooks-useform--provider-functional-queue');
+			await runQueueAction(page, 'reset(B) → setValues');
+			await expectQueueState(page, {
+				...queueBaseValues,
+				name: 'base → updated',
+				count: 11,
+			}, true);
+
+			await runQueueAction(page, 'reset()');
+			await expectQueueState(page, queueBaseValues, false);
+		});
+
+		test('setValues → reset(B) подменяет values и baseline на B', async ({page}) => {
+			await visitStory(page, 'altum-hooks-useform--functional-queue');
+			await runQueueAction(page, 'setValues → reset(B)');
+			await expectQueueState(page, queueBaseValues, false);
+
+			await runQueueAction(page, 'setValue');
+			await expectQueueState(page, {
+				...queueBaseValues,
+				name: 'changed'
+			}, true);
+			await runQueueAction(page, 'reset()');
+			await expectQueueState(page, queueBaseValues, false);
+		});
+
+		test('structurally equal копия после reset(B) не делает форму dirty', async ({page}) => {
+			await visitStory(page, 'altum-hooks-useform--functional-queue');
+			await runQueueAction(page, 'reset(B) → equal setValues');
+			await expectQueueState(page, queueBaseValues, false);
+		});
+	});
+});
+
+test.describe('useFormSummary', () => {
+	test('показывает итог ошибок и фокусирует первое невалидное поле', async ({page}) => {
+		await visitStory(page, 'altum-hooks-useform--summary');
+		await page.getByRole('button', {name: 'Отправить'}).click();
+		await expect(page.getByText('Ошибок: 2')).toBeVisible();
+		await expect(page.getByLabel('Имя')).toBeFocused();
 	});
 });

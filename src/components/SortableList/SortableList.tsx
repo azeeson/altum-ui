@@ -5,7 +5,6 @@ import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
-	useMemo,
 	useRef,
 	useState,
 	type CSSProperties,
@@ -16,17 +15,19 @@ import {
 } from 'react';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {LiveRegion} from '../LiveRegion/LiveRegion';
-import {VirtualList, type VirtualListRenderItemInfo} from '../VirtualList/VirtualList';
+import {VirtualHost} from '../internal/VirtualHost/VirtualHost';
 import {IconChevronUp} from '../../icons/icons/IconChevronUp';
 import {IconChevronDown} from '../../icons/icons/IconChevronDown';
 import {IconDragHandle} from '../../icons/icons/IconDragHandle';
 import {isKey} from '../../core/utils/keyboard';
 import {moveArrayItem} from '../../core/utils/arrayMove';
 import {cn} from '../../core/utils/cn';
-import {ariaIds, uRef} from '../../core/utils/bundle';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {mapVirtualRange} from '../../core/utils/virtualRange';
+import {ariaIds} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_sortable} from '../../locales/slices/sortable.ru';
+import {sortableRu as ru_sortable} from '../../locales/domains/data';
 import styles from './SortableList.module.css';
 import {
 	beginSortableDrag,
@@ -43,7 +44,6 @@ const localeFallback = {
 	sortable: ru_sortable,
 };
 
-const DEFAULT_VIRTUAL_THRESHOLD = 40;
 const DEFAULT_ESTIMATE_SIZE = 56;
 const DEFAULT_VIRTUAL_HEIGHT = 360;
 /** Совпадает с `gap` в SortableList.module.css (`--altum-g-space-2`). */
@@ -58,7 +58,7 @@ type PendingDrag = {
 /**
  * Список с drag-and-drop перестановкой любых элементов (`id` + `renderItem` / `content`).
  * Сдвиг указателя пишется в DOM и не перерисовывает список.
- * Длинные списки — `VirtualList`; на время drag виртуализация отключается (полный DOM).
+ * Длинные списки виртуализирует переданный `useVirtualizer`; на время drag окно снимается.
  *
  * @component
  * @example
@@ -82,7 +82,7 @@ export function SortableList<T extends {id: string} = SortableItem>({
 	showDragHandle = true,
 	handleOnly = true,
 	estimateSize = DEFAULT_ESTIMATE_SIZE,
-	virtualThreshold = DEFAULT_VIRTUAL_THRESHOLD,
+	useVirtualizer,
 	height = DEFAULT_VIRTUAL_HEIGHT,
 	rootRef,
 	onPointerDown,
@@ -95,16 +95,14 @@ export function SortableList<T extends {id: string} = SortableItem>({
 	const liveRegionId = useFallbackId();
 	const [announce, setAnnounce] = useState('');
 	const [dragActive, setDragActive] = useState(false);
-	const listRef = useRef<HTMLDivElement | null>(null);
-	const composedRootRef = useMemo(() => uRef(listRef, rootRef), [rootRef]);
+	const [listRef, composedRootRef] = useJoinedRef(rootRef);
 	const pendingDragRef = useRef<PendingDrag | null>(null);
 	const itemsRef = useRef(items);
 	const onOrderRef = useRef(onOrderChange);
 	itemsRef.current = items;
 	onOrderRef.current = onOrderChange;
 
-	const longList = items.length > virtualThreshold;
-	const useVirtual = longList && !dragActive;
+	const useVirtual = useVirtualizer != null && !dragActive;
 
 	const moveItem = (from: number, dir: -1 | 1) => {
 		if (isSortableDragActive()) return;
@@ -135,7 +133,7 @@ export function SortableList<T extends {id: string} = SortableItem>({
 		});
 	};
 
-	const startDrag = (from: number, pointerId: number, clientY: number) => {
+	const startDrag = useCallback((from: number, pointerId: number, clientY: number) => {
 		const list = listRef.current;
 		if (!list) return;
 		beginSortableDrag({
@@ -149,19 +147,19 @@ export function SortableList<T extends {id: string} = SortableItem>({
 			},
 			onEnd: () => setDragActive(false),
 		});
-	};
+	}, [listRef]);
 
 	// Cancel only on unmount; re-renders must not abort an active drag.
 	useEffect(() => () => {
 		cancelSortableDrag(listRef.current);
-	}, []);
+	}, [listRef]);
 
 	useLayoutEffect(() => {
 		const pending = pendingDragRef.current;
 		if (!dragActive || !pending || useVirtual) return;
 		pendingDragRef.current = null;
 		startDrag(pending.from, pending.pointerId, pending.clientY);
-	}, [dragActive, useVirtual]);
+	}, [dragActive, startDrag, useVirtual]);
 
 	const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
 		onPointerDown?.(event);
@@ -234,9 +232,14 @@ export function SortableList<T extends {id: string} = SortableItem>({
 	);
 	const showControls = showDragHandle || (showMoveButtons && keyboardReorder);
 
-	const renderRow = useCallback((item: T, index: number): ReactNode => (
+	const renderRow = (
+		item: T,
+		index: number,
+		rowRef?: (node: HTMLDivElement | null) => void,
+	): ReactNode => (
 		<div
 			key={item.id}
+			ref={rowRef}
 			role='listitem'
 			className={styles.listItem}
 			data-sortable-index={index}
@@ -247,7 +250,8 @@ export function SortableList<T extends {id: string} = SortableItem>({
 					{showDragHandle && (
 						<ButtonIcon
 							size='sm'
-							variant='ghost'
+							tone='neutral'
+							appearance='ghost'
 							data-sortable-handle=''
 							className={styles.handle}
 							aria-label={t('sortable.dragItem')}
@@ -260,7 +264,8 @@ export function SortableList<T extends {id: string} = SortableItem>({
 								<ButtonIcon
 									key={dir}
 									size='sm'
-									variant='ghost'
+									tone='neutral'
+									appearance='ghost'
 									className={styles.moveBtn}
 									data-sortable-move={dir < 0 ? 'up' : 'down'}
 									aria-label={t(dir < 0 ? 'sortable.moveUp' : 'sortable.moveDown')}
@@ -282,27 +287,13 @@ export function SortableList<T extends {id: string} = SortableItem>({
 						: null}
 			</div>
 		</div>
-	), [
-		items.length,
-		keyboardReorder,
-		renderItem,
-		showControls,
-		showDragHandle,
-		showMoveButtons,
-		t,
-	]);
-
-	const getVirtualItemKey = useCallback((item: T) => item.id, []);
-	const renderVirtualItem = useCallback(
-		({item, index}: VirtualListRenderItemInfo<T>) => renderRow(item, index),
-		[renderRow],
 	);
 
-	const rootStyle: CSSProperties | undefined = !longList && !style
+	const rootStyle: CSSProperties | undefined = !useVirtualizer && !style
 		? undefined
 		: {
 			...style,
-			...(longList
+			...(useVirtualizer
 				? {
 					height,
 					overflow: 'auto',
@@ -330,15 +321,18 @@ export function SortableList<T extends {id: string} = SortableItem>({
 					message={announce}
 				/>
 			) : null}
-			{useVirtual ? (
-				<VirtualList
-					items={items}
+			{useVirtual && useVirtualizer ? (
+				<VirtualHost
+					useVirtualizer={useVirtualizer}
+					count={items.length}
 					estimateSize={estimateSize}
 					gap={LIST_GAP_PX}
 					scrollElement={listRef}
-					getItemKey={getVirtualItemKey}
-					itemWrapper={false}
-					renderItem={renderVirtualItem}
+					renderRange={(range, getItemRef) => mapVirtualRange(
+						range,
+						items,
+						(item, index) => renderRow(item, index, getItemRef(index)),
+					)}
 				/>
 			) : (
 				items.map((item, index) => renderRow(item, index))

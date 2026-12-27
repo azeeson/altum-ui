@@ -7,9 +7,7 @@ import {IconCamera} from '../../icons/icons/IconCamera';
 import {IconPencil} from '../../icons/icons/IconPencil';
 import {IconClock} from '../../icons/icons/IconClock';
 import {Button} from '../Button/Button';
-import {Dropdown} from '../Dropdown/Dropdown';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -19,6 +17,8 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playFocus, playType} from '../../storybook/play';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/TextField',
@@ -36,6 +36,7 @@ export default {
 } satisfies Meta<typeof TextField>;
 
 export const Playground: Story<TextFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState('');
 		return (
@@ -60,12 +61,18 @@ export const Playground: Story<TextFieldProps> = {
 };
 
 export const Sizes: Story<TextFieldProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [val, setVal] = useState('');
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
-					<Inline
+					<Flex
+						width='auto'
 						key={size}
 						gap='sm'
 						align='end'
@@ -80,21 +87,26 @@ export const Sizes: Story<TextFieldProps> = {
 						<Button size={size}>
 							OK
 						</Button>
-					</Inline>
+					</Flex>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`ControlSize` `sm`–`lg` рядом с Button того же размера.'),
 };
 
 export const LabelPlacement: Story<TextFieldProps> = {
+	name: 'Variants: Label placement',
 	render: function LabelPlacementRender() {
 		const [withLabel, setWithLabel] = useState('');
 		const [withoutLabel, setWithoutLabel] = useState('');
 		return (
-			<Stack gap='md'>
-				<Inline gap='sm' align='end'>
+			<Flex direction='column' gap='md'>
+				<Flex
+					width='auto'
+					gap='sm'
+					align='end'
+				>
 					<TextField
 						label='Поиск'
 						size='md'
@@ -105,8 +117,12 @@ export const LabelPlacement: Story<TextFieldProps> = {
 					<Button size='md'>
 						Найти
 					</Button>
-				</Inline>
-				<Inline gap='sm' align='end'>
+				</Flex>
+				<Flex
+					width='auto'
+					gap='sm'
+					align='end'
+				>
 					<TextField
 						aria-label='Поиск'
 						placeholder='Введите запрос'
@@ -118,16 +134,21 @@ export const LabelPlacement: Story<TextFieldProps> = {
 					<Button size='md'>
 						Найти
 					</Button>
-				</Inline>
-			</Stack>
+				</Flex>
+			</Flex>
 		);
 	},
 	parameters: story('С `label` — floating-лейбл внутри поля; без `label` — placeholder и `aria-label`.'),
 };
 
 export const Disabled: Story<TextFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			<TextField
 				label='Заблокированный инпут'
 				disabled
@@ -140,12 +161,13 @@ export const Disabled: Story<TextFieldProps> = {
 				value='Нельзя изменить'
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled` и `readOnly`.'),
 };
 
 export const Error: Story<TextFieldProps> = {
+	name: 'Edge cases: Error',
 	args: {
 		label: 'Электронная почта',
 		error: 'Поле заполнено некорректно. Пожалуйста, укажите верный формат.',
@@ -157,6 +179,7 @@ export const Error: Story<TextFieldProps> = {
 };
 
 export const Empty: Story<TextFieldProps> = {
+	name: 'Edge cases: Empty',
 	args: {
 		label: 'Электронная почта',
 		description: 'Мы не передаём адрес третьим лицам',
@@ -166,10 +189,15 @@ export const Empty: Story<TextFieldProps> = {
 };
 
 export const OverflowText: Story<TextFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [val, setVal] = useState(STORY_OVERFLOW_VALUE);
 		return (
-			<Stack gap='md' style={{maxWidth: 320}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 320}}
+			>
 				<TextField
 					label={STORY_OVERFLOW_LABEL}
 					value={val}
@@ -182,78 +210,186 @@ export const OverflowText: Story<TextFieldProps> = {
 					)}
 					width='full'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Длинный label + длинное значение + prefix.'),
 };
 
 export const AllVariants: Story<TextFieldProps> = {
-	render: function AllVariantsRender() {
-		const [val, setVal] = useState('');
-		return (
-			<Stack gap='lg' style={{maxWidth: 420}}>
-				<TextField
-					label='Электронная почта'
-					value={val}
-					onChange={(e) => setVal(e.target.value)}
-					id='story-text-email'
-				/>
-				<TextField
-					label='Электронная почта'
-					value={val}
-					onChange={(e) => setVal(e.target.value)}
-					width='full'
-					id='story-text-full'
-				/>
-				<TextField
-					label='Инпут с иконкой вначале'
-					prefix={(
-						<FieldBaseIcon>
-							<IconUser />
-						</FieldBaseIcon>
+	name: 'Variants: All variants',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 640}}
+		>
+			<StorySection
+				title='Вариант'
+				description='`default` — обычный chrome поля; `subtle` — тихий вариант для toolbar-панелей.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'default',
+							description: 'Стандартная рамка и поверхность поля.',
+						},
+						{
+							value: 'subtle',
+							description: 'Тихий chrome без лишней визуальной нагрузки.',
+						},
+					]}
+					render={(variant) => (
+						<TextField
+							label={`variant="${variant}"`}
+							variant={variant}
+							defaultValue='user@example.com'
+							width='full'
+						/>
 					)}
 				/>
-				<TextField
-					label='Инпут с иконкой вконце'
-					postfix={(
-						<FieldBaseIcon>
-							<IconCamera />
-						</FieldBaseIcon>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Высота и типографика поля синхронизированы с соседними контролами.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Компактное поле для плотных форм.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупное поле для основных форм.',
+						},
+					]}
+					render={(size) => (
+						<TextField
+							label={`Размер ${size}`}
+							size={size}
+							defaultValue='user@example.com'
+							width='full'
+						/>
 					)}
 				/>
-				<TextField
-					label='Инпут с кнопкой вначале'
-					prefix={(
-						<Dropdown
-							trigger={(props, ref) => (
-								<FieldBaseButton
-									aria-label='Редактировать'
-									icon={<IconPencil />}
-									{...props}
-									rootRef={ref}
-								/>
-							)}
-						>
-							<div style={{padding: '16px'}}>
-								Пример длинного текста в поле: содержимое не обрезается.
-							</div>
-						</Dropdown>
+			</StorySection>
+			<StorySection
+				title='Положение подписи'
+				description='Подпись может быть встроена в поле, стоять сверху или в строке.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'floating',
+							description: 'Floating label внутри поля — эталонный вариант.',
+						},
+						{
+							value: 'top',
+							description: 'Подпись над полем для вертикального сканирования.',
+						},
+						{
+							value: 'inline',
+							description: 'Подпись в строчной компоновке.',
+						},
+					]}
+					render={(labelPosition) => (
+						<TextField
+							label={`Подпись ${labelPosition}`}
+							labelPosition={labelPosition}
+							defaultValue='user@example.com'
+							width='full'
+						/>
 					)}
 				/>
-				<TextField
-					label='Инпут с кнопкой вконце'
-					postfix={(
-						<FieldBaseButton aria-label='Время' icon={<IconClock />} />
+			</StorySection>
+			<StorySection
+				title='Слоты и аффиксы'
+				description='Icon и button в prefix/postfix меняют геометрию поля и остаются доступными с клавиатуры.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'none',
+							description: 'Без аффиксов — базовое поле.',
+						},
+						{
+							value: 'prefixIcon',
+							description: 'Декоративная иконка в начале control.',
+						},
+						{
+							value: 'postfixIcon',
+							description: 'Декоративная иконка в конце control.',
+						},
+						{
+							value: 'prefixButton',
+							description: 'Кнопка-действие в начале control.',
+						},
+						{
+							value: 'postfixButton',
+							description: 'Кнопка-действие в конце control.',
+						},
+					]}
+					render={(affix) => (
+						<TextField
+							label={`Аффикс: ${affix}`}
+							defaultValue='user@example.com'
+							prefix={affix === 'prefixIcon'
+								? <FieldBaseIcon>
+									<IconUser />
+								</FieldBaseIcon>
+								: affix === 'prefixButton'
+									? <FieldBaseButton aria-label='Редактировать' icon={<IconPencil />} />
+									: undefined}
+							postfix={affix === 'postfixIcon'
+								? <FieldBaseIcon>
+									<IconCamera />
+								</FieldBaseIcon>
+								: affix === 'postfixButton'
+									? <FieldBaseButton aria-label='Время' icon={<IconClock />} />
+									: undefined}
+							width='full'
+						/>
 					)}
 				/>
-			</Stack>
-		);
-	},
-	parameters: story('Иконки, кнопки и ширина `full`.'),
+			</StorySection>
+			<StorySection
+				title='Ширина'
+				description='`md` ограничивает поле, `full` занимает доступную ширину.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'md',
+							description: 'Ограниченная ширина для форм.',
+						},
+						{
+							value: 'full',
+							description: 'Поле на всю ширину родителя.',
+						},
+					]}
+					render={(width) => (
+						<TextField
+							label={`width="${width}"`}
+							defaultValue='user@example.com'
+							width={width}
+						/>
+					)}
+				/>
+			</StorySection>
+		</Flex>
+	),
+	parameters: story(
+		'Все визуальные оси TextField: вариант, размер, подпись, аффиксы и ширина.',
+	),
 };
 
 export const WithClear: Story<TextFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [val, setVal] = useState('user@example.com');
 		return (
@@ -274,6 +410,7 @@ export const WithClear: Story<TextFieldProps> = {
 
 /** Длинный плавающий лейбл + prefix не должны сталкиваться со значением. */
 export const LongFloatingLabelWithPrefix: Story<TextFieldProps> = {
+	name: 'Edge cases: Long floating label with prefix',
 	render: function LongLabelRender() {
 		const [val, setVal] = useState('42');
 		return (
@@ -297,6 +434,7 @@ export const LongFloatingLabelWithPrefix: Story<TextFieldProps> = {
 };
 
 export const Focused: Story<TextFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<TextField
@@ -312,7 +450,48 @@ export const Focused: Story<TextFieldProps> = {
 	parameters: story('Программный фокус — chrome `:focus-within`.'),
 };
 
+export const Highlighted: Story<TextFieldProps> = {
+	name: 'Edge cases: Highlighted',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
+			<TextField
+				label='Активное в редакторе'
+				highlighted
+				defaultValue='user@example.com'
+				width='full'
+			/>
+			<TextField
+				label='Ошибка сохраняется'
+				highlighted
+				error='Проверьте адрес'
+				defaultValue='неверный_адрес'
+				width='full'
+			/>
+			<TextField
+				label='Только чтение'
+				highlighted
+				readOnly
+				defaultValue='Нельзя изменить'
+				width='full'
+			/>
+			<TextField
+				label='Заблокировано'
+				highlighted
+				disabled
+				defaultValue='Недоступно'
+				width='full'
+			/>
+		</Flex>
+	),
+	parameters: story('`highlighted` добавляет внутренний контур без сдвига layout; error и реальный focus остаются самостоятельными, disabled/read-only не перекрашиваются.'),
+};
+
 export const Interaction: Story<TextFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [val, setVal] = useState('');
 		return (
@@ -334,6 +513,7 @@ export const Interaction: Story<TextFieldProps> = {
 };
 
 export const UsageExample: Story<TextFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [name, setName] = useState('Алексей');
 		const [email, setEmail] = useState('');
@@ -343,14 +523,19 @@ export const UsageExample: Story<TextFieldProps> = {
 					legend='Профиль'
 					description='Имя и рабочая почта для уведомлений.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='secondary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button tone='neutral' appearance='outline'>
 								Отмена
 							</Button>
-							<Button variant='primary'>
+							<Button >
 								Сохранить
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<TextField

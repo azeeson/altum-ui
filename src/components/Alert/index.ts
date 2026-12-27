@@ -1,6 +1,6 @@
 export {Alert} from './Alert';
 export type {
-	AlertVariant,
+	AlertTone,
 	AlertLayout,
 	AlertProps,
 } from './Alert.types';

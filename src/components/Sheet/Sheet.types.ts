@@ -25,11 +25,11 @@ export type SheetFooterAlign = LayoutFooterAlign;
 /**
  * Свойства корня `Sheet`.
  *
- * Составной: `Sheet.Header` / `Body` / `Footer`. Заголовок — `Title`.
+ * Составной: `Sheet.Header` / `Body` / `Footer`; у шапки есть слоты `Title` и `Subtitle`.
  */
 export interface SheetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
 	open: boolean;
-	onOpenChange: (open: boolean) => void;
+	onOpenChange?: (open: boolean) => void;
 	children?: ReactNode;
 	/** Ручка захвата в стиле iOS (логична для `mode="sheet"`). */
 	showHandle?: boolean;
@@ -49,7 +49,9 @@ export interface SheetProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'
 	height?: number | string;
 	/** Поверхность панели. */
 	rootRef?: Ref<HTMLDivElement>;
-	/** Элемент, который получает фокус сразу после открытия. */
+	/** Scrollport внутреннего `Layout`. */
+	scrollRef?: Ref<HTMLElement>;
+	/** Элемент, который получает фокус сразу после открытия. Без него и `autofocus` фокус получает контейнер панели. */
 	initialFocusRef?: RefObject<HTMLElement | null>;
 }
 

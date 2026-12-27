@@ -2,11 +2,12 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {Marker, MarkerProps} from './Marker';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Spinner} from '../Spinner/Spinner';
 import {IconSearch} from '../../icons/icons/IconSearch';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 const LONG_TEXT = 'Найдено 128 результатов по очень длинному запросу «ежеквартальный финансовый отчёт с приложениями»';
 
@@ -42,6 +43,7 @@ export default {
 } satisfies Meta<typeof Marker>;
 
 export const Playground: Story<MarkerProps> = {
+	name: 'Playground',
 	args: {
 		variant: 'default',
 		shimmer: false,
@@ -59,6 +61,7 @@ export const Playground: Story<MarkerProps> = {
 };
 
 export const Status: Story<MarkerProps> = {
+	name: 'Variants: Status',
 	render: () => (
 		<Marker
 			role='status'
@@ -72,6 +75,7 @@ export const Status: Story<MarkerProps> = {
 };
 
 export const Separator: Story<MarkerProps> = {
+	name: 'Variants: Separator',
 	render: () => (
 		<Marker variant='separator'>
 			Сегодня
@@ -81,40 +85,102 @@ export const Separator: Story<MarkerProps> = {
 };
 
 export const NoteAndRow: Story<MarkerProps> = {
+	name: 'Compositions: Note and row',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 360}}
+		>
 			<Marker variant='note'>
 				Сообщение отредактировано
 			</Marker>
 			<Marker variant='row' icon={<IconSearch size={14} />}>
 				Найдено 12 результатов по запросу «календарь»
 			</Marker>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Варианты note (мягкий info-блок) и row (bordered строка).'),
 };
 
 export const Variants: Story<MarkerProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 360}}>
-			<Marker variant='default' icon={<IconSearch size={14} />}>
-				default
-			</Marker>
-			<Marker variant='separator'>
-				separator
-			</Marker>
-			<Marker variant='note'>
-				note
-			</Marker>
-			<Marker variant='row' icon={<IconSearch size={14} />}>
-				row
-			</Marker>
-		</Stack>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 640}}
+		>
+			<StorySection
+				title='Вариант'
+				description='Вариант определяет роль маркера в композиции: акцент, разделитель, заметка или строка.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'default',
+							description: 'Системная заметка с иконкой в строке.',
+						},
+						{
+							value: 'separator',
+							description: 'Подпись на линии-разделителе.',
+						},
+						{
+							value: 'note',
+							description: 'Мягкий info-блок для пояснения.',
+						},
+						{
+							value: 'row',
+							description: 'Bordered-строка для списка или таблицы.',
+						},
+					]}
+					render={(variant) => (
+						<Marker
+							variant={variant}
+							icon={<IconSearch size={14} />}
+						>
+							variant=&quot;
+							{variant}
+							&quot;
+						</Marker>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Состояние'
+				description='`shimmer` показывает состояние поиска или загрузки.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'static',
+							description: 'Статичный маркер без анимации.',
+						},
+						{
+							value: 'loading',
+							description: 'Мерцающий текст для loading / searching.',
+						},
+					]}
+					render={(state) => (
+						<Marker
+							variant='default'
+							shimmer={state === 'loading'}
+							icon={<IconSearch size={14} />}
+						>
+							{state === 'loading' ? 'Поиск…' : 'Статичная заметка'}
+						</Marker>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Все визуальные варианты рядом.'),
+	parameters: story(
+		'Все четыре варианта и состояние shimmer с пояснениями для каждого.',
+	),
 };
 
 export const OverflowText: Story<MarkerProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<Marker
@@ -129,33 +195,36 @@ export const OverflowText: Story<MarkerProps> = {
 };
 
 export const UsageExample: Story<MarkerProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			variant='outlined'
-			header={(
+			style={{maxWidth: 400}}
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Лента
 				</Text>
-			)}
-			style={{maxWidth: 400}}
-		>
-			<Stack gap='sm'>
-				<Text size='sm'>
-					Файл contract.pdf добавлен в проект.
-				</Text>
-				<Marker variant='separator'>
-					Сегодня
-				</Marker>
-				<Text size='sm'>
-					Комментарий от Анны.
-				</Text>
-				<Marker
-					variant='note'
-					icon={<IconSearch size={14} />}
-				>
-					Системная заметка: индекс обновлён
-				</Marker>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='sm'>
+					<Text size='sm'>
+						Файл contract.pdf добавлен в проект.
+					</Text>
+					<Marker variant='separator'>
+						Сегодня
+					</Marker>
+					<Text size='sm'>
+						Комментарий от Анны.
+					</Text>
+					<Marker
+						variant='note'
+						icon={<IconSearch size={14} />}
+					>
+						Системная заметка: индекс обновлён
+					</Marker>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Маркеры как разделители и системные заметки в ленте Card.'),

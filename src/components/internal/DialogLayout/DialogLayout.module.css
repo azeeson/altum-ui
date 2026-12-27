@@ -3,6 +3,7 @@
 
   display: flex;
   overflow: hidden;
+  isolation: isolate;
 
   flex-direction: column;
 
@@ -11,8 +12,8 @@
 
   & .close {
     position: absolute;
+    inset-inline-end: var(--altum-g-space-2);
     top: var(--altum-g-space-2);
-    right: var(--altum-g-space-2);
     z-index: var(--altum-g-z-raised-above);
   }
 }

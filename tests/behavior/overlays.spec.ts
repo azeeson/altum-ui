@@ -53,6 +53,78 @@ test.describe('Modal', () => {
 		await bgButton.click();
 		await expect(page.getByTestId('bg-clicks')).toHaveText('1');
 	});
+
+	test('Header.Title задаёт автоматическое accessible name', async ({page}) => {
+		await visitStory(page, 'altum-components-modal--opened');
+		const dialog = page.getByRole('dialog', {name: 'Системное оповещение'});
+		await expect(dialog).toBeVisible();
+		await expect(dialog).toHaveAttribute('aria-labelledby', /.+/);
+		await expect(dialog).not.toHaveAttribute('aria-label');
+	});
+
+	test('явный aria-label имеет приоритет над Header.Title', async ({page}) => {
+		await visitStory(page, 'altum-components-modal--explicit-label');
+		const dialog = page.getByRole('dialog', {name: 'Явное имя диалога'});
+		await expect(dialog).toBeVisible();
+		await expect(dialog).not.toHaveAttribute('aria-labelledby');
+	});
+
+	test('явный aria-labelledby имеет приоритет над найденным Header.Title', async ({page}) => {
+		await visitStory(page, 'altum-components-modal--explicit-labelled-by');
+		const dialog = page.getByRole('dialog', {name: 'Явное имя через aria-labelledby'});
+		await expect(dialog).toBeVisible();
+		await expect(dialog).toHaveAttribute('aria-labelledby', 'explicit-modal-name');
+	});
+
+	test('без title сохраняется локализованный fallback', async ({page}) => {
+		await visitStory(page, 'altum-components-modal--without-title');
+		await expect(page.getByRole('dialog', {name: 'Диалог'})).toBeVisible();
+	});
+
+	test('form вокруг Body и Footer сохраняет отступы и sticky-футер', async ({page}) => {
+		await visitStory(page, 'altum-components-modal--form-footer');
+		await page.getByRole('button', {name: 'Редактировать'}).click();
+
+		const form = page.locator('dialog[open] form');
+		await expect(form).toBeVisible();
+
+		const geometry = await form.evaluate((node) => {
+			const read = (element: HTMLElement) => {
+				const style = getComputedStyle(element);
+				return {
+					paddingTop: parseFloat(style.paddingTop),
+					paddingRight: parseFloat(style.paddingRight),
+					paddingBottom: parseFloat(style.paddingBottom),
+					paddingLeft: parseFloat(style.paddingLeft),
+					position: style.position,
+				};
+			};
+			const body = node.querySelector<HTMLElement>(':scope > :first-child');
+			const footer = node.querySelector<HTMLElement>(':scope > :last-child');
+			if (!body || !footer) throw new Error('Modal form children are missing');
+			const formStyle = getComputedStyle(node);
+			return {
+				display: formStyle.display,
+				flexDirection: formStyle.flexDirection,
+				gap: parseFloat(formStyle.rowGap) || 0,
+				body: read(body),
+				footer: read(footer),
+			};
+		});
+
+		expect(geometry.display).toBe('flex');
+		expect(geometry.flexDirection).toBe('column');
+		expect(geometry.gap).toBe(0);
+		expect(geometry.body.paddingTop).toBe(12);
+		expect(geometry.body.paddingRight).toBe(24);
+		expect(geometry.body.paddingBottom).toBe(20);
+		expect(geometry.body.paddingLeft).toBe(24);
+		expect(geometry.footer.paddingTop).toBe(12);
+		expect(geometry.footer.paddingRight).toBe(24);
+		expect(geometry.footer.paddingBottom).toBe(20);
+		expect(geometry.footer.paddingLeft).toBe(24);
+		expect(geometry.footer.position).toBe('sticky');
+	});
 });
 
 test.describe('Sheet', () => {
@@ -122,5 +194,47 @@ test.describe('Tooltip', () => {
 		await pill.hover();
 		await expect(page.getByRole('tooltip')).toHaveCount(1, {timeout: 3000});
 		await expect(page.getByRole('tooltip')).toHaveText('Дата');
+	});
+});
+
+test.describe('Modal scroll lock', () => {
+	test('не даёт прокручивать фон и возвращает прокрутку после закрытия', async ({page}) => {
+		await visitStory(page, 'altum-test-interaction--modal-scroll-lock');
+
+		await page.getByTestId('open-modal').click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+
+		const locked = await page.evaluate(() => ({
+			scrollY: window.scrollY,
+			overflow: getComputedStyle(document.documentElement).overflow,
+			scrollbarGutter: getComputedStyle(document.documentElement).getPropertyValue('scrollbar-gutter'),
+			inlineHtmlOverflow: document.documentElement.style.overflow,
+			inlineBodyPaddingRight: document.body.style.paddingRight,
+		}));
+		expect(locked.overflow).toBe('hidden');
+		expect(locked.scrollbarGutter).toBe('stable');
+		expect(locked.inlineHtmlOverflow).toBe('');
+		expect(locked.inlineBodyPaddingRight).toBe('');
+
+		await page.mouse.move(450, 350);
+		await page.mouse.wheel(0, 800);
+		await page.waitForTimeout(200);
+		expect(await page.evaluate(() => window.scrollY)).toBe(locked.scrollY);
+
+		await page.keyboard.press('Escape');
+		await expect(page.getByRole('dialog')).toBeHidden();
+
+		expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe('hidden');
+		expect(await page.evaluate(() => ({
+			overflow: document.documentElement.style.overflow,
+			paddingRight: document.body.style.paddingRight,
+		}))).toEqual({
+			overflow: '',
+			paddingRight: '',
+		});
+
+		await page.mouse.wheel(0, -400);
+		await page.waitForTimeout(200);
+		expect(await page.evaluate(() => window.scrollY)).toBeLessThan(locked.scrollY);
 	});
 });

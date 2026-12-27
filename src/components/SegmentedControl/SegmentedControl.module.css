@@ -1,32 +1,354 @@
 .track {
-  --altum-button-group-gap: var(--altum-control-inset);
+  --_h: var(--altum-segmented-height, var(--altum-control-height-md));
+  --_fs: var(--altum-segmented-font-size, var(--altum-control-font-size-md));
+  --_px: var(--altum-segmented-pad-x, var(--altum-group-pad-x-md));
+  --_gap: var(--altum-segmented-item-gap, var(--altum-group-gap-md));
+  --_icon: var(--altum-segmented-icon-size, var(--altum-control-icon-size-md));
+  --_tone: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+  --local-segment-height: calc(var(--_h) - 2 * var(--altum-control-inset) - 2px);
+  --local-track-fg: var(--altum-color-muted);
+  --local-segment-hover: color-mix(in oklch, var(--altum-color-text) 6%, transparent);
+  --local-segment-active: color-mix(in oklch, var(--altum-color-text) 10%, transparent);
+  --local-segment-hover-fg: var(--altum-color-text);
+  --local-segment-active-fg: var(--altum-color-text);
+  --local-selected-bg: var(--altum-color-segment-active);
+  --local-selected-fg: var(--altum-color-text);
+  --local-selected-sh: var(--altum-ring-segment-active);
+  /* Подобрано в oklab под прежний sRGB-оттенок: проценты разные для светлой и тёмной темы. */
+  --local-selected-hover-bg: light-dark(
+    color-mix(in oklab, var(--altum-color-text) 5.12%, var(--altum-color-segment-active)),
+    color-mix(in oklab, var(--altum-color-text) 6.79%, var(--altum-color-segment-active))
+  );
+  --local-selected-active-bg: light-dark(
+    color-mix(in oklab, var(--altum-color-text) 8.71%, var(--altum-color-segment-active)),
+    color-mix(in oklab, var(--altum-color-text) 11.35%, var(--altum-color-segment-active))
+  );
 
-  /* Плашка выбора темнее поля. Трек берёт заливку и рамку TextField, пункт светлее. */
-  &[data-variant='pill'] {
-    --altum-bg-thumb: color-mix(in srgb, var(--altum-color-text) 12%, var(--altum-color-field-bg));
-    --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
-    --altum-fg-item-on: var(--altum-color-text);
+  position: relative;
 
-    border-color: var(--altum-color-field-border);
+  display: inline-flex;
+  box-sizing: border-box;
+  isolation: isolate;
 
-    background-color: var(--altum-color-field-bg);
+  align-items: stretch;
+  gap: var(--altum-control-inset);
+
+  max-width: 100%;
+  height: var(--_h);
+
+  padding: 3px;
+
+  border: 0;
+  border-radius: calc(var(--altum-radius-button) + 1px);
+
+  font-size: var(--_fs);
+  font-weight: var(--altum-g-font-weight-medium, 500);
+  line-height: 1.2;
+  vertical-align: middle;
+
+  color: var(--local-track-fg);
+  background-color: var(--altum-color-segment-track);
+
+  &[data-size='sm'] {
+    --_h: var(--altum-segmented-height, var(--altum-control-height-sm));
+    --_fs: var(--altum-segmented-font-size, var(--altum-control-font-size-sm));
+    --_px: var(--altum-segmented-pad-x, var(--altum-group-pad-x-sm));
+    --_gap: var(--altum-segmented-item-gap, var(--altum-g-space-1_5));
+    --_icon: var(--altum-segmented-icon-size, var(--altum-control-icon-size-sm));
   }
 
-  /* Вкладки: роль tab, не radio. Заливка та же, что у выбранной кнопки группы. */
-  & button[aria-selected='true'],
-  & button[aria-selected='true']:hover:not(:disabled) {
-    color: var(--altum-fg-item-on);
-    background-color: var(--altum-bg-thumb);
-    box-shadow: var(--altum-bg-thumb-shadow);
+  &[data-size='lg'] {
+    --_h: var(--altum-segmented-height, var(--altum-control-height-lg));
+    --_fs: var(--altum-segmented-font-size, var(--altum-control-font-size-lg));
+    --_px: var(--altum-segmented-pad-x, var(--altum-group-pad-x-lg));
+    --_gap: var(--altum-segmented-item-gap, var(--altum-group-gap-lg));
+    --_icon: var(--altum-segmented-icon-size, var(--altum-control-icon-size-lg));
   }
 
-  & button:active:not(:disabled) {
-    transform: scale(0.98);
+  &[data-variant='primary'] {
+    --local-selected-bg: var(--altum-color-brand);
+    --local-selected-fg: var(--altum-color-brand-text);
+    --local-selected-sh: none;
+  }
+
+  @media (hover: hover) {
+
+    &[data-variant='primary']:not([data-multiple]):has(> .segment[data-selected]:hover:not(:disabled, [aria-disabled='true'])) {
+      --local-selected-bg: var(--altum-color-brand-hover);
+    }
+  }
+
+  &[data-variant='primary']:not([data-multiple]):has(> .segment[data-selected]:active:not(:disabled, [aria-disabled='true'])) {
+    --local-selected-bg: var(--altum-color-brand-active);
+  }
+
+  &[data-variant='tinted'] {
+    --local-selected-bg: color-mix(in oklch, var(--_tone) var(--altum-tint-rest), transparent);
+    --local-selected-fg: var(--altum-color-brand-fg);
+    --local-selected-sh: var(--altum-ring-segment-active);
+  }
+
+  @media (hover: hover) {
+
+    &[data-variant='tinted']:not([data-multiple]):has(> .segment[data-selected]:hover:not(:disabled, [aria-disabled='true'])) {
+      --local-selected-bg: color-mix(in oklch, var(--_tone) var(--altum-tint-hover), transparent);
+    }
+  }
+
+  &[data-variant='tinted']:not([data-multiple]):has(> .segment[data-selected]:active:not(:disabled, [aria-disabled='true'])) {
+    --local-selected-bg: color-mix(in oklch, var(--_tone) var(--altum-tint-active), transparent);
+  }
+
+  &[data-variant='secondary'],
+  &:not([data-variant]) {
+    --local-selected-bg: var(--altum-color-segment-active);
+    --local-selected-fg: var(--altum-color-text);
+    --local-selected-sh: var(--altum-ring-segment-active);
+  }
+
+  @media (hover: hover) {
+
+    &:is([data-variant='secondary'], :not([data-variant])):not([data-multiple]):has(> .segment[data-selected]:hover:not(:disabled, [aria-disabled='true'])) {
+      --local-selected-bg: var(--local-selected-hover-bg);
+    }
+  }
+
+  &:is([data-variant='secondary'], :not([data-variant])):not([data-multiple]):has(> .segment[data-selected]:active:not(:disabled, [aria-disabled='true'])) {
+    --local-selected-bg: var(--local-selected-active-bg);
+  }
+
+  @media (max-width: 640px) {
+    &[data-width='auto']:not([data-orientation='vertical']) {
+      overflow-x: auto;
+
+      scrollbar-width: none;
+    }
+  }
+
+  &[data-width='full'] {
+    display: flex;
+
+    width: 100%;
+
+    & .segmentLabel {
+      display: inline-flex;
+
+      justify-content: center;
+      align-items: center;
+      gap: var(--_gap);
+
+      min-width: 0;
+      max-width: 100%;
+    }
+  }
+
+  &[data-width='full']:not([data-orientation='vertical'])[data-fit='equal'] .segment {
+    flex: 1 1 0;
+  }
+
+  &[data-width='full']:not([data-orientation='vertical'])[data-fit='content'] .segment {
+    flex: 1 1 auto;
+  }
+
+  &[data-orientation='vertical'] {
+    flex-direction: column;
+
+    height: auto;
+
+    & .segment {
+      width: 100%;
+    }
+  }
+
+  &[data-width='auto'] .segment[data-icon-only] {
+    flex: 0 0 var(--local-segment-height);
+
+    width: var(--local-segment-height);
+    min-width: var(--local-segment-height);
+  }
+
+  &[data-disabled] {
+    --local-track-fg: var(--altum-color-disabled-fg);
+    --local-selected-bg: var(--altum-color-surface-active);
+
+    color: var(--local-track-fg);
+    background-color: var(--altum-color-disabled-bg);
+
+    cursor: not-allowed;
+
+    & .segment {
+      color: var(--altum-color-disabled-fg);
+      background-color: transparent;
+    }
+  }
+}
+
+.segment {
+  position: relative;
+
+  display: inline-flex;
+  box-sizing: border-box;
+
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  gap: var(--_gap);
+
+  min-width: 0;
+  height: var(--local-segment-height);
+  min-height: 0;
+
+  padding: 0 var(--_px);
+
+  border: 0;
+  border-radius: calc(var(--altum-radius-button) - 2px);
+
+  font: inherit;
+  white-space: nowrap;
+  vertical-align: middle;
+
+  color: inherit;
+  background: transparent;
+  box-shadow: var(--_sh, none);
+
+  cursor: pointer;
+  appearance: none;
+
+  @media (hover: hover) {
+
+    &:is(:hover, [data-force-state='hover']):not(:disabled, [aria-disabled='true'], [data-selected]):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+      color: var(--local-segment-hover-fg);
+      background-color: var(--local-segment-hover);
+    }
+  }
+
+  &:is(:active, [data-force-state='active']):not(:disabled, [aria-disabled='true'], [data-selected]):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+    color: var(--local-segment-active-fg);
+    background-color: var(--local-segment-active);
+  }
+
+  &[data-icon-only] {
+    aspect-ratio: 1;
+
+    padding-inline: 0;
+  }
+
+  &[data-selected] {
+    z-index: 1;
+
+    color: var(--local-selected-fg);
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .track[data-multiple] &[data-selected] {
+    background-color: var(--local-selected-bg);
+    box-shadow: var(--local-selected-sh);
+  }
+
+  @media (hover: hover) {
+
+    .track[data-multiple][data-variant='primary'] &[data-selected]:hover:not(:disabled, [aria-disabled='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+      background-color: var(--altum-color-brand-hover);
+    }
+
+    .track[data-multiple][data-variant='tinted'] &[data-selected]:hover:not(:disabled, [aria-disabled='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+      background-color: color-mix(in oklch, var(--_tone) var(--altum-tint-hover), transparent);
+    }
+
+    .track[data-multiple]:is([data-variant='secondary'], :not([data-variant])) &[data-selected]:hover:not(:disabled, [aria-disabled='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+      background-color: var(--local-selected-hover-bg);
+    }
+  }
+
+  .track[data-multiple][data-variant='primary'] &[data-selected]:active:not(:disabled, [aria-disabled='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+    background-color: var(--altum-color-brand-active);
+  }
+
+  .track[data-multiple][data-variant='tinted'] &[data-selected]:active:not(:disabled, [aria-disabled='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+    background-color: color-mix(in oklch, var(--_tone) var(--altum-tint-active), transparent);
+  }
+
+  .track[data-multiple]:is([data-variant='secondary'], :not([data-variant])) &[data-selected]:active:not(:disabled, [aria-disabled='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+    background-color: var(--local-selected-active-bg);
+  }
+
+  &:focus-visible {
+    z-index: var(--altum-g-z-raised-above);
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  &:disabled {
+    color: var(--altum-color-disabled-fg);
+
+    cursor: not-allowed;
+  }
+}
+
+.segmentLabel {
+  display: inline-flex;
+
+  align-items: center;
+  gap: var(--_gap);
+
+  min-width: 0;
+
+  white-space: nowrap;
+
+  & svg {
+    display: block;
+
+    flex-shrink: 0;
+
+    width: var(--_icon);
+    height: var(--_icon);
+  }
+}
+
+.segmentText {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.thumb {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  z-index: 0;
+
+  width: var(--local-thumb-width, 0);
+  height: var(--local-thumb-height, 0);
+
+  border-radius: calc(var(--altum-radius-button) - 2px);
+
+  background-color: var(--local-selected-bg);
+  box-shadow: var(--local-selected-sh);
+
+  pointer-events: none;
+
+  transform: translate(var(--local-thumb-x, 0), var(--local-thumb-y, 0));
+
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 180ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  &[data-indicator='line'] {
+    border-radius: var(--altum-g-radius-pill);
+
+    background-color: var(--altum-color-brand-fg);
+    box-shadow: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track button:active:not(:disabled) {
-    transform: none;
+  .thumb {
+    transition: none;
   }
 }

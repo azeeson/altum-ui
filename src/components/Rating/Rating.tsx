@@ -7,7 +7,7 @@ import {useControlledState} from '../../hooks/useControlledState';
 import styles from './Rating.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_rating} from '../../locales/slices/rating.ru';
+import {ratingRu as ru_rating} from '../../locales/domains/fields';
 
 const localeFallback = {
 	rating: ru_rating,
@@ -19,12 +19,13 @@ const localeFallback = {
  *
  * @component
  * @example
- * <Rating value={rating} onChange={setRating} />
+ * <Rating value={rating} onChangeValue={setRating} />
  */
 export const Rating = ({
 	value: controlledValue,
 	defaultValue = 0,
 	onChange,
+	onChangeValue,
 	max = 5,
 	readOnly = false,
 	disabled = false,
@@ -40,16 +41,17 @@ export const Rating = ({
 	const [value, setValue] = useControlledState(controlledValue, defaultValue);
 	const name = useId();
 	const interactive = !readOnly && !disabled;
-	const onChangeRef = useRef(onChange);
-	onChangeRef.current = onChange;
+	const onChangeValueRef = useRef(onChangeValue);
+	onChangeValueRef.current = onChangeValue;
 
 	const commit = (next: number) => {
 		setValue(next);
-		onChangeRef.current?.(next);
+		onChangeValueRef.current?.(next);
 	};
 
 	const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
 		if (!interactive) return;
+		onChange?.(event);
 		const nextScore = Number(event.target.value);
 		if (!Number.isFinite(nextScore)) return;
 		if (allowClear && nextScore === value) return;

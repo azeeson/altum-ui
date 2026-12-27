@@ -6,19 +6,11 @@
   }
 }
 
-/*
- * Контекстный Dropdown-хост не участвует в раскладке.
- * `display: contents` ок: позиция панели — top/left на самом popover, не CSS Anchor.
- */
-.host {
-  display: contents;
-}
-
 /* Невидимый invoker для popovertarget / showPopover; координаты курсора — на панели. */
 .anchor {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
 
   width: 0;
   height: 0;
@@ -27,8 +19,8 @@
 }
 
 /*
- * Панель у курсора без CSS Anchor (Safari 16–18 в browserslist его нет).
- * Геометрия хоста: координаты курсора вместо CSS Anchor.
+ * Контекстное меню у курсора: `--altum-menu-x/y` — координаты клика,
+ * а не якорь CSS Anchor Positioning.
  */
 .menu[popover] {
 
@@ -39,10 +31,10 @@
   position-area: none;
   position-try-fallbacks: none;
   inset: unset;
-  top: var(--altum-menu-y, 0);
-  right: auto;
-  bottom: auto;
-  left: var(--altum-menu-x, 0);
+  inset-block-start: var(--altum-menu-y, 0);
+  inset-block-end: auto;
+  inset-inline-start: var(--altum-menu-x, 0);
+  inset-inline-end: auto;
 
   min-width: var(--altum-menu-min-width);
   max-width: min(var(--altum-menu-max-width), calc(100vw - var(--altum-g-space-4)));
@@ -55,7 +47,7 @@
 /* Узкий экран: Dropdown перебивает в шторку — не держим top/left у курсора. */
 @media (max-width: 768px) {
   .menu[popover] {
-    top: auto;
-    left: auto;
+    inset-block-start: auto;
+    inset-inline-start: auto;
   }
 }

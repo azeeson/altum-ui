@@ -32,8 +32,8 @@
   }
 
   & .stepItem::after {
+    inset-inline-start: calc(50% + var(--altum-step-marker) / 2);
     top: calc(var(--altum-step-marker) / 2);
-    left: calc(50% + var(--altum-step-marker) / 2);
 
     width: calc(100% - var(--altum-step-marker));
     height: var(--altum-control-inset);
@@ -59,15 +59,20 @@
     & .body {
       display: grid;
 
-      align-items: start;
-      gap: var(--altum-g-space-3);
+      align-items: center;
+      row-gap: var(--altum-g-space-0_5);
+      column-gap: var(--altum-g-space-3);
       grid-template-columns: var(--altum-step-marker) 1fr;
 
       text-align: inherit;
-    }
 
-    & .circle {
-      grid-row: 1 / span 2;
+      &:has(.stepDesc) {
+        align-items: start;
+
+        & .circle {
+          grid-row: 1 / span 2;
+        }
+      }
     }
 
     & .stepLabel {
@@ -76,15 +81,20 @@
       margin-top: 0;
     }
 
+    & .stepDesc {
+      margin-top: 0;
+    }
+
     & .stepItem::after {
+      inset-inline-start: calc(var(--altum-step-marker) / 2);
       top: var(--altum-step-marker);
       bottom: 0;
-      left: calc(var(--altum-step-marker) / 2);
 
       width: var(--altum-control-inset);
       height: auto;
 
-      transform: translateX(-50%);
+      transform: none;
+      translate: -50% 0;
     }
   }
 
@@ -107,7 +117,8 @@
 
 .stepItem {
   position: relative;
-  z-index: var(--altum-g-z-raised-above);
+
+  isolation: isolate;
 
   flex: 1;
 
@@ -128,14 +139,14 @@
 
   &[data-status='complete'] {
     & .circle {
-      border-color: var(--altum-color-brand);
+      border-color: var(--altum-color-focus-border);
 
-      color: var(--altum-color-brand);
-      background-color: var(--altum-color-surface);
+      color: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+      background-color: color-mix(in oklch, var(--altum-color-focus-border) 12%, transparent);
     }
 
     &::after {
-      background-color: var(--altum-color-brand);
+      background-color: var(--altum-color-focus-border);
     }
   }
 
@@ -145,13 +156,12 @@
 
       color: var(--altum-color-brand-text);
       background-color: var(--altum-color-brand);
-      box-shadow: 0 0 0 var(--altum-g-space-1) color-mix(in srgb, var(--altum-color-brand) 18%, transparent);
     }
 
     & .stepLabel {
-      font-weight: var(--altum-g-font-weight-semibold);
+      font-weight: var(--altum-g-font-weight-medium);
 
-      color: var(--altum-color-input-text);
+      color: var(--altum-color-text);
     }
   }
 
@@ -160,7 +170,7 @@
       border-color: var(--altum-color-status-error);
 
       color: var(--altum-color-status-error);
-      background-color: var(--altum-color-surface);
+      background-color: color-mix(in oklch, var(--altum-color-status-error) 12%, transparent);
     }
   }
 }
@@ -185,15 +195,15 @@
   width: var(--altum-step-marker);
   height: var(--altum-step-marker);
 
-  border: var(--altum-control-inset) solid var(--altum-color-border);
+  border: 1px solid var(--altum-color-border);
   border-radius: 50%;
 
   font-size: var(--altum-g-font-size-sm);
-  font-weight: var(--altum-g-font-weight-semibold);
+  font-weight: var(--altum-g-font-weight-medium);
   line-height: 1;
 
   color: var(--altum-color-muted);
-  background-color: var(--altum-color-surface);
+  background-color: var(--altum-color-surface-subtle);
 
   transition: var(--altum-transition-smooth);
 
@@ -203,7 +213,7 @@
 }
 
 .stepLabel {
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
   font-weight: var(--altum-g-font-weight-medium);
 
   color: var(--altum-color-text-secondary);
@@ -212,12 +222,30 @@
 .stepDesc {
   margin-top: var(--altum-control-inset);
 
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
   line-height: 1.35;
 
   color: var(--altum-color-muted);
 }
 
-button.body:hover:not(:disabled) .circle {
-  border-color: var(--altum-color-input-border-focus);
+button.body:not(:disabled) {
+  border-radius: var(--altum-radius-control);
+
+  cursor: pointer;
+
+  &:active .circle {
+    transform: scale(0.95);
+  }
+}
+
+@media (hover: hover) {
+
+  button.body:hover:not(:disabled) .circle {
+    border-color: var(--altum-color-brand);
+  }
+
+  .stepItem[data-status='pending'] button.body:hover:not(:disabled) .circle {
+    color: var(--altum-color-text);
+    background-color: var(--altum-color-surface-hover);
+  }
 }

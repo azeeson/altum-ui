@@ -10,6 +10,7 @@ import {
 import {useCalendarContext} from './Calendar.context';
 import {type CalendarDayCellRenderProps, YEARS_PER_PAGE} from './Calendar.types';
 import unstyled from '../../styles/unstyledControl.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import chrome from '../../styles/calendarChrome.module.css';
 import styles from './Calendar.module.css';
 
@@ -51,7 +52,7 @@ const PeriodGrid = ({
 				key={item.key}
 				type='button'
 				role='gridcell'
-				className={cn(unstyled.control, styles.periodCell)}
+				className={cn(unstyled.control, focusRing.inset, chrome.cell, styles.periodCell)}
 				data-selected={item.selected ? '' : undefined}
 				data-today={item.current ? '' : undefined}
 				data-year={item.year}
@@ -158,7 +159,7 @@ export const CalendarDaysPanel = ({
 							type='button'
 							role='gridcell'
 							tabIndex={cell.tabIndex}
-							className={cn(unstyled.control, styles.dayCell)}
+							className={cn(unstyled.control, focusRing.inset, chrome.cell, styles.dayCell)}
 							data-date={formatLocalDate(date)}
 							data-selected={cell.isSelected ? '' : undefined}
 							data-today={cell.isToday ? '' : undefined}

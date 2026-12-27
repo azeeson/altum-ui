@@ -4,9 +4,10 @@ import {Tooltip} from './Tooltip';
 import {Button} from '../Button/Button';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
+import {Dropdown} from '../Dropdown/Dropdown';
+import {ThemeProvider} from '../ThemeProvider/ThemeProvider';
 import {IconHome} from '../../icons/icons/IconHome';
 import {IconSearch} from '../../icons/icons/IconSearch';
 import {IconGear} from '../../icons/icons/IconGear';
@@ -14,6 +15,23 @@ import {IconHelp} from '../../icons/icons/IconHelp';
 import {IconCross} from '../../icons/icons/IconCross';
 import {componentParameters, story} from '../../storybook/meta';
 import {playFocus} from '../../storybook/play';
+import {ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
+import {uRef} from '../../core/utils/bundle';
+
+const SIDE_LABELS = {
+	top: 'Верх',
+	right: 'Право',
+	bottom: 'Низ',
+	left: 'Лево',
+} as const;
+
+const SIDE_CONTENT = {
+	top: 'Подсказка сверху',
+	right: 'Подсказка справа',
+	bottom: 'Подсказка снизу',
+	left: 'Подсказка слева',
+} as const;
 
 export default {
 	title: 'altum/Components/Tooltip',
@@ -53,6 +71,7 @@ export default {
 type TooltipStory = StoryObj<typeof Tooltip>;
 
 export const Playground: TooltipStory = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{
 			display: 'flex',
@@ -67,9 +86,16 @@ export const Playground: TooltipStory = {
 				openDelay={args.openDelay}
 				closeDelay={args.closeDelay}
 			>
-				<Button variant='secondary'>
-					Наведи на меня
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+					>
+						Наведи на меня
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -84,52 +110,57 @@ export const Playground: TooltipStory = {
 };
 
 export const Variants: TooltipStory = {
+	name: 'Variants: All variants',
 	render: () => (
-		<div style={{
-			display: 'flex',
-			gap: '24px',
-			justifyContent: 'center',
-			padding: '40px'
-		}}
-		>
-			<Tooltip
-				content='Подсказка сверху'
-				side='top'
-			>
-				<Button variant='secondary' size='sm'>
-					Верх
-				</Button>
-			</Tooltip>
-			<Tooltip
-				content='Подсказка справа'
-				side='right'
-			>
-				<Button variant='secondary' size='sm'>
-					Право
-				</Button>
-			</Tooltip>
-			<Tooltip
-				content='Подсказка снизу'
-				side='bottom'
-			>
-				<Button variant='secondary' size='sm'>
-					Низ
-				</Button>
-			</Tooltip>
-			<Tooltip
-				content='Подсказка слева'
-				side='left'
-			>
-				<Button variant='secondary' size='sm'>
-					Лево
-				</Button>
-			</Tooltip>
+		<div style={{padding: '40px'}}>
+			<ValueCases
+				style={{maxWidth: 720}}
+				values={[
+					{
+						value: 'top',
+						description: 'Подсказка над триггером — значение по умолчанию.',
+					},
+					{
+						value: 'right',
+						description: 'Подсказка справа от триггера.',
+					},
+					{
+						value: 'bottom',
+						description: 'Подсказка под триггером.',
+					},
+					{
+						value: 'left',
+						description: 'Подсказка слева от триггера.',
+					},
+				]}
+				render={(side) => (
+					<Tooltip
+						content={SIDE_CONTENT[side]}
+						side={side}
+					>
+						{(props, ref) => (
+							<Button
+								{...props}
+								rootRef={ref}
+								tone='neutral'
+								appearance='outline'
+								size='sm'
+							>
+								{SIDE_LABELS[side]}
+							</Button>
+						)}
+					</Tooltip>
+				)}
+			/>
 		</div>
 	),
-	parameters: story('Подсказки во всех четырёх позициях.'),
+	parameters: story(
+		'Все четыре стороны подсказки: top / right / bottom / left.',
+	),
 };
 
 export const Open: TooltipStory = {
+	name: 'Variants: Open',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -140,19 +171,105 @@ export const Open: TooltipStory = {
 			<Tooltip
 				content='Подсказка открыта по умолчанию'
 				side='top'
-				defaultOpen
+				open
 				openDelay={0}
 			>
-				<Button variant='secondary'>
-					Якорь
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+					>
+						Якорь
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
-	parameters: story('`defaultOpen` — видимая подсказка для визуальной регрессии.'),
+	parameters: story('`open` — видимая подсказка для визуальной регрессии.'),
+};
+
+export const Dark: TooltipStory = {
+	name: 'Variants: Dark',
+	render: () => (
+		<ThemeProvider theme='dark'>
+			<div style={{
+				display: 'flex',
+				justifyContent: 'center',
+				padding: 'var(--altum-g-space-9)',
+				background: 'var(--altum-color-bg)',
+			}}
+			>
+				<Tooltip
+					content='Тёмный пузырь со светлым текстом и тонкой рамкой'
+					side='top'
+					open
+					openDelay={0}
+				>
+					{(props, ref) => (
+						<Button
+							{...props}
+							rootRef={ref}
+							tone='neutral'
+							appearance='outline'
+						>
+							Тёмная тема
+						</Button>
+					)}
+				</Tooltip>
+			</div>
+		</ThemeProvider>
+	),
+	parameters: story('Локальный `ThemeProvider theme="dark"`: пузырь `#303033`, текст slate-50 и dropdown border.'),
+};
+
+export const WithDropdown: TooltipStory = {
+	name: 'Compositions: With Dropdown',
+	render: () => (
+		<div style={{
+			display: 'flex',
+			justifyContent: 'center',
+			padding: 'var(--altum-g-space-9)',
+		}}
+		>
+			<Dropdown
+				defaultOpen
+				popupRole='menu'
+				mobileTitle='Действия'
+				trigger={(dropdownProps, dropdownRef) => (
+					<Tooltip
+						content='Открыть действия'
+						open
+						openDelay={0}
+					>
+						{(tipProps, tipRef) => (
+							<Button
+								tone='neutral'
+								appearance='outline'
+								{...dropdownProps}
+								{...tipProps}
+								rootRef={uRef(dropdownRef, tipRef)}
+							>
+								Действия
+							</Button>
+						)}
+					</Tooltip>
+				)}
+			>
+				<div style={{padding: 'var(--altum-g-space-3)'}}>
+					<Text size='sm'>
+						Открытая панель скрывает подсказку своего триггера.
+					</Text>
+				</div>
+			</Dropdown>
+		</div>
+	),
+	parameters: story('Tooltip `open` и Dropdown `defaultOpen`: production CSS оставляет видимой только панель.'),
 };
 
 export const Disabled: TooltipStory = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -164,9 +281,16 @@ export const Disabled: TooltipStory = {
 				content='Не должно появиться'
 				disabled
 			>
-				<Button variant='secondary'>
-					Без подсказки
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+					>
+						Без подсказки
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -174,6 +298,7 @@ export const Disabled: TooltipStory = {
 };
 
 export const DisabledTrigger: TooltipStory = {
+	name: 'Edge cases: Disabled trigger',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -183,12 +308,18 @@ export const DisabledTrigger: TooltipStory = {
 		>
 			<Tooltip
 				content='Действие недоступно'
-				defaultOpen
+				open
 				openDelay={0}
 			>
-				<Button disabled>
-					Удалить
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						disabled
+					>
+						Удалить
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -196,6 +327,7 @@ export const DisabledTrigger: TooltipStory = {
 };
 
 export const OverflowText: TooltipStory = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -206,12 +338,20 @@ export const OverflowText: TooltipStory = {
 			<Tooltip
 				content='Полный текст подсказки должен переноситься целиком: это длинное пояснение к полю, которое не умещается в одну строку.'
 				side='top'
-				defaultOpen
+				open
 				openDelay={0}
 			>
-				<Button variant='secondary' size='sm'>
-					Длинный текст
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+						size='sm'
+					>
+						Длинный текст
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -220,6 +360,7 @@ export const OverflowText: TooltipStory = {
 
 /** Пузырь в top layer: предок с overflow:auto не должен его обрезать. */
 export const InsideOverflowCard: TooltipStory = {
+	name: 'Compositions: Inside overflow card',
 	render: () => (
 		<div
 			style={{
@@ -234,7 +375,7 @@ export const InsideOverflowCard: TooltipStory = {
 			<p
 				style={{
 					margin: '0 0 var(--altum-g-space-3)',
-					color: 'var(--altum-color-ink-muted)',
+					color: 'var(--altum-color-muted)',
 				}}
 			>
 				Прокручиваемая карточка с overflow:auto.
@@ -243,9 +384,17 @@ export const InsideOverflowCard: TooltipStory = {
 				content='Полный текст подсказки должен быть виден целиком, без обрезки середины слова.'
 				side='top'
 			>
-				<Button variant='secondary' size='sm'>
-					Наведи на меня
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+						size='sm'
+					>
+						Наведи на меня
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -254,6 +403,7 @@ export const InsideOverflowCard: TooltipStory = {
 
 /** Хост не раздувает flex-wrap ряд и не сбивает вертикальное выравнивание. */
 export const FlexWrapPills: TooltipStory = {
+	name: 'Compositions: Flex wrap pills',
 	render: () => (
 		<div
 			style={{
@@ -283,12 +433,17 @@ export const FlexWrapPills: TooltipStory = {
 					side='top'
 					openDelay={0}
 				>
-					<Button
-						variant='secondary'
-						size='sm'
-					>
-						{label}
-					</Button>
+					{(props, ref) => (
+						<Button
+							{...props}
+							rootRef={ref}
+							tone='neutral'
+							appearance='outline'
+							size='sm'
+						>
+							{label}
+						</Button>
+					)}
 				</Tooltip>
 			))}
 			<Tooltip
@@ -296,12 +451,17 @@ export const FlexWrapPills: TooltipStory = {
 				side='top'
 				openDelay={0}
 			>
-				<ButtonIcon
-					variant='ghost'
-					size='sm'
-					icon={<IconHelp size={16}/>}
-					aria-label='Вложения'
-				/>
+				{(props, ref) => (
+					<ButtonIcon
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='ghost'
+						size='sm'
+						icon={<IconHelp size={16}/>}
+						aria-label='Вложения'
+					/>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -312,6 +472,7 @@ export const FlexWrapPills: TooltipStory = {
 
 /** Вложенный Tooltip на крестике: виден только пузырь активного якоря. */
 export const NestedClearInPill: TooltipStory = {
+	name: 'Compositions: Nested clear in pill',
 	render: () => (
 		<div
 			style={{
@@ -326,36 +487,46 @@ export const NestedClearInPill: TooltipStory = {
 				side='top'
 				openDelay={0}
 			>
-				<span
-					style={{
-						display: 'inline-flex',
-						alignItems: 'center',
-						gap: 'var(--altum-g-space-1)',
-						padding: '0 var(--altum-g-space-1) 0 var(--altum-g-space-3)',
-						border: '1px solid var(--altum-color-border)',
-						borderRadius: 'var(--altum-g-radius-full)',
-						background: 'var(--altum-color-surface)',
-					}}
-				>
-					<Button
-						variant='ghost'
-						size='sm'
+				{(props, ref) => (
+					<span
+						{...props}
+						ref={ref}
+						style={{
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: 'var(--altum-g-space-1)',
+							padding: '0 var(--altum-g-space-1) 0 var(--altum-g-space-3)',
+							border: '1px solid var(--altum-color-border)',
+							borderRadius: 'var(--altum-g-radius-pill)',
+							background: 'var(--altum-color-surface)',
+						}}
 					>
-						Сегодня
-					</Button>
-					<Tooltip
-						content='Сбросить'
-						side='top'
-						openDelay={0}
-					>
-						<ButtonIcon
-							variant='ghost'
+						<Button
+							tone='neutral'
+							appearance='ghost'
 							size='sm'
-							icon={<IconCross size={14}/>}
-							aria-label='Сбросить'
-						/>
-					</Tooltip>
-				</span>
+						>
+							Сегодня
+						</Button>
+						<Tooltip
+							content='Сбросить'
+							side='top'
+							openDelay={0}
+						>
+							{(tipProps, tipRef) => (
+								<ButtonIcon
+									{...tipProps}
+									rootRef={tipRef}
+									tone='neutral'
+									appearance='ghost'
+									size='sm'
+									icon={<IconCross size={14}/>}
+									aria-label='Сбросить'
+								/>
+							)}
+						</Tooltip>
+					</span>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -366,6 +537,7 @@ export const NestedClearInPill: TooltipStory = {
 
 /** Не больше одной подсказки при наведении на плотный вертикальный стек иконок. */
 export const IconStackMutex: TooltipStory = {
+	name: 'Compositions: Icon stack mutex',
 	render: () => (
 		<div
 			style={{
@@ -386,12 +558,17 @@ export const IconStackMutex: TooltipStory = {
 					side='right'
 					openDelay={200}
 				>
-					<ButtonIcon
-						variant='ghost'
-						size='sm'
-						icon={<Icon size={18}/>}
-						aria-label={label}
-					/>
+					{(props, ref) => (
+						<ButtonIcon
+							{...props}
+							rootRef={ref}
+							tone='neutral'
+							appearance='ghost'
+							size='sm'
+							icon={<Icon size={18}/>}
+							aria-label={label}
+						/>
+					)}
 				</Tooltip>
 			))}
 		</div>
@@ -402,6 +579,7 @@ export const IconStackMutex: TooltipStory = {
 };
 
 export const Interaction: TooltipStory = {
+	name: 'Interaction',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -414,9 +592,16 @@ export const Interaction: TooltipStory = {
 				side='top'
 				openDelay={0}
 			>
-				<Button variant='secondary'>
-					Сфокусируй меня
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+					>
+						Сфокусируй меня
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -427,6 +612,7 @@ export const Interaction: TooltipStory = {
 };
 
 export const UsageExample: TooltipStory = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{
 			maxWidth: 400,
@@ -434,8 +620,12 @@ export const UsageExample: TooltipStory = {
 		}}
 		>
 			<Card>
-				<Stack gap='md'>
-					<Inline gap='sm' align='center'>
+				<Flex direction='column' gap='md'>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='center'
+					>
 						<Text size='sm' weight='medium'>
 							API-ключ
 						</Text>
@@ -443,20 +633,25 @@ export const UsageExample: TooltipStory = {
 							content='Ключ даёт доступ только к чтению метрик. Не публикуйте его в репозитории.'
 							side='top'
 						>
-							<ButtonIcon
-								variant='ghost'
-								size='sm'
-								icon={<IconHelp size={16}/>}
-								aria-label='Подсказка про API-ключ'
-							/>
+							{(props, ref) => (
+								<ButtonIcon
+									{...props}
+									rootRef={ref}
+									tone='neutral'
+									appearance='ghost'
+									size='sm'
+									icon={<IconHelp size={16}/>}
+									aria-label='Подсказка про API-ключ'
+								/>
+							)}
 						</Tooltip>
-					</Inline>
+					</Flex>
 					<TextField
 						label='Ключ'
 						defaultValue='altum_live_••••'
 						width='full'
 					/>
-				</Stack>
+				</Flex>
 			</Card>
 		</div>
 	),

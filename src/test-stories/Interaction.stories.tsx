@@ -5,6 +5,7 @@ import {Button} from '../components/Button/Button';
 import {Checkbox} from '../components/Checkbox/Checkbox';
 import {Text} from '../components/Text/Text';
 import {Title} from '../components/Title/Title';
+import {Item} from '../components/Item/Item';
 
 const meta = {
 	title: 'altum/Test/Interaction',
@@ -27,7 +28,8 @@ export const ModalBlocksBackground: Story = {
 			<div>
 				<Button
 					data-testid='bg-button'
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					onClick={() => setBgClicks((n) => n + 1)}
 				>
 					Кнопка под модалкой
@@ -38,7 +40,7 @@ export const ModalBlocksBackground: Story = {
 				<div style={{marginTop: 16}}>
 					<Button
 						data-testid='open-modal'
-						variant='primary'
+						
 						onClick={() => setOpen(true)}
 					>
 						Открыть модалку
@@ -70,7 +72,7 @@ export const CheckboxControlled: Story = {
 				<Checkbox
 					label='Тестовый флажок'
 					checked={checked}
-					onChange={(event) => setChecked(event.target.checked)}
+					onChangeValue={setChecked}
 					data-testid='test-checkbox'
 				/>
 				<output
@@ -87,13 +89,97 @@ export const CheckboxControlled: Story = {
 	},
 };
 
+export const CheckboxNativeChange: Story = {
+	render: function CheckboxNativeChangeRender() {
+		const [checked, setChecked] = useState(false);
+		const [eventCalls, setEventCalls] = useState(0);
+		const [valueCalls, setValueCalls] = useState(0);
+
+		return (
+			<div>
+				<Checkbox
+					label='Нативное событие'
+					checked={checked}
+					onChange={(event) => {
+						setChecked(event.target.checked);
+						setEventCalls((count) => count + 1);
+					}}
+					onChangeValue={() => setValueCalls((count) => count + 1)}
+					data-testid='native-checkbox'
+				/>
+				<output data-testid='native-checkbox-state'>
+					{checked ? 'checked' : 'unchecked'}
+				</output>
+				<output data-testid='native-checkbox-events'>
+					{eventCalls}
+				</output>
+				<output data-testid='native-checkbox-values'>
+					{valueCalls}
+				</output>
+			</div>
+		);
+	},
+};
+
 export const CheckboxForcedChecked: Story = {
 	render: () => (
 		<Checkbox
 			label='Принудительно включён'
 			checked
-			onChange={() => undefined}
+			onChangeValue={() => undefined}
 			data-testid='forced-checkbox'
 		/>
 	),
+};
+
+export const ModalScrollLock: Story = {
+	render: function ModalScrollLockRender() {
+		const [open, setOpen] = useState(false);
+
+		return (
+			<div>
+				<div style={{height: 2500}} />
+				<Button
+					data-testid='open-modal'
+					
+					onClick={() => setOpen(true)}
+				>
+					Открыть модалку
+				</Button>
+				<Modal open={open} onOpenChange={setOpen}>
+					<Modal.Header>
+						<Title level={3}>
+							Модалка со скроллом
+						</Title>
+					</Modal.Header>
+					<Modal.Body>
+						<Text>
+							Контент модального окна
+						</Text>
+					</Modal.Body>
+				</Modal>
+			</div>
+		);
+	},
+};
+
+export const ItemNonInteractive: Story = {
+	render: function ItemNonInteractiveRender() {
+		const [clicks, setClicks] = useState(0);
+
+		return (
+			<div>
+				<Item
+					data-testid='non-interactive-item'
+					title='Статичная строка'
+					description='Без hover и клика'
+					interactive={false}
+					onClick={() => setClicks((n) => n + 1)}
+				/>
+				<output data-testid='item-clicks'>
+					{clicks}
+				</output>
+			</div>
+		);
+	},
 };

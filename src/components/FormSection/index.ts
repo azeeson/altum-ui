@@ -2,7 +2,7 @@ export {FormSection} from './FormSection';
 export type {
 	FormSectionVariant,
 	FormSectionRowAlign,
-	FormSectionActionStatusTone,
+	FormSectionRowLayout,
 	FormSectionProps,
 	FormSectionGroupProps,
 	FormSectionRowProps,

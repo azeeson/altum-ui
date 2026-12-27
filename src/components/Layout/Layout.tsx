@@ -1,5 +1,5 @@
 import type {ComponentPropsWithoutRef, CSSProperties, ElementType, ReactNode, Ref} from 'react';
-import {useRef} from 'react';
+import {useEffect, useRef} from 'react';
 import type {
 	LayoutChromeVariant,
 	LayoutContentProps,
@@ -22,7 +22,11 @@ export type {
 import {cn} from '../../core/utils/cn';
 import {uRef} from '../../core/utils/bundle';
 import {useStickyChrome} from '../../hooks/useStickyChrome';
+import {LayoutScrollContext} from './LayoutScrollContext';
+import {observeScroll, readScrollEdges} from '../../core/utils/scroll';
 import styles from './Layout.module.css';
+
+export {LayoutScrollContext};
 
 interface SlotProps extends Omit<ComponentPropsWithoutRef<'div'>, 'align'> {
 	as?: ElementType;
@@ -98,7 +102,39 @@ function renderSlot(
  *   <Layout.Footer sticky>Действия</Layout.Footer>
  * </Layout>
  */
-export const LayoutRoot = (props: LayoutRootProps) => renderSlot(styles.root, props);
+export const LayoutRoot = ({
+	rootRef,
+	scrollRef,
+	...props
+}: LayoutRootProps) => {
+	const scrollNodeRef = useRef<HTMLElement | null>(null);
+
+	useEffect(() => {
+		const node = scrollNodeRef.current;
+		if (!node) return;
+		const apply = () => {
+			const edges = readScrollEdges(node, 'y');
+			node.toggleAttribute('data-scrolled-top', edges.start);
+			node.toggleAttribute('data-scrolled-bottom', edges.end);
+		};
+		apply();
+		const unbind = observeScroll(node, apply);
+		return () => {
+			unbind();
+			node.removeAttribute('data-scrolled-top');
+			node.removeAttribute('data-scrolled-bottom');
+		};
+	}, []);
+
+	return (
+		<LayoutScrollContext.Provider value={scrollNodeRef}>
+			{renderSlot(styles.root, {
+				...props,
+				rootRef: uRef(scrollNodeRef, uRef(scrollRef, rootRef)),
+			})}
+		</LayoutScrollContext.Provider>
+	);
+};
 
 /**
  * Шапка панели. `sticky` — остаётся у верхнего края при скролле `Layout`.
@@ -163,7 +199,7 @@ export const LayoutFooter = ({
 
 /**
  * Панель Header / Content / Footer.
- * `Stack`, `Inline`, `Split`, `ControlRow`, `LayoutItem` — отдельные компоненты.
+ * Для раскладки используйте `Flex` / `Flex.Item`, `Grid` и `Box`.
  *
  * @component
  * @example

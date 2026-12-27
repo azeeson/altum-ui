@@ -4,7 +4,6 @@ import {Select} from './Select';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
 import {TextField} from '../TextField/TextField';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playClick, playFocus} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 const options = [
 	{
@@ -83,13 +83,14 @@ export default {
 } satisfies Meta<typeof Select>;
 
 export const Playground: Story<Record<string, never>> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [value, setValue] = useState('');
 		return (
 			<Select
 				options={options}
 				value={value}
-				onChange={(next) => setValue(next as string)}
+				onChangeValue={(next) => setValue(next as string)}
 				label='Город'
 				onClear={() => setValue('')}
 				filterable
@@ -101,30 +102,40 @@ export const Playground: Story<Record<string, never>> = {
 };
 
 export const Sizes: Story<Record<string, never>> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [value, setValue] = useState('moscow');
 		return (
-			<Stack gap='md' style={{maxWidth: 320}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 320}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<Select
 						key={size}
 						options={options}
 						value={value}
-						onChange={(next) => setValue(next as string)}
+						onChangeValue={(next) => setValue(next as string)}
 						label={`Город (${size})`}
 						size={size}
 						width='full'
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры триггера `sm`–`lg`.'),
 };
 
 export const LabelPlacement: Story<Record<string, never>> = {
+	name: 'Variants: Label placement',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 320}}
+		>
 			<Select
 				options={options}
 				label='Город'
@@ -136,12 +147,13 @@ export const LabelPlacement: Story<Record<string, never>> = {
 				placeholder='Выберите город'
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('С `label` — floating-лейбл; без `label` — placeholder и `aria-label`.'),
 };
 
 export const Multiple: Story<Record<string, never>> = {
+	name: 'Variants: Multiple',
 	render: function MultipleRender() {
 		const [value, setValue] = useState<string[]>(['moscow']);
 		return (
@@ -149,7 +161,7 @@ export const Multiple: Story<Record<string, never>> = {
 				options={options}
 				selectionMode='multiple'
 				value={value}
-				onChange={(next) => setValue(next as string[])}
+				onChangeValue={(next) => setValue(next as string[])}
 				label='Города'
 				width='full'
 				onClear={() => setValue([])}
@@ -187,6 +199,7 @@ const GROUPED_OPTIONS = [
 ];
 
 export const WithGroups: Story<Record<string, never>> = {
+	name: 'Variants: With groups',
 	render: function GroupsRender() {
 		const [value, setValue] = useState('react');
 		return (
@@ -203,7 +216,7 @@ export const WithGroups: Story<Record<string, never>> = {
 					},
 				]}
 				value={value}
-				onChange={(next) => setValue(next as string)}
+				onChangeValue={(next) => setValue(next as string)}
 				label='Стек'
 				width='full'
 				onClear={() => setValue('')}
@@ -214,8 +227,13 @@ export const WithGroups: Story<Record<string, never>> = {
 };
 
 export const Disabled: Story<Record<string, never>> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 320}}
+		>
 			<Select
 				options={options}
 				value='moscow'
@@ -235,12 +253,13 @@ export const Disabled: Story<Record<string, never>> = {
 				loading
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled`, ошибка и `loading`.'),
 };
 
 export const Empty: Story<Record<string, never>> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<Select
@@ -256,6 +275,7 @@ export const Empty: Story<Record<string, never>> = {
 };
 
 export const OverflowText: Story<Record<string, never>> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [value, setValue] = useState('long');
 		return (
@@ -263,7 +283,7 @@ export const OverflowText: Story<Record<string, never>> = {
 				<Select
 					options={LONG_OPTIONS}
 					value={value}
-					onChange={(next) => setValue(next as string)}
+					onChangeValue={(next) => setValue(next as string)}
 					label={STORY_OVERFLOW_LABEL}
 					width='full'
 				/>
@@ -274,7 +294,7 @@ export const OverflowText: Story<Record<string, never>> = {
 };
 
 export const LongList: Story<Record<string, never>> = {
-	name: 'Длинный список',
+	name: 'Edge cases: Long list',
 	render: function LongListRender() {
 		const [value, setValue] = useState('item-1');
 		return (
@@ -282,7 +302,7 @@ export const LongList: Story<Record<string, never>> = {
 				<Select
 					options={LONG_LIST}
 					value={value}
-					onChange={(next) => setValue(next as string)}
+					onChangeValue={(next) => setValue(next as string)}
 					label='Список'
 					width='full'
 				/>
@@ -293,6 +313,7 @@ export const LongList: Story<Record<string, never>> = {
 };
 
 export const Focused: Story<Record<string, never>> = {
+	name: 'Edge cases: Focused',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<Select
@@ -310,6 +331,7 @@ export const Focused: Story<Record<string, never>> = {
 };
 
 export const Interaction: Story<Record<string, never>> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState('');
 		return (
@@ -317,7 +339,7 @@ export const Interaction: Story<Record<string, never>> = {
 				<Select
 					options={options}
 					value={value}
-					onChange={(next) => setValue(next as string)}
+					onChangeValue={(next) => setValue(next as string)}
 					label='Город'
 					width='full'
 				/>
@@ -331,6 +353,7 @@ export const Interaction: Story<Record<string, never>> = {
 };
 
 export const UsageExample: Story<Record<string, never>> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [name, setName] = useState('');
 		const [city, setCity] = useState('');
@@ -340,14 +363,19 @@ export const UsageExample: Story<Record<string, never>> = {
 					legend='Адрес доставки'
 					description='Город из справочника и имя получателя.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='secondary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button tone='neutral' appearance='outline'>
 								Отмена
 							</Button>
-							<Button variant='primary'>
+							<Button >
 								Сохранить
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<TextField
@@ -359,7 +387,7 @@ export const UsageExample: Story<Record<string, never>> = {
 					<Select
 						options={options}
 						value={city}
-						onChange={(next) => setCity(next as string)}
+						onChangeValue={(next) => setCity(next as string)}
 						label='Город'
 						filterable
 						filterPlaceholder='Найти город...'

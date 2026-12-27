@@ -12,6 +12,12 @@ export interface MaskedDraft {
 	finishEditing: () => void;
 }
 
+export interface RejectedMaskedDraft extends MaskedDraft {
+	rejectedDigits: string | null;
+	reject: (digits: string) => void;
+	clearRejected: () => void;
+}
+
 interface DraftState {
 	editing: boolean;
 	digits: string;
@@ -76,5 +82,32 @@ export function useMaskedDraft(committed: string): MaskedDraft {
 		setDigits,
 		startEditing,
 		finishEditing,
+	};
+}
+
+export function useRejectedMaskedDraft(committed: string): RejectedMaskedDraft {
+	const draft = useMaskedDraft(committed);
+	const [rejected, setRejected] = useState<{
+		digits: string;
+		baseline: string;
+	} | null>(null);
+	const rejectedDigits = rejected?.baseline === committed ? rejected.digits : null;
+	if (rejected && !rejectedDigits) setRejected(null);
+	const reject = useCallback((digits: string) => {
+		setRejected((current) => (
+			current?.digits === digits && current.baseline === committed
+				? current
+				: {
+					digits,
+					baseline: committed,
+				}
+		));
+	}, [committed]);
+	const clearRejected = useCallback(() => setRejected(null), []);
+	return {
+		...draft,
+		rejectedDigits,
+		reject,
+		clearRejected,
 	};
 }

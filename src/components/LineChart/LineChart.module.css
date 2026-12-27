@@ -1,16 +1,29 @@
 .root {
+  & path[fill^='url('] {
+    pointer-events: none;
+  }
+
   & .line {
     fill: none;
     stroke: var(--local-color);
-    stroke-width: 3;
+    stroke-width: 2;
     stroke-linecap: round;
 
     transition: opacity 0.2s ease-in-out, filter 0.2s ease-in-out;
   }
 
+  & .hitArea {
+    fill: transparent;
+    stroke: none;
+
+    cursor: pointer;
+  }
+
   & .node {
-    stroke: var(--altum-color-surface);
-    stroke-width: 1;
+    opacity: 1;
+    fill: var(--altum-color-surface);
+    stroke: var(--local-color);
+    stroke-width: 2;
 
     cursor: pointer;
 
@@ -20,10 +33,19 @@
     transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-in-out, filter 0.2s ease-in-out;
 
     &[data-active] {
-      stroke-width: 3;
+      opacity: 1;
 
-      transform: scale(1.5);
+      transform: scale(1.45);
     }
+  }
+
+  & .value {
+    font-size: var(--altum-g-font-size-xs);
+    font-variant-numeric: tabular-nums;
+
+    fill: var(--altum-color-text);
+
+    pointer-events: none;
   }
 
   & [data-dimmed] {

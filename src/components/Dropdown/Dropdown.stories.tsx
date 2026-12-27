@@ -3,7 +3,6 @@ import React, {useState} from 'react';
 import {Dropdown, type DropdownProps} from './Dropdown';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
-import {Stack} from '../Layout';
 import {ActionList} from '../ActionList/ActionList';
 import type {ActionListItem} from '../ActionList/ActionList.types';
 import {FieldGroup} from '../FieldGroup/FieldGroup';
@@ -11,6 +10,7 @@ import {NumberField} from '../NumberField/NumberField';
 import {PopupSwitch} from '../PopupSwitch/PopupSwitch';
 import {Select} from '../Select/Select';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const MENU_ITEMS: ActionListItem[] = [
 	{
@@ -46,6 +46,16 @@ const KEEP_OPEN_ITEMS: ActionListItem[] = [
 		shortcut: '⌫',
 	},
 ];
+
+function getOpenDropdownPanel(canvasElement: HTMLElement): HTMLElement {
+	const trigger = canvasElement.querySelector<HTMLElement>('[popovertarget]');
+	if (!trigger) throw new Error('Не найден триггер Dropdown');
+	const panelId = trigger.getAttribute('popovertarget');
+	const panel = panelId ? canvasElement.ownerDocument.getElementById(panelId) : null;
+	if (!(panel instanceof HTMLElement)) throw new Error('Не найдена панель Dropdown');
+	if (!panel.matches(':popover-open')) throw new Error('Панель Dropdown не открыта');
+	return panel;
+}
 
 const DURATION_UNITS = [
 	{
@@ -130,6 +140,7 @@ export default {
 } satisfies Meta<typeof Dropdown>;
 
 export const Playground: Story<DropdownProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<Dropdown
 			widthMode={args.widthMode ?? 'content'}
@@ -141,7 +152,7 @@ export const Playground: Story<DropdownProps> = {
 			mobileTitle={args.mobileTitle ?? 'Меню'}
 			trigger={(props, ref) => (
 				<Button
-					variant='primary'
+					
 					{...props}
 					rootRef={ref}
 				>
@@ -168,8 +179,13 @@ export const Playground: Story<DropdownProps> = {
 };
 
 export const WithWidthModes: Story<DropdownProps> = {
+	name: 'Variants: With width modes',
 	render: () => (
-		<Stack gap='xl' style={{maxWidth: 400}}>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 400}}
+		>
 			<div>
 				<Text weight='bold'>
 					Ширина по контенту (widthMode=&quot;content&quot;)
@@ -178,7 +194,7 @@ export const WithWidthModes: Story<DropdownProps> = {
 					widthMode='content'
 					trigger={(props, ref) => (
 						<Button
-							variant='primary'
+							
 							{...props}
 							rootRef={ref}
 						>
@@ -201,7 +217,8 @@ export const WithWidthModes: Story<DropdownProps> = {
 					widthMode='trigger'
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -216,14 +233,19 @@ export const WithWidthModes: Story<DropdownProps> = {
 					</div>
 				</Dropdown>
 			</div>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Сравнение режимов ширины выпадающей панели.'),
 };
 
 export const Alignments: Story<DropdownProps> = {
+	name: 'Variants: Alignments',
 	render: () => (
-		<Stack gap='md' align='start'>
+		<Flex
+			direction='column'
+			gap='md'
+			align='start'
+		>
 			{(['start', 'center', 'end'] as const).map((align) => (
 				<Dropdown
 					key={align}
@@ -231,7 +253,8 @@ export const Alignments: Story<DropdownProps> = {
 					widthMode='content'
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -253,12 +276,13 @@ export const Alignments: Story<DropdownProps> = {
 					</div>
 				</Dropdown>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Выравнивание панели: start / center / end.'),
 };
 
 export const Opened: Story<DropdownProps> = {
+	name: 'Variants: Opened',
 	render: () => (
 		<Dropdown
 			defaultOpen
@@ -266,7 +290,7 @@ export const Opened: Story<DropdownProps> = {
 			mobileTitle='Меню'
 			trigger={(props, ref) => (
 				<Button
-					variant='primary'
+					
 					{...props}
 					rootRef={ref}
 				>
@@ -285,11 +309,13 @@ export const Opened: Story<DropdownProps> = {
 };
 
 export const Disabled: Story<DropdownProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<Dropdown
 			trigger={(props, ref) => (
 				<Button
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					{...props}
 					rootRef={ref}
 					disabled
@@ -309,12 +335,14 @@ export const Disabled: Story<DropdownProps> = {
 };
 
 export const OverflowText: Story<DropdownProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<Dropdown
 			widthMode='trigger'
 			trigger={(props, ref) => (
 				<Button
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					{...props}
 					rootRef={ref}
 				>
@@ -334,17 +362,23 @@ export const OverflowText: Story<DropdownProps> = {
 };
 
 export const UsageExample: Story<DropdownProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [last, setLast] = useState('—');
 		return (
-			<Stack gap='sm' align='start'>
+			<Flex
+				direction='column'
+				gap='sm'
+				align='start'
+			>
 				<Dropdown
 					popupRole='menu'
 					widthMode='content'
 					mobileTitle='Действия'
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -362,17 +396,22 @@ export const UsageExample: Story<DropdownProps> = {
 					{' '}
 					{last}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Dropdown + ActionList: выбор пункта закрывает панель.'),
 };
 
 export const KeepOpen: Story<DropdownProps> = {
+	name: 'Variants: Keep open',
 	render: function KeepOpenRender() {
 		const [last, setLast] = useState('—');
 		return (
-			<Stack gap='sm' align='start'>
+			<Flex
+				direction='column'
+				gap='sm'
+				align='start'
+			>
 				<Dropdown
 					defaultOpen
 					popupRole='menu'
@@ -380,7 +419,8 @@ export const KeepOpen: Story<DropdownProps> = {
 					mobileTitle='Действия'
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -398,17 +438,75 @@ export const KeepOpen: Story<DropdownProps> = {
 					{' '}
 					{last}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
-		const rename = canvasElement.querySelector<HTMLElement>('[data-keep-open]');
-		rename?.click();
+		const panel = getOpenDropdownPanel(canvasElement);
+		const rename = canvasElement.ownerDocument.querySelector<HTMLElement>(
+			`#${panel.id} [role="option"][data-keep-open]`,
+		);
+		if (!rename) throw new Error('Не найден пункт Dropdown с data-keep-open');
+		rename.click();
+		if (!panel.matches(':popover-open')) throw new Error('Панель Dropdown закрылась после выбора data-keep-open');
 	},
 	parameters: story('Пункт «Переименовать» с `data-keep-open` выбран сценарием play; панель остаётся открытой.'),
 };
 
+export const CloseOnSelectDisabled: Story<DropdownProps> = {
+	name: 'Variants: Close on select disabled',
+	render: function CloseOnSelectDisabledRender() {
+		const [last, setLast] = useState('—');
+		return (
+			<Flex
+				direction='column'
+				gap='sm'
+				align='start'
+			>
+				<Dropdown
+					defaultOpen
+					closeOnSelect={false}
+					popupRole='menu'
+					widthMode='content'
+					mobileTitle='Действия'
+					trigger={(props, ref) => (
+						<Button
+							tone='neutral'
+							appearance='outline'
+							{...props}
+							rootRef={ref}
+						>
+							Действия
+						</Button>
+					)}
+				>
+					<ActionList
+						items={MENU_ITEMS}
+						onAction={(item) => setLast(String(item.label))}
+					/>
+				</Dropdown>
+				<Text size='sm' color='muted'>
+					Выбрано:
+					{' '}
+					{last}
+				</Text>
+			</Flex>
+		);
+	},
+	play: async ({canvasElement}) => {
+		const panel = getOpenDropdownPanel(canvasElement);
+		const item = canvasElement.ownerDocument.querySelector<HTMLElement>(
+			`#${panel.id} [role="option"]:not([data-keep-open])`,
+		);
+		if (!item) throw new Error('Не найден обычный пункт Dropdown');
+		item.click();
+		if (!panel.matches(':popover-open')) throw new Error('Панель Dropdown закрылась при closeOnSelect={false}');
+	},
+	parameters: story('`closeOnSelect={false}`: пункт выбран сценарием play, а панель остаётся открытой.'),
+};
+
 export const NestedPopupSwitch: Story<DropdownProps> = {
+	name: 'Compositions: Nested PopupSwitch',
 	render: function NestedPopupSwitchRender() {
 		const [amount, setAmount] = useState(30);
 		const [unit, setUnit] = useState('minutes');
@@ -418,7 +516,8 @@ export const NestedPopupSwitch: Story<DropdownProps> = {
 				mobileTitle='Длительность'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -441,17 +540,17 @@ export const NestedPopupSwitch: Story<DropdownProps> = {
 							min={1}
 							aria-label='Число'
 							value={amount}
-							onChange={(next) => {
+							onChangeValue={(next) => {
 								if (next !== undefined) setAmount(next);
 							}}
 						/>
 						<PopupSwitch
 							size='sm'
 							width='options'
-							variant='secondary'
+							
 							aria-label='Единица'
 							value={unit}
-							onChange={setUnit}
+							onChangeValue={setUnit}
 							options={DURATION_UNITS}
 						/>
 					</FieldGroup>
@@ -463,6 +562,7 @@ export const NestedPopupSwitch: Story<DropdownProps> = {
 };
 
 export const NestedSelect: Story<DropdownProps> = {
+	name: 'Compositions: Nested Select',
 	render: function NestedSelectRender() {
 		const [zone, setZone] = useState('Europe/Moscow');
 		return (
@@ -471,7 +571,8 @@ export const NestedSelect: Story<DropdownProps> = {
 				mobileTitle='Время'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -494,7 +595,7 @@ export const NestedSelect: Story<DropdownProps> = {
 							label='Часовой пояс'
 							options={TIMEZONES}
 							value={zone}
-							onChange={(next) => setZone(next as string)}
+							onChangeValue={(next) => setZone(next as string)}
 						/>
 					</div>
 				</div>
@@ -505,13 +606,14 @@ export const NestedSelect: Story<DropdownProps> = {
 };
 
 export const Interaction: Story<DropdownProps> = {
+	name: 'Interaction',
 	render: () => (
 		<Dropdown
 			widthMode='content'
 			mobileTitle='Меню'
 			trigger={(props, ref) => (
 				<Button
-					variant='primary'
+					
 					{...props}
 					rootRef={ref}
 				>

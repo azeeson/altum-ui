@@ -52,29 +52,14 @@ const COLORS = [
 		className: styles.brand
 	},
 	{
-		name: 'brand hover',
-		token: '--altum-color-brand-hover',
-		className: styles.brandHover
-	},
-	{
 		name: 'brand text',
 		token: '--altum-color-brand-text',
 		className: styles.brandText
 	},
 	{
-		name: 'tint',
-		token: '--altum-color-brand-tint',
-		className: styles.tint
-	},
-	{
 		name: 'danger',
-		token: '--altum-color-danger-bg-solid',
+		token: '--altum-color-danger',
 		className: styles.danger
-	},
-	{
-		name: 'danger tint',
-		token: '--altum-color-danger-tint-bg',
-		className: styles.dangerTint
 	},
 	{
 		name: 'success',
@@ -98,32 +83,32 @@ const COLORS = [
 	},
 	{
 		name: 'success bg',
-		token: '--altum-status-bg',
+		token: '--_bg',
 		className: cn(status.success, styles.statusBg)
 	},
 	{
 		name: 'warning bg',
-		token: '--altum-status-bg',
+		token: '--_bg',
 		className: cn(status.warning, styles.statusBg)
 	},
 	{
 		name: 'info bg',
-		token: '--altum-status-bg',
+		token: '--_bg',
 		className: cn(status.info, styles.statusBg)
 	},
 	{
 		name: 'error bg',
-		token: '--altum-status-bg',
+		token: '--_bg',
 		className: cn(status.error, styles.statusBg)
 	},
 	{
 		name: 'input',
-		token: '--altum-color-input-bg',
+		token: '--altum-color-surface',
 		className: styles.input
 	},
 	{
 		name: 'link',
-		token: '--altum-color-link-color',
+		token: '--altum-color-link',
 		className: styles.link
 	},
 	{
@@ -384,21 +369,24 @@ function BrandPage() {
 					<Button
 						type='button'
 						size='sm'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 					>
 						sm
 					</Button>
 					<Button
 						type='button'
 						size='md'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 					>
 						md
 					</Button>
 					<Button
 						type='button'
 						size='lg'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 					>
 						lg
 					</Button>

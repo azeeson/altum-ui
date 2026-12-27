@@ -89,7 +89,6 @@ export {clamp} from '../core/utils/math';
 export {formatBytes} from '../core/utils/form';
 export {toggleSet} from '../core/utils/toggleSet';
 export {liveStatus} from '../core/utils/liveStatus';
-export {mergeSlotProps} from '../core/utils/slot';
 export {SPACING_CSS, spacingCss} from '../core/utils/spacing';
 
 export {renderChildren} from '../core/utils/renderChildren';
@@ -97,14 +96,11 @@ export type {
 	RenderChildrenFn,
 	RenderChildrenOptions,
 	EnrichedThroughFn,
-	EnrichedThroughChild,
-	WithEnrichedChildren,
 } from '../core/utils/renderChildren';
 
 export type {
 	SpacingToken,
 	SpacingValue,
 	GroupGap,
-	SurfaceVariant,
 	Density,
 } from '../types';

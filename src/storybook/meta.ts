@@ -36,6 +36,10 @@ export const fieldArgTypes = {
 		control: 'boolean',
 		description: 'Только чтение',
 	},
+	highlighted: {
+		control: 'boolean',
+		description: 'Дополнительный контур активного поля редактора',
+	},
 	error: {
 		control: 'text',
 		description: 'Текст ошибки валидации',
@@ -50,7 +54,19 @@ export const fieldArgTypes = {
 	},
 	onChange: {
 		action: 'onChange',
+		description: 'Нативное событие изменения',
+	},
+	onChangeValue: {
+		action: 'onChangeValue',
 		description: 'Колбэк изменения значения',
+	},
+	onFocus: {
+		action: 'onFocus',
+		description: 'Фокус control поля',
+	},
+	onBlur: {
+		action: 'onBlur',
+		description: 'Уход фокуса с control поля',
 	},
 	onClear: {
 		action: 'onClear',

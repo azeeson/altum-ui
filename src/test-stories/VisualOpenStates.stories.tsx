@@ -5,6 +5,7 @@ import {ConfirmDialog} from '../components/ConfirmDialog/ConfirmDialog';
 import {Sheet} from '../components/Sheet/Sheet';
 import {ImageLightbox} from '../components/ImageLightbox/ImageLightbox';
 import {Dropdown} from '../components/Dropdown/Dropdown';
+import {PopupSwitch} from '../components/PopupSwitch/PopupSwitch';
 import {Tooltip} from '../components/Tooltip/Tooltip';
 import {Button} from '../components/Button/Button';
 import {ButtonIcon} from '../components/ButtonIcon/ButtonIcon';
@@ -46,7 +47,7 @@ export const ModalOpen: Story = {
 			</Modal.Body>
 			<Modal.Footer>
 				<Button
-					variant='primary'
+					
 					size='sm'
 					onClick={noop}
 				>
@@ -144,8 +145,12 @@ export const DropdownOpen: Story = {
 			onOpenChange={noop}
 			widthMode='content'
 			mobileTitle='Меню'
-			trigger={(
-				<Button variant='primary'>
+			trigger={(props, ref) => (
+				<Button
+					{...props}
+					rootRef={ref}
+					
+				>
 					Открыто ▼
 				</Button>
 			)}
@@ -157,6 +162,35 @@ export const DropdownOpen: Story = {
 			</div>
 		</Dropdown>
 	),
+};
+
+export const PopupSwitchOpen: Story = {
+	render: () => (
+		<div style={{padding: 96}}>
+			<PopupSwitch
+				aria-label='Период'
+				options={[
+					{
+						label: 'День',
+						value: 'day',
+					},
+					{
+						label: 'Неделя',
+						value: 'week',
+					},
+					{
+						label: 'Месяц',
+						value: 'month',
+					},
+				]}
+				value='week'
+				onChangeValue={noop}
+			/>
+		</div>
+	),
+	play: async ({canvasElement}) => {
+		canvasElement.querySelector<HTMLButtonElement>('[aria-haspopup="listbox"]')?.click();
+	},
 };
 
 export const TooltipVisible: Story = {
@@ -172,9 +206,16 @@ export const TooltipVisible: Story = {
 				side='top'
 				open
 			>
-				<Button variant='secondary'>
-					Наведи на меня
-				</Button>
+				{(props, ref) => (
+					<Button
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='outline'
+					>
+						Наведи на меня
+					</Button>
+				)}
 			</Tooltip>
 		</div>
 	),
@@ -190,7 +231,8 @@ export const SheetOpen: Story = {
 			<Sheet.Header
 				leftControls={(
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						size='sm'
 						onClick={noop}
 					>
@@ -199,7 +241,8 @@ export const SheetOpen: Story = {
 				)}
 				rightControls={(
 					<ButtonIcon
-						variant='ghost'
+						tone='neutral'
+						appearance='ghost'
 						size='sm'
 						aria-label='Закрыть'
 						onClick={noop}

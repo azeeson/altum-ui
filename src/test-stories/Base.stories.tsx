@@ -55,7 +55,7 @@ export const ToggleControlBaseLabel: Story = {
 				type='checkbox'
 				label='Согласен'
 				checked={checked}
-				onChange={(event) => setChecked(event.target.checked)}
+				onChangeValue={setChecked}
 				boxContent={checked ? '✓' : ''}
 			/>
 		);

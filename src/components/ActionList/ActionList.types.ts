@@ -4,6 +4,7 @@ import type {
 	Ref,
 } from 'react';
 import type {ListboxOption} from '../Listbox/Listbox';
+import type {Bleed} from '../../types';
 
 /** Строка списка команд / действий. */
 export interface ActionListItem {
@@ -67,4 +68,10 @@ export interface ActionListProps extends Omit<ComponentPropsWithoutRef<'div'>, '
 	query?: string;
 	onQueryChange?: (query: string) => void;
 	emptyText?: string;
+	/** Узел пустого состояния. По умолчанию — `emptyText`. */
+	empty?: ReactNode;
+	/** Показать Skeleton вместо строк. @default false */
+	loading?: boolean;
+	/** Optical Bleed Hover строк. @default 'none' */
+	bleed?: Bleed;
 }

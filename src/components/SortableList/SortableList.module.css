@@ -2,13 +2,16 @@
   position: relative;
 
   display: flex;
+  isolation: isolate;
 
   flex-direction: column;
   gap: var(--altum-g-space-2);
 
-  padding: var(--altum-g-space-4);
-
   user-select: none;
+
+  &[data-variant='outlined'] {
+    padding: var(--altum-g-space-4);
+  }
 
   &:not([data-handle-only]) .listItem {
     cursor: grab;
@@ -16,20 +19,20 @@
   }
 
   &[data-layout-active] .listItem {
-    transition: var(--altum-sortable-transition-move), var(--altum-sortable-transition-fast) !important;
+    transition: var(--altum-sortable-transition-move), var(--altum-sortable-transition-fast);
   }
 
   &[data-layout-active] .listItem[data-dragging] {
     z-index: var(--altum-g-z-local);
 
-    border-color: var(--altum-sortable-item-border-dragging);
+    border-color: var(--altum-color-border-hairline);
 
-    background-color: var(--altum-sortable-item-bg-dragging);
-    box-shadow: var(--altum-sortable-shadow-dragging);
+    background-color: var(--altum-color-surface-elevated);
+    box-shadow: var(--altum-shadow-dropdown);
 
     cursor: grabbing;
 
-    transition: none !important;
+    transition: none;
   }
 
   &[data-layout-active] .handle {
@@ -39,15 +42,13 @@
   & .handle {
     flex-shrink: 0;
 
-    color: var(--altum-sortable-handle-color);
+    color: var(--altum-color-muted);
 
     cursor: grab;
     touch-action: none;
   }
 
   &[data-variant='plain'] {
-    padding-inline: 0;
-
     & .listItem {
       gap: var(--altum-g-space-2);
 
@@ -59,16 +60,19 @@
       background-color: transparent;
     }
 
-    & .listItem:hover:not([data-dragging]) {
-      background-color: transparent;
+    @media (hover: hover) {
+
+      & .listItem:hover:not([data-dragging]) {
+        background-color: transparent;
+      }
     }
 
     &[data-layout-active] .listItem[data-dragging] {
-      border: 1px solid var(--altum-sortable-item-border-dragging);
+      border: 1px solid var(--altum-color-border-hairline);
       border-radius: var(--altum-sortable-radius);
 
-      background-color: var(--altum-color-surface);
-      box-shadow: var(--altum-sortable-shadow-dragging);
+      background-color: var(--altum-color-surface-elevated);
+      box-shadow: var(--altum-shadow-dropdown);
     }
 
     & .controls {
@@ -97,21 +101,49 @@
 
   padding: var(--altum-g-space-3) var(--altum-g-space-4);
 
-  border: 1px solid var(--altum-sortable-item-border);
+  border: 1px solid var(--altum-color-border-hairline);
   border-radius: var(--altum-sortable-radius);
 
-  background-color: var(--altum-sortable-item-bg);
+  background-color: var(--altum-color-surface);
 
   transition: var(--altum-sortable-transition-fast);
 
-  &:hover:not([data-dragging]) {
-    background-color: var(--altum-sortable-item-bg-hover);
+  &[data-drop='before']::before,
+  &[data-drop='after']::after {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+
+    content: '';
+
+    height: 2px;
+
+    border-radius: var(--altum-g-radius-pill);
+
+    background-color: var(--altum-color-focus-border);
+
+    pointer-events: none;
+  }
+
+  &[data-drop='before']::before {
+    top: 0;
+  }
+
+  &[data-drop='after']::after {
+    bottom: 0;
+  }
+
+  @media (hover: hover) {
+
+    &:hover:not([data-dragging]) {
+      background-color: var(--altum-color-surface-subtle);
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .listWrapper[data-layout-active] .listItem {
-    transition: none !important;
+    transition: none;
   }
 }
 
@@ -126,14 +158,22 @@
 .moveButtons {
   display: flex;
 
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
   gap: var(--altum-g-space-1);
 
-  & .moveBtn {
-    width: var(--altum-control-height-xs);
-    min-width: var(--altum-control-height-xs);
-    height: var(--altum-control-height-xs);
-    min-height: var(--altum-control-height-xs);
+  & .moveBtn[data-sortable-move] {
+    --_h: var(--altum-g-space-7);
+    --_px: 0;
+    --_icon: var(--altum-control-icon-size-sm);
+
+    box-sizing: border-box;
+
+    width: var(--altum-g-space-7);
+    min-width: var(--altum-g-space-7);
+    height: var(--altum-g-space-7);
+    min-height: var(--altum-g-space-7);
+    aspect-ratio: auto;
   }
 }
 

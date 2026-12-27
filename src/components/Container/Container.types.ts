@@ -21,17 +21,9 @@ export interface ContainerProps extends ComponentPropsWithoutRef<'div'> {
 	size?: ContainerSize;
 	/** Горизонтальные отступы. @default true */
 	padded?: boolean;
+	/** Вертикальные отступы страницы. @default false */
+	verticalPadding?: boolean;
 	as?: 'div' | 'section' | 'main' | 'article';
 	/** DOM-узел колонки. */
 	rootRef?: Ref<HTMLElement>;
-}
-
-/**
- * Свойства `Page` — полноэкранная оболочка страницы + Container внутри.
- */
-export interface PageProps extends Omit<ContainerProps, 'as' | 'rootRef'> {
-	/** Вертикальный padding страницы. @default true */
-	verticalPadding?: boolean;
-	/** DOM-узел оболочки. */
-	rootRef?: Ref<HTMLDivElement>;
 }

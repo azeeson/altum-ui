@@ -4,15 +4,15 @@ import type {
 	FormSectionRowProps,
 } from './FormSection.types';
 
-import type {CSSProperties} from 'react';
+import type {CSSProperties, Ref} from 'react';
 import {cn} from '../../core/utils/cn';
 import {toCssSize} from '../../core/utils/cssSize';
 import {IconChevronRight} from '../../icons/icons/IconChevronRight';
 import {Item} from '../Item/Item';
-import {Inline} from '../Layout/Inline';
 import {Text} from '../Text/Text';
 import styles from './FormSection.module.css';
 import statusStyles from '../../styles/status.module.css';
+import {Flex} from '../Flex';
 
 /**
  * Группа строк настроек внутри `FormSection`.
@@ -38,7 +38,8 @@ export function FormSectionGroup({
 }
 
 /**
- * Строка «подпись + hint / контрол». На экранах до 768px контрол переносится.
+ * Строка «подпись + hint / контрол». `stacked` ставит контрол под подписью;
+ * inline на экранах до 768px также переходит в колонку.
  *
  * @component
  */
@@ -65,9 +66,10 @@ export function FormSectionRow({
 		} as CSSProperties;
 
 	return (
-		<Inline
+		<Flex
+			width='auto'
 			{...rest}
-			rootRef={rootRef}
+			rootRef={rootRef as Ref<HTMLElement>}
 			gap='md'
 			wrap={false}
 			justify='between'
@@ -108,7 +110,7 @@ export function FormSectionRow({
 			<div className={styles.control}>
 				{children}
 			</div>
-		</Inline>
+		</Flex>
 	);
 }
 
@@ -122,7 +124,7 @@ export function FormSectionAction({
 	description,
 	value,
 	status,
-	statusTone = 'warning',
+	tone = 'warning',
 	media,
 	expanded,
 	onClick,
@@ -134,8 +136,8 @@ export function FormSectionAction({
 		<>
 			{status != null ? (
 				<span
-					className={cn(styles.status, statusTone !== 'muted' && statusStyles[statusTone])}
-					data-tone={statusTone !== 'warning' ? statusTone : undefined}
+					className={cn(styles.status, tone !== 'muted' && statusStyles[tone])}
+					data-tone={tone !== 'warning' ? tone : undefined}
 				>
 					<span
 						className={styles.statusDot}

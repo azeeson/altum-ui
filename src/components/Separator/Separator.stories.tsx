@@ -4,8 +4,8 @@ import {Separator, type SeparatorProps} from './Separator';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const SPACES = [
 	'none',
@@ -51,6 +51,7 @@ export default {
 } satisfies Meta<typeof Separator>;
 
 export const Playground: Story<SeparatorProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 320}}>
 			<Text>
@@ -72,8 +73,13 @@ export const Playground: Story<SeparatorProps> = {
 };
 
 export const WithLabel: Story<SeparatorProps> = {
+	name: 'Variants: With label',
 	render: () => (
-		<Stack gap='none' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='none'
+			style={{maxWidth: 360}}
+		>
 			<Text>
 				Войти через email
 			</Text>
@@ -83,14 +89,16 @@ export const WithLabel: Story<SeparatorProps> = {
 			<Text>
 				Продолжить с Google
 			</Text>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Текст на линии (бывший Spacer).'),
 };
 
 export const Vertical: Story<SeparatorProps> = {
+	name: 'Variants: Vertical',
 	render: () => (
-		<Inline
+		<Flex
+			width='auto'
 			gap='none'
 			align='center'
 			style={{height: 40}}
@@ -115,12 +123,13 @@ export const Vertical: Story<SeparatorProps> = {
 			<Text>
 				Выход
 			</Text>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Вертикальный разделитель с inline-отступами.'),
 };
 
 export const VerticalWithLabel: Story<SeparatorProps> = {
+	name: 'Variants: Vertical with label',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -147,10 +156,19 @@ export const VerticalWithLabel: Story<SeparatorProps> = {
 };
 
 export const SpacingScale: Story<SeparatorProps> = {
+	name: 'Variants: Spacing scale',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			{SPACES.map((space) => (
-				<Stack key={space} gap='none'>
+				<Flex
+					direction='column'
+					key={space}
+					gap='none'
+				>
 					<Text size='xs' color='muted'>
 						start/end=
 						{space}
@@ -165,18 +183,19 @@ export const SpacingScale: Story<SeparatorProps> = {
 					<Text size='sm'>
 						После
 					</Text>
-				</Stack>
+				</Flex>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Шкала отступов `start` / `end`.'),
 };
 
 export const UsageExample: Story<SeparatorProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 400}}>
 			<Card>
-				<Stack gap='none'>
+				<Flex direction='column' gap='none'>
 					<Text size='sm' weight='medium'>
 						Аккаунт
 					</Text>
@@ -184,17 +203,51 @@ export const UsageExample: Story<SeparatorProps> = {
 						Личные данные и безопасность
 					</Text>
 					<Separator start='md' end='md' />
-					<Inline gap='sm'>
-						<Button size='sm' variant='secondary'>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='outline'
+						>
 							Сменить пароль
 						</Button>
-						<Button size='sm' variant='ghost'>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='ghost'
+						>
 							Сессии
 						</Button>
-					</Inline>
-				</Stack>
+					</Flex>
+				</Flex>
 			</Card>
 		</div>
 	),
 	parameters: story('Разделитель секций внутри карточки настроек.'),
+};
+
+export const EdgeCases: Story<SeparatorProps> = {
+	name: 'Edge cases: Long label',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 220}}
+		>
+			<Text size='sm'>
+				До разделителя
+			</Text>
+			<Separator start='sm' end='sm'>
+				Очень длинная подпись на линии разделителя, которая должна переноситься
+			</Separator>
+			<Text size='sm'>
+				После разделителя
+			</Text>
+		</Flex>
+	),
+	parameters: story('Длинный текст на линии в узкой колонке.'),
 };

@@ -4,115 +4,117 @@
   position: relative;
 
   display: inline-flex;
+  isolation: isolate;
 
-  margin: calc(var(--altum-badge-outset) * -1) calc(var(--altum-badge-outset) * -1) 0 0;
-  padding: var(--altum-badge-outset) var(--altum-badge-outset) 0 0;
+  align-self: flex-start;
+
+  width: fit-content;
+
+  margin-block-start: calc(var(--altum-badge-outset) * -1);
+  margin-inline-end: calc(var(--altum-badge-outset) * -1);
+  padding-block-start: var(--altum-badge-outset);
+  padding-inline-end: var(--altum-badge-outset);
 }
 
 .badge {
-  --altum-badge-box: var(--altum-badge-size-md);
-  --altum-badge-pad: var(--altum-g-space-1);
+  --altum-badge-cutout-bg: var(--altum-color-surface);
 
-  display: inline-grid;
+  display: inline-flex;
   box-sizing: border-box;
 
-  place-items: center;
+  /* Stack с align-items: stretch не растягивает standalone на 100%. */
+  justify-content: center;
+  align-items: center;
+  align-self: flex-start;
 
-  min-width: var(--altum-badge-box);
-  height: var(--altum-badge-box);
+  width: fit-content;
+  min-width: var(--altum-badge-size-md);
+  height: var(--altum-badge-size-md);
 
-  padding: 0 var(--altum-badge-pad);
+  padding: 0 var(--altum-g-space-2);
 
-  border: 2px solid color-mix(in srgb, var(--altum-status-fill, var(--altum-color-status-error)) 28%, var(--altum-color-border));
+  border: 1px solid var(--_bd);
   border-radius: var(--altum-g-radius-pill);
 
   font-size: var(--altum-badge-font-size);
-  font-weight: var(--altum-g-font-weight-bold);
+  font-weight: var(--altum-g-font-weight-medium);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
+  white-space: nowrap;
   vertical-align: middle;
 
-  /* Дефолт — error, атрибут не пишется. Тот же мягкий рецепт, что у success / info / warning. */
-  color: var(--altum-status-fg, var(--altum-status-fill, var(--altum-color-status-error)));
-  background-color: color-mix(in srgb, var(--altum-status-fill, var(--altum-color-status-error)) 16%, var(--altum-color-surface));
-
-  translate: 0 var(--altum-badge-digit-nudge);
+  color: var(--_fg);
+  background-color: var(--_bg);
 
   &[data-position='overlay'] {
     position: absolute;
+    inset-inline-end: var(--altum-badge-outset);
     top: var(--altum-badge-outset);
-    right: var(--altum-badge-outset);
     z-index: var(--altum-g-z-local);
 
-    transform: translate(40%, -40%);
+    box-shadow: 0 0 0 2px var(--altum-badge-cutout-bg);
+
+    transform: translate(35%, -35%);
   }
 
-  /* Цифра и точка — сплошной пигмент. Слово статуса (в том числе error) — мягкая заливка выше. */
-  &[data-count]:not(
-    [data-variant='success'],
-    [data-variant='info'],
-    [data-variant='warning'],
-    [data-variant='primary'],
-    [data-variant='secondary']
-  ) {
-    border-color: var(--altum-color-surface);
-
-    color: var(--altum-badge-on-fill, var(--altum-color-brand-text));
-    background-color: var(--altum-status-fill, var(--altum-color-status-error));
-  }
-
-  &[data-size='sm']:not([data-dot]) {
-    --altum-badge-pad: var(--altum-g-space-1);
+  &:dir(rtl)[data-position='overlay'] {
+    transform: translate(-35%, -35%);
   }
 
   &[data-size='sm'] {
-    --altum-badge-box: var(--altum-badge-size-sm);
+    min-width: var(--altum-badge-size-sm);
+    height: var(--altum-badge-size-sm);
 
-    border-width: 1px;
+    padding: 0 var(--altum-g-space-1_5);
 
-    font-size: var(--altum-badge-font-size-sm, var(--altum-badge-font-size));
+    font-size: var(--altum-g-font-size-xs);
 
     &[data-position='overlay'] {
-      transform: translate(35%, -35%);
+      transform: translate(30%, -30%);
+    }
+
+    &:dir(rtl)[data-position='overlay'] {
+      transform: translate(-30%, -30%);
+    }
+  }
+
+  &[data-size='lg'] {
+    min-width: var(--altum-badge-size-lg);
+    height: var(--altum-badge-size-lg);
+
+    padding: 0 var(--altum-g-space-2);
+
+    font-size: var(--altum-g-font-size-sm);
+
+    &[data-position='overlay'] {
+      transform: translate(40%, -40%);
+    }
+
+    &:dir(rtl)[data-position='overlay'] {
+      transform: translate(-40%, -40%);
     }
   }
 
   &[data-dot] {
-    --altum-badge-box: var(--altum-g-space-2);
-
-    width: var(--altum-badge-box);
+    width: var(--altum-badge-dot-md);
+    min-width: 0;
+    height: var(--altum-badge-dot-md);
 
     padding: 0;
 
-    translate: none;
+    border-width: 0;
+
+    background-color: var(--_tone);
+    box-shadow: 0 0 0 2px var(--altum-badge-cutout-bg, var(--altum-color-surface));
 
     &[data-size='sm'] {
-      --altum-badge-box: calc(var(--altum-g-space-1) + var(--altum-control-inset));
+      width: var(--altum-badge-dot-sm);
+      height: var(--altum-badge-dot-sm);
     }
-  }
 
-  &[data-variant='primary'] {
-    color: var(--altum-color-brand-text);
-    background-color: var(--altum-color-brand);
-  }
-
-  &[data-variant='secondary'] {
-    color: var(--altum-color-surface);
-    background-color: var(--altum-color-text-secondary);
-  }
-
-  /* fg = fill, не strong из status.module. Читается color базового рецепта. */
-  &[data-variant='warning'] {
-    --altum-status-fg: var(--altum-status-fill, var(--altum-color-status-error));
-  }
-
-  &[data-dot]:is(
-    [data-variant='success'],
-    [data-variant='info'],
-    [data-variant='warning'],
-    [data-variant='error']
-  ) {
-    border-color: var(--altum-color-surface);
-
-    background-color: var(--altum-status-fill, var(--altum-color-status-error));
+    &[data-size='lg'] {
+      width: var(--altum-badge-dot-lg);
+      height: var(--altum-badge-dot-lg);
+    }
   }
 }

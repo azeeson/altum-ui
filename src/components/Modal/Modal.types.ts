@@ -13,10 +13,10 @@ export type ModalFooterAlign = LayoutFooterAlign;
 /** Свойства корня `Modal`. */
 export interface ModalRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title' | 'children'> {
 	open: boolean;
-	onOpenChange: (open: boolean) => void;
+	onOpenChange?: (open: boolean) => void;
 	children: ReactNode;
 	/**
-	 * Ширина диалога: `sm` 400px, `md` 500px, `lg` 600px.
+	 * Ширина диалога: `sm` 440px, `md` 520px, `lg` 720px.
 	 * Не шире окна браузера: 16px отступа с каждой стороны.
 	 * @default 'md'
 	 */
@@ -32,7 +32,9 @@ export interface ModalRootProps extends Omit<ComponentPropsWithoutRef<'div'>, 't
 	'aria-describedby'?: string;
 	/** Поверхность диалога (`DialogLayout`). */
 	rootRef?: Ref<HTMLElement>;
-	/** Элемент, который получает фокус сразу после открытия. */
+	/** Scrollport внутреннего `Layout`. */
+	scrollRef?: Ref<HTMLElement>;
+	/** Элемент, который получает фокус сразу после открытия. Без него и `autofocus` фокус получает контейнер диалога. */
 	initialFocusRef?: RefObject<HTMLElement | null>;
 }
 

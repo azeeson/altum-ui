@@ -1,5 +1,6 @@
 import type {Ref} from 'react';
 import type {ItemProps} from '../Item/Item.types';
+import type {FileStatus} from '../../types/fileStatus';
 
 /**
  * Размер (`AttachmentSize`).
@@ -8,8 +9,9 @@ export type AttachmentSize = 'md' | 'sm' | 'xs';
 
 /**
  * Статус загрузки (`AttachmentStatus`).
+ * @deprecated Используйте `FileStatus`.
  */
-export type AttachmentStatus = 'idle' | 'uploading' | 'error' | 'done';
+export type AttachmentStatus = FileStatus;
 
 /**
  * Вариант карточки: строка файла или квадратное превью изображения.

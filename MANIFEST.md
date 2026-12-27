@@ -40,7 +40,7 @@
 
 ### 2.1. Behavior & Chrome Separation
 
-1. **Логические доноры** (`Overlay`, `TextField`, `SelectionGroup`, типографика) — API платформы, ARIA, рефы. Без иконок, шапок и декоративного хрома.
+1. **Логические доноры** (`Overlay`, `TextField`, приватный headless `SelectionGroup`, типографика) — API платформы, ARIA, рефы. Без иконок, шапок и декоративного хрома.
 2. **Макро-компоненты** (`Modal`, `Select`, `PasswordField`, …) — тонкие Chrome-обёртки: слоты, иконки, визуал по месту.
 3. **`Box`** — только там, где нужна **поверхность** (заливка, тень, радиус): Card, Modal chrome, Popover surface, Item. Не оборачивать «на всякий случай» — чаще нативный тег + CSS-модуль.
 
@@ -192,7 +192,7 @@ export const Rating = ({value, max = 5, onChange}: RatingProps) => {
 | **Overlay** | Modal, Sheet; ConfirmDialog → Modal; CommandPalette |
 | **Popover** | Dropdown, Menu; Tooltip — CSS Anchor + delay vars (лёгкий VDOM, **не обязан** оборачивать Popover) |
 | **ToggleControlBase** | Checkbox, Radio, Switch |
-| **SelectionGroup** | RadioGroup, SegmentedControl, Tabs; ColorSwatchGroup через `customRenderOption` |
+| **SelectionGroup** | ColorSwatchGroup через `customRenderOption`; SegmentedControl и Tabs используют `useSelectionRoot` напрямую |
 | **Flex** (base) | Stack, Inline, Split, ControlRow / LayoutItem |
 | **Box** | Card, Item, DialogLayout (`internal`), chrome Modal/Sheet/Popover где нужна поверхность |
 | **Media** | Avatar; AvatarGroup — раскладка поверх Avatar |
@@ -210,7 +210,7 @@ export const Rating = ({value, max = 5, onChange}: RatingProps) => {
 | **PopupSwitch** | Выбранный пункт поверх кнопки — **не** образец для новых окон |
 | **Backdrop** | Для модалок — `::backdrop` у `<dialog>`; отдельный компонент — только кастомные немодальные фоны |
 | **SuggestField** | Прокси Select; не второй независимый комбобокс |
-| Floating-label | **Не возвращать** у TextField — статическая подпись над chrome |
+| Floating label | Встроен в chrome TextField; внешняя статическая подпись — FieldLabel, не отдельный самодельный chrome |
 
 ---
 
@@ -227,7 +227,7 @@ export const Rating = ({value, max = 5, onChange}: RatingProps) => {
 | **Рефы** | `rootRef`, `inputRef`, `controlRef`, `popupRef`, … | явные пропсы | `forwardRef` |
 | **Доступность** | `aria-*`, `role` | стандарт WAI-ARIA | — |
 
-Размер контролов `sm | md | lg` — тип **`ControlSize`**. Опциональный chrome: `showClose` / `showHandle` / …, не `with*` / `hide*`.
+Размер контролов `sm | md | lg` — тип **`ControlSize`**. Опциональный chrome: `showClose` / `showHandle` / …, не `with*` / `hide*`. У `SegmentedControl` `variant` — только `secondary` (по умолчанию) / `primary` / `tinted`; у `ColorSwatchGroup` локальный `as` — `div` / `fieldset`.
 
 ### 5.2. Булевы и data-атрибуты
 
@@ -469,8 +469,8 @@ className={cn(overlayTransition.fadeScale, styles.anchor)}
 | `createIcon` | `(p) => <IconBase d={…} />` |
 | Стек фокуса своим порталом вместо `<dialog>` | native top layer; узел слоя всё же вынесен из обёртки |
 | `useOutsideClick` / `useEscapeKey` / FocusTrap-стек | Popover API / `showModal()` |
-| Floating-label TextField | статическая подпись |
 | ButtonGroup → `cloneElement` | CSS `.group > .button` |
+| ButtonGroup → `readOnly`, selection/thumb | Независимые Button с `active`; выбор — SegmentedControl / RadioGroup |
 | FieldGroup → clone children | Grid/Flex + токены |
 | `src/utils/` как дом утилит | `src/core/utils/` |
 
@@ -540,7 +540,7 @@ className={cn(overlayTransition.fadeScale, styles.anchor)}
 ### Новый компонент / сжатие
 
 1. Нужное уже есть в `src/styles/` или `src/core/utils/`? Переиспользуй.
-2. Можно собрать из открытого донора (TextField / Overlay / Popover / SelectionGroup / Select / Button)? Наследуй.
+2. Можно собрать из открытого донора (TextField / Overlay / Popover / Select / Button) или приватной базы по §2.1? Наследуй.
 3. Нужна поверхность? `Box` или свой chrome-CSS; иначе — нативный тег.
 4. Состояния → `data-*` / ARIA + nesting CSS.
 5. Жесты / списки → DOM + delegation.
@@ -568,7 +568,7 @@ className={cn(overlayTransition.fadeScale, styles.anchor)}
   index.ts
 ```
 
-Генератор: `npm run scaffold -- Имя`. Корневой баррель импортирует из папки. `"sideEffects": false` в `package.json` с учётом политики CSS-инжекта сборки.
+Генератор: `npm run scaffold -- Имя`. Корневой баррель импортирует из папки. CSS-инжект сохраняется через `"sideEffects": ["**/*.module.css.js"]` в `package.json`.
 
 Папка `src/components/internal/` — тот же состав, без `*.stories.*` и без строки в `src/index.ts`. Storybook эту папку не показывает.
 
@@ -596,7 +596,7 @@ className={cn(overlayTransition.fadeScale, styles.anchor)}
 | Приватный Base* при наличии публичного донора | прямой рендер донора |
 | JS-пропы цвета/размера для темизации | `--altum-[component]-*` |
 | `As` / `Type` / `FieldPopup` / `createIcon` | локальный `as`, IconBase |
-| Floating-label в TextField | статическая подпись |
+| Самодельный floating label поверх TextField | Встроенный `label` TextField или внешний FieldLabel |
 | SuggestField как независимый комбобокс | прокси Select; freestyle → AutocompleteField |
 | Импорты из `src/utils/` | `src/core/utils/` |
 

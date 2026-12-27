@@ -1,6 +1,7 @@
 export {Sidebar} from './Sidebar';
 export type {
 	SidebarProps,
+	SidebarProviderProps,
 	SidebarHeaderProps,
 	SidebarTitleProps,
 	SidebarContentProps,

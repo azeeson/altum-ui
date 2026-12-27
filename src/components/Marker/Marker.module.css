@@ -13,7 +13,7 @@
   margin-inline: auto;
 
   font-family: var(--altum-g-font-family-ui);
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
   font-weight: var(--altum-g-font-weight-medium);
   line-height: 1.35;
 
@@ -27,8 +27,8 @@
   }
 
   &[data-variant='note'] {
-    color: var(--altum-color-brand-tint-text);
-    background: var(--altum-color-brand-tint);
+    color: var(--altum-color-text);
+    background: color-mix(in oklch, light-dark(var(--altum-color-brand), var(--altum-color-brand-fg)) var(--altum-tint-rest), transparent);
   }
 
   &[data-variant='row'] {
@@ -39,10 +39,10 @@
     margin-inline: 0;
     padding: var(--altum-g-space-2) var(--altum-g-space-3);
 
-    border: 1px solid var(--altum-color-border);
+    border: 1px solid var(--altum-color-border-hairline);
     border-radius: var(--altum-g-radius);
 
-    color: var(--altum-color-input-text);
+    color: var(--altum-color-text);
     background: var(--altum-color-surface);
   }
 
@@ -89,11 +89,10 @@
       background: linear-gradient(
         90deg,
         var(--altum-color-muted) 0%,
-        color-mix(in srgb, var(--altum-color-input-text) 70%, transparent) 50%,
+        color-mix(in oklch, var(--altum-color-text) 70%, transparent) 50%,
         var(--altum-color-muted) 100%
       );
       background-size: 200% 100%;
-      -webkit-background-clip: text;
       background-clip: text;
 
       animation: shimmer 1.4s ease-in-out infinite;

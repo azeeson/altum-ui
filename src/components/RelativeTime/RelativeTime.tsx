@@ -4,6 +4,9 @@ export type {RelativeTimeProps} from './RelativeTime.types';
 import {useLocale} from '../../locales/localeContext';
 import {localeToBcp47} from '../../core/utils/locale';
 import {useNow} from '../../hooks/useNow';
+import {Tooltip, type TooltipTriggerProps} from '../Tooltip/Tooltip';
+import {Text} from '../Text/Text';
+import {uRef} from '../../core/utils/bundle';
 
 const UNITS = [
 	[60, 1, 'second'],
@@ -51,7 +54,7 @@ export function formatRelativeTime(
 
 /**
  * Относительное время для лент и таблиц («2 ч назад»).
- * Текст наследует размер родителя: `<time>` не задаёт свою типографику.
+ * Точная дата показывается в `Tooltip` (300ms), текст — muted 12px `tabular-nums`.
  *
  * @component
  * @example
@@ -65,6 +68,7 @@ export const RelativeTime = ({
 	className,
 	title,
 	rootRef,
+	color: _color,
 	...rest
 }: RelativeTimeProps) => {
 	const {locale: localeCode} = useLocale();
@@ -72,16 +76,33 @@ export const RelativeTime = ({
 	const resolved = toDate(date);
 	const now = useNow(resolved ? updateInterval : 0);
 	const label = resolved ? formatRelativeTime(resolved, resolvedLocale, now) : '—';
-
-	return (
-		<time
-			ref={rootRef}
+	const absolute = title ?? (resolved && showAbsoluteTitle
+		? resolved.toLocaleString(resolvedLocale)
+		: undefined);
+	const renderTime = (
+		slotProps?: TooltipTriggerProps,
+		slotRef?: (node: HTMLTimeElement | null) => void,
+	) => (
+		<Text
+			as='time'
+			size='xs'
+			color='tertiary'
+			tabular
+			rootRef={slotRef ? uRef(rootRef, slotRef) : rootRef}
 			{...rest}
+			{...slotProps}
 			className={className}
 			dateTime={resolved?.toISOString()}
-			title={title ?? (resolved && showAbsoluteTitle ? resolved.toLocaleString(resolvedLocale) : undefined)}
 		>
 			{label}
-		</time>
+		</Text>
+	);
+
+	if (!absolute) return renderTime();
+
+	return (
+		<Tooltip content={absolute} openDelay={300}>
+			{(slotProps, slotRef) => renderTime(slotProps, slotRef)}
+		</Tooltip>
 	);
 };

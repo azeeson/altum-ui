@@ -18,8 +18,15 @@ export type {
 	AnchorSide,
 	AnchorAlign,
 	LabelSide,
+	Bleed,
+	FieldLabelPosition,
 } from './position';
 
 export type {Density} from './density';
 
-export type {SurfaceVariant} from './surfaceVariant';
+export type {FileStatus} from './fileStatus';
+export type {Tone, AltumTone, AltumAppearance} from './tone';
+
+
+/** Сколько колонок CSS Grid занимает ячейка. `full` — вся строка. */
+export type GridColSpan = 1 | 2 | 'full';

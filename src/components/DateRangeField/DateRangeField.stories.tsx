@@ -4,7 +4,6 @@ import {DateRangeField, DateRangeFieldProps, type DateRangeValue} from './DateRa
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -13,11 +12,35 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playClick, playFocus} from '../../storybook/play';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 const STORY_RANGE: DateRangeValue = {
 	start: new Date(2026, 8, 1),
 	end: new Date(2026, 8, 8),
 };
+
+function RangeVariantExample({
+	layout = 'single',
+	size = 'md',
+	labelPosition = 'floating',
+	label = 'Период',
+}: Pick<DateRangeFieldProps, 'layout' | 'size' | 'labelPosition'> & {
+	label?: string;
+}) {
+	const [value, setValue] = useState<DateRangeValue>({});
+	return (
+		<DateRangeField
+			label={label}
+			layout={layout}
+			size={size}
+			labelPosition={labelPosition}
+			value={value}
+			onChangeValue={setValue}
+			width='full'
+		/>
+	);
+}
 
 export default {
 	title: 'altum/Components/FormField/DateRangeField',
@@ -53,15 +76,20 @@ export default {
 } satisfies Meta<typeof DateRangeField>;
 
 export const Playground: Story<DateRangeFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [range, setRange] = useState<DateRangeValue>({});
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				<DateRangeField
 					{...args}
 					value={range}
-					onChange={(next) => {
-						args.onChange?.(next);
+					onChangeValue={(next) => {
+						args.onChangeValue?.(next);
 						setRange(next);
 					}}
 				/>
@@ -70,7 +98,7 @@ export const Playground: Story<DateRangeFieldProps> = {
 					{' — '}
 					{range.end?.toLocaleDateString('ru-RU') ?? '—'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	args: {
@@ -81,81 +109,149 @@ export const Playground: Story<DateRangeFieldProps> = {
 };
 
 export const Variants: Story<DateRangeFieldProps> = {
-	render: function VariantsRender() {
-		const [single, setSingle] = useState<DateRangeValue>({});
-		const [split, setSplit] = useState<DateRangeValue>({});
-
-		return (
-			<Stack gap='lg' style={{maxWidth: 420}}>
-				<div>
-					<Text size='sm' color='muted'>
-						layout=&quot;single&quot;
-					</Text>
-					<DateRangeField
-						label='Период'
-						layout='single'
-						value={single}
-						onChange={setSingle}
-					/>
-				</div>
-				<div>
-					<Text size='sm' color='muted'>
-						layout=&quot;split&quot;
-					</Text>
-					<DateRangeField
-						layout='split'
-						value={split}
-						onChange={setSplit}
-					/>
-				</div>
-			</Stack>
-		);
-	},
-	parameters: story('Одно поле (`single`) и два поля «С» / «По» (`split`).'),
+	name: 'Variants: All variants',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 420}}
+		>
+			<StorySection
+				title='Раскладка'
+				description='`layout` выбирает одно общее поле диапазона или пару полей «С» / «По».'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'single',
+							title: 'layout="single"',
+							description: 'Одно поле с диапазоном и общим календарём.',
+						},
+						{
+							value: 'split',
+							title: 'layout="split"',
+							description: 'Два поля «С» и «По» для явного ввода границ.',
+						},
+					]}
+					render={(layout) => (
+						<RangeVariantExample layout={layout} />
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер оболочки синхронизирован с соседними полями и кнопками.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Компактное поле для плотных форм.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупное поле для основных форм.',
+						},
+					]}
+					render={(size) => (
+						<RangeVariantExample
+							size={size}
+							label={`Размер ${size}`}
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Положение подписи'
+				description='`labelPosition` определяет, где находится подпись поля.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'floating',
+							description: 'Встроенная подпись внутри поля, поднимается при фокусе.',
+						},
+						{
+							value: 'top',
+							description: 'Подпись над полем для сканирования формы.',
+						},
+						{
+							value: 'inline',
+							description: 'Подпись в строчной компоновке поля.',
+						},
+					]}
+					render={(labelPosition) => (
+						<RangeVariantExample
+							labelPosition={labelPosition}
+							label={`Подпись ${labelPosition}`}
+						/>
+					)}
+				/>
+			</StorySection>
+		</Flex>
+	),
+	parameters: story(
+		'Обе раскладки, все размеры и все положения подписи DateRangeField.',
+	),
 };
 
 export const Sizes: Story<DateRangeFieldProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [range, setRange] = useState<DateRangeValue>(STORY_RANGE);
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<DateRangeField
 						key={size}
 						label={`Период (${size})`}
 						size={size}
 						value={range}
-						onChange={setRange}
+						onChangeValue={setRange}
 						width='full'
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры `sm`–`lg`.'),
 };
 
 export const Disabled: Story<DateRangeFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			<DateRangeField
 				label='Период'
 				value={STORY_RANGE}
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				disabled
 			/>
 			<DateRangeField
 				label='Период'
 				value={{}}
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				error='Укажите обе границы'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled` и ошибка.'),
 };
 
 export const Empty: Story<DateRangeFieldProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [range, setRange] = useState<DateRangeValue>({});
 		return (
@@ -163,7 +259,7 @@ export const Empty: Story<DateRangeFieldProps> = {
 				<DateRangeField
 					label='Период отчёта'
 					value={range}
-					onChange={setRange}
+					onChangeValue={setRange}
 					description='Выберите начало и конец'
 				/>
 			</div>
@@ -173,6 +269,7 @@ export const Empty: Story<DateRangeFieldProps> = {
 };
 
 export const OverflowText: Story<DateRangeFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [range, setRange] = useState<DateRangeValue>(STORY_RANGE);
 		return (
@@ -180,7 +277,7 @@ export const OverflowText: Story<DateRangeFieldProps> = {
 				<DateRangeField
 					label={STORY_OVERFLOW_LABEL}
 					value={range}
-					onChange={setRange}
+					onChangeValue={setRange}
 					width='full'
 				/>
 			</div>
@@ -190,14 +287,15 @@ export const OverflowText: Story<DateRangeFieldProps> = {
 };
 
 export const Focused: Story<DateRangeFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: function FocusedRender() {
-		const [range, setRange] = useState<DateRangeValue>({});
+		const [range, setRange] = useState<DateRangeValue>(STORY_RANGE);
 		return (
 			<div style={{maxWidth: 360}}>
 				<DateRangeField
 					label='Период отчёта'
 					value={range}
-					onChange={setRange}
+					onChangeValue={setRange}
 				/>
 			</div>
 		);
@@ -209,14 +307,15 @@ export const Focused: Story<DateRangeFieldProps> = {
 };
 
 export const Interaction: Story<DateRangeFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
-		const [range, setRange] = useState<DateRangeValue>({});
+		const [range, setRange] = useState<DateRangeValue>(STORY_RANGE);
 		return (
 			<div style={{maxWidth: 360}}>
 				<DateRangeField
 					label='Период отчёта'
 					value={range}
-					onChange={setRange}
+					onChangeValue={setRange}
 				/>
 			</div>
 		);
@@ -228,6 +327,7 @@ export const Interaction: Story<DateRangeFieldProps> = {
 };
 
 export const UsageExample: Story<DateRangeFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [range, setRange] = useState<DateRangeValue>({});
 		return (
@@ -236,20 +336,25 @@ export const UsageExample: Story<DateRangeFieldProps> = {
 					legend='Отчёт'
 					description='Период, за который нужно выгрузить данные.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='secondary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button tone='neutral' appearance='outline'>
 								Сбросить
 							</Button>
-							<Button variant='primary'>
+							<Button >
 								Скачать
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<DateRangeField
 						label='Период отчёта'
 						value={range}
-						onChange={setRange}
+						onChangeValue={setRange}
 						onClear={() => setRange({})}
 						width='full'
 					/>

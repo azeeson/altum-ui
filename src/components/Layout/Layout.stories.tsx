@@ -1,16 +1,13 @@
 import type {Meta} from '@storybook/react';
-import React, {useRef} from 'react';
+import React from 'react';
 import {Layout, type LayoutChromeVariant, type LayoutRootProps, type LayoutSpacing} from './Layout';
 import {Header} from '../Header/Header';
 import {Tabs} from '../Tabs/Tabs';
-import {ControlRow} from './ControlRow';
-import {Inline} from './Inline';
-import {LayoutItem} from './LayoutItem';
-import {Stack} from './Stack';
 import {Button} from '../Button/Button';
 import {TextField} from '../TextField/TextField';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const panelShellStyle: React.CSSProperties = {
 	height: 280,
@@ -23,7 +20,7 @@ const panelShellStyle: React.CSSProperties = {
 const SPACING = ['sm', 'md', 'lg'] as const satisfies readonly LayoutSpacing[];
 
 const contentLines = (count: number) => (
-	<Stack gap='sm'>
+	<Flex direction='column' gap='sm'>
 		{Array.from({length: count}, (_, index) => (
 			<Text key={index} size='sm'>
 				Строка контента
@@ -31,7 +28,7 @@ const contentLines = (count: number) => (
 				{index + 1}
 			</Text>
 		))}
-	</Stack>
+	</Flex>
 );
 
 function scrollPanel(
@@ -58,10 +55,14 @@ function scrollPanel(
 					variant={sticky ? variant : undefined}
 					align='end'
 				>
-					<Button size='sm' variant='secondary'>
+					<Button
+						size='sm'
+						tone='neutral'
+						appearance='outline'
+					>
 						Отмена
 					</Button>
-					<Button size='sm' variant='primary'>
+					<Button size='sm' >
 						OK
 					</Button>
 				</Layout.Footer>
@@ -76,7 +77,7 @@ export default {
 	tags: ['autodocs'],
 	parameters: componentParameters(
 		'Каркас панели: скролл на `Layout`, Header / Footer опционально `sticky`. '
-		+ 'Слоты Header / Content / Footer; примитивы Stack / Inline / Split / Grid — отдельные экспорты.',
+		+ 'Слоты Header / Content / Footer; `Flex` и `Grid` — отдельные компоненты.',
 	),
 	args: {
 		padding: 'sm',
@@ -107,7 +108,7 @@ export default {
 } satisfies Meta<typeof Layout>;
 
 export const StickyChrome: Story<LayoutRootProps> = {
-	name: 'Sticky Header / Footer',
+	name: 'Variants: Sticky chrome',
 	render: (args) => scrollPanel(args, true),
 	parameters: story(
 		'Скролл у `Layout`. `Header` / `Footer` с `sticky` остаются у краёв viewport панели.',
@@ -115,11 +116,15 @@ export const StickyChrome: Story<LayoutRootProps> = {
 };
 
 export const ChromeVariants: Story<LayoutRootProps> = {
-	name: 'Фон sticky по variant',
+	name: 'Variants: Chrome variants',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			{(['primary', 'tinted', 'secondary'] as const).map((variant) => (
-				<Stack key={variant} gap='xs'>
+				<Flex
+					direction='column'
+					key={variant}
+					gap='xs'
+				>
 					<Text size='sm' color='muted'>
 						{variant}
 					</Text>
@@ -127,9 +132,9 @@ export const ChromeVariants: Story<LayoutRootProps> = {
 						padding: 'md',
 						gap: 'sm'
 					}, true, variant)}
-				</Stack>
+				</Flex>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story(
 		'До скролла шапка и подвал прозрачные. Фон шапки — когда `scrollTop > 0`, фон подвала — пока список не у нижнего края.',
@@ -137,63 +142,63 @@ export const ChromeVariants: Story<LayoutRootProps> = {
 };
 
 export const PageHeader: Story<LayoutRootProps> = {
-	name: 'Header внутри Layout',
+	name: 'Compositions: Page header',
 	render: function PageHeaderRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		return (
-			<div style={{
-				...panelShellStyle,
-				height: 360,
-			}}
-			>
-				<Layout padding='md' gap='md'>
-					<Layout.Header sticky variant='primary'>
-						<Header>
-							<Header.Title>
-								Настройки
-							</Header.Title>
-							<Header.Subtitle>
-								Профиль и доступ
-							</Header.Subtitle>
-							<Header.Tabs
-								rootRef={tabsRef}
-								items={[
-									{
-										value: 'profile',
-										label: 'Профиль',
-									},
-									{
-										value: 'team',
-										label: 'Команда',
-									},
-								]}
-							/>
-						</Header>
-					</Layout.Header>
-					<Layout.Content>
-						<Stack gap='md'>
-							<Tabs.Panel tabsRef={tabsRef} value='profile'>
-								<Text size='sm'>
-									Имя, почта и язык интерфейса.
-								</Text>
-							</Tabs.Panel>
-							<Tabs.Panel tabsRef={tabsRef} value='team'>
-								<Text size='sm'>
-									Участники рабочей области.
-								</Text>
-							</Tabs.Panel>
-							{contentLines(14)}
-						</Stack>
-					</Layout.Content>
-				</Layout>
-			</div>
+			<Tabs.Root defaultValue='profile'>
+				<div style={{
+					...panelShellStyle,
+					height: 360,
+				}}
+				>
+					<Layout padding='md' gap='md'>
+						<Layout.Header sticky variant='primary'>
+							<Header>
+								<Header.Title>
+									Настройки
+								</Header.Title>
+								<Header.Subtitle>
+									Профиль и доступ
+								</Header.Subtitle>
+								<Header.Tabs
+									items={[
+										{
+											value: 'profile',
+											label: 'Профиль',
+										},
+										{
+											value: 'team',
+											label: 'Команда',
+										},
+									]}
+								/>
+							</Header>
+						</Layout.Header>
+						<Layout.Content>
+							<Flex direction='column' gap='md'>
+								<Tabs.Panel value='profile'>
+									<Text size='sm'>
+										Имя, почта и язык интерфейса.
+									</Text>
+								</Tabs.Panel>
+								<Tabs.Panel value='team'>
+									<Text size='sm'>
+										Участники рабочей области.
+									</Text>
+								</Tabs.Panel>
+								{contentLines(14)}
+							</Flex>
+						</Layout.Content>
+					</Layout>
+				</div>
+			</Tabs.Root>
 		);
 	},
 	parameters: story('`Header` в липкой шапке `Layout`. Фон шапки появляется после прокрутки.'),
 };
 
 export const FlowScroll: Story<LayoutRootProps> = {
-	name: 'Header / Footer скроллятся с контентом',
+	name: 'Variants: Flow scroll',
 	render: (args) => scrollPanel(args, false),
 	parameters: story(
 		'Скролл у `Layout`. Без `sticky` шапка и футер уезжают вместе с контентом.',
@@ -201,13 +206,15 @@ export const FlowScroll: Story<LayoutRootProps> = {
 };
 
 export const Playground: Story<LayoutRootProps> = {
+	name: 'Playground',
 	render: (args) => scrollPanel(args, true),
 	parameters: story('По умолчанию — sticky chrome (см. также Flow scroll). `padding` и `gap` — в Controls.'),
 };
 
 export const FooterAlign: Story<LayoutRootProps> = {
+	name: 'Variants: Footer align',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			{([
 				'start',
 				'center',
@@ -234,22 +241,27 @@ export const FooterAlign: Story<LayoutRootProps> = {
 							</Text>
 						</Layout.Content>
 						<Layout.Footer align={align}>
-							<Button size='sm' variant='secondary'>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='outline'
+							>
 								Отмена
 							</Button>
-							<Button size='sm' variant='primary'>
+							<Button size='sm' >
 								OK
 							</Button>
 						</Layout.Footer>
 					</Layout>
 				</div>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Выравнивание действий в `Layout.Footer`.'),
 };
 
 export const Empty: Story<LayoutRootProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{
 			...panelShellStyle,
@@ -269,36 +281,54 @@ export const Empty: Story<LayoutRootProps> = {
 };
 
 export const CompoundLayout: Story<LayoutRootProps> = {
+	name: 'Compositions: Compound layout',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<Text size='sm' color='muted'>
-				Примитивы `Stack` / `Inline` рядом с панелью.
+				`Flex` рядом с панелью.
 			</Text>
-			<Inline gap='sm'>
-				<Button variant='primary' size='sm'>
+			<Flex
+				align='center'
+				width='auto'
+				gap='sm'
+			>
+				<Button  size='sm'>
 					A
 				</Button>
-				<Button variant='tinted' size='sm'>
+				<Button
+					tone='brand'
+					appearance='soft'
+					size='sm'
+				>
 					B
 				</Button>
-				<Button variant='secondary' size='sm'>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					size='sm'
+				>
 					C
 				</Button>
-			</Inline>
-			<ControlRow>
-				<LayoutItem grow>
+			</Flex>
+			<Flex
+				gap='sm'
+				align='center'
+				role='group'
+			>
+				<Flex.Item grow>
 					<TextField label='Заметка' width='full' />
-				</LayoutItem>
-				<Button variant='tinted'>
+				</Flex.Item>
+				<Button tone='brand' appearance='soft'>
 					Сохранить
 				</Button>
-			</ControlRow>
-		</Stack>
+			</Flex>
+		</Flex>
 	),
-	parameters: story('`Stack`, `Inline`, `ControlRow` и `LayoutItem` — отдельные компоненты, не слоты `Layout`.'),
+	parameters: story('`Flex` / `Flex.Item` — отдельные компоненты, не слоты `Layout`.'),
 };
 
 export const UsageExample: Story<LayoutRootProps> = {
+	name: 'Compositions: Usage example',
 	render: StickyChrome.render,
 	parameters: story('Панель настроек со sticky chrome и кнопками в футере.'),
 };

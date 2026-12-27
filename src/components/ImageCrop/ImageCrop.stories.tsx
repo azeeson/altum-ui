@@ -5,17 +5,17 @@ import {UploadZone} from '../UploadZone/UploadZone';
 import {Avatar} from '../Avatar/Avatar';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {demoImage} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/ImageCrop',
 	component: ImageCrop,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Обрезка изображения в lightbox: круг/квадрат, pan и масштаб за углы изображения. Обычно открывается после UploadZone.',
+		'Обрезка изображения в lightbox: круг/квадрат, pan и масштаб за уголки рамки кадрирования. Обычно открывается после UploadZone.',
 	),
 	argTypes: {
 		shape: {
@@ -52,13 +52,18 @@ export default {
 } satisfies Meta<typeof ImageCrop>;
 
 export const Playground: Story<ImageCropProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [open, setOpen] = useState(false);
 		const [preview, setPreview] = useState<string | null>(null);
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				<Button
-					variant='primary'
+					
 					size='sm'
 					onClick={() => setOpen(true)}
 				>
@@ -74,7 +79,7 @@ export const Playground: Story<ImageCropProps> = {
 					onOpenChange={setOpen}
 					onCrop={(result: ImageCropResult) => setPreview(result.dataUrl)}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	args: {
@@ -87,6 +92,7 @@ export const Playground: Story<ImageCropProps> = {
 };
 
 export const WithUploadZone: Story<ImageCropProps> = {
+	name: 'Compositions: With UploadZone',
 	render: function WithUploadZoneRender(args) {
 		const [file, setFile] = useState<File | null>(null);
 		const [open, setOpen] = useState(false);
@@ -102,7 +108,7 @@ export const WithUploadZone: Story<ImageCropProps> = {
 			>
 				<UploadZone
 					multiple={false}
-					onChange={(files) => {
+					onChangeValue={(files) => {
 						const next = files[0];
 						if (!next?.type.startsWith('image/')) return;
 						setFile(next);
@@ -119,7 +125,8 @@ export const WithUploadZone: Story<ImageCropProps> = {
 					>
 						<Avatar src={preview} size={64} />
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							size='sm'
 							onClick={() => {
 								setPreview(null);
@@ -151,6 +158,7 @@ export const WithUploadZone: Story<ImageCropProps> = {
 };
 
 export const Square: Story<ImageCropProps> = {
+	name: 'Variants: Square',
 	render: function SquareRender() {
 		const [file, setFile] = useState<File | null>(null);
 		const [open, setOpen] = useState(false);
@@ -166,7 +174,7 @@ export const Square: Story<ImageCropProps> = {
 			>
 				<UploadZone
 					multiple={false}
-					onChange={(files) => {
+					onChangeValue={(files) => {
 						const next = files[0];
 						if (!next?.type.startsWith('image/')) return;
 						setFile(next);
@@ -176,7 +184,8 @@ export const Square: Story<ImageCropProps> = {
 					{(openDialog) => (
 						<Button
 							type='button'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={openDialog}
 						>
 							Загрузить обложку
@@ -213,12 +222,14 @@ export const Square: Story<ImageCropProps> = {
 };
 
 export const LoadError: Story<ImageCropProps> = {
+	name: 'Edge cases: Load error',
 	render: function ErrorRender() {
 		const [open, setOpen] = useState(false);
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Button
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					size='sm'
 					onClick={() => setOpen(true)}
 				>
@@ -230,13 +241,14 @@ export const LoadError: Story<ImageCropProps> = {
 					src='/images/missing-file.jpeg'
 					title='Ошибка загрузки'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Состояние ошибки, если изображение не загрузилось.'),
 };
 
 export const Interaction: Story<ImageCropProps> = {
+	name: 'Interaction',
 	render: Playground.render,
 	args: {
 		shape: 'circle',
@@ -253,46 +265,54 @@ export const Interaction: Story<ImageCropProps> = {
 };
 
 export const UsageExample: Story<ImageCropProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [open, setOpen] = useState(false);
 		const [preview, setPreview] = useState<string | null>(null);
 		return (
 			<Card
 				variant='outlined'
-				header={(
+				style={{maxWidth: 360}}
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Профиль
 					</Text>
-				)}
-				style={{maxWidth: 360}}
-			>
-				<Inline gap='md' align='center'>
-					<Avatar
-						src={preview ?? undefined}
-						name='Анна Иванова'
-						size={64}
+				</Card.Header>
+				<Card.Body>
+					<Flex
+						width='auto'
+						gap='md'
+						align='center'
+					>
+						<Avatar
+							src={preview ?? undefined}
+							name='Анна Иванова'
+							size={64}
+						/>
+						<Flex direction='column' gap='xs'>
+							<Text size='sm'>
+								Фото профиля
+							</Text>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='outline'
+								onClick={() => setOpen(true)}
+							>
+								Изменить
+							</Button>
+						</Flex>
+					</Flex>
+					<ImageCrop
+						open={open}
+						onOpenChange={setOpen}
+						src={demoImage(2)}
+						shape='circle'
+						title='Фото профиля'
+						onCrop={(result) => setPreview(result.dataUrl)}
 					/>
-					<Stack gap='xs'>
-						<Text size='sm'>
-							Фото профиля
-						</Text>
-						<Button
-							size='sm'
-							variant='secondary'
-							onClick={() => setOpen(true)}
-						>
-							Изменить
-						</Button>
-					</Stack>
-				</Inline>
-				<ImageCrop
-					open={open}
-					onOpenChange={setOpen}
-					src={demoImage(2)}
-					shape='circle'
-					title='Фото профиля'
-					onCrop={(result) => setPreview(result.dataUrl)}
-				/>
+				</Card.Body>
 			</Card>
 		);
 	},

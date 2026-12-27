@@ -2,10 +2,10 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {Text, TextProps} from './Text';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Title} from '../Title/Title';
 import {Link} from '../Link/Link';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const SIZES = [
 	'xs',
@@ -84,6 +84,7 @@ export default {
 } satisfies Meta<typeof Text>;
 
 export const Playground: Story<TextProps> = {
+	name: 'Playground',
 	args: {
 		children: 'Пример текста компонента',
 		size: 'md',
@@ -95,8 +96,13 @@ export const Playground: Story<TextProps> = {
 };
 
 export const BlockCopy: Story<TextProps> = {
+	name: 'Variants: Block copy',
 	render: () => (
-		<Stack gap='xs' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='xs'
+			style={{maxWidth: 360}}
+		>
 			<Text
 				as='p'
 				size='lg'
@@ -111,14 +117,15 @@ export const BlockCopy: Story<TextProps> = {
 			>
 				Подсказка под заголовком. Без as=&quot;p&quot; два Text склеятся в одну строку.
 			</Text>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Блочный copy: as="p" / as="div". Дефолт as="span" — inline.'),
 };
 
 export const Colors: Story<TextProps> = {
+	name: 'Variants: Colors',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			{COLORS.map((color) => (
 				<Text key={color} color={color}>
 					Пример: цвет
@@ -126,14 +133,15 @@ export const Colors: Story<TextProps> = {
 					{color}
 				</Text>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Все семантические цвета текста.'),
 };
 
 export const Sizes: Story<TextProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			{SIZES.map((size) => (
 				<Text key={size} size={size}>
 					Text size=
@@ -146,12 +154,13 @@ export const Sizes: Story<TextProps> = {
 					{weight}
 				</Text>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры `xs`–`xl` и начертания, включая `semibold`.'),
 };
 
 export const OverflowText: Story<TextProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 220}}>
 			<Text as='p' size='sm'>
@@ -164,10 +173,11 @@ export const OverflowText: Story<TextProps> = {
 };
 
 export const UsageExample: Story<TextProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<Card>
-				<Stack gap='sm'>
+				<Flex direction='column' gap='sm'>
 					<Title level={3}>
 						Политика хранения
 					</Title>
@@ -195,7 +205,7 @@ export const UsageExample: Story<TextProps> = {
 						</Link>
 						.
 					</Text>
-				</Stack>
+				</Flex>
 			</Card>
 		</div>
 	),

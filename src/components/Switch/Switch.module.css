@@ -1,11 +1,16 @@
 .root {
+  @media (forced-colors: active) {
+    & .input:checked ~ .switchTrack {
+      border-color: Highlight;
+    }
+  }
+
   --altum-switch-track-width: var(--altum-switch-track-width-md);
   --altum-switch-track-height: var(--altum-switch-track-height-md);
   --altum-switch-thumb-size: var(--altum-switch-thumb-size-md);
   --altum-switch-thumb-travel: calc(
-    var(--altum-switch-track-width) - var(--altum-switch-thumb-size) - 2 * var(--altum-control-inset)
+    var(--altum-switch-track-width) - var(--altum-switch-thumb-size) - 2 * var(--altum-control-inset) - 2px
   );
-
   &[data-size='sm'] {
     --altum-switch-track-width: var(--altum-switch-track-width-sm);
     --altum-switch-track-height: var(--altum-switch-track-height-sm);
@@ -18,56 +23,80 @@
     --altum-switch-thumb-size: var(--altum-switch-thumb-size-lg);
   }
 
-  &:hover .input:not(:disabled, [aria-readonly='true']) ~ .switchTrack {
-    background-color: color-mix(in srgb, var(--altum-switch-track-off, var(--altum-color-control-border)) 70%, var(--altum-color-input-text));
+  @media (hover: hover) {
+
+    &:hover .input:not(:checked):not(:disabled, [aria-readonly='true']) ~ .switchTrack {
+      border-color: var(--altum-color-border-strong);
+
+      background-color: var(--altum-color-surface-hover);
+
+      &::after {
+        background-color: var(--altum-color-text);
+      }
+    }
   }
 
-  &:hover .input:checked:not(:disabled, [aria-readonly='true']) ~ .switchTrack {
-    background-color: var(--altum-color-brand-hover);
+  @media (hover: hover) {
+
+    &:hover .input:checked:not(:disabled, [aria-readonly='true']) ~ .switchTrack {
+      border-color: var(--altum-color-brand-hover);
+
+      background-color: var(--altum-color-brand-hover);
+    }
   }
 
-  &:active .input:not(:disabled, [aria-readonly='true']) ~ .switchTrack {
-    background-color: color-mix(in srgb, var(--altum-switch-track-off, var(--altum-color-control-border)) 55%, var(--altum-color-input-text));
+  &:active .input:not(:checked):not(:disabled, [aria-readonly='true']) ~ .switchTrack {
+    border-color: var(--altum-color-brand-hover);
+
+    background-color: var(--altum-color-surface-active);
+
+    &::after {
+      background-color: var(--altum-color-text);
+    }
   }
 
   &:active .input:checked:not(:disabled, [aria-readonly='true']) ~ .switchTrack {
+    border-color: var(--altum-color-brand-active);
+
     background-color: var(--altum-color-brand-active);
   }
 
-  & .input:checked ~ .switchTrack {
+  & .input:checked:not(:disabled, [aria-readonly='true']) ~ .switchTrack {
+    border-color: var(--altum-color-brand);
+
     background-color: var(--altum-color-brand);
+
+    &::after {
+      background-color: var(--altum-color-brand-text);
+    }
   }
 
   & .input:checked ~ .switchTrack::after {
-    background-color: var(--altum-color-brand-text);
-
-    transform: translateX(var(--altum-switch-thumb-travel));
-  }
-
-  & .input:focus-visible ~ .switchTrack {
-    outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-    outline-offset: var(--altum-focus-ring-offset);
+    inset-inline-start: calc(var(--altum-control-inset) + var(--altum-switch-thumb-travel));
   }
 
   & .switchTrack {
     position: relative;
+
+    box-sizing: border-box;
 
     flex-shrink: 0;
 
     width: var(--altum-switch-track-width);
     height: var(--altum-switch-track-height);
 
+    border: 1px solid var(--altum-color-border);
     border-radius: var(--altum-g-radius-pill);
 
-    background-color: var(--altum-switch-track-off, var(--altum-color-control-border));
+    background-color: light-dark(color-mix(in oklch, var(--altum-color-text) 12%, transparent), var(--altum-color-surface-hover));
 
     transition: var(--altum-transition-smooth);
   }
 
   & .switchTrack::after {
     position: absolute;
-    top: var(--altum-control-inset);
-    left: var(--altum-control-inset);
+    inset-block-start: var(--altum-control-inset);
+    inset-inline-start: var(--altum-control-inset);
 
     content: '';
 
@@ -76,18 +105,77 @@
 
     border-radius: 50%;
 
-    background-color: var(--altum-switch-thumb);
-    box-shadow: var(--altum-shadow-surface);
+    background-color: light-dark(var(--altum-color-surface), var(--altum-color-text-secondary));
 
-    transition: var(--altum-transition-smooth);
+    transition: var(--altum-transition-smooth), inset-inline-start 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &[data-error]:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .switchTrack {
+    border-color: var(--altum-color-status-error);
+  }
+
+  &[data-error]:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .input:checked ~ .switchTrack {
+    border-color: var(--altum-color-status-error);
+
+    background-color: var(--altum-color-status-error);
+
+    &::after {
+      background-color: var(--altum-color-brand-text);
+    }
+  }
+
+  @media (hover: hover) {
+
+    &[data-error]:hover:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .switchTrack {
+      border-color: var(--altum-color-status-error);
+
+      background-color: color-mix(in oklch, var(--altum-color-status-error) 10%, transparent);
+    }
+  }
+
+  &[data-error]:active:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .switchTrack {
+    border-color: var(--altum-color-status-error);
+
+    background-color: color-mix(in oklch, var(--altum-color-status-error) 18%, transparent);
+  }
+
+  @media (hover: hover) {
+
+    &[data-error]:hover:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .input:checked ~ .switchTrack {
+      border-color: color-mix(in oklch, var(--altum-color-status-error) 88%, var(--altum-color-text));
+
+      background-color: color-mix(in oklch, var(--altum-color-status-error) 88%, var(--altum-color-text));
+    }
+  }
+
+  &[data-error]:active:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .input:checked ~ .switchTrack {
+    border-color: color-mix(in oklch, var(--altum-color-status-error) 80%, var(--altum-color-bg));
+
+    background-color: color-mix(in oklch, var(--altum-color-status-error) 80%, var(--altum-color-bg));
   }
 
   & .input[aria-readonly='true'] ~ .switchTrack {
-    box-sizing: border-box;
+    border: 0;
 
-    border: 1px dashed var(--altum-color-control-border-readonly);
+    background-color: var(--altum-color-readonly-bg);
 
-    background-color: var(--altum-color-control-bg-readonly);
+    &::after {
+      background-color: var(--altum-color-readonly-border);
+    }
+  }
+
+  & .input[aria-readonly='true']:checked:not(:disabled) ~ .switchTrack::after {
+    background-color: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+  }
+
+  & .input:disabled ~ .switchTrack {
+    border: 0;
+
+    background-color: var(--altum-color-disabled-bg);
+
+    &::after {
+      background-color: var(--altum-color-disabled-fg);
+    }
   }
 }
 

@@ -11,14 +11,6 @@
   margin-top: var(--altum-g-space-8);
   margin-inline: auto;
 
-  & .title {
-    flex-shrink: 0;
-
-    padding: var(--altum-g-space-3) var(--altum-g-space-3) var(--altum-g-space-2);
-
-    border-bottom: 1px solid var(--altum-color-dropdown-border);
-  }
-
   & .body {
     display: flex;
     overflow: hidden;

@@ -32,7 +32,9 @@ npx playwright install chromium
 | `tests/visual/open-states.spec.ts` | Скриншот viewport с открытыми оверлеями / всплывающими панелями |
 | `tests/visual/dark-theme.spec.ts` | Выборка stories + focus/hover в тёмной теме (`chromium-dark`) |
 | `tests/behavior/` | Клики, клавиатура, перетаскивание, оверлеи |
-| `tests/unit/` | Чистая логика без UI (контент Badge, хелперы MaskedField) |
+| `tests/a11y/` | Axe-сканирование ключевых stories (critical/serious) |
+| `tests/smoke/` | Select/Modal в WebKit/Firefox (opt-in); без JS-фоллбэков Popover API |
+| `tests/unit/` | Чистая логика без UI (`renderChildren`, контент Badge, хелперы MaskedField) |
 | `tests/helpers/` | `visitStory`, загрузка `index.json` |
 | `src/test-stories/` | Stories только для тестов (контролируемое состояние, modal, MaskedField, семейные базы) |
 
@@ -65,23 +67,37 @@ npx playwright install chromium
 - **Checkbox / Switch / Radio** — переключение и controlled state
 - **Modal / Backdrop** — блокировка кликов под оверлеем
 - **SortableList** — перестановка перетаскиванием
-- **Tabs / Accordion / SegmentedControl** — смена активного раздела
+- **Tabs / Accordion / SegmentedControl / Collapse** — смена активного раздела и доступность раскрытия
 - **TextField / TextareaField / Fieldset / FieldLabel** — базовый ввод и разметка
 - **MaskedField** — маска, caret, paste, clear; harness — `altum/Test/MaskedField`
-- **actions-extra** — Button (icon-only), ButtonGroup, Overflow, Link, SkipLink, Steps
-- **media-calendar** — галерея, lightbox, crop, upload, FileList, Rating, ColorSwatchGroup, Calendar, DateRangeField, DayStrip, CalendarBoard, TimeField
-- **content-charts** — SwipeToAction, PullToRefresh, Timeline, ScrollArea, Item, Card, Bubble, Alert, FocusTrap, charts
-- **content-primitives** — Avatar, Badge, Box, Container/Page, Grid, Layout (Stack/Inline/Split/ControlRow), Skeleton/Spinner, FormMessage, EmptyState, Text, Title, Separator, VisuallyHidden, LiveRegion, RelativeTime, Kbd, Marker, Media, AspectRatio, Attachment, DescriptionList, StatBadge, SafeArea
+- **actions-extra** — Button (icon-only), ButtonGroup, Overflow (`items`), Link (`as`), SkipLink, Steps
+- **media-calendar** — галерея, lightbox, crop, upload, FileList, Rating, ColorSwatchGroup, Calendar, DateRangeField, DayStrip, TimeField
+- **content-charts** — SwipeToAction, PullToRefresh, Timeline (`value`), Item, Card, Bubble, Alert, FocusTrap, charts
+- **content-primitives** — Avatar, Badge, Box, Container (`verticalPadding`), Flex, Grid, Layout, Skeleton/Spinner, FormMessage, EmptyState, Text, Title, Separator, VisuallyHidden, LiveRegion, RelativeTime, Kbd, Marker, Media, AspectRatio, Attachment, DescriptionList, StatBadge, SafeArea
 - **hooks** — `useForm` (валидация) и константа `MOBILE_MEDIA_QUERY`
-- **fields-extra** — PasswordField, SearchField, NumberField, PinInput, Slider, DateField, TimeField, SuggestField, Switch
+- **fields-extra** — PasswordField, SearchField, NumberField, PinInput (FieldChrome), Slider (native range), DateField, TimeField, WheelTimePicker, AutocompleteField, Switch
+- **forms** — Dropdown/Select, Checkbox/Switch/Radio (`onChangeValue`), Steps/Timeline (`value`), FormSection (`tone`), Accordion, PopupSwitch
+- **overlays** — Modal/Sheet, Tooltip, CSS scroll-lock через `:root:has(dialog:modal)`
+- **reconciliation-v3** — приёмочные проверки плана Altum v3: геометрия и состояния Checkbox/полей/FileList/Attachment, surface-рецепт, Chip, Calendar, DonutChart и Modal
+- **command-palette** — фильтр без внешней рамки при открытии кликом и по `⌘K`/`Ctrl+K`, highlight активного пункта
+- **a11y-contrast** — контраст `Badge solid danger` в dark, disabled `Button` без рамки, warning-tint `Alert`
 - **base** — семейные базы из `src/base/` через стенд `altum/Test/Base` (TextField Clear, ToggleControlBase, ChartBase)
 
 `visitStory` падает, если iframe показывает оверлей ошибки Storybook или `pageerror`. Визуальные снапшоты всех stories (`all-stories`) поэтому тоже проверяют, что компонент монтируется. Семейные базы `{Family}Base` живут в `src/base/` без каталожных stories: поведение — `tests/behavior/base.spec.ts`, визуально — `Test/Base` и публичные обёртки.
 
 ## Unit-тесты
 
-Чистая логика без UI — `tests/unit/` (listbox, шорткаты, якорь, Badge, MaskedField, calendar).
+Чистая логика без UI — `tests/unit/` (render-prop `renderChildren`, listbox, шорткаты, якорь, Badge, MaskedField, calendar, fit-count).
 
 ```bash
 npx playwright test tests/unit
+```
+
+## Node-аудит токенов и stacking
+
+Без браузера и зависимостей — `scripts/check-tokens.mjs`: неопределённые `var(--altum-*)` без fallback, `!important` вне autofill/reduced-motion, `color-mix(in srgb)`, `::before`/`::after` с `inset: 0` без `z-index`, локальный `z-index` без `isolation: isolate`, `data-focus-modality` и baseline 57 color-токенов.
+
+```bash
+npm run check:tokens
+npm run test:tokens
 ```

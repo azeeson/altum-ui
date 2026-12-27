@@ -3,11 +3,7 @@ export type {
 	VirtualListAlign,
 	VirtualListRenderItemInfo,
 	VirtualListRange,
-	VirtualScrollMetrics,
-	VirtualScrollMetricsStore,
-	VirtualListOnRangeChangeOptions,
 	ScrollTarget,
 	VirtualListHandle,
-	MountRange,
 	VirtualListProps,
 } from './VirtualList.types';

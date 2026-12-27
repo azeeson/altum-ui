@@ -7,21 +7,23 @@ export type {
 	RadioGroupProps,
 } from './Radio.types';
 
-import {useCallback, type ChangeEvent} from 'react';
+import type {ChangeEvent} from 'react';
 import {ToggleControlBase} from '../../base/ToggleControlBase';
 import {ToggleGroupBase} from '../../base/ToggleGroupBase';
 import {useControlledStateWithCallback} from '../../hooks/useControlledState';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import box from '../../styles/toggleBox.module.css';
+import focusRing from '../../styles/focusRing.module.css';
+import gridSpan from '../../styles/gridSpan.module.css';
 import styles from './Radio.module.css';
 import {cn} from '../../core/utils/cn';
 
 /**
- * Радиокнопка с подписью и поддержкой read-only без disabled-стиля.
+ * Радиокнопка с подписью, `error` и read-only без disabled-стиля.
  *
  * @component
  * @example
- * <Radio name="plan" label="Базовый" value="basic" checked={plan === 'basic'} onChange={selectPlan} />
+ * <Radio name="plan" label="Базовый" value="basic" checked={plan === 'basic'} onChangeValue={selectPlan} />
  */
 export const Radio = ({
 	label,
@@ -29,36 +31,40 @@ export const Radio = ({
 	disabled,
 	readOnly,
 	size = 'md',
+	error,
 	labelSide = 'end',
 	onChange,
-	onCheckedChange,
+	onChangeValue,
+	rootRef,
 	inputRef,
 	labelProps,
 	...props
 }: RadioProps) => {
 	return (
 		<ToggleControlBase
+			rootRef={rootRef}
 			inputRef={inputRef}
 			type='radio'
 			size={size}
+			error={error}
 			labelSide={labelSide}
 			readOnly={readOnly}
 			disabled={disabled}
 			className={cn(box.root, styles.root, className)}
 			inputClassName={cn(box.input, styles.input)}
-			boxClassName={cn(box.box, styles.box)}
+			boxClassName={cn(box.box, focusRing.outline, styles.box)}
 			label={label}
 			{...props}
 			labelProps={labelProps}
 			onChange={onChange}
-			onCheckedChange={onCheckedChange}
+			onChangeValue={onChangeValue}
 		/>
 	);
 };
 
 /**
  * Группа radio на `ToggleGroupBase` с общим `name` и roving focus.
- * `disabled` каскадом с `<fieldset>`; выбор — один `onChange` на корне группы.
+ * `disabled` каскадом с `<fieldset>`; выбор — один `onChangeValue` на корне группы.
  *
  * @component
  * @example
@@ -76,34 +82,38 @@ export const RadioGroup = ({
 	value,
 	defaultValue,
 	onChange,
+	onChangeValue,
 	orientation = 'vertical',
 	readOnly = false,
 	disabled = false,
 	size = 'md',
+	error,
 	labelSide = 'end',
 	rootRef,
 	className,
+	colSpan,
 	...rest
 }: RadioGroupProps) => {
 	const groupName = useFallbackId(name || undefined);
 	const [selectedValue, setValue] = useControlledStateWithCallback(
 		value,
 		defaultValue ?? '',
-		onChange,
+		onChangeValue,
 	);
-	const handleChange = useCallback((event: ChangeEvent<HTMLFieldSetElement>) => {
+	const handleChange = (event: ChangeEvent<HTMLFieldSetElement>) => {
 		if (readOnly || disabled) return;
 		const target = event.target;
 		if (target instanceof HTMLInputElement && target.type === 'radio') {
+			onChange?.(event as unknown as ChangeEvent<HTMLInputElement>);
 			setValue(target.value);
 		}
-	}, [disabled, readOnly, setValue]);
-	const handleMove = useCallback(() => {
+	};
+	const handleMove = () => {
 		const target = document.activeElement;
 		if (target instanceof HTMLInputElement && target.type === 'radio') {
 			setValue(target.value);
 		}
-	}, [setValue]);
+	};
 
 	return (
 		<ToggleGroupBase
@@ -117,7 +127,9 @@ export const RadioGroup = ({
 			orientation={orientation}
 			readOnly={readOnly}
 			disabled={disabled}
-			className={className}
+			error={error}
+			className={cn(gridSpan.span, className)}
+			data-col-span={colSpan && colSpan !== 1 ? colSpan : undefined}
 			onChange={handleChange}
 			onMove={handleMove}
 		>
@@ -131,6 +143,7 @@ export const RadioGroup = ({
 					disabled={disabled || option.disabled}
 					readOnly={readOnly}
 					size={size}
+					error={Boolean(error) || undefined}
 					labelSide={labelSide}
 				/>
 			))}

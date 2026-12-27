@@ -36,8 +36,8 @@ for (const file of allFiles) {
 		violations.push(`Запрещённый CSS в common: src/${rel}`);
 	}
 	if (rel.startsWith(`styles${path.sep}`) || rel === 'styles') {
-		if (!file.endsWith('.module.css')) {
-			violations.push(`В src/styles допустимы только *.module.css: src/${rel}`);
+		if (!file.endsWith('.module.css') && rel !== `styles${path.sep}tokens.css`) {
+			violations.push(`В src/styles допустимы только *.module.css и сгенерированный tokens.css: src/${rel}`);
 		}
 	}
 }
@@ -75,22 +75,37 @@ for (const file of allFiles) {
 }
 
 // 4) Пространство токенов: --altum-* публичные, --local-* приватные (HEX только в ThemeProvider)
-const TOKEN_RE = /--[a-zA-Z][a-zA-Z0-9-]*/g;
+const TOKEN_RE = /--[a-zA-Z_][a-zA-Z0-9-]*/g;
+const LOCAL_TOKEN_RE = /^--_(?:bg|fg|bd|bd-hover|bd-selected|sh|tone|tone-fg|soft-tone|solid-fg|outline-bd|outline-bd-hover|outline-bd-selected|chip-tone|state-tint|h|px|fs|gap|icon|bleed)$/;
 const HEX_RE = /#[0-9a-fA-F]{3,8}\b/;
 for (const file of allFiles) {
 	if (!file.endsWith('.css')) continue;
 	const rel = path.relative(process.cwd(), file);
 	if (rel.includes(`${path.sep}Examples${path.sep}`)) continue;
 	if (rel.includes('.stories.module.css')) continue;
-	const isTheme = rel.includes(`${path.sep}ThemeProvider${path.sep}`);
+	const isTheme = rel.includes(`${path.sep}ThemeProvider${path.sep}`)
+		|| rel.endsWith(`${path.sep}styles${path.sep}tokens.css`);
 	const text = fs.readFileSync(file, 'utf8');
 	if (!isTheme && HEX_RE.test(text.replace(/\/\*[\s\S]*?\*\//g, ''))) {
 		violations.push(`HEX/RGB вне ThemeProvider: ${rel}`);
 	}
+	const uncommented = text.replace(/\/\*[\s\S]*?\*\//g, '');
+	if (!isTheme && /rgba?\(/.test(uncommented)) {
+		violations.push(`RGB/RGBA литерал вне ThemeProvider: ${rel}`);
+	}
+	if (/\btransition\s*:\s*all\b/.test(uncommented)) {
+		violations.push(`Запрещён transition: all: ${rel}`);
+	}
+	if (/(?:margin-left|margin-inline-start)\s*:\s*-1px/.test(uncommented)) {
+		violations.push(`Запрещён -1px overlap (FieldGroup/ButtonGroup — общая рамка): ${rel}`);
+	}
+	if (/\bdashed\b/.test(uncommented) && !rel.endsWith(`${path.sep}UploadZone.module.css`)) {
+		violations.push(`dashed разрешён только UploadZone: ${rel}`);
+	}
 	const tokens = text.match(TOKEN_RE) ?? [];
 	for (const token of tokens) {
-		if (!token.startsWith('--altum-') && !token.startsWith('--local-')) {
-			violations.push(`Токен не --altum-* и не --local-* ${token} в ${rel}`);
+		if (!token.startsWith('--altum-') && !token.startsWith('--local-') && !LOCAL_TOKEN_RE.test(token)) {
+			violations.push(`Токен не --altum-* / --local-* / разрешённый --_ ${token} в ${rel}`);
 		}
 	}
 }

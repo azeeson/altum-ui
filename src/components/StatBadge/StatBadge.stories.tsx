@@ -1,17 +1,18 @@
 import type {Meta} from '@storybook/react';
 import React from 'react';
 import {StatBadge, StatBadgeProps} from './StatBadge';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
-const VARIANTS = [
-	'default',
+const TONES = [
+	'neutral',
 	'success',
 	'warning',
-	'error'
+	'danger'
 ] as const;
 
 export default {
@@ -28,104 +29,203 @@ export default {
 			control: 'text',
 			description: 'Значение (число или строка)'
 		},
-		variant: {
+		tone: {
 			control: {
 				type: 'select',
-				options: VARIANTS
+				options: TONES
 			},
-			description: 'Семантический статус',
+			description: 'Семантический тон',
 		},
 		size: {
 			control: {
 				type: 'select',
 				options: ['md', 'sm'],
 			},
-			description: 'md — карточка, sm — inline pill',
+			description: 'md — вертикальная метрика, sm — компактная inline-метрика',
+		},
+		align: {
+			control: {
+				type: 'select',
+				options: ['start', 'center'],
+			},
+			description: 'Выравнивание значения и подписи',
 		},
 	},
 } satisfies Meta<typeof StatBadge>;
 
 export const Playground: Story<StatBadgeProps> = {
+	name: 'Playground',
 	args: {
 		label: 'Готово',
 		value: 12,
-		variant: 'success',
+		tone: 'success',
 		size: 'md',
+		align: 'start',
 	},
 	parameters: story('Используйте панель Controls для настройки.'),
 };
 
 export const AllVariants: Story<StatBadgeProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Inline gap='md' wrap>
-			<StatBadge label='Обычный' value={42} />
-			<StatBadge
-				label='Успех'
-				value={42}
-				variant='success'
-			/>
-			<StatBadge
-				label='Внимание'
-				value={3}
-				variant='warning'
-			/>
-			<StatBadge
-				label='Опасность'
-				value={1}
-				variant='error'
-			/>
-		</Inline>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 720}}
+		>
+			<StorySection
+				title='Тон'
+				description='Тон задаёт цвет значения и подписи метрики.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'neutral',
+							description: 'Нейтральная метрика без статусного акцента.',
+						},
+						{
+							value: 'success',
+							description: 'Успешный показатель.',
+						},
+						{
+							value: 'warning',
+							description: 'Показатель, требующий внимания.',
+						},
+						{
+							value: 'danger',
+							description: 'Ошибка или критическое значение.',
+						},
+					]}
+					render={(tone) => (
+						<StatBadge
+							label='Метрика'
+							value={42}
+							tone={tone}
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер меняет вертикальные отступы и типографику метрики.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Компактная inline-метрика.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупная акцентная метрика.',
+						},
+					]}
+					render={(size) => (
+						<StatBadge
+							label={`Размер ${size}`}
+							value={42}
+							size={size}
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Выравнивание'
+				description='`align` выравнивает значение и подпись внутри слота.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'start',
+							description: 'Значение и подпись по началу — по умолчанию.',
+						},
+						{
+							value: 'center',
+							description: 'Центрированная метрика для карточек.',
+						},
+						{
+							value: 'end',
+							description: 'Правое выравнивание для таблиц и панелей.',
+						},
+					]}
+					render={(align) => (
+						<div style={{width: 220}}>
+							<StatBadge
+								label='Метрика'
+								value={42}
+								align={align}
+							/>
+						</div>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Все варианты оформления StatBadge.'),
+	parameters: story(
+		'Все тоны, размеры и выравнивания StatBadge с пояснением назначения.',
+	),
 };
 
-export const Sizes: Story<StatBadgeProps> = {
+export const Compact: Story<StatBadgeProps> = {
+	name: 'Variants: Compact',
 	render: () => (
-		<Stack gap='lg'>
-			<Inline gap='md' align='center'>
-				<StatBadge
-					label='Готово'
-					value={12}
-					variant='success'
-				/>
-				<StatBadge label='В ожидании' value={5} />
-			</Inline>
-			<Inline gap='sm' align='center'>
-				<StatBadge
-					label='Готово'
-					value={12}
-					variant='success'
-					size='sm'
-				/>
-				<StatBadge
-					label='В ожидании'
-					value={5}
-					size='sm'
-				/>
-			</Inline>
-		</Stack>
+		<Flex
+			width='auto'
+			gap='sm'
+			align='center'
+		>
+			<StatBadge
+				label='Готово'
+				value={12}
+				tone='success'
+				size='sm'
+			/>
+			<StatBadge
+				label='В ожидании'
+				value={5}
+				size='sm'
+			/>
+			<StatBadge
+				label='KPI'
+				value='1 284 700 ₽'
+				size='sm'
+			/>
+		</Flex>
 	),
-	parameters: story('Сравнение `md` (карточка) и `sm` (pill).'),
+	parameters: story('Компактные inline-метрики `sm` показаны отдельно от KPI-карточек.'),
 };
 
 export const EmptyAndZero: Story<StatBadgeProps> = {
+	name: 'Edge cases: Empty and zero',
 	render: () => (
-		<Inline gap='md' wrap>
+		<Flex
+			align='center'
+			width='auto'
+			gap='md'
+			wrap
+		>
 			<StatBadge label='Новых' value={0} />
 			<StatBadge
 				label='Ошибок'
 				value={0}
-				variant='error'
+				tone='danger'
 			/>
 			<StatBadge label='—' value='—' />
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Нулевые и пустые значения.'),
 };
 
 export const OverflowText: Story<StatBadgeProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
-		<Inline
+		<Flex
+			align='center'
+			width='auto'
 			gap='md'
 			wrap
 			style={{maxWidth: 420}}
@@ -133,50 +233,53 @@ export const OverflowText: Story<StatBadgeProps> = {
 			<StatBadge
 				label='Очень длинная подпись показателя за квартал'
 				value={12847}
-				variant='success'
+				tone='success'
 			/>
-			<StatBadge
-				label='KPI'
-				value='1 284 700 ₽'
-				size='sm'
-			/>
-		</Inline>
+		</Flex>
 	),
-	parameters: story('Длинная подпись и форматированная строка вместо числа.'),
+	parameters: story('Длинная подпись показателя.'),
 };
 
 export const UsageExample: Story<StatBadgeProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			style={{maxWidth: 420}}
-			header={(
+		>
+			<Card.Header>
 				<Title level={4}>
 					Профиль спринта
 				</Title>
-			)}
-		>
-			<Stack gap='md'>
-				<Text size='sm' color='secondary'>
-					Сводка по задачам текущей итерации
-				</Text>
-				<Inline gap='md' wrap>
-					<StatBadge
-						label='Готово'
-						value={12}
-						variant='success'
-					/>
-					<StatBadge label='В ожидании' value={5} />
-					<StatBadge
-						label={(
-							<span>
-								Просрочено
-							</span>
-						)}
-						value={2}
-						variant='error'
-					/>
-				</Inline>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='md'>
+					<Text size='sm' color='secondary'>
+						Сводка по задачам текущей итерации
+					</Text>
+					<Flex
+						align='center'
+						width='auto'
+						gap='md'
+						wrap
+					>
+						<StatBadge
+							label='Готово'
+							value={12}
+							tone='success'
+						/>
+						<StatBadge label='В ожидании' value={5} />
+						<StatBadge
+							label={(
+								<span>
+									Просрочено
+								</span>
+							)}
+							value={2}
+							tone='danger'
+						/>
+					</Flex>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Набор метрик в карточке профиля.'),

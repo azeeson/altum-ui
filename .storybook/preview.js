@@ -31,9 +31,15 @@ export const parameters = {
 		},
 	},
 	options: {
-		storySort: {
-			method: 'alphabetical',
-			order: [
+		storySort: (left, right) => {
+			const sectionOrder = [
+				'Playground',
+				'Variants',
+				'Compositions',
+				'Edge cases',
+				'Interaction',
+			];
+			const titleOrder = [
 				'altum',
 				[
 					'About',
@@ -47,7 +53,52 @@ export const parameters = {
 					'Examples',
 					'Test',
 				],
-			],
+			];
+			const compareTitles = (leftTitle, rightTitle) => {
+				const leftParts = leftTitle.trim().split(/\s*\/\s*/);
+				const rightParts = rightTitle.trim().split(/\s*\/\s*/);
+				let order = titleOrder;
+				let depth = 0;
+
+				while (leftParts[depth] || rightParts[depth]) {
+					if (!leftParts[depth]) return -1;
+					if (!rightParts[depth]) return 1;
+					if (leftParts[depth] !== rightParts[depth]) {
+						const leftIndex = order.indexOf(leftParts[depth]);
+						const rightIndex = order.indexOf(rightParts[depth]);
+						if (leftIndex !== -1 || rightIndex !== -1) {
+							return (leftIndex === -1 ? order.length : leftIndex)
+								- (rightIndex === -1 ? order.length : rightIndex);
+						}
+						return leftParts[depth].localeCompare(rightParts[depth], 'ru', {
+							numeric: true,
+							sensitivity: 'accent',
+						});
+					}
+					const index = order.indexOf(leftParts[depth]);
+					order = index !== -1 && Array.isArray(order[index + 1])
+						? order[index + 1]
+						: [];
+					depth += 1;
+				}
+
+				return 0;
+			};
+			const sectionRank = (name) => {
+				const index = sectionOrder.indexOf(name.split(':')[0]);
+				return index === -1 ? sectionOrder.length : index;
+			};
+
+			const titleComparison = compareTitles(left.title, right.title);
+			if (titleComparison !== 0) return titleComparison;
+
+			const sectionComparison = sectionRank(left.name) - sectionRank(right.name);
+			if (sectionComparison !== 0) return sectionComparison;
+
+			return left.name.localeCompare(right.name, 'ru', {
+				numeric: true,
+				sensitivity: 'accent',
+			});
 		},
 	},
 };

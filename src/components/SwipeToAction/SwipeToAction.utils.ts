@@ -5,11 +5,6 @@ export function findSwipeTriggerIndex(actions: SwipeAction[]): number {
 	return actions.findIndex((action) => action.swipeToTrigger);
 }
 
-export function getSwipeTriggerAction(actions: SwipeAction[]): SwipeAction | undefined {
-	const index = findSwipeTriggerIndex(actions);
-	return index >= 0 ? actions[index] : undefined;
-}
-
 interface CalculateXParams {
 	diffX: number;
 	leftOpenWidth: number;
@@ -30,24 +25,12 @@ export const calculateCappedX = ({
 	hasRightTrigger,
 	hasLeftActions,
 	hasRightActions,
-}: CalculateXParams): {
-	cappedX: number;
-	activeSide: 'left' | 'right' | null;
-} => {
+}: CalculateXParams): [number, 'left' | 'right' | null] => {
 	let cappedX = diffX;
 	let activeSide: 'left' | 'right' | null = null;
 
-	if (diffX > 0 && !hasLeftActions) {
-		return {
-			cappedX: 0,
-			activeSide: null,
-		};
-	}
-	if (diffX < 0 && !hasRightActions) {
-		return {
-			cappedX: 0,
-			activeSide: null,
-		};
+	if ((diffX > 0 && !hasLeftActions) || (diffX < 0 && !hasRightActions)) {
+		return [0, null];
 	}
 
 	if (hasLeftTrigger && diffX > swipeToTriggerThreshold) {
@@ -62,8 +45,5 @@ export const calculateCappedX = ({
 		cappedX = rubberBand(diffX, rightOpenWidth, 0.28);
 	}
 
-	return {
-		cappedX,
-		activeSide,
-	};
+	return [cappedX, activeSide];
 };

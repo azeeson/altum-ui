@@ -1,22 +1,30 @@
 import type {
 	ComponentPropsWithoutRef,
-	ReactElement,
 	ReactNode,
 	Ref,
 } from 'react';
 import type {ActionListEntry, ActionListGroup, ActionListItem} from '../ActionList/ActionList.types';
-import type {DropdownAlign, DropdownPopup, DropdownWidthMode} from '../Dropdown/Dropdown';
+import type {
+	DropdownAlign,
+	DropdownPopup,
+	DropdownTriggerSlotProps,
+	DropdownWidthMode,
+} from '../Dropdown/Dropdown';
+import type {RenderChildrenFn} from '../../core/utils/renderChildren';
 
 /** Режим открытия: клик по `trigger` или ПКМ / Shift+F10 по `children`. */
-export type MenuTrigger = ReactElement | 'context';
+export type MenuTrigger = RenderChildrenFn<DropdownTriggerSlotProps> | 'context';
 
 /**
  * Свойства `Menu`.
- * Клик — `trigger={<ButtonIcon variant='ghost' …/>}`; контекст — `trigger="context"` и область в `children`.
+ * Клик — render-prop `trigger={(props, ref) => <ButtonIcon {...props} rootRef={ref} …/>}`;
+ * контекст — `trigger="context"` и область в `children`.
  */
 export interface MenuProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
 	/**
-	 * Элемент-триггер (клик) или `"context"` (ПКМ / клавиша ContextMenu / Shift+F10).
+	 * Render-prop триггера клика или `"context"` (ПКМ / клавиша ContextMenu / Shift+F10).
+	 * @example
+	 * trigger={(props, ref) => <ButtonIcon {...props} rootRef={ref} icon={<IconMenu />} aria-label="Меню" />}
 	 */
 	trigger: MenuTrigger;
 	/** Область контекстного меню. Нужна при `trigger="context"`. */
@@ -36,6 +44,6 @@ export interface MenuProps extends Omit<ComponentPropsWithoutRef<'div'>, 'childr
 	mobileTitle?: ReactNode;
 	emptyText?: string;
 	onAction?: (item: ActionListItem) => void;
-	/** Корень: триггер-обёртка или область контекстного меню. */
+	/** Узел панели (клик) или область контекстного меню. */
 	rootRef?: Ref<HTMLDivElement>;
 }

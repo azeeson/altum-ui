@@ -57,7 +57,7 @@
   }
 
   & .label {
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-sm);
 
     &::after {
       display: block;

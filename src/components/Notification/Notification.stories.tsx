@@ -10,24 +10,26 @@ import {
 import {NotificationProvider, notify} from './toast';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
-import {Stack, Inline} from '../Layout';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {STORY_TONE_CASES, ToneCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
+import type {AltumTone} from '../../types';
 
 /** Карточки разной высоты: одна строка, короткое описание, кнопка, длинный текст. */
 const STACK_HEIGHTS: Array<Omit<NotificationItem, 'id' | 'duration'>> = [
 	{
 		title: 'Сохранено',
-		variant: 'success',
+		tone: 'success',
 	},
 	{
 		title: 'Файл загружен',
 		description: 'report-q3.pdf · 2.4 MB',
-		variant: 'info',
+		tone: 'info',
 	},
 	{
 		title: 'Нужно внимание',
 		description: 'Проверьте доступ к API и срок действия ключа.',
-		variant: 'warning',
+		tone: 'warning',
 		actions: [
 			{
 				label: 'Открыть',
@@ -39,7 +41,7 @@ const STACK_HEIGHTS: Array<Omit<NotificationItem, 'id' | 'duration'>> = [
 	{
 		title: 'Не удалось синхронизировать очень длинное название производственного регламента',
 		description: 'Проверьте подключение к сети, права доступа к архиву и повторите попытку через несколько минут. Черновик сохранён локально и не потеряется.',
-		variant: 'error',
+		tone: 'danger',
 		actions: [
 			{
 				label: 'Повторить',
@@ -53,6 +55,13 @@ const STACK_HEIGHTS: Array<Omit<NotificationItem, 'id' | 'duration'>> = [
 		],
 	},
 ];
+
+const NOTIFICATION_TONES = STORY_TONE_CASES.filter(
+	(tone): tone is {
+		value: Exclude<AltumTone, 'brand'>;
+		description: string
+	} => tone.value !== 'brand',
+);
 
 const POSITIONS: NotificationPosition[] = [
 	'top-left',
@@ -69,13 +78,14 @@ export default {
 	tags: ['autodocs'],
 	parameters: componentParameters('Стек всплывающих уведомлений с типами, действиями и автоскрытием.'),
 	argTypes: {
-		variant: {
+		tone: {
 			control: 'select',
 			options: [
+				'neutral',
 				'info',
 				'success',
 				'warning',
-				'error'
+				'danger'
 			],
 		},
 		title: {control: 'text'},
@@ -88,18 +98,19 @@ export default {
 } satisfies Meta<typeof Notification>;
 
 export const Playground: Story<NotificationProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [visible, setVisible] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setVisible(true)}>
+				<Button  onClick={() => setVisible(true)}>
 					Показать уведомление
 				</Button>
 				<Notification.Viewport>
 					{visible && (
 						<Notification
-							variant='success'
+							tone='success'
 							title='Успешная операция'
 							description='Данные обновлены в базе'
 							onClose={() => setVisible(false)}
@@ -113,50 +124,43 @@ export const Playground: Story<NotificationProps> = {
 };
 
 export const Variants: Story<NotificationProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 360}}>
-			<Notification
-				duration={0}
-				variant='info'
-				title='Информация'
-				description='Нейтральный статус без автоскрытия.'
-			/>
-			<Notification
-				duration={0}
-				variant='success'
-				title='Готово'
-				description='Изменения сохранены.'
-			/>
-			<Notification
-				duration={0}
-				variant='warning'
-				title='Внимание'
-				description='Проверьте доступ к API.'
-			/>
-			<Notification
-				duration={0}
-				variant='error'
-				title='Ошибка'
-				description='Не удалось отправить форму.'
-			/>
-		</Stack>
+		<ToneCases
+			tones={NOTIFICATION_TONES}
+			style={{maxWidth: 640}}
+			render={(tone) => (
+				<Notification
+					duration={0}
+					tone={tone}
+					title={`Уведомление ${tone}`}
+					description='Статичная карточка без автоскрытия.'
+				/>
+			)}
+		/>
 	),
-	parameters: story('Все варианты: info / success / warning / error.'),
+	parameters: story(
+		'Все пять тонов Notification: neutral / info / success / warning / danger.',
+	),
 };
 
 export const WithActions: Story<Record<string, never>> = {
+	name: 'Compositions: With actions',
 	render: function WithActionsRender() {
 		const [visible, setVisible] = useState(false);
 
 		return (
 			<>
-				<Button variant='secondary' onClick={() => setVisible(true)}>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					onClick={() => setVisible(true)}
+				>
 					Статичное с кнопками
 				</Button>
 				<Notification.Viewport position='top-right'>
 					{visible && (
 						<Notification
-							duration={0}
 							title='Доступно обновление'
 							description='Желаете перезагрузить вкладку сейчас?'
 							onClose={() => setVisible(false)}
@@ -176,6 +180,7 @@ export const WithActions: Story<Record<string, never>> = {
 };
 
 export const WithUndoCountdown: Story<Record<string, never>> = {
+	name: 'Compositions: With undo countdown',
 	render: function WithUndoCountdownRender() {
 		const [list, setList] = useState<NotificationItem[]>([]);
 		const [undone, setUndone] = useState(false);
@@ -189,7 +194,7 @@ export const WithUndoCountdown: Story<Record<string, never>> = {
 					id,
 					title: 'Задача создана',
 					description: 'Отменить в течение 5 секунд (⌘Z / Ctrl+Z)',
-					variant: 'success',
+					tone: 'success',
 					duration: 5000,
 					progress: true,
 					actions: [
@@ -206,7 +211,7 @@ export const WithUndoCountdown: Story<Record<string, never>> = {
 
 		return (
 			<>
-				<Button variant='primary' onClick={pushUndo}>
+				<Button  onClick={pushUndo}>
 					Создать задачу (toast)
 				</Button>
 				{undone && (
@@ -231,6 +236,7 @@ export const WithUndoCountdown: Story<Record<string, never>> = {
 };
 
 export const ImperativeNotify: Story<Record<string, never>> = {
+	name: 'Compositions: Imperative notify',
 	render: function ImperativeRender() {
 		return (
 			<NotificationProvider position='top-right'>
@@ -245,14 +251,15 @@ export const ImperativeNotify: Story<Record<string, never>> = {
 					</Button>
 					<Button
 						size='sm'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						onClick={() => notify.info('Инфо', 'Подробности')}
 					>
 						info
 					</Button>
 					<Button
 						size='sm'
-						variant='danger'
+						tone='danger'
 						onClick={() => notify.error('Ошибка')}
 					>
 						error
@@ -265,6 +272,7 @@ export const ImperativeNotify: Story<Record<string, never>> = {
 };
 
 export const Stacked: Story<Record<string, never>> = {
+	name: 'Compositions: Stacked',
 	render: function StackedRender() {
 		const [list, setList] = useState<NotificationItem[]>([]);
 		const [position, setPosition] = useState<NotificationPosition>('top-right');
@@ -305,13 +313,21 @@ export const Stacked: Story<Record<string, never>> = {
 					flexWrap: 'wrap'
 				}}
 				>
-					<Button variant='primary' onClick={pushMany}>
+					<Button  onClick={pushMany}>
 						Собрать стопку
 					</Button>
-					<Button variant='secondary' onClick={pushNew}>
+					<Button
+						tone='neutral'
+						appearance='outline'
+						onClick={pushNew}
+					>
 						Добавить сверху
 					</Button>
-					<Button variant='ghost' onClick={() => setList([])}>
+					<Button
+						tone='neutral'
+						appearance='ghost'
+						onClick={() => setList([])}
+					>
 						Очистить
 					</Button>
 				</div>
@@ -324,8 +340,9 @@ export const Stacked: Story<Record<string, never>> = {
 					{POSITIONS.map((pos) => (
 						<Button
 							key={pos}
+							tone={position === pos ? 'brand' : 'neutral'}
+							appearance={position === pos ? 'solid' : 'outline'}
 							size='sm'
-							variant={position === pos ? 'primary' : 'secondary'}
 							onClick={() => setPosition(pos)}
 						>
 							{pos}
@@ -345,11 +362,12 @@ export const Stacked: Story<Record<string, never>> = {
 };
 
 export const OverflowText: Story<NotificationProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<Notification
 				duration={0}
-				variant='warning'
+				tone='warning'
 				title='Не удалось синхронизировать очень длинное название производственного регламента'
 				description='Проверьте подключение к сети, права доступа к архиву и повторите попытку через несколько минут — черновик сохранён локально.'
 			/>
@@ -359,17 +377,22 @@ export const OverflowText: Story<NotificationProps> = {
 };
 
 export const UsageExample: Story<Record<string, never>> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [list, setList] = useState<NotificationItem[]>([]);
 
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<Text size='sm'>
 					Сохраните черновик — справа появится toast с отменой.
 				</Text>
-				<Inline gap='sm'>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
 					<Button
-						variant='primary'
+						
 						onClick={() => {
 							const id = Date.now().toString();
 							setList((prev) => [
@@ -377,7 +400,7 @@ export const UsageExample: Story<Record<string, never>> = {
 									id,
 									title: 'Черновик сохранён',
 									description: 'Можно отменить в течение 4 секунд',
-									variant: 'success',
+									tone: 'success',
 									duration: 4000,
 									progress: true,
 									actions: [
@@ -394,31 +417,32 @@ export const UsageExample: Story<Record<string, never>> = {
 					>
 						Сохранить черновик
 					</Button>
-				</Inline>
+				</Flex>
 				<NotificationContainer
 					notifications={list}
 					position='bottom-right'
 					onClose={(id) => setList((prev) => prev.filter((item) => item.id !== id))}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Кнопка в контенте страницы и toast с обратным отсчётом.'),
 };
 
 export const Interaction: Story<NotificationProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [visible, setVisible] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setVisible(true)}>
+				<Button  onClick={() => setVisible(true)}>
 					Показать уведомление
 				</Button>
 				<Notification.Viewport>
 					{visible && (
 						<Notification
 							duration={0}
-							variant='success'
+							tone='success'
 							title='Успешная операция'
 							description='Данные обновлены в базе'
 							onClose={() => setVisible(false)}

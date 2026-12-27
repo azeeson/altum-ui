@@ -13,11 +13,7 @@ export {useNow} from '../hooks/useNow';
 
 export {
 	MOBILE_MEDIA_QUERY,
-	SIDEBAR_LARGE_MEDIA_QUERY,
-	SIDEBAR_MEDIUM_MEDIA_QUERY,
 	useIsMobile,
-	useIsSidebarLarge,
-	useIsSidebarMedium,
 	useMediaQuery,
 } from '../hooks/useMediaQuery';
 export {
@@ -40,7 +36,17 @@ export type {
 
 export {useForm} from '../hooks/useForm';
 export type {FieldValidate, FormErrors, RegisterOptions, UseFormReturn} from '../hooks/useForm';
+export {useVirtualizer} from '../hooks/useVirtualizer';
+export type {
+	UseVirtualizerHook,
+	UseVirtualizerOptions,
+	VirtualizerInstance,
+	VirtualizerRange,
+} from '../hooks/useVirtualizer';
+
 export {useFormContext, useFormProvider} from '../hooks/useFormProvider';
+export {useFormSummary} from '../hooks/useFormSummary';
+export type {FormSummaryItem, UseFormSummaryOptions} from '../hooks/useFormSummary';
 export {
 	checkedValue,
 	compose,

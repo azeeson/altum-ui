@@ -1,7 +1,7 @@
 import type {ImageLightboxProps} from './ImageLightbox.types';
 export type {ImageLightboxProps} from './ImageLightbox.types';
 
-import {useCallback, type KeyboardEvent} from 'react';
+import {type KeyboardEvent} from 'react';
 import {Overlay} from '../Overlay/Overlay';
 import {ImageGallery} from '../ImageGallery/ImageGallery';
 import {CloseControl} from '../internal/CloseControl/CloseControl';
@@ -9,7 +9,7 @@ import {cn} from '../../core/utils/cn';
 import styles from './ImageLightbox.module.css';
 import overlayScrim from '../../styles/overlayScrim.module.css';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_imageLightbox} from '../../locales/slices/imageLightbox.ru';
+import {imageLightboxRu as ru_imageLightbox} from '../../locales/domains/overlays';
 
 const localeFallback = {
 	imageLightbox: ru_imageLightbox,
@@ -42,9 +42,9 @@ export function ImageLightbox({
 	...rest
 }: ImageLightboxProps) {
 	const {t} = useLocale(localeFallback);
-	const close = useCallback(() => onOpenChange(false), [onOpenChange]);
+	const close = () => onOpenChange(false);
 
-	const onStageKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+	const onStageKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
 		const gallery = event.currentTarget.querySelector(`.${styles.gallery}`);
 		if (gallery?.contains(event.target as Node)) return;
@@ -62,12 +62,12 @@ export function ImageLightbox({
 			onOpenChange={onOpenChange}
 			hostClassName={overlayScrim.host}
 			aria-label={t('imageLightbox.ariaLabel')}
+			onKeyDown={onStageKeyDown}
 		>
 			<div
 				ref={rootRef}
 				{...rest}
 				className={cn(styles.stage, className)}
-				onKeyDown={onStageKeyDown}
 			>
 				<CloseControl
 					className={styles.close}

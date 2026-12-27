@@ -44,10 +44,12 @@ export interface CalendarProviderProps {
 	selectionMode?: CalendarSelectionMode;
 	/** Дата или диапазон — в зависимости от `selectionMode`. */
 	value?: Date | DateRangeValue;
-	onChange?: (value: Date | DateRangeValue) => void;
+	onChangeValue?: (value: Date | DateRangeValue) => void;
 	viewDate?: Date;
 	onViewDateChange?: (date: Date) => void;
 	renderDayCell?: (props: CalendarDayCellRenderProps) => React.ReactNode;
+	/** Показать Skeleton вместо сетки. @default false */
+	loading?: boolean;
 	children: React.ReactNode;
 }
 
@@ -90,6 +92,7 @@ export type CalendarContextValue = {
 	selectMonth: (monthIndex: number) => void;
 	selectYear: (year: number) => void;
 	renderDayCell?: (props: CalendarDayCellRenderProps) => React.ReactNode;
+	loading?: boolean;
 };
 
 export const YEARS_PER_PAGE = 20;

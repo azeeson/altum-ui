@@ -143,6 +143,19 @@ export function compareDay(a: Date, b: Date): number {
 	return day < 0 ? -1 : day > 0 ? 1 : 0;
 }
 
+/** Число календарных дней в полуинтервале `[start, end)`. */
+export function calendarDaySpan(start: Date, end: Date): number {
+	const a = startOfDay(start).getTime();
+	const b = startOfDay(end).getTime();
+	return Math.max(0, Math.round((b - a) / (24 * 60 * 60 * 1000)));
+}
+
+/** Дата строго между start и end (не включая концы). */
+export function isDateInRange(date: Date, start?: Date, end?: Date): boolean {
+	if (!start || !end) return false;
+	return compareDay(date, start) > 0 && compareDay(date, end) < 0;
+}
+
 /**
  * `YYYY-MM-DD` как локальная полночь. Строка даты без времени не уходит в UTC.
  *

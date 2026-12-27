@@ -1,6 +1,7 @@
 export {Chip, ChipGroup} from './Chip';
 export type {
-	ChipVariant,
+	ChipTone,
+	ChipAppearance,
 	ChipMode,
 	ChipProps,
 	ChipGroupProps,

@@ -1,45 +1,58 @@
-/*
- * Поверхность статуса — один расчёт из пигмента.
- * Light: 16% / 34% / 18% / 46% на transparent. Warning той же плотности.
- * Dark переопределяет доли и базу mix на `.dark`.
- */
+/* Поверхность статуса вычисляется из пигмента в текущей color-scheme. */
+
+.statusIcon {
+  color: var(--altum-status-fg, var(--altum-status-fill));
+}
 
 .success,
 .info,
 .warning,
-.error {
-  --altum-status-bg: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-bg-amt, 16%), var(--altum-status-bg-base, transparent));
-  --altum-status-border: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-border-amt, 34%), transparent);
-  --altum-status-bg-hover: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-bg-hover-amt, 18%), var(--altum-status-bg-base, transparent));
-  --altum-status-border-hover: color-mix(in srgb, var(--altum-status-fill) var(--altum-status-border-hover-amt, 46%), transparent);
+.error,
+.neutral {
+  --_tone: var(--altum-status-fill);
+  --_bg: color-mix(in oklch, var(--_tone) var(--altum-tint-soft), transparent);
+  --_fg: var(--local-tone-fg);
+  --altum-status-fg: var(--_fg);
+  --altum-alert-bg-color: light-dark(
+    color-mix(in oklch, var(--_tone) 8%, transparent),
+    color-mix(in oklch, var(--_tone) 12%, transparent)
+  );
+  --altum-alert-border-color: light-dark(
+    color-mix(in oklch, var(--_tone) 26%, transparent),
+    color-mix(in oklch, var(--_tone) 24%, transparent)
+  );
+  --altum-alert-action-bg: color-mix(in oklch, var(--altum-status-fill) 12%, transparent);
+  --altum-alert-action-hover: color-mix(in oklch, var(--altum-status-fill) 18%, transparent);
+  --altum-alert-action-active: color-mix(in oklch, var(--altum-status-fill) 24%, transparent);
+}
+
+.neutral {
+  --altum-status-fill: var(--altum-color-muted);
+  --_tone: var(--altum-color-muted);
+  --local-tone-fg: var(--altum-color-text-secondary);
 }
 
 .success {
   --altum-status-fill: var(--altum-color-status-success);
-  --altum-status-strong: var(--altum-color-status-success-strong);
-  --altum-status-fg: var(--altum-status-strong);
+  --_tone: var(--altum-color-status-success);
+  --local-tone-fg: var(--altum-color-status-success-fg);
 }
 
 .info {
   --altum-status-fill: var(--altum-color-status-info);
-  --altum-status-strong: var(--altum-color-status-info);
-  --altum-status-fg: var(--altum-status-fill);
+  --_tone: var(--altum-color-status-info);
+  --local-tone-fg: var(--altum-color-status-info-fg);
 }
 
 .warning {
   --altum-status-fill: var(--altum-color-status-warning);
-  --altum-status-strong: var(--altum-color-status-warning-strong);
-  --altum-status-fg: var(--altum-status-strong);
-  --altum-status-bg-amt: var(--altum-status-warning-bg-amt, 16%);
-  --altum-status-border-amt: var(--altum-status-warning-border-amt, 36%);
-  --altum-status-bg-hover-amt: var(--altum-status-warning-bg-hover-amt, 20%);
-  --altum-status-border-hover-amt: var(--altum-status-warning-border-hover-amt, 48%);
+  --_tone: var(--altum-color-status-warning);
+  --local-tone-fg: var(--altum-color-status-warning-fg);
+  --_bg: color-mix(in oklch, var(--altum-color-status-warning) var(--altum-tint-status), transparent);
 }
 
 .error {
   --altum-status-fill: var(--altum-color-status-error);
-  --altum-status-strong: var(--altum-color-danger-text-secondary);
-  --altum-status-fg: var(--altum-status-fill);
-  --altum-status-bg-hover-amt: var(--altum-status-danger-bg-hover-amt, 18%);
-  --altum-status-border-hover-amt: var(--altum-status-danger-border-hover-amt, 46%);
+  --_tone: var(--altum-color-status-error);
+  --local-tone-fg: var(--altum-color-status-error-fg);
 }

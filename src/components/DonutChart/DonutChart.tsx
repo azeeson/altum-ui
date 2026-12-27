@@ -7,7 +7,7 @@ import styles from './DonutChart.module.css';
 import {cn} from '../../core/utils/cn';
 import {toCssSize} from '../../core/utils/cssSize';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_chart} from '../../locales/slices/chart.ru';
+import {chartRu as ru_chart} from '../../locales/domains/data';
 import {ChartBase, ChartLegend, chartSeriesColor} from '../../base/ChartBase';
 
 const localeFallback = {
@@ -60,54 +60,52 @@ export const DonutChart = ({
 }: DonutChartProps) => {
 	const {t} = useLocale(localeFallback);
 	const [hoveredKey, setHoveredKey] = useState<string | null>(null);
-	const total = useMemo(() => (
-		segments.reduce((sum, segment) => sum + Math.max(0, segment.value), 0)
-	), [segments]);
-	const radius = (size - thickness) / 2;
-	const cx = size / 2;
-	const cy = size / 2;
-
-	const arcs = useMemo(() => {
-		let angle = 0;
-		return segments.map((segment, index) => {
+	const {arcs, total, radius, cx, cy} = useMemo(() => {
+		const radiusValue = (size - thickness) / 2;
+		const cxValue = size / 2;
+		const cyValue = size / 2;
+		const totalValue = segments.reduce((sum, segment) => sum + Math.max(0, segment.value), 0);
+		const activeCount = segments.filter((segment) => segment.value > 0).length;
+		const gapAngle = segments.length > 1 && radiusValue > 0
+			? (2 / radiusValue) * (180 / Math.PI)
+			: 0;
+		let arcAngle = 0;
+		const nextArcs = segments.map((segment, index) => {
 			const value = Math.max(0, segment.value);
-			const sweep = total > 0 ? (value / total) * 360 : 0;
-			const start = angle;
-			angle += sweep;
-			const end = sweep >= 359.9 ? start + 359.9 : angle;
+			const sweep = totalValue > 0 ? (value / totalValue) * 360 : 0;
+			const start = arcAngle + gapAngle / 2;
+			arcAngle += sweep;
+			const end = sweep >= 359.9 ? start + 359.9 : arcAngle - gapAngle / 2;
 			return {
 				key: segment.id ?? `${segment.label}-${index}`,
 				label: segment.label,
 				value,
-				d: arcPath(cx, cy, radius, start, end),
-				color: chartSeriesColor(index, segment.color),
-				percent: total > 0 ? Math.round((value / total) * 100) : 0,
+				d: arcPath(cxValue, cyValue, radiusValue, start, Math.max(start, end)),
+				full: activeCount === 1 && value > 0,
+				color: chartSeriesColor(index, segment.color, value <= 0),
+				percent: totalValue > 0 ? Math.round((value / totalValue) * 100) : 0,
 			};
 		});
-	}, [
-		cx,
-		cy,
-		radius,
-		segments,
-		total
-	]);
+		return {
+			arcs: nextArcs,
+			total: totalValue,
+			radius: radiusValue,
+			cx: cxValue,
+			cy: cyValue,
+		};
+	}, [segments, size, thickness]);
 
 	const hovered = arcs.find((arc) => arc.key === hoveredKey) ?? null;
 	const displayValue = hovered && hoverExpand ? hovered.value : centerValue;
 	const displayLabel = hovered && hoverExpand ? hovered.label : centerLabel;
 	const showCenter = displayValue != null || displayLabel != null || (hoverExpand && hovered != null);
-	const legendItems = useMemo(() => arcs.map((arc) => ({
+	const legendItems = arcs.map((arc) => ({
 		id: arc.key,
 		name: arc.label,
 		color: arc.color,
 		active: hoverExpand && hoveredKey === arc.key,
 		detail: total > 0 ? `${arc.percent}%` : String(arc.value),
-	})), [
-		arcs,
-		hoverExpand,
-		hoveredKey,
-		total
-	]);
+	}));
 
 	function clearHover() {
 		setHoveredKey((prev) => (prev == null ? prev : null));
@@ -139,8 +137,10 @@ export const DonutChart = ({
 				aria-label={ariaLabel ?? t('chart.donut')}
 			>
 				<svg
+					viewBox={`0 0 ${size} ${size}`}
 					width={size}
 					height={size}
+					className={styles.svg}
 					aria-hidden
 					onMouseOver={onArcOver}
 					onMouseLeave={clearHover}
@@ -152,18 +152,32 @@ export const DonutChart = ({
 						r={radius}
 					/>
 					{total > 0 && arcs.map((arc) => {
+						if (arc.value <= 0) return null;
 						const isHovered = hoverExpand && hoveredKey === arc.key;
 						const isDimmed = hoverExpand && hoveredKey != null && !isHovered;
+						const segmentProps = {
+							className: styles.segment,
+							'data-segment': arc.key,
+							'data-active': isHovered ? '' : undefined,
+							'data-dimmed': isDimmed ? '' : undefined,
+							style: {'--local-color': arc.color} as CSSProperties,
+						};
 						return (
-							<path
-								key={arc.key}
-								className={styles.segment}
-								d={arc.d}
-								data-segment={arc.key}
-								data-active={isHovered ? '' : undefined}
-								data-dimmed={isDimmed ? '' : undefined}
-								style={{'--local-color': arc.color} as CSSProperties}
-							/>
+							arc.full ? (
+								<circle
+									key={arc.key}
+									{...segmentProps}
+									cx={cx}
+									cy={cy}
+									r={radius}
+								/>
+							) : (
+								<path
+									key={arc.key}
+									{...segmentProps}
+									d={arc.d}
+								/>
+							)
 						);
 					})}
 				</svg>

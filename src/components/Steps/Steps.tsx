@@ -12,9 +12,10 @@ export type {
 import {useRef, type ElementType, type MouseEvent} from 'react';
 import styles from './Steps.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_steps} from '../../locales/slices/steps.ru';
+import {stepsRu as ru_steps} from '../../locales/domains/navigation';
 
 const localeFallback = {
 	steps: ru_steps,
@@ -23,10 +24,10 @@ const localeFallback = {
 
 
 
-function resolveStatus(item: StepItem, index: number, currentStep: number): StepStatus {
+function resolveStatus(item: StepItem, index: number, activeIndex: number): StepStatus {
 	if (item.status) return item.status;
-	if (index < currentStep) return 'complete';
-	if (index === currentStep) return 'current';
+	if (index < activeIndex) return 'complete';
+	if (index === activeIndex) return 'current';
 	return 'pending';
 }
 
@@ -37,7 +38,7 @@ function resolveStatus(item: StepItem, index: number, currentStep: number): Step
  * @example
  * <Steps
  *   orientation="vertical"
- *   currentStep={1}
+ *   value={1}
  *   onStepClick={setStep}
  *   items={[
  *     { title: 'Контакты', status: 'complete' },
@@ -46,7 +47,7 @@ function resolveStatus(item: StepItem, index: number, currentStep: number): Step
  * />
  */
 export const Steps = ({
-	currentStep,
+	value: valueProp,
 	items,
 	orientation = 'horizontal',
 	onStepClick,
@@ -58,6 +59,7 @@ export const Steps = ({
 	...rest
 }: StepsProps) => {
 	const {t} = useLocale(localeFallback);
+	const activeIndex = valueProp ?? 0;
 	const onStepClickRef = useRef(onStepClick);
 	onStepClickRef.current = onStepClick;
 
@@ -81,7 +83,7 @@ export const Steps = ({
 			{...rest}
 		>
 			{items.map((item, index) => {
-				const status = resolveStatus(item, index, currentStep);
+				const status = resolveStatus(item, index, activeIndex);
 				const clickable = !!onStepClick && !item.disabled;
 				const mark = status === 'complete'
 					? '✓'
@@ -116,7 +118,7 @@ export const Steps = ({
 						aria-current={status === 'current' ? 'step' : undefined}
 					>
 						<Body
-							className={cn(clickable && unstyled.control, styles.body)}
+							className={cn(clickable && unstyled.control, clickable && focusRing.outerDouble, styles.body)}
 							{...(clickable
 								? {
 									type: 'button' as const,

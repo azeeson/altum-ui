@@ -1,6 +1,6 @@
 /* eslint-disable @stylistic/jsx-closing-bracket-location -- Существующее форматирование фикстуры Storybook сохранено для читаемого вложенного JSX. */
 import type {Meta} from '@storybook/react';
-import React, {useRef, useState} from 'react';
+import React, {useState} from 'react';
 import {Accordion} from '../Accordion/Accordion';
 import {Alert} from '../Alert/Alert';
 import {AspectRatio} from '../AspectRatio/AspectRatio';
@@ -16,7 +16,6 @@ import {Calendar} from '../Calendar/Calendar';
 import {Card} from '../Card/Card';
 import {Checkbox, CheckboxGroup} from '../Checkbox/Checkbox';
 import {Chip} from '../Chip/Chip';
-import {Collapse} from '../Collapse/Collapse';
 import {ColorSwatchGroup} from '../ColorSwatchGroup/ColorSwatchGroup';
 import {CommandPalette} from '../CommandPalette/CommandPalette';
 import {ConfirmDialog} from '../ConfirmDialog/ConfirmDialog';
@@ -39,7 +38,6 @@ import {Kbd, KbdGroup} from '../Kbd/Kbd';
 import {LineChart} from '../LineChart/LineChart';
 import {Link} from '../Link/Link';
 import {SortableList, type SortableItem} from '../SortableList/SortableList';
-import {Inline, Split, Stack} from '../Layout';
 import {Marker} from '../Marker/Marker';
 import {MaskedField} from '../MaskedField/MaskedField';
 import {Media} from '../Media/Media';
@@ -56,7 +54,6 @@ import {RadioGroup} from '../Radio/Radio';
 import {Slider, type RangeValue} from '../Slider/Slider';
 import {Rating} from '../Rating/Rating';
 import {RelativeTime} from '../RelativeTime/RelativeTime';
-import {ScrollArea} from '../ScrollArea/ScrollArea';
 import {SearchField} from '../SearchField/SearchField';
 import {SegmentedControl} from '../SegmentedControl/SegmentedControl';
 import {Select} from '../Select/Select';
@@ -84,6 +81,7 @@ import {IconPlus} from '../../icons/icons/IconPlus';
 import {demoImage} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import styles from './ComponentShowcase.stories.module.css';
+import {Flex} from '../Flex';
 
 function DemoHeader({
 	crumbs,
@@ -99,7 +97,7 @@ function DemoHeader({
 	level?: 1 | 2 | 3 | 4;
 }) {
 	const heading = (
-		<Stack gap='xs'>
+		<Flex direction='column' gap='xs'>
 			{crumbs ? (
 				<Text size='xs' color='muted'>
 					{crumbs}
@@ -113,7 +111,7 @@ function DemoHeader({
 					{description}
 				</Text>
 			) : null}
-		</Stack>
+		</Flex>
 	);
 
 	if (!actions) {
@@ -121,10 +119,14 @@ function DemoHeader({
 	}
 
 	return (
-		<Split align='start' gap='md'>
+		<Flex
+			justify='between'
+			align='start'
+			gap='md'
+		>
 			{heading}
 			{actions}
-		</Split>
+		</Flex>
 	);
 }
 
@@ -149,7 +151,7 @@ function DemoKpiCard({
 }) {
 	return (
 		<Card>
-			<Stack gap='xs'>
+			<Flex direction='column' gap='xs'>
 				<Text size='xs' color='muted'>
 					{label}
 				</Text>
@@ -166,7 +168,7 @@ function DemoKpiCard({
 						{description}
 					</Text>
 				)}
-			</Stack>
+			</Flex>
 		</Card>
 	);
 }
@@ -188,7 +190,7 @@ function DemoFilterBar({
 	const canClear = onClear && (Boolean(query?.length) || hasActiveFilters);
 
 	return (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<SearchField
 				label='Поиск'
 				placeholder='Фильтр…'
@@ -199,15 +201,20 @@ function DemoFilterBar({
 				onClear={query ? () => onQueryChange?.('') : undefined}
 			/>
 			{(filters.length > 0 || canClear) && (
-				<Split align='center'>
+				<Flex justify='between' align='center'>
 					{filters.length > 0 && (
-						<Inline gap='sm' wrap>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							wrap
+						>
 							{filters.map((item) => (
 								<Chip
 									key={item.id}
+									tone={item.active ? 'brand' : 'neutral'}
 									size='sm'
-									variant={item.active ? 'tinted' : 'secondary'}
-									mode={item.active ? 'toggle' : 'chip'}
+									selected={item.active}
 									onClick={onFilterChange
 										? () => onFilterChange(item.id, !item.active)
 										: undefined}
@@ -215,21 +222,22 @@ function DemoFilterBar({
 									{item.label}
 								</Chip>
 							))}
-						</Inline>
+						</Flex>
 					)}
 					{canClear && (
 						<Button
 							type='button'
-							variant='ghost'
+							tone='neutral'
+							appearance='ghost'
 							size='sm'
 							onClick={onClear}
 						>
 							Сбросить
 						</Button>
 					)}
-				</Split>
+				</Flex>
 			)}
-		</Stack>
+		</Flex>
 	);
 }
 
@@ -282,14 +290,13 @@ const COMMAND_ITEMS = [
 
 const ComponentShowcaseDemo = () => {
 	const [activeTab, setActiveTab] = useState('layout');
-	const tabsRef = useRef<HTMLDivElement>(null);
 	const [sidebarOpen, setSidebarOpen] = useState(false);
 	const [modalOpen, setModalOpen] = useState(false);
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	const [lightboxOpen, setLightboxOpen] = useState(false);
 	const [paletteOpen, setPaletteOpen] = useState(false);
-	const [collapseOpen, setCollapseOpen] = useState(true);
+	const [detailsOpen, setDetailsOpen] = useState(true);
 	const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 	const [selectedKeys, setSelectedKeys] = useState<Set<string | number>>(new Set());
 	const [page, setPage] = useState(1);
@@ -385,19 +392,29 @@ const ComponentShowcaseDemo = () => {
 			content: (
 				<div className={styles.section}>
 					<Box variant='outlined' style={{padding: 'var(--altum-g-space-2)'}}>
-						<Split align='center'>
-							<Inline gap='sm'>
+						<Flex justify='between' align='center'>
+							<Flex
+								align='center'
+								width='auto'
+								gap='sm'
+							>
 								<Button size='sm'>
 									Создать
 								</Button>
-								<Button variant='secondary' size='sm'>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									size='sm'>
 									Импорт
 								</Button>
-							</Inline>
-							<Button variant='ghost' size='sm'>
+							</Flex>
+							<Button
+								tone='neutral'
+								appearance='ghost'
+								size='sm'>
 								Ещё
 							</Button>
-						</Split>
+						</Flex>
 					</Box>
 					<div className={styles.grid3}>
 						<DemoKpiCard
@@ -418,64 +435,70 @@ const ComponentShowcaseDemo = () => {
 							delta='+1.0'
 						/>
 					</div>
-					<Inline gap='lg'>
-						<Card
-							header={(
+					<Flex
+						align='center'
+						width='auto'
+						gap='lg'
+					>
+						<Card>
+							<Card.Header>
 								<Title level={4}>
 									Flex + Grid
 								</Title>
-							)}
-						>
-							<Grid columns={3} gap={12}>
-								<div className={styles.panel}>
-									A
-								</div>
-								<div className={styles.panel}>
-									B
-								</div>
-								<div className={styles.panel}>
-									C
-								</div>
-							</Grid>
-							<Separator />
-							<Split align='center'>
-								<Text size='sm'>
-									Separator выше
-								</Text>
-								<Link href='#'>
-									Link
-								</Link>
-							</Split>
+							</Card.Header>
+							<Card.Body>
+								<Grid columns={3} gap={12}>
+									<div className={styles.panel}>
+										A
+									</div>
+									<div className={styles.panel}>
+										B
+									</div>
+									<div className={styles.panel}>
+										C
+									</div>
+								</Grid>
+								<Separator />
+								<Flex justify='between' align='center'>
+									<Text size='sm'>
+										Separator выше
+									</Text>
+									<Link href='#'>
+										Link
+									</Link>
+								</Flex>
+							</Card.Body>
 						</Card>
-						<Card
-							header={(
+						<Card>
+							<Card.Header>
 								<Title level={4}>
 									Sidebar
 								</Title>
-							)}
-						>
-							<div className={styles.sidebarPreview}>
-								<Sidebar
-									value={sidebarId}
-									onChange={setSidebarId}
-								>
-									<Sidebar.Header>
-										<Sidebar.Title>
-											altum
-										</Sidebar.Title>
-									</Sidebar.Header>
-									<Sidebar.Content>
-										<Sidebar.Item value='forms' icon={<IconDocument size={18} />}>
-											Формы
-										</Sidebar.Item>
-										<Sidebar.Item value='data' icon={<IconGraphBar size={18} />}>
-											Данные
-										</Sidebar.Item>
-									</Sidebar.Content>
-								</Sidebar>
-							</div>
+							</Card.Header>
+							<Card.Body>
+								<div className={styles.sidebarPreview}>
+									<Sidebar
+										value={sidebarId}
+										onChangeValue={setSidebarId}
+									>
+										<Sidebar.Header>
+											<Sidebar.Title>
+												altum
+											</Sidebar.Title>
+										</Sidebar.Header>
+										<Sidebar.Content>
+											<Sidebar.Item value='forms' icon={<IconDocument size={18} />}>
+												Формы
+											</Sidebar.Item>
+											<Sidebar.Item value='data' icon={<IconGraphBar size={18} />}>
+												Данные
+											</Sidebar.Item>
+										</Sidebar.Content>
+									</Sidebar>
+								</div>
+							</Card.Body>
 						</Card>
-					</Inline>
+					</Flex>
 					<div className={styles.grid2}>
 						<AspectRatio ratio={16 / 9}>
 							<div
@@ -489,7 +512,13 @@ const ComponentShowcaseDemo = () => {
 								16:9 AspectRatio
 							</div>
 						</AspectRatio>
-						<ScrollArea maxHeight={120}>
+						<div style={{
+							overflow: 'auto',
+							maxHeight: 120,
+							scrollbarWidth: 'thin',
+							scrollbarColor: 'var(--altum-color-border) transparent',
+						}}
+						>
 							{Array.from({length: 12}, (_, i) => (
 								<div key={i} style={{padding: '4px 8px'}}>
 									Строка
@@ -497,29 +526,28 @@ const ComponentShowcaseDemo = () => {
 									{i + 1}
 								</div>
 							))}
-						</ScrollArea>
+						</div>
 					</div>
 					<Accordion>
 						<Accordion.Item value='acc1' title='Accordion'>
 							<Text>
-								Раскрывающийся блок с Collapse внутри.
+								Раскрывающийся блок на нативном details.
 							</Text>
 						</Accordion.Item>
 					</Accordion>
-					<Button
-						variant='secondary'
-						size='sm'
-						onClick={() => setCollapseOpen(!collapseOpen)}
+					<details
+						open={detailsOpen}
+						onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
 					>
-						Переключить Collapse
-					</Button>
-					<Collapse open={collapseOpen}>
+						<summary style={{cursor: 'pointer'}}>
+							Переключить details
+						</summary>
 						<div className={styles.panel}>
 							<Text>
-								Отдельный компонент Collapse
+								Отдельный нативный details
 							</Text>
 						</div>
-					</Collapse>
+					</details>
 				</div>
 			),
 		},
@@ -546,7 +574,7 @@ const ComponentShowcaseDemo = () => {
 							label='MaskedField'
 							mask='99.99.9999'
 							value=''
-							onChange={() => undefined}
+							onChangeValue={() => undefined}
 						/>
 						<PasswordField
 							label='PasswordField'
@@ -566,24 +594,24 @@ const ComponentShowcaseDemo = () => {
 								},
 							]}
 							value={selectVal}
-							onChange={(value) => { if (!Array.isArray(value)) setSelectVal(value); }}
+							onChangeValue={(value) => { if (!Array.isArray(value)) setSelectVal(value); }}
 							label='Select'
 							filterable
 						/>
 						<DateField
 							label='DateField'
 							value={pickerDate}
-							onChange={setPickerDate}
+							onChangeValue={setPickerDate}
 						/>
 						<DateRangeField
 							label='DateRangeField'
 							value={dateRange}
-							onChange={setDateRange}
+							onChangeValue={setDateRange}
 						/>
 						<TimeField
 							label='TimeField'
 							value={time}
-							onChange={setTime}
+							onChangeValue={setTime}
 						/>
 					</div>
 					<Fieldset
@@ -591,17 +619,17 @@ const ComponentShowcaseDemo = () => {
 						legend='Код и оценка'
 						description='PinInput + Rating'
 					>
-						<Stack gap='md'>
+						<Flex direction='column' gap='md'>
 							<PinInput
 								length={4}
 								value={pin}
-								onChange={setPin}
+								onChangeValue={setPin}
 							/>
-							<Rating value={rating} onChange={setRating} />
+							<Rating value={rating} onChangeValue={setRating} />
 							<FormMessage variant='hint'>
 								Подсказка FormMessage / FieldError
 							</FormMessage>
-						</Stack>
+						</Flex>
 					</Fieldset>
 					<CheckboxGroup
 						label='CheckboxGroup'
@@ -616,7 +644,7 @@ const ComponentShowcaseDemo = () => {
 							},
 						]}
 						value={checkboxes}
-						onChange={setCheckboxes}
+						onChangeValue={setCheckboxes}
 						orientation='horizontal'
 					/>
 					<RadioGroup
@@ -633,19 +661,20 @@ const ComponentShowcaseDemo = () => {
 							},
 						]}
 						value={radio}
-						onChange={setRadio}
+						onChangeValue={setRadio}
 						orientation='horizontal'
 					/>
-					<Inline
+					<Flex
+						width='auto'
 						gap='xl'
 						align='center'
 					>
 						<Switch
 							label='Switch'
 							checked={switchOn}
-							onCheckedChange={setSwitchOn}
+							onChangeValue={setSwitchOn}
 						/>
-						<Slider value={slider} onChange={setSlider} />
+						<Slider value={slider} onChangeValue={setSlider} />
 						<div style={{
 							minWidth: 200,
 							flex: 1
@@ -660,7 +689,7 @@ const ComponentShowcaseDemo = () => {
 							</Text>
 							<Slider
 								value={range}
-								onChange={setRange}
+								onChangeValue={setRange}
 								min={0}
 								max={1000}
 								step={10}
@@ -669,21 +698,22 @@ const ComponentShowcaseDemo = () => {
 						<ColorSwatchGroup
 							colors={SWATCH_COLORS}
 							value={color}
-							onChange={setColor}
+							onChangeValue={setColor}
 							label='ColorSwatchGroup'
 						/>
-					</Inline>
+					</Flex>
 					<FieldLabel
 						label='Уведомления'
 						layout='horizontal'
 						justify='between'
 						align='center'
 					>
-						<Switch checked={switchOn} onCheckedChange={setSwitchOn} />
+						<Switch checked={switchOn} onChangeValue={setSwitchOn} />
 					</FieldLabel>
 					<UploadZone>
 						{(open) => (
-							<Stack
+							<Flex
+								direction='column'
 								gap='sm'
 								align='center'
 							>
@@ -691,13 +721,14 @@ const ComponentShowcaseDemo = () => {
 									UploadZone — перетащите файлы
 								</Text>
 								<Button
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									size='sm'
 									onClick={open}
 								>
 									Выбрать файл
 								</Button>
-							</Stack>
+							</Flex>
 						)}
 					</UploadZone>
 				</form>
@@ -708,20 +739,24 @@ const ComponentShowcaseDemo = () => {
 			label: 'Действия',
 			content: (
 				<div className={styles.section}>
-					<Inline gap='sm'>
-						<Button variant='primary'>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
+						<Button >
 							Основная
 						</Button>
-						<Button variant='tinted'>
+						<Button tone='brand' appearance='soft'>
 							Тонированная
 						</Button>
-						<Button variant='secondary'>
+						<Button tone='neutral' appearance='outline'>
 							Вторичная
 						</Button>
-						<Button variant='danger'>
+						<Button tone='danger'>
 							Опасная
 						</Button>
-						<Button variant='danger_tinted'>
+						<Button tone='danger' appearance='soft'>
 							Опасная втор.
 						</Button>
 						<Button loading>
@@ -730,10 +765,15 @@ const ComponentShowcaseDemo = () => {
 						<ButtonIcon
 							icon={<IconPlus size={18} />}
 							aria-label='Добавить'
-							variant='primary'
+							
 						/>
-					</Inline>
-					<Inline gap='sm' wrap>
+					</Flex>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+						wrap
+					>
 						<KbdGroup>
 							<Kbd>
 								⌘
@@ -745,7 +785,7 @@ const ComponentShowcaseDemo = () => {
 						<Text size='sm' color='secondary'>
 							Палитра команд
 						</Text>
-					</Inline>
+					</Flex>
 					<SegmentedControl
 						options={[
 							{
@@ -762,38 +802,53 @@ const ComponentShowcaseDemo = () => {
 							},
 						]}
 						value={segment}
-						onChange={setSegment}
+						onChangeValue={setSegment}
 						variant='tinted'
 					/>
-					<Inline
+					<Flex
+						width='auto'
 						gap='sm'
 						align='center'
 					>
 						<Dropdown
 							trigger={(props, ref) => (
 								<Button
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									{...props}
 									rootRef={ref}>
 									Dropdown
 								</Button>
 							)}
 						>
-							<Stack
+							<Flex
+								direction='column'
 								gap='xs'
 								style={{padding: 8}}
 							>
-								<Button variant='secondary' size='sm'>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									size='sm'>
 									Пункт 1
 								</Button>
-								<Button variant='secondary' size='sm'>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									size='sm'>
 									Пункт 2
 								</Button>
-							</Stack>
+							</Flex>
 						</Dropdown>
 						<Menu
-							trigger={(
-								<Button variant='secondary' size='sm'>
+							trigger={(props, ref) => (
+								<Button
+									{...props}
+									rootRef={ref}
+									tone='neutral'
+									appearance='outline'
+									size='sm'
+								>
 									Menu
 								</Button>
 							)}
@@ -811,7 +866,8 @@ const ComponentShowcaseDemo = () => {
 						<Popover
 							trigger={(props, ref) => (
 								<Button
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									size='sm'
 									{...props}
 									rootRef={ref}>
@@ -823,65 +879,79 @@ const ComponentShowcaseDemo = () => {
 								Контент Popover
 							</Text>
 						</Popover>
-					</Inline>
-					<Inline gap='sm'>
+					</Flex>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
 						<Button size='sm' onClick={() => setModalOpen(true)}>
 							Modal
 						</Button>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => setSidebarOpen(true)}
 						>
 							Боковая Sheet
 						</Button>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => setSheetOpen(true)}
 						>
 							Sheet
 						</Button>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => setConfirmOpen(true)}
 						>
 							ConfirmDialog
 						</Button>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => pushNotification('success')}
 						>
 							Notification
 						</Button>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => setLightboxOpen(true)}
 						>
 							ImageLightbox
 						</Button>
 						<Button
 							size='sm'
-							variant='tinted'
+							tone='brand'
+							appearance='soft'
 							onClick={() => setPaletteOpen(true)}
 						>
 							CommandPalette
 						</Button>
-					</Inline>
-					<Inline gap='md' align='center'>
+					</Flex>
+					<Flex
+						width='auto'
+						gap='md'
+						align='center'
+					>
 						<Checkbox
 							mode='task'
 							checked={taskDone}
 							aria-label='Задача'
-							onChange={(e) => setTaskDone(e.target.checked)}
+							onChangeValue={setTaskDone}
 						/>
 						<Text>
 							Checkbox mode=«task»
 						</Text>
-					</Inline>
+					</Flex>
 				</div>
 			),
 		},
@@ -908,63 +978,72 @@ const ComponentShowcaseDemo = () => {
 							})));
 						}}
 					/>
-					<Inline gap='sm'>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
 						<StatBadge label='По умолч.' value={42} />
 						<StatBadge
 							label='Успех'
 							value={12}
 							variant='success'
-							size='sm'
 						/>
 						<StatBadge
 							label='Внимание'
 							value={3}
 							variant='warning'
-							size='sm'
 						/>
 						<StatBadge
 							label='Опасность'
 							value={1}
 							variant='error'
-							size='sm'
 						/>
-					</Inline>
-					<Inline
+					</Flex>
+					<Flex
+						width='auto'
 						gap='sm'
 						align='center'
 					>
 						<Badge label={5}>
-							<Button variant='secondary' size='sm'>
+							<Button
+								tone='neutral'
+								appearance='outline'
+								size='sm'>
 								Badge
 							</Button>
 						</Badge>
-						<Chip mode='tag' size='sm'>
-							Тег
-						</Chip>
-						<Chip mode='toggle' onClick={() => undefined}>
+						<Badge
+							position='standalone'
+							size='sm'
+							tone='neutral'
+							label='Тег' />
+						<Chip selected onClick={() => undefined}>
 							Chip
 						</Chip>
-						<Chip
-							mode='tag'
-							variant='success'
+						<Badge
+							position='standalone'
+							tone='success'
 							size='sm'
-						>
-							as=tag
-						</Chip>
+							label='as=tag'
+						/>
 						<Avatar name='Набор UI' size='md' />
 						<Text size='sm' color='secondary'>
 							Обновлено
 							{' '}
 							<RelativeTime date={1_700_000_000_000 - 1000 * 60 * 95} />
 						</Text>
-					</Inline>
+					</Flex>
 					<Item
 						media={<IconDocument size={18} />}
 						mediaVariant='icon'
 						title='Составной Item'
 						description='Медиа / Заголовок / Описание / Действия'
 						actions={(
-							<Button size='sm' variant='secondary'>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='outline'>
 								Открыть
 							</Button>
 						)}
@@ -1008,7 +1087,7 @@ const ComponentShowcaseDemo = () => {
 						onSelectionChange={setSelectedKeys}
 					/>
 					<Pagination
-						currentPage={page}
+						page={page}
 						totalPages={5}
 						onPageChange={setPage}
 					>
@@ -1142,7 +1221,7 @@ const ComponentShowcaseDemo = () => {
 				<div className={styles.section}>
 					{alertVisible && (
 						<Alert
-							variant='warning'
+							tone='warning'
 							title='Alert'
 							onClose={() => setAlertVisible(false)}
 						>
@@ -1150,11 +1229,11 @@ const ComponentShowcaseDemo = () => {
 						</Alert>
 					)}
 					<Steps
-						currentStep={1}
+						value={1}
 						items={[{title: 'Шаг 1'}, {title: 'Шаг 2'}, {title: 'Шаг 3'},]}
 					/>
 					<Timeline
-						currentId='2'
+						value='2'
 						items={[
 							{
 								id: '1',
@@ -1176,15 +1255,17 @@ const ComponentShowcaseDemo = () => {
 						]}
 					/>
 					<Progress percentage={65} />
-					<Inline
+					<Flex
+						width='auto'
 						gap='lg'
 						align='center'
 					>
 						<Spinner size={24} />
-						<Spinner variant='typing' label='Печатает…' />
+						<Spinner variant='dots' label='Печатает…' />
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => {
 								setShowSkeleton(true);
 								window.setTimeout(() => setShowSkeleton(false), 1500);
@@ -1192,13 +1273,13 @@ const ComponentShowcaseDemo = () => {
 						>
 							Показать Skeleton
 						</Button>
-					</Inline>
+					</Flex>
 					{showSkeleton ? (
-						<Stack gap='sm'>
+						<Flex direction='column' gap='sm'>
 							<Skeleton variant='text' lines={2} />
 							<Skeleton variant='avatar' />
 							<Skeleton variant='card' />
-						</Stack>
+						</Flex>
 					) : (
 						<EmptyState
 							title='Пусто'
@@ -1211,9 +1292,17 @@ const ComponentShowcaseDemo = () => {
 						/>
 					)}
 					<Tooltip content='Tooltip подсказка'>
-						<Button variant='secondary' size='sm'>
-							Наведите
-						</Button>
+						{(props, ref) => (
+							<Button
+								{...props}
+								rootRef={ref}
+								tone='neutral'
+								appearance='outline'
+								size='sm'
+							>
+								Наведите
+							</Button>
+						)}
 					</Tooltip>
 				</div>
 			),
@@ -1223,7 +1312,11 @@ const ComponentShowcaseDemo = () => {
 			label: 'Чат / AI',
 			content: (
 				<div className={styles.section}>
-					<Stack gap='md' style={{maxWidth: 480}}>
+					<Flex
+						direction='column'
+						gap='md'
+						style={{maxWidth: 480}}
+					>
 						<Bubble variant='incoming'>
 							Привет! Чем помочь?
 						</Bubble>
@@ -1231,7 +1324,7 @@ const ComponentShowcaseDemo = () => {
 							Нужен краткий статус по релизу
 						</Bubble>
 						<Spinner
-							variant='typing'
+							variant='dots'
 							size='sm'
 							label='Ассистент печатает'
 						/>
@@ -1254,14 +1347,14 @@ const ComponentShowcaseDemo = () => {
 							rows={3}
 						/>
 						<Button
-							variant='primary'
+							
 							size='sm'
 							onClick={() => setComposerText('')}
 							disabled={!composerText.trim()}
 						>
 							Отправить
 						</Button>
-					</Stack>
+					</Flex>
 				</div>
 			),
 		},
@@ -1273,7 +1366,7 @@ const ComponentShowcaseDemo = () => {
 					<div className={styles.grid2}>
 						<Calendar.Provider
 							value={calendarDate}
-							onChange={(next) => {
+							onChangeValue={(next) => {
 								if (next instanceof Date) setCalendarDate(next);
 							}}
 						>
@@ -1293,13 +1386,12 @@ const ComponentShowcaseDemo = () => {
 								{calendarDate.toLocaleDateString('ru-RU')}
 							</Text>
 							{color && (
-								<Chip
-									mode='tag'
+								<Badge
+									position='standalone'
 									size='sm'
-									variant='info'
-								>
-									Событие
-								</Chip>
+									tone='info'
+									label='Событие'
+								/>
 							)}
 							<Separator start='md' end='md' />
 							<Media
@@ -1315,7 +1407,7 @@ const ComponentShowcaseDemo = () => {
 					<TimeField
 						label='Время'
 						value={time}
-						onChange={setTime} />
+						onChangeValue={setTime} />
 				</div>
 			),
 		},
@@ -1330,7 +1422,8 @@ const ComponentShowcaseDemo = () => {
 				actions={(
 					<Button
 						size='sm'
-						variant='tinted'
+						tone='brand'
+						appearance='soft'
 						onClick={() => setPaletteOpen(true)}
 					>
 						⌘K
@@ -1339,24 +1432,22 @@ const ComponentShowcaseDemo = () => {
 			/>
 
 			<div style={{padding: '0 var(--altum-g-space-5) var(--altum-g-space-5)'}}>
-				<Tabs
-					rootRef={tabsRef}
-					value={activeTab}
-					onChange={setActiveTab}
-					variant='pill'
-					items={tabItems.map((item) => ({
-						value: item.id,
-						label: item.label,
-					}))}
-				/>
-				{tabItems.map((item) => (
-					<Tabs.Panel
-						key={item.id}
-						tabsRef={tabsRef}
-						value={item.id}>
-						{item.content}
-					</Tabs.Panel>
-				))}
+				<Tabs.Root value={activeTab} onChangeValue={setActiveTab}>
+					<Tabs
+						variant='pill'
+						items={tabItems.map((item) => ({
+							value: item.id,
+							label: item.label,
+						}))}
+					/>
+					{tabItems.map((item) => (
+						<Tabs.Panel
+							key={item.id}
+							value={item.id}>
+							{item.content}
+						</Tabs.Panel>
+					))}
+				</Tabs.Root>
 			</div>
 
 			<Sheet
@@ -1410,14 +1501,21 @@ const ComponentShowcaseDemo = () => {
 					</Text>
 				</Modal.Body>
 				<Modal.Footer>
-					<Inline gap='sm'>
-						<Button variant='secondary' onClick={() => setModalOpen(false)}>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							onClick={() => setModalOpen(false)}>
 							Отмена
 						</Button>
 						<Button onClick={() => setModalOpen(false)}>
 							ОК
 						</Button>
-					</Inline>
+					</Flex>
 				</Modal.Footer>
 			</Modal>
 

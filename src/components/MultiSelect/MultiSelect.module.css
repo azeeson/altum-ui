@@ -1,56 +1,154 @@
-/* Чипы сидят в полосе значения. Высота хрома — стандарт контрола, не растёт. */
-.field:has(.chipsRow)[data-field-label] .trigger {
-  align-content: end;
+/* Чипы в триггере: одна строка с +N или перенос с ростом поля. */
+.field {
+  --_h: 19px;
+  --local-chips-pad-top: 21px;
+  --local-chips-pad-bottom: 5px;
 
-  padding-top: calc(var(--altum-g-space-4) + var(--altum-control-inset));
-  padding-bottom: var(--altum-control-inset);
-}
+  &[data-field-label]:not([data-label-position='top'], [data-label-position='inline']) {
+    --altum-field-label-raised-top: 5px;
+  }
 
-.field[data-size='sm']:has(.chipsRow) .trigger {
-  align-content: center;
+  &:has(.chipsRow)[data-field-label]:not([data-label-position='top'], [data-label-position='inline']) .trigger {
+    padding-block: var(--local-chips-pad-top) var(--local-chips-pad-bottom);
+  }
 
-  padding-block: 0;
-}
+  &[data-size='sm'] {
+    --_h: 17px;
 
-.field[data-size='lg']:has(.chipsRow)[data-field-label] .trigger {
-  padding-top: var(--altum-g-space-4);
-}
+    & .chipsRow .chip {
+      --altum-chip-remove-size: 15px;
+      --altum-chip-remove-icon: 9px;
+    }
+  }
 
-.trigger {
-  overflow: hidden;
+  &[data-size='lg'] {
+    --_h: 22px;
 
-  height: 100%;
-}
+    & .chipsRow .chip {
+      --altum-chip-remove-size: 18px;
+      --altum-chip-remove-icon: 10px;
+    }
 
-.chipsRow {
-  display: flex;
-  box-sizing: border-box;
-  overflow: hidden;
+    & .chipsRow :is(.chip, .counter) {
+      font-size: var(--altum-g-font-size-sm);
+    }
+  }
 
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: var(--altum-g-space-1);
+  & .trigger {
+    overflow: hidden;
 
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-}
+    height: 100%;
+  }
 
-.chip {
-  --altum-chip-remove-size: var(--altum-g-space-4);
-  --altum-chip-remove-icon: var(--altum-g-space-2);
+  &:has([data-chip-layout='wrap']) {
+    --altum-field-body-height: auto;
 
-  overflow: hidden;
+    & .trigger {
+      overflow: visible;
 
-  flex: 0 1 auto;
+      height: auto;
+    }
+  }
 
-  min-width: 0;
-  max-width: 100%;
-  height: var(--altum-g-space-5);
-  min-height: 0;
+  & .chipsRow {
+    position: relative;
 
-  padding: 0 var(--altum-g-space-1) 0 var(--altum-g-space-2);
+    display: flex;
+    box-sizing: border-box;
+    overflow: visible;
 
-  font-size: var(--altum-g-font-size-xs);
-  line-height: 1;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: var(--altum-g-space-1);
+
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  & .chipsRow[data-chip-layout='wrap'] {
+    overflow: visible;
+
+    flex-wrap: wrap;
+
+    height: auto;
+  }
+
+  & .chipsRow .chip {
+    --_h: inherit;
+    --_gap: var(--altum-g-space-1);
+    --altum-chip-remove-size: 17px;
+    --altum-chip-remove-height: var(--altum-chip-remove-size);
+    --altum-chip-remove-icon: 10px;
+    --altum-chip-pad-end: 0px;
+
+    overflow: visible;
+
+    flex: 0 1 auto;
+
+    min-width: 0;
+    max-width: 100%;
+    min-height: 0;
+
+    border: 0;
+    border-radius: var(--altum-g-radius-sm);
+
+    font-size: var(--altum-g-font-size-xs);
+  }
+
+  & .counter {
+    display: inline-flex;
+    box-sizing: border-box;
+
+    flex: 0 0 auto;
+    align-items: center;
+
+    height: var(--_h);
+
+    padding-inline: var(--altum-g-space-2);
+
+    border: 0;
+    border-radius: var(--altum-g-radius-sm);
+
+    font-family: var(--altum-g-font-family-ui);
+    font-size: var(--altum-g-font-size-xs);
+    font-weight: var(--altum-g-font-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+
+    color: var(--altum-color-text-secondary);
+    background-color: var(--altum-color-surface-subtle);
+  }
+
+  &[data-error] .chipsRow :is(.chip, .counter) {
+    background-color: var(--altum-color-surface);
+  }
+
+  &[data-disabled] .chipsRow :is(.chip, .counter) {
+    color: var(--altum-color-disabled-fg);
+    background-color: var(--altum-color-surface);
+  }
+
+  & .measure {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+
+    display: flex;
+    visibility: hidden;
+    overflow: hidden;
+
+    flex-wrap: nowrap;
+    gap: var(--altum-g-space-1);
+
+    width: max-content;
+
+    pointer-events: none;
+  }
+
+  & .measure .chip {
+    flex: 0 0 auto;
+
+    max-width: none;
+  }
 }

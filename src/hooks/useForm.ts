@@ -9,6 +9,11 @@ import {formValuesEqual} from '../shared/form/formValues';
  */
 export type FormErrors<T extends Record<string, unknown>> = Partial<Record<keyof T, string>>;
 
+interface FormState<T> {
+	values: T;
+	baseline: T;
+}
+
 /**
  * Проверка поля. Строка — ошибка, `undefined` — значение годится.
  * `values` — форма после текущего изменения.
@@ -52,6 +57,7 @@ function omitError<T extends Record<string, unknown>>(
  * Контролируемая форма: значения, ошибки и `register`.
  * Валидация на change — только если у поля передали `validate`.
  * `handleSubmit` прогоняет сохранённые проверки и зовёт `onValid`, когда ошибок нет.
+ * `setValue`, `setValues` и `reset` применяются в порядке вызовов, включая цепочки в одном тике.
  * Вложенные пути хук не пишет: обновите их через `setValues` и `set` из `altum/utils`.
  *
  * @template T - Форма как объект полей (ключи → значения).
@@ -70,11 +76,13 @@ function omitError<T extends Record<string, unknown>>(
  * </form>
  */
 export function useForm<T extends Record<string, unknown>>(initialValues: T) {
-	const [values, setValuesState] = useState<T>(initialValues);
+	const [formState, setFormState] = useState<FormState<T>>(() => ({
+		values: initialValues,
+		baseline: initialValues
+	}));
 	const [errors, setErrors] = useState<FormErrors<T>>({});
-	const [baseline, setBaseline] = useState<T>(initialValues);
-	const valuesRef = useRef(values);
-	const baselineRef = useRef(baseline);
+	const formRef = useRef(formState);
+	const {values, baseline} = formState;
 	const validatorsRef = useRef<Partial<Record<keyof T, FormRule<T>>>>({});
 	const [registered] = useState(() => new Set<keyof T>());
 	registered.clear();
@@ -98,14 +106,24 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 		});
 	};
 
-	const writeValue = <K extends keyof T>(name: K, value: T[K]) => {
-		const next = {
-			...valuesRef.current,
-			[name]: value
-		} as T;
-		valuesRef.current = next;
-		setValuesState(next);
+	const commitForm = (update: (previous: FormState<T>) => FormState<T>) => {
+		const previous = formRef.current;
+		const next = update(previous);
+		if (next === previous) return next;
+		formRef.current = next;
+		setFormState(next);
 		return next;
+	};
+
+	const writeValue = <K extends keyof T>(name: K, value: T[K]) => {
+		const next = commitForm((previous) => ({
+			...previous,
+			values: {
+				...previous.values,
+				[name]: value
+			} as T
+		}));
+		return next.values;
 	};
 
 	const register = <K extends keyof T>(name: K, options?: RegisterOptions<T, K>) => {
@@ -127,10 +145,14 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 	};
 
 	const setValues: Dispatch<SetStateAction<T>> = (action) => {
-		const current = valuesRef.current;
-		const next = typeof action === 'function' ? action(current) : action;
-		valuesRef.current = next;
-		setValuesState(next);
+		commitForm((previous) => {
+			const values = typeof action === 'function' ? action(previous.values) : action;
+			if (values === previous.values) return previous;
+			return {
+				...previous,
+				values
+			};
+		});
 	};
 
 	const setValue = <K extends keyof T>(name: K, value: T[K]) => {
@@ -155,22 +177,26 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 	};
 
 	const reset = (next?: T) => {
-		const resolved = next ?? baselineRef.current;
-		valuesRef.current = resolved;
-		setValuesState(resolved);
+		commitForm((previous) => {
+			const resolved = next ?? previous.baseline;
+			if (previous.values === resolved && previous.baseline === resolved) return previous;
+			return {
+				values: resolved,
+				baseline: resolved
+			};
+		});
 		setErrors({});
-		if (next !== undefined) {
-			baselineRef.current = resolved;
-			setBaseline(resolved);
-		}
 	};
 
 	const isDirty = !formValuesEqual(values, baseline);
 
-	const handleSubmit = (onValid: (values: T) => void) => {
+	const handleSubmit = (
+		onValid: (values: T) => void,
+		onInvalid?: (errors: FormErrors<T>, values: T) => void,
+	) => {
 		return (event?: {preventDefault?: () => void}) => {
 			event?.preventDefault?.();
-			const current = valuesRef.current;
+			const current = formRef.current.values;
 			const nextErrors: FormErrors<T> = {};
 			(Object.keys(validatorsRef.current) as (keyof T)[]).forEach((name) => {
 				const error = validatorsRef.current[name]?.(current[name], current);
@@ -178,6 +204,7 @@ export function useForm<T extends Record<string, unknown>>(initialValues: T) {
 			});
 			setErrors(nextErrors);
 			if (Object.keys(nextErrors).length === 0) onValid(current);
+			else onInvalid?.(nextErrors, current);
 		};
 	};
 

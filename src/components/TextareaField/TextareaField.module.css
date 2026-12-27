@@ -1,16 +1,17 @@
 .root {
   --altum-field-body-align: flex-start;
   --altum-field-body-height: auto;
-  --altum-field-body-min-height: var(--altum-field-size-height);
+  --altum-field-body-min-height: 84px;
+  --altum-field-padding-inline: var(--altum-g-space-3);
 
   & textarea {
     height: auto;
-    min-height: var(--altum-field-size-height);
+    min-height: 84px;
 
-    padding-top: max(var(--altum-g-space-2), calc((var(--altum-field-size-height) - var(--altum-control-inset) - var(--altum-g-line-height-2xs) * 1em) / 2));
-    padding-bottom: max(var(--altum-g-space-2), calc((var(--altum-field-size-height) - var(--altum-control-inset) - var(--altum-g-line-height-2xs) * 1em) / 2));
+    padding-top: 10px;
+    padding-bottom: 10px;
 
-    line-height: var(--altum-g-line-height-2xs);
+    line-height: var(--altum-g-line-height-sm);
 
     resize: vertical;
 
@@ -24,4 +25,10 @@
       field-sizing: content;
     }
   }
+}
+
+/* Textarea не наследует высоту floating-контрола: аффикс остаётся компактным. */
+.root[data-field-label][data-field]:not([data-size]),
+.root[data-field-label][data-field][data-size] {
+  --altum-field-actual-height: var(--altum-field-size-height);
 }

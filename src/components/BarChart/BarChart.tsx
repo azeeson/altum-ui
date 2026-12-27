@@ -6,7 +6,7 @@ import {useState} from 'react';
 import styles from './BarChart.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_chart} from '../../locales/slices/chart.ru';
+import {chartRu as ru_chart} from '../../locales/domains/data';
 import {
 	ChartCartesian,
 	ChartHoverBubble,
@@ -19,6 +19,14 @@ import {
 const localeFallback = {
 	chart: ru_chart,
 };
+
+function barPath(x: number, y: number, width: number, height: number, radius = 4) {
+	if (width <= 0 || height <= 0) return '';
+	const r = Math.max(0, Math.min(radius, width / 2, height));
+	const bottom = y + height;
+	const top = `Q${x} ${y} ${x + r} ${y}H${x + width - r}`;
+	return `M${x} ${bottom}V${y + r}${top}Q${x + width} ${y} ${x + width} ${y + r}V${bottom}Z`;
+}
 
 /**
  * Столбчатый SVG-график без внешних зависимостей.
@@ -94,13 +102,9 @@ export const BarChart = ({
 										data-group={groupIndex}
 										data-series={seriesIndex}
 									>
-										<rect
+										<path
 											className={styles.bar}
-											x={x}
-											y={y}
-											width={barW}
-											height={Math.max(0, plot.top + plot.plotH - y)}
-											rx={3}
+											d={barPath(x, y, barW, plot.top + plot.plotH - y)}
 											fill={plot.items[seriesIndex].color}
 											data-dimmed={hover && !on ? '' : undefined}
 											data-active={on ? '' : undefined}
@@ -108,7 +112,7 @@ export const BarChart = ({
 											<title>
 												{`${dataset.name}: ${value}`}
 											</title>
-										</rect>
+										</path>
 										{showValues && value > 0 && (
 											<text
 												x={x + barW / 2}

@@ -1,12 +1,19 @@
 .listbox {
   display: flex;
   box-sizing: border-box;
+  overflow-x: auto;
 
   flex-direction: column;
   gap: var(--altum-g-space-1);
 
+  max-width: 100%;
+
   margin: 0;
-  padding: var(--altum-g-space-1);
+  padding: var(--altum-g-space-1_5);
+
+  font-family: var(--altum-g-font-family-ui);
+  font-size: var(--altum-g-font-size-sm);
+  line-height: var(--altum-g-line-height-sm);
 
   /* Скролл — `scroll.area`; height:auto отменяет height:100% утилиты. */
   &.listboxVirtualized {
@@ -23,15 +30,20 @@
   }
 
   & .group + .group {
-    margin-top: var(--altum-g-space-1);
+    margin-top: 6px;
+    padding-top: 6px;
+
+    border-top: 1px solid var(--altum-color-border-hairline);
   }
 
   & .groupLabel {
-    padding: var(--altum-g-space-1) var(--altum-g-space-2);
+    padding: 4px 8px;
 
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-xs);
     font-weight: var(--altum-g-font-weight-medium);
-    line-height: var(--altum-g-line-height-2xs);
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
 
     color: var(--altum-color-muted);
   }
@@ -42,7 +54,7 @@
     font-size: var(--altum-g-font-size-base);
     text-align: center;
 
-    color: var(--altum-field-label);
+    color: var(--altum-color-muted);
   }
 
   & .optionCheck {
@@ -54,11 +66,14 @@
 
     width: 1em;
 
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-sm);
     line-height: 1;
   }
 
   & .option {
+    --_tone: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+    --_bleed: 0px;
+
     display: flex;
 
     align-items: center;
@@ -67,48 +82,105 @@
     width: max-content;
     min-width: 100%;
 
-    padding: var(--altum-option-padding-y) var(--altum-option-padding-x);
+    margin-inline: calc(-1 * var(--_bleed));
+    padding: var(--altum-option-padding-y) calc(var(--altum-option-padding-x) + var(--_bleed));
 
-    border-radius: var(--altum-g-radius-sm);
+    border-radius: var(--altum-radius-control);
 
-    text-align: left;
+    text-align: start;
 
-    color: var(--altum-color-control-text-color);
+    color: var(--altum-color-text-secondary);
 
     transition: var(--altum-transition-smooth);
 
+    & > * {
+      --altum-color-text: currentColor;
+      --altum-color-muted: currentColor;
+    }
+
+    &:not([data-variant]):not([data-tone='danger']) {
+      &:is(:hover, :focus-visible, [data-highlighted], [data-force-state='hover']):not(:disabled, [aria-selected='true']) {
+        color: var(--altum-color-text);
+        background-color: var(--altum-color-surface-hover);
+      }
+
+      &:is(:active, [data-force-state='active']):not(:disabled, [aria-selected='true']) {
+        color: var(--altum-color-text);
+        background-color: var(--altum-color-surface-active);
+      }
+
+      &[aria-selected='true'] {
+        font-weight: var(--altum-g-font-weight-medium);
+
+        color: var(--altum-color-brand-fg);
+        background-color: color-mix(in oklch, var(--altum-color-brand-fg) 14%, transparent);
+      }
+
+      &[aria-selected='true']:is(:hover, :focus-visible, [data-highlighted], [data-force-state='hover']):not(:disabled) {
+        color: var(--altum-color-brand-fg);
+        background-color: color-mix(in oklch, var(--altum-color-brand-fg) 18%, transparent);
+      }
+
+      &[aria-selected='true']:is(:active, [data-force-state='active']):not(:disabled) {
+        color: var(--altum-color-brand-fg);
+        background-color: color-mix(in oklch, var(--altum-color-brand-fg) 22%, transparent);
+      }
+    }
+
+    &[data-tone='danger']:not([data-variant]) {
+      --_tone: var(--altum-color-status-error);
+
+      &:is(:hover, :focus-visible, [data-highlighted], [data-force-state='hover']):not(:disabled, [aria-selected='true']) {
+        color: var(--altum-color-status-error-fg);
+        background-color: color-mix(in oklch, var(--_tone) 12%, transparent);
+      }
+
+      &:is(:active, [data-force-state='active']):not(:disabled, [aria-selected='true']) {
+        color: var(--altum-color-status-error-fg);
+        background-color: color-mix(in oklch, var(--_tone) 18%, transparent);
+      }
+
+      &[aria-selected='true'] {
+        color: var(--altum-color-status-error-fg);
+        background-color: color-mix(in oklch, var(--_tone) 14%, transparent);
+      }
+
+      &[aria-selected='true']:is(:hover, :focus-visible, [data-highlighted], [data-force-state='hover']):not(:disabled) {
+        color: var(--altum-color-status-error-fg);
+        background-color: color-mix(in oklch, var(--_tone) 18%, transparent);
+      }
+
+      &[aria-selected='true']:is(:active, [data-force-state='active']):not(:disabled) {
+        color: var(--altum-color-status-error-fg);
+        background-color: color-mix(in oklch, var(--_tone) 22%, transparent);
+      }
+    }
+
     &:disabled {
-      opacity: var(--altum-opacity-disabled);
+      color: var(--altum-color-disabled-fg);
+      background-color: transparent;
     }
+  }
 
-    &:hover:not(:disabled),
-    &:focus-visible:not(:disabled),
-    &[data-highlighted]:not(:disabled) {
-      background-color: var(--altum-listbox-option-hover, var(--altum-color-option-hover));
-    }
+  &[data-bleed='sm'] .option {
+    --_bleed: var(--altum-bleed-sm);
+    min-width: calc(100% + 2 * var(--_bleed));
+  }
 
-    &[aria-selected='true'] {
-      --altum-listbox-option-hover: var(--altum-color-selection-fill-emphasis);
+  &[data-bleed='md'] .option {
+    --_bleed: var(--altum-bleed-md);
+    min-width: calc(100% + 2 * var(--_bleed));
+  }
 
-      color: var(--altum-color-selection-fill-fg);
-      background-color: var(--altum-color-selection-fill);
-    }
-
-    &[data-tone='danger'] {
-      color: var(--altum-color-danger-tint-text);
-      background-color: var(--altum-color-danger-tint-bg);
-    }
-
-    &[data-tone='danger']:hover:not(:disabled),
-    &[data-tone='danger']:focus-visible:not(:disabled),
-    &[data-tone='danger'][data-highlighted]:not(:disabled) {
-      color: var(--altum-color-danger-text-secondary-hover);
-      background-color: var(--altum-color-danger-tint-bg-hover);
-    }
+  &[data-bleed='lg'] .option {
+    --_bleed: var(--altum-bleed-lg);
+    min-width: calc(100% + 2 * var(--_bleed));
   }
 
   & .label {
     overflow: hidden;
+
+    flex: 1 1 auto;
 
     min-width: 0;
 

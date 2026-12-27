@@ -11,12 +11,12 @@
   font-size: var(--altum-g-font-size-sm);
 
   & .summary {
-    margin-right: auto;
+    margin-inline-end: auto;
 
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 
-    color: var(--altum-field-label);
+    color: var(--altum-color-muted);
   }
 
   & .controls {
@@ -52,6 +52,8 @@
   }
 
   & .pagBtn {
+    --altum-btn-shadow: 0 0 0 0 transparent;
+
     position: relative;
 
     display: flex;
@@ -65,30 +67,64 @@
 
     padding: 0 var(--altum-g-space-2);
 
-    border-radius: var(--altum-g-radius-sm);
+    border: 1px solid transparent;
+    border-radius: calc(var(--altum-g-radius) - 2px);
+
+    font-variant-numeric: tabular-nums;
 
     color: var(--altum-color-text-secondary);
-    box-shadow: none;
 
-    &:hover:not(:disabled) {
-      color: var(--altum-color-field-text);
-      background-color: var(--altum-color-option-hover);
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        color: var(--altum-color-text);
+        background-color: var(--altum-color-surface-subtle);
+      }
+    }
+
+    &:active:not(:disabled) {
+      color: var(--altum-color-text);
+      background-color: var(--altum-color-surface-active);
+    }
+
+    &:focus-visible {
+      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
+      outline-offset: var(--altum-focus-ring-offset);
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible {
+        outline: var(--altum-focus-ring-width) solid Highlight;
+        outline-offset: var(--altum-focus-ring-offset);
+      }
     }
 
     &:disabled {
-      opacity: var(--altum-opacity-disabled);
+      border-color: transparent;
+
+      color: var(--altum-color-disabled-fg);
+      background-color: transparent;
     }
 
     &[data-active] {
-      font-weight: var(--altum-g-font-weight-semibold);
+      border-color: transparent;
 
-      color: var(--altum-color-selection-plate-fg);
-      background-color: var(--altum-color-selection-plate-bg);
-      box-shadow: var(--altum-color-selection-plate-shadow);
+      color: var(--altum-color-text);
+      background-color: var(--altum-color-surface-subtle);
 
-      &:hover:not(:disabled) {
-        color: var(--altum-color-selection-plate-fg);
-        background-color: var(--altum-color-selection-plate-bg);
+      @media (hover: hover) {
+
+        &:hover:not(:disabled) {
+          border-color: transparent;
+
+          color: var(--altum-color-text);
+          background-color: var(--altum-color-surface-hover);
+        }
+      }
+
+      &:active:not(:disabled) {
+        color: var(--altum-color-text);
+        background-color: var(--altum-color-surface-active);
       }
     }
   }

@@ -6,11 +6,11 @@ import {Button} from '../Button/Button';
 import {Avatar} from '../Avatar/Avatar';
 import {Card} from '../Card/Card';
 import {FileList} from '../FileList/FileList';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playFocus} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/UploadZone',
@@ -24,7 +24,7 @@ export default {
 		},
 		accept: {
 			control: 'text',
-			description: 'Допустимые типы файлов для скрытого input',
+			description: 'Нативный accept скрытого input: подсказка для диалога выбора, не валидация и не фильтр drag-and-drop',
 		},
 		disabled: {
 			control: 'boolean',
@@ -34,7 +34,7 @@ export default {
 			control: 'boolean',
 			description: 'Только чтение: зона не принимает файлы',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 			description: 'Колбэк выбранных файлов',
 		},
@@ -42,6 +42,7 @@ export default {
 } satisfies Meta<typeof UploadZone>;
 
 export const Playground: Story<UploadZoneProps> = {
+	name: 'Playground',
 	args: {
 		multiple: true,
 		disabled: false,
@@ -51,6 +52,7 @@ export const Playground: Story<UploadZoneProps> = {
 };
 
 export const Disabled: Story<UploadZoneProps> = {
+	name: 'Edge cases: Disabled',
 	args: {
 		disabled: true,
 		multiple: true,
@@ -59,6 +61,7 @@ export const Disabled: Story<UploadZoneProps> = {
 };
 
 export const ReadOnly: Story<UploadZoneProps> = {
+	name: 'Edge cases: Read only',
 	args: {
 		readOnly: true,
 		multiple: true,
@@ -67,24 +70,34 @@ export const ReadOnly: Story<UploadZoneProps> = {
 };
 
 export const CustomTrigger: Story<UploadZoneProps> = {
+	name: 'Variants: Custom trigger',
 	render: () => (
 		<UploadZone
-			onChange={(files) => {
+			onChangeValue={(files) => {
 				// eslint-disable-next-line no-console -- демо-обработчик в Storybook
 				console.log(files);
 			}}
 		>
 			{(openFileDialog) => (
 				<form onSubmit={(event) => event.preventDefault()}>
-					<Stack gap='md' style={{maxWidth: 400}}>
+					<Flex
+						direction='column'
+						gap='md'
+						style={{maxWidth: 400}}
+					>
 						<Title level={3}>
 							Оформление заказа
 						</Title>
 						<TextField type='text' label='Ваше имя' />
-						<Inline gap='sm'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
 							<Button
 								type='button'
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								onClick={openFileDialog}
 							>
 								Загрузить акты (.pdf)
@@ -92,8 +105,8 @@ export const CustomTrigger: Story<UploadZoneProps> = {
 							<Button type='submit'>
 								Отправить
 							</Button>
-						</Inline>
-					</Stack>
+						</Flex>
+					</Flex>
 				</form>
 			)}
 		</UploadZone>
@@ -102,6 +115,7 @@ export const CustomTrigger: Story<UploadZoneProps> = {
 };
 
 export const AvatarUpload: Story<UploadZoneProps> = {
+	name: 'Compositions: Avatar upload',
 	render: function AvatarUploadRender() {
 		const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 		const [error, setError] = useState<string | null>(null);
@@ -124,24 +138,29 @@ export const AvatarUpload: Story<UploadZoneProps> = {
 		};
 
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<UploadZone
 					accept='image/jpeg,image/png,image/webp'
-					onChange={handleFileChange}
+					onChangeValue={handleFileChange}
 					multiple={false}
 				>
 					{(openFileDialog) => (
-						<Inline gap='md' align='center'>
+						<Flex
+							width='auto'
+							gap='md'
+							align='center'
+						>
 							<Avatar src={avatarUrl || undefined} size={64} />
 							<Button
 								type='button'
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								size='sm'
 								onClick={openFileDialog}
 							>
 								Загрузить фото
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				</UploadZone>
 				{error ? (
@@ -149,13 +168,14 @@ export const AvatarUpload: Story<UploadZoneProps> = {
 						{error}
 					</Text>
 				) : null}
-			</Stack>
+			</Flex>
 		);
 	},
-	parameters: story('Загрузка аватара с превью через кастомный триггер.'),
+	parameters: story('Загрузка аватара с превью через кастомный триггер. accept настраивает фильтр диалога выбора, а onChangeValue проверяет тип файла, включая drag-and-drop.'),
 };
 
 export const Interaction: Story<UploadZoneProps> = {
+	name: 'Interaction',
 	render: () => (
 		<UploadZone />
 	),
@@ -166,6 +186,7 @@ export const Interaction: Story<UploadZoneProps> = {
 };
 
 export const UsageExample: Story<UploadZoneProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [items, setItems] = useState<Array<{
 			id: string;
@@ -177,51 +198,54 @@ export const UsageExample: Story<UploadZoneProps> = {
 		return (
 			<Card
 				style={{maxWidth: 480}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Вложения заявки
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<UploadZone
-						multiple
-						onChange={(files) => {
-							const next = Array.from(files).map((file, index) => ({
-								id: `${file.name}-${index}-${file.size}`,
-								name: file.name,
-								size: file.size,
-								status: 'idle' as const,
-							}));
-							setItems((prev) => [...next, ...prev]);
-						}}
-					/>
-					{items.length > 0 ? (
-						<FileList.Root>
-							{items.map((item) => (
-								<FileList.Item
-									key={item.id}
-									{...item}
-									onRemove={(id) => {
-										setItems((prev) => prev.filter((row) => row.id !== id));
-									}}
-								/>
-							))}
-						</FileList.Root>
-					) : (
-						<Text size='sm' color='muted'>
-							Файлы появятся в списке после выбора.
-						</Text>
-					)}
-					<Button
-						variant='secondary'
-						size='sm'
-						disabled={items.length === 0}
-						onClick={() => setItems([])}
-					>
-						Очистить список
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<UploadZone
+							multiple
+							onChangeValue={(files) => {
+								const next = Array.from(files).map((file, index) => ({
+									id: `${file.name}-${index}-${file.size}`,
+									name: file.name,
+									size: file.size,
+									status: 'idle' as const,
+								}));
+								setItems((prev) => [...next, ...prev]);
+							}}
+						/>
+						{items.length > 0 ? (
+							<FileList.Root>
+								{items.map((item) => (
+									<FileList.Item
+										key={item.id}
+										{...item}
+										onRemove={(id) => {
+											setItems((prev) => prev.filter((row) => row.id !== id));
+										}}
+									/>
+								))}
+							</FileList.Root>
+						) : (
+							<Text size='sm' color='muted'>
+								Файлы появятся в списке после выбора.
+							</Text>
+						)}
+						<Button
+							tone='neutral'
+							appearance='outline'
+							size='sm'
+							disabled={items.length === 0}
+							onClick={() => setItems([])}
+						>
+							Очистить список
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

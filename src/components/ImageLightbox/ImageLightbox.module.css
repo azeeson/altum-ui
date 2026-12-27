@@ -5,6 +5,7 @@
 
   display: flex;
   box-sizing: border-box;
+  isolation: isolate;
 
   justify-content: center;
   align-items: center;
@@ -19,15 +20,17 @@
   pointer-events: none;
 
   & .gallery {
-    --altum-image-gallery-counter-color: var(--altum-overlay-text-muted);
+    --altum-image-gallery-counter-color: light-dark(color-mix(in oklch, white 85%, transparent), color-mix(in oklch, var(--altum-color-tooltip-fg) 85%, transparent));
     --altum-image-gallery-viewport-height: min(72vh, 640px);
     --altum-image-gallery-viewport-bg: transparent;
     --altum-image-gallery-viewport-border: transparent;
     --altum-image-gallery-viewport-overflow: visible;
     --altum-image-gallery-image-filter: drop-shadow(var(--altum-overlay-media-shadow));
-    --altum-image-gallery-nav-bg: var(--altum-overlay-control-bg);
-    --altum-image-gallery-nav-border: var(--altum-overlay-control-border);
-    --altum-image-gallery-nav-color: var(--altum-overlay-on-scrim);
+    --altum-image-gallery-nav-bg: light-dark(color-mix(in oklch, white 12%, transparent), var(--altum-color-surface-subtle));
+    --altum-image-gallery-nav-border: light-dark(color-mix(in oklch, white 18%, transparent), var(--altum-color-input-border));
+    --altum-image-gallery-nav-hover-bg: color-mix(in oklch, white 12%, transparent);
+    --altum-image-gallery-nav-active-bg: color-mix(in oklch, white 18%, transparent);
+    --altum-image-gallery-nav-color: var(--altum-color-tooltip-fg);
 
     width: min(100%, 960px);
     min-width: 0;
@@ -37,9 +40,11 @@
   }
 
   & .close {
+
+    --_fg: var(--altum-color-tooltip-fg);
     position: absolute;
+    inset-inline-end: var(--altum-g-space-5);
     top: var(--altum-g-space-5);
-    right: var(--altum-g-space-5);
     z-index: var(--altum-g-z-raised-above);
 
     pointer-events: auto;

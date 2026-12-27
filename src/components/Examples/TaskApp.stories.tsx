@@ -1,6 +1,5 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
-import {Inline, Split, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Title} from '../Title/Title';
 import {Text} from '../Text/Text';
@@ -9,6 +8,7 @@ import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Button} from '../Button/Button';
 import {Checkbox} from '../Checkbox/Checkbox';
 import {Chip} from '../Chip/Chip';
+import {Badge} from '../Badge/Badge';
 import {StatBadge} from '../StatBadge/StatBadge';
 import {EmptyState} from '../EmptyState/EmptyState';
 import {ColorSwatchGroup} from '../ColorSwatchGroup/ColorSwatchGroup';
@@ -21,6 +21,7 @@ import {IconPlus} from '../../icons/icons/IconPlus';
 import {IconChecklist} from '../../icons/icons/IconChecklist';
 import styles from './TaskApp.stories.module.css';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const LIST_COLORS = [
 	'#ef4444',
@@ -75,7 +76,11 @@ const TaskAppDemo = () => {
 	return (
 		<div className={styles.app}>
 			<header className={styles.header}>
-				<Inline align='center' gap='md'>
+				<Flex
+					width='auto'
+					align='center'
+					gap='md'
+				>
 					<ButtonIcon
 						icon={<IconMenu size={20} />}
 						aria-label='Открыть меню'
@@ -84,18 +89,24 @@ const TaskAppDemo = () => {
 					<Title level={4}>
 						Мои задачи
 					</Title>
-					<Chip mode='tag' variant='secondary'>
-						Работа
-					</Chip>
-				</Inline>
-				<Inline align='center' gap='sm'>
+					<Badge
+						position='standalone'
+						tone='neutral'
+						label='Работа'
+					/>
+				</Flex>
+				<Flex
+					width='auto'
+					align='center'
+					gap='sm'
+				>
 					<ButtonIcon
 						icon={<IconPlus size={20} />}
 						aria-label='Добавить задачу'
-						variant='primary'
+						
 					/>
 					<Avatar name='Alex' size={32} />
-				</Inline>
+				</Flex>
 			</header>
 
 			<div className={styles.layout}>
@@ -114,146 +125,158 @@ const TaskAppDemo = () => {
 						<ColorSwatchGroup
 							colors={LIST_COLORS}
 							value={listColor}
-							onChange={setListColor}
+							onChangeValue={setListColor}
 							size='sm'
 						/>
 					</div>
-					<Inline gap='sm' style={{marginTop: 16}}>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+						style={{marginTop: 16}}
+					>
 						<StatBadge
 							label='Готово'
 							value={doneCount}
 							variant='success'
 						/>
 						<StatBadge label='В ожидании' value={pendingCount} />
-					</Inline>
+					</Flex>
 				</aside>
 
 				<main className={styles.main}>
-					<Card
-						header={(
+					<Card>
+						<Card.Header>
 							<Title level={4}>
 								Сегодня
 							</Title>
-						)}
-						actions={(
-							<Split align='center'>
+						</Card.Header>
+						<Card.Body>
+							{loading ? (
+								<div className={styles.taskList}>
+									{[1, 2, 3].map((i) => (
+										<Flex
+											width='auto'
+											key={i}
+											align='center'
+											gap='md'
+										>
+											<Skeleton
+												circle
+												width={20}
+												height={20}
+											/>
+											<Skeleton height={14} />
+										</Flex>
+									))}
+								</div>
+							) : filtered.length === 0 ? (
+								<EmptyState
+									icon={<IconChecklist size={40} />}
+									title='Задачи не найдены'
+									description={search ? 'Попробуйте другой запрос' : 'Добавьте задачу…'}
+									action={(
+										<Button size='sm' prefix={<IconPlus size={14} />}>
+											Добавить задачу
+										</Button>
+									)}
+								/>
+							) : (
+								<div className={styles.taskList}>
+									{filtered.map((task) => (
+										<label key={task.id} className={styles.taskItem}>
+											<Checkbox
+												mode='task'
+												checked={task.done}
+												onChangeValue={() => toggleTask(task.id)}
+											/>
+											<span className={task.done ? styles.done : ''}>
+												{task.title}
+											</span>
+										</label>
+									))}
+								</div>
+							)}
+						</Card.Body>
+						<Card.Footer>
+							<Flex justify='between' align='center'>
 								<Text size='sm'>
 									{filtered.length}
 									{' '}
 									задач
 								</Text>
 								<Button
-									variant='danger_tinted'
+									tone='danger'
+									appearance='soft'
 									size='sm'
 									onClick={() => setDeleteOpen(true)}
 								>
 									Очистить готовые
 								</Button>
-							</Split>
-						)}
-					>
-						{loading ? (
-							<div className={styles.taskList}>
-								{[1, 2, 3].map((i) => (
-									<Inline
-										key={i}
-										align='center'
-										gap='md'
-									>
-										<Skeleton
-											circle
-											width={20}
-											height={20}
-										/>
-										<Skeleton height={14} />
-									</Inline>
-								))}
-							</div>
-						) : filtered.length === 0 ? (
-							<EmptyState
-								icon={<IconChecklist size={40} />}
-								title='Задачи не найдены'
-								description={search ? 'Попробуйте другой запрос' : 'Добавьте задачу…'}
-								action={(
-									<Button size='sm' prefix={<IconPlus size={14} />}>
-										Добавить задачу
-									</Button>
-								)}
-							/>
-						) : (
-							<div className={styles.taskList}>
-								{filtered.map((task) => (
-									<label key={task.id} className={styles.taskItem}>
-										<Checkbox
-											mode='task'
-											checked={task.done}
-											onChange={() => toggleTask(task.id)}
-										/>
-										<span className={task.done ? styles.done : ''}>
-											{task.title}
-										</span>
-									</label>
-								))}
-							</div>
-						)}
+							</Flex>
+						</Card.Footer>
 					</Card>
 
-					<Card
-						header={(
+					<Card>
+						<Card.Header>
 							<Title level={4}>
 								Общий доступ
 							</Title>
-						)}
-					>
-						<Inline gap='sm'>
-							{sharedUsers.map((email) => (
-								<Chip key={email} onRemove={() => setSharedUsers((u) => u.filter((e) => e !== email))}>
-									{email}
-								</Chip>
-							))}
-						</Inline>
+						</Card.Header>
+						<Card.Body>
+							<Flex
+								align='center'
+								width='auto'
+								gap='sm'
+							>
+								{sharedUsers.map((email) => (
+									<Chip key={email} onRemove={() => setSharedUsers((u) => u.filter((e) => e !== email))}>
+										{email}
+									</Chip>
+								))}
+							</Flex>
+						</Card.Body>
 					</Card>
 
-					<Card
-						header={(
+					<Card>
+						<Card.Header>
 							<Title level={4}>
 								Превью календаря
 							</Title>
-						)}
-					>
-						<div className={styles.calendarRow}>
-							{[
-								'Пн',
-								'Вт',
-								'Ср',
-								'Чт',
-								'Пт'
-							].map((day, i) => (
-								<div key={day} className={styles.calendarDay}>
-									<Text size='sm'>
-										{day}
-									</Text>
-									{i === 1 && (
-										<Chip
-											mode='tag'
-											size='sm'
-											variant='info'
-										>
-											Стендап
-										</Chip>
-									)}
-									{i === 3 && (
-										<Chip
-											mode='tag'
-											size='sm'
-											variant='error'
-										>
-											Деплой
-										</Chip>
-									)}
-								</div>
-							))}
-						</div>
+						</Card.Header>
+						<Card.Body>
+							<div className={styles.calendarRow}>
+								{[
+									'Пн',
+									'Вт',
+									'Ср',
+									'Чт',
+									'Пт'
+								].map((day, i) => (
+									<div key={day} className={styles.calendarDay}>
+										<Text size='sm'>
+											{day}
+										</Text>
+										{i === 1 && (
+											<Badge
+												position='standalone'
+												size='sm'
+												tone='info'
+												label='Стендап'
+											/>
+										)}
+										{i === 3 && (
+											<Badge
+												position='standalone'
+												size='sm'
+												tone='danger'
+												label='Деплой'
+											/>
+										)}
+									</div>
+								))}
+							</div>
+						</Card.Body>
 					</Card>
 				</main>
 			</div>
@@ -270,17 +293,29 @@ const TaskAppDemo = () => {
 					</Title>
 				</Sheet.Header>
 				<Sheet.Body>
-					<Stack gap='sm'>
-						<Button variant='secondary' fullWidth>
+					<Flex direction='column' gap='sm'>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							fullWidth
+						>
 							Сегодня
 						</Button>
-						<Button variant='secondary' fullWidth>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							fullWidth
+						>
 							Предстоящее
 						</Button>
-						<Button variant='secondary' fullWidth>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							fullWidth
+						>
 							Настройки
 						</Button>
-					</Stack>
+					</Flex>
 				</Sheet.Body>
 			</Sheet>
 
@@ -321,13 +356,13 @@ export const LoadingState: Story<typeof TaskAppDemo> = {
 	name: 'Состояние загрузки',
 	render: () => (
 		<div style={{maxWidth: 400}}>
-			<Stack gap='lg'>
+			<Flex direction='column' gap='lg'>
 				<Skeleton width='50%' height={24} />
 				<Skeleton height={40} />
 				<Skeleton height={36} />
 				<Skeleton height={36} />
 				<Skeleton height={36} />
-			</Stack>
+			</Flex>
 		</div>
 	),
 	parameters: story('Состояние загрузки со скелетонами.'),

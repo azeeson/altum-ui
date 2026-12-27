@@ -49,26 +49,13 @@ export const Skeleton = ({
 	const lineBars = variant === 'text' || variant === 'card'
 		? Array.from({length: n}, (_, index) => bar(index === n - 1 ? lastWidth : width, 12, false, false, index))
 		: null;
-	const rootStyle = variant === 'block'
-		|| variant === 'avatar'
-		|| variant === 'table'
-		|| style !== undefined
-		? ({
-			...(variant === 'block'
-				? {
-					'--altum-skeleton-width': toCssSize(width),
-					'--altum-skeleton-height': toCssSize(height),
-				}
-				: null),
-			...(variant === 'avatar'
-				? {'--altum-skeleton-size': toCssSize(size)}
-				: null),
-			...(variant === 'table'
-				? {'--altum-skeleton-cols': String(columns)}
-				: null),
-			...style,
-		} as CSSProperties)
-		: style;
+	const rootStyle = {
+		'--altum-skeleton-width': variant === 'block' ? toCssSize(width) : undefined,
+		'--altum-skeleton-height': variant === 'block' ? toCssSize(height) : undefined,
+		'--altum-skeleton-size': variant === 'avatar' ? toCssSize(size) : undefined,
+		'--altum-skeleton-cols': variant === 'table' ? String(columns) : undefined,
+		...style,
+	} as CSSProperties;
 
 	return (
 		<div

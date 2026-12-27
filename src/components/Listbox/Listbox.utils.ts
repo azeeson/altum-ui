@@ -1,6 +1,5 @@
 import type {ReactNode} from 'react';
 import {
-	defaultListboxFilterFn,
 	groupListboxEntries,
 	type ListboxFilterFn,
 	type ListboxGroup,
@@ -120,57 +119,4 @@ export function matchesListboxOption<T extends ListboxOption>(
 	filterFn: ListboxFilterFn<T>,
 ): boolean {
 	return !query.trim() || filterFn(option, query);
-}
-
-/** DOM-фильтр сохраняет узлы опций и меняет только `hidden`. */
-export function applyListboxDomFilter<T extends ListboxOption>(
-	root: HTMLElement,
-	listboxId: string,
-	options: readonly T[],
-	query: string,
-	filterFn: ListboxFilterFn<T> = defaultListboxFilterFn as ListboxFilterFn<T>,
-): number {
-	let matches = 0;
-	options.forEach((option, index) => {
-		const visible = matchesListboxOption(option, query, filterFn)
-			&& option.buttonProps?.hidden !== true;
-		if (visible) matches += 1;
-		const row = document.getElementById(`${listboxId}-option-${index}`);
-		row?.toggleAttribute('hidden', !visible);
-	});
-	root.querySelectorAll<HTMLElement>('[role="group"]').forEach((group) => {
-		group.toggleAttribute('hidden', !group.querySelector('[role="option"]:not([hidden])'));
-	});
-	root.querySelectorAll<HTMLElement>('[data-separator]').forEach((separator) => {
-		if (!query.trim()) {
-			separator.removeAttribute('hidden');
-			return;
-		}
-		const parent = separator.parentElement;
-		if (!parent) return;
-		const nodes = Array.from(parent.children);
-		const index = nodes.indexOf(separator);
-		const visible = (node: Element) => (
-			node.getAttribute('role') === 'option' && !node.hasAttribute('hidden')
-		);
-		separator.toggleAttribute(
-			'hidden',
-			!(nodes.slice(0, index).some(visible) && nodes.slice(index + 1).some(visible)),
-		);
-	});
-	return matches;
-}
-
-/** Снимает только imperative-фильтр, восстанавливая исходный `buttonProps.hidden`. */
-export function clearListboxDomFilter<T extends ListboxOption>(
-	root: HTMLElement,
-	options: readonly T[],
-): void {
-	root.querySelectorAll<HTMLElement>('[role="option"]').forEach((row) => {
-		const index = Number(row.getAttribute(LISTBOX_INDEX_ATTR));
-		row.toggleAttribute('hidden', options[index]?.buttonProps?.hidden === true);
-	});
-	root.querySelectorAll<HTMLElement>('[role="group"], [data-separator]').forEach((node) => {
-		node.removeAttribute('hidden');
-	});
 }

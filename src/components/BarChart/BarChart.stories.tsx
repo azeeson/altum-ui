@@ -2,9 +2,9 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {BarChart, BarChartProps} from './BarChart';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const CATEGORIES = [
 	'Пн',
@@ -78,6 +78,7 @@ export default {
 } satisfies Meta<typeof BarChart>;
 
 export const Playground: Story<BarChartProps> = {
+	name: 'Playground',
 	args: {
 		height: 280,
 		showValues: false,
@@ -96,6 +97,7 @@ export const Playground: Story<BarChartProps> = {
 };
 
 export const MultiSeriesHover: Story<BarChartProps> = {
+	name: 'Variants: Multi-series hover',
 	render: () => (
 		<div style={{maxWidth: 560}}>
 			<BarChart categories={CATEGORIES} datasets={DATASETS} />
@@ -105,6 +107,7 @@ export const MultiSeriesHover: Story<BarChartProps> = {
 };
 
 export const WithValues: Story<BarChartProps> = {
+	name: 'Variants: With values',
 	render: () => (
 		<div style={{maxWidth: 560}}>
 			<BarChart
@@ -119,8 +122,13 @@ export const WithValues: Story<BarChartProps> = {
 };
 
 export const Sizes: Story<BarChartProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 560}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 560}}
+		>
 			<BarChart
 				categories={CATEGORIES}
 				datasets={[DATASETS[0]]}
@@ -131,12 +139,13 @@ export const Sizes: Story<BarChartProps> = {
 				datasets={[DATASETS[0]]}
 				height={320}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Компактная и высокая высота графика.'),
 };
 
 export const Empty: Story<BarChartProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 560}}>
 			<BarChart categories={[]} datasets={[]} />
@@ -146,6 +155,7 @@ export const Empty: Story<BarChartProps> = {
 };
 
 export const OverflowText: Story<BarChartProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<BarChart
@@ -169,6 +179,7 @@ export const OverflowText: Story<BarChartProps> = {
 };
 
 export const Interaction: Story<BarChartProps> = {
+	name: 'Interaction',
 	render: () => (
 		<div style={{maxWidth: 560}}>
 			<BarChart categories={CATEGORIES} datasets={[DATASETS[0]]} />
@@ -182,25 +193,28 @@ export const Interaction: Story<BarChartProps> = {
 };
 
 export const UsageExample: Story<BarChartProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			style={{maxWidth: 560}}
-			header={(
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Заказы за неделю
 				</Text>
-			)}
-		>
-			<Stack gap='sm'>
-				<Text size='sm' color='muted'>
-					Сравнение заказов и возвратов.
-				</Text>
-				<BarChart
-					categories={CATEGORIES}
-					datasets={DATASETS}
-					height={240}
-				/>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='sm'>
+					<Text size='sm' color='muted'>
+						Сравнение заказов и возвратов.
+					</Text>
+					<BarChart
+						categories={CATEGORIES}
+						datasets={DATASETS}
+						height={240}
+					/>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('График внутри карточки дашборда.'),

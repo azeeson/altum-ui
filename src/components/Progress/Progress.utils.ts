@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';
-import type {ProgressVariant} from './Progress.types';
+import type {ProgressTone, ProgressVariant} from './Progress.types';
 
 /**
  * Процент, подпись и ARIA для линейного и кругового индикатора.
@@ -8,18 +8,21 @@ import type {ProgressVariant} from './Progress.types';
 export function progressModel(
 	percentage: number,
 	indeterminate: boolean,
-	variant: ProgressVariant,
+	toneInput: ProgressTone | ProgressVariant,
 	label: ReactNode,
 	valueText: ReactNode,
 ) {
 	const n = Math.min(100, Math.max(0, percentage));
 	const text = valueText ?? (indeterminate ? undefined : `${Math.round(n)}%`);
+	const tone = toneInput === 'auto'
+		? (!indeterminate && n >= 100 ? 'success' : 'brand')
+		: toneInput === 'primary'
+			? 'brand'
+			: toneInput === 'error' ? 'danger' : toneInput;
 	return {
 		n,
 		text,
-		tone: variant === 'auto'
-			? (!indeterminate && n >= 100 ? 'success' : 'primary')
-			: variant,
+		tone,
 		aria: {
 			role: 'progressbar' as const,
 			'aria-valuemin': indeterminate ? undefined : 0,

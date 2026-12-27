@@ -8,7 +8,7 @@
 
   margin-top: var(--altum-g-space-2);
 
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
 
   color: var(--altum-color-text-secondary);
 
@@ -28,9 +28,15 @@
 
       border-radius: var(--altum-g-radius-sm, 4px);
 
-      &:hover,
+      @media (hover: hover) {
+
+        &:hover {
+          background-color: var(--altum-color-surface-hover);
+        }
+      }
+
       &[data-active] {
-        background-color: var(--altum-color-surface-hover, color-mix(in srgb, var(--altum-color-border) 35%, transparent));
+        background-color: var(--altum-color-surface-hover);
       }
     }
   }
@@ -62,7 +68,7 @@
 
     text-align: start;
 
-    color: var(--altum-color-input-text);
+    color: var(--altum-color-text);
   }
 
   & .legendDetail {

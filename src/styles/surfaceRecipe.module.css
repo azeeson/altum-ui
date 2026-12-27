@@ -1,0 +1,104 @@
+/*
+ * Единый рецепт поверхности Altum v3.0: tone (цвет) × appearance (как цвет лежит).
+ * Задаёт переменные --_tone / --_tone-fg / --_solid-fg / --_bg / --_fg / --_bd / --_bd-hover / --_bd-selected.
+ * Геометрию и tint-состояния (hover/active/disabled) рисует компонент.
+ */
+
+.surface {
+  --_tone: var(--altum-color-brand);
+  --_tone-fg: var(--altum-color-brand-fg);
+  --_soft-tone: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+  --_solid-fg: var(--altum-color-brand-text);
+  --_outline-bd: color-mix(in oklch, var(--_tone) 22%, transparent);
+  --_outline-bd-hover: color-mix(in oklch, var(--_tone) 36%, transparent);
+  --_outline-bd-selected: color-mix(in oklch, var(--_tone) 32%, transparent);
+  --_bg: var(--_tone);
+  --_fg: var(--_solid-fg);
+  --_bd: transparent;
+  --_bd-hover: transparent;
+  --_bd-selected: transparent;
+}
+
+.surface[data-tone='neutral'] {
+  --_tone: var(--altum-color-text-secondary);
+  --_tone-fg: var(--altum-color-text);
+  --_soft-tone: var(--altum-color-text);
+  --_solid-fg: light-dark(var(--altum-color-brand-text), var(--altum-color-bg));
+  --_outline-bd: var(--altum-color-border);
+  --_outline-bd-hover: var(--altum-color-border-strong);
+  --_outline-bd-selected: var(--altum-color-border-strong);
+}
+
+.surface[data-tone='brand'] {
+  --_tone: var(--altum-color-brand);
+  --_tone-fg: var(--altum-color-brand-fg);
+  --_soft-tone: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+  --_solid-fg: var(--altum-color-brand-text);
+}
+
+.surface[data-tone='success'] {
+  --_tone: var(--altum-color-status-success);
+  --_tone-fg: var(--altum-color-status-success-fg);
+  --_soft-tone: var(--altum-color-status-success);
+  --_solid-fg: light-dark(var(--altum-color-brand-text), var(--altum-color-bg));
+}
+
+.surface[data-tone='info'] {
+  --_tone: var(--altum-color-status-info);
+  --_tone-fg: var(--altum-color-status-info-fg);
+  --_soft-tone: var(--altum-color-status-info);
+  --_solid-fg: light-dark(var(--altum-color-brand-text), var(--altum-color-bg));
+}
+
+.surface[data-tone='warning'] {
+  --_tone: var(--altum-color-status-warning);
+  --_tone-fg: var(--altum-color-status-warning-fg);
+  --_soft-tone: var(--altum-color-status-warning);
+  --_solid-fg: light-dark(var(--altum-color-brand-text), var(--altum-color-bg));
+}
+
+.surface[data-tone='danger'] {
+  --_tone: var(--altum-color-danger);
+  --_tone-fg: var(--altum-color-status-error-fg);
+  --_soft-tone: var(--altum-color-status-error);
+  --_solid-fg: var(--altum-color-brand-text);
+  --_outline-bd: color-mix(in oklch, var(--altum-color-status-error) 22%, transparent);
+  --_outline-bd-hover: color-mix(in oklch, var(--altum-color-status-error) 36%, transparent);
+  --_outline-bd-selected: color-mix(in oklch, var(--altum-color-status-error) 32%, transparent);
+}
+
+.surface[data-appearance='solid'] {
+  --_bg: var(--_tone);
+  --_fg: var(--_solid-fg);
+  --_bd: transparent;
+  --_bd-hover: transparent;
+  --_bd-selected: transparent;
+}
+
+.surface[data-appearance='soft'] {
+  --_bg: color-mix(in oklch, var(--_soft-tone) var(--altum-tint-rest), transparent);
+  --_fg: var(--_tone-fg);
+  --_bd: transparent;
+  --_bd-hover: transparent;
+  --_bd-selected: transparent;
+}
+
+.surface[data-appearance='outline'] {
+  --_bg: transparent;
+  --_fg: var(--_tone-fg);
+  --_bd: var(--_outline-bd);
+  --_bd-hover: var(--_outline-bd-hover);
+  --_bd-selected: var(--_outline-bd-selected);
+}
+
+.surface[data-appearance='ghost'] {
+  --_bg: transparent;
+  --_fg: var(--_tone-fg);
+  --_bd: transparent;
+  --_bd-hover: transparent;
+  --_bd-selected: transparent;
+}
+
+.surface[data-tone='neutral'][data-appearance='ghost'] {
+  --_fg: var(--altum-color-text-secondary);
+}

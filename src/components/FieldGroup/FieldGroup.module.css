@@ -1,16 +1,56 @@
 .root {
-  /* Одна обводка и заливка на весь ряд. Тень кнопки иначе ложится на соседнее поле. */
-  --altum-field-group-stroke: var(--altum-color-field-border);
-  --altum-field-group-fill: var(--altum-color-field-bg);
+  /* Общая рамка ряда: отрицательные margin и двойные стыки не используются. */
+  --altum-field-group-stroke: transparent;
+  --altum-field-group-stroke-hover: transparent;
   --altum-field-group-shadow: 0 0 0 0 transparent;
 
   display: inline-flex;
+  isolation: isolate;
 
-  align-items: flex-start;
+  align-items: stretch;
 
   max-width: 100%;
 
+  border: 1px solid var(--altum-color-input-border);
+  border-radius: var(--altum-radius-control);
+
   vertical-align: middle;
+
+  background-color: var(--altum-color-surface);
+  box-shadow: var(--altum-shadow-surface);
+
+  @media (hover: hover) {
+
+    &:has(> :hover) {
+      border-color: var(--altum-color-input-border-hover);
+    }
+  }
+
+  &:has(> :focus-within) {
+    border-color: var(--altum-color-focus-border);
+
+    box-shadow: 0 0 0 1px var(--altum-color-focus-border);
+  }
+
+  [data-focus-modality='keyboard'] &:has([data-field-control]:focus-visible):not(:has(> [data-error])) {
+    box-shadow:
+      0 0 0 var(--altum-button-focus-inner) var(--altum-focus-gap-color, var(--altum-color-bg)),
+      0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+  }
+
+  &:has(> [data-error]) {
+    border-color: var(--altum-color-status-error);
+  }
+
+  &:has(> [data-error]):has(> :focus-within) {
+    box-shadow: 0 0 0 1px var(--altum-color-status-error);
+  }
+
+  [data-focus-modality='keyboard'] &:has(> [data-error]):has([data-field-control]:focus-visible) {
+    box-shadow:
+      0 0 0 var(--altum-button-focus-inner) var(--altum-focus-gap-color, var(--altum-color-bg)),
+      0 0 0 var(--altum-button-focus-outer) var(--altum-color-status-error);
+  }
 
   &[data-width='full'] {
     display: flex;
@@ -19,65 +59,104 @@
   }
 
   & > * + * {
-    margin-inline-start: -1px;
+    border-inline-start: 1px solid var(--altum-color-border);
+  }
+
+  & > :first-child {
+    --altum-field-group-radius-start: calc(var(--altum-radius-control) - 1px);
+  }
+
+  & > :last-child {
+    --altum-field-group-radius-end: calc(var(--altum-radius-control) - 1px);
   }
 
   & > :not(:first-child) {
-    --altum-field-group-radius-start: 0;
+    --altum-field-group-radius-start: 0px;
   }
 
   & > :not(:last-child) {
-    --altum-field-group-radius-end: 0;
+    --altum-field-group-radius-end: 0px;
   }
 
-  & > :hover {
-    position: relative;
-    z-index: var(--altum-g-z-raised);
-  }
+  /* Внутри группы рамку и фокус-кольцо рисует контейнер; внутренние тени и фон не выходят за углы. */
+  & > [data-field] {
+    --altum-field-border-width: 0px;
+    --altum-field-control-border: transparent;
+    --altum-field-control-shadow: none;
 
-  & > :focus-within {
-    position: relative;
-    z-index: var(--altum-g-z-raised-above);
-  }
-
-  /* Кнопки внутри поля (степпер, очистка) остаются со своей рамкой. */
-  & :global([data-field]) {
-    --altum-field-group-stroke: initial;
-    --altum-field-group-fill: initial;
-    --altum-field-group-shadow: initial;
-  }
-
-  /* Прямое поле держит обычную ширину и не выше chrome. */
-  & > :global([data-field]) {
     flex: 1 1 auto;
 
     width: var(--altum-field-width-default);
     min-width: 0;
     max-width: 100%;
     min-height: 0;
+
+    &:not([data-disabled]):not([data-readonly]) [data-field-chrome] {
+      background-color: transparent;
+    }
+
+    & [data-field-chrome] {
+      flex: 1 0 auto;
+
+      border: 0;
+    }
+
+    & > div {
+      display: flex;
+
+      flex-direction: column;
+
+      height: 100%;
+    }
   }
 
-  /* Оболочка вокруг поля (Select) сжимается по видимой рамке. */
-  & > :has(:global([data-field])):not(:global([data-field])) {
-    flex: 0 1 auto;
+  & > [data-field][data-highlighted]:not([data-disabled]):not([data-readonly]) [data-field-chrome] {
+    outline: none;
 
-    width: max-content;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 0;
+    box-shadow: inset 0 0 0 1px var(--altum-field-highlight-color);
   }
 
-  &[data-width='full'] > :global([data-field]),
-  &[data-width='full'] > :has(:global([data-field])) {
+  /* Solid-кнопки сохраняют заливку варианта, но рамка принадлежит группе. */
+  & > :is(button, a, [role='button']) {
+    border-width: 0;
+  }
+
+  & > :is(button, a, [role='button']) + :is(button, a, [role='button']) {
+    border-inline-start-width: 1px;
+  }
+
+  @media (hover: hover) {
+
+    & > :hover {
+      position: relative;
+      z-index: var(--altum-g-z-raised);
+    }
+  }
+
+  & > :is([data-error], :has([data-error])) {
+    position: relative;
+    z-index: var(--altum-g-z-raised);
+  }
+
+  & > :is([data-highlighted], :focus-within, :has([data-highlighted])) {
+    position: relative;
+    z-index: var(--altum-g-z-raised-above);
+  }
+
+  /* Кнопки внутри поля (степпер, очистка) остаются со своей рамкой и скруглением. */
+  & [data-field] :is(button, a, [role='button']) {
+    --altum-field-group-stroke: initial;
+    --altum-field-group-stroke-hover: initial;
+    --altum-field-group-fill: initial;
+    --altum-field-group-shadow: initial;
+  }
+
+  /* Несколько полей рядом или width='full' делят доступную ширину равномерно. */
+  &:has(> [data-field] + [data-field]) > [data-field],
+  &[data-width='full'] > [data-field] {
     flex: 1 1 0;
 
     width: auto;
-    max-width: none;
-  }
-
-  /* В full рамка поля доходит до шва, а не остаётся max-content внутри оболочки. */
-  &[data-width='full'] > :has(:global([data-field])) :global([data-field]) {
-    width: 100%;
     max-width: none;
   }
 }

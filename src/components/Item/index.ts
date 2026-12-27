@@ -2,6 +2,7 @@ export {Item} from './Item';
 export type {
 	ItemSize,
 	ItemMediaVariant,
-	ItemVariant,
+	ItemTone,
+	ItemAppearance,
 	ItemProps,
 } from './Item.types';

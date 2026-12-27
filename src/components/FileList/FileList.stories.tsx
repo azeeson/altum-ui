@@ -1,7 +1,6 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {FileList, type FileListItemProps} from './FileList';
-import {Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
@@ -9,6 +8,7 @@ import {UploadZone} from '../UploadZone/UploadZone';
 import {EmptyState} from '../EmptyState/EmptyState';
 import {demoThumb} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const STATUS_ITEMS: FileListItemProps[] = [
 	{
@@ -49,6 +49,7 @@ export default {
 } satisfies Meta<typeof FileList>;
 
 export const Playground: Story<Record<string, never>> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [items, setItems] = useState(STATUS_ITEMS);
 
@@ -85,11 +86,16 @@ export const Playground: Story<Record<string, never>> = {
 };
 
 export const SingleItem: Story<Record<string, never>> = {
+	name: 'Edge cases: Single item',
 	render: function SingleItemRender() {
 		const [progress, setProgress] = useState(35);
 
 		return (
-			<Stack gap='md' style={{maxWidth: 480}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 480}}
+			>
 				<FileList.Root>
 					<FileList.Item
 						id='upload-1'
@@ -106,13 +112,14 @@ export const SingleItem: Story<Record<string, never>> = {
 				>
 					+15% прогресса
 				</button>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Одиночная строка собирается через `FileList.Root` и `FileList.Item`.'),
 };
 
 export const Statuses: Story<Record<string, never>> = {
+	name: 'Variants: Statuses',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<FileList.Root>
@@ -132,10 +139,19 @@ export const Statuses: Story<Record<string, never>> = {
 };
 
 export const Sizes: Story<Record<string, never>> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 480}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 480}}
+		>
 			{(['xs', 'sm', 'md'] as const).map((size) => (
-				<Stack key={size} gap='xs'>
+				<Flex
+					direction='column'
+					key={size}
+					gap='xs'
+				>
 					<Text size='sm' color='muted'>
 						attachmentSize=
 						{size}
@@ -150,14 +166,15 @@ export const Sizes: Story<Record<string, never>> = {
 							onRemove={() => {}}
 						/>
 					</FileList.Root>
-				</Stack>
+				</Flex>
 			))}
-		</Stack>
+		</Flex>
 	),
-	parameters: story('Размеры превью: xs / sm / md.'),
+	parameters: story('Размеры строки: xs / sm / md.'),
 };
 
 export const Empty: Story<Record<string, never>> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 480}}>
 			<EmptyState
@@ -173,6 +190,7 @@ export const Empty: Story<Record<string, never>> = {
 };
 
 export const OverflowText: Story<Record<string, never>> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<FileList.Root>
@@ -230,6 +248,7 @@ const MIXED_ITEMS: FileListItemProps[] = [
 ];
 
 export const MixedPreview: Story<Record<string, never>> = {
+	name: 'Compositions: Mixed preview',
 	render: function MixedPreviewRender() {
 		const [items, setItems] = useState(MIXED_ITEMS);
 
@@ -262,57 +281,61 @@ export const MixedPreview: Story<Record<string, never>> = {
 			</div>
 		);
 	},
-	parameters: story('Плитки с previewUrl рядом со строками файлов: wrap, remove и retry.'),
+	parameters: story('Строки с previewUrl и обычные файлы: миниатюра 40×40, отдельный progress, remove и retry.'),
 };
 
 export const UsageExample: Story<Record<string, never>> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [items, setItems] = useState<FileListItemProps[]>(STATUS_ITEMS.slice(0, 2));
 
 		return (
 			<Card
 				variant='outlined'
-				header={(
+				style={{maxWidth: 480}}
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Вложения заявки
 					</Text>
-				)}
-				style={{maxWidth: 480}}
-			>
-				<Stack gap='md'>
-					<UploadZone
-						multiple
-						onChange={(files) => {
-							const next = Array.from(files).map((file, index) => ({
-								id: `${file.name}-${index}`,
-								name: file.name,
-								size: file.size,
-								status: 'idle' as const,
-							}));
-							setItems((prev) => [...next, ...prev]);
-						}}
-					>
-						Перетащите файлы или нажмите, чтобы выбрать
-					</UploadZone>
-					<FileList.Root>
-						{items.map((item) => (
-							<FileList.Item
-								key={item.id}
-								{...item}
-								onRemove={(id) => {
-									setItems((prev) => prev.filter((row) => row.id !== id));
-								}}
-							/>
-						))}
-					</FileList.Root>
-					<Button
-						variant='secondary'
-						size='sm'
-						onClick={() => setItems([])}
-					>
-						Очистить список
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<UploadZone
+							multiple
+							onChangeValue={(files) => {
+								const next = Array.from(files).map((file, index) => ({
+									id: `${file.name}-${index}`,
+									name: file.name,
+									size: file.size,
+									status: 'idle' as const,
+								}));
+								setItems((prev) => [...next, ...prev]);
+							}}
+						>
+							Перетащите файлы или нажмите, чтобы выбрать
+						</UploadZone>
+						<FileList.Root>
+							{items.map((item) => (
+								<FileList.Item
+									key={item.id}
+									{...item}
+									onRemove={(id) => {
+										setItems((prev) => prev.filter((row) => row.id !== id));
+									}}
+								/>
+							))}
+						</FileList.Root>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							size='sm'
+							onClick={() => setItems([])}
+						>
+							Очистить список
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -320,6 +343,7 @@ export const UsageExample: Story<Record<string, never>> = {
 };
 
 export const Interaction: Story<Record<string, never>> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [items, setItems] = useState(STATUS_ITEMS);
 
@@ -358,4 +382,37 @@ export const Interaction: Story<Record<string, never>> = {
 		if (remove instanceof HTMLButtonElement) remove.click();
 	},
 	parameters: story('Play: retry ошибки и удаление первой строки.'),
+};
+
+
+export const StandaloneItem: Story<Record<string, never>> = {
+	name: 'Variants: Standalone item',
+	render: function StandaloneItemRender() {
+		const [action, setAction] = useState('none');
+		return (
+			<Flex
+				direction='column'
+				gap='sm'
+				style={{maxWidth: 480}}
+			>
+				<FileList.Item
+					id='standalone-file'
+					data-testid='standalone-file'
+					name='standalone.png'
+					size={1024}
+					status='error'
+					error='Ошибка загрузки'
+					previewUrl={demoThumb(1)}
+					retryLabel='Повторить standalone'
+					removeLabel='Удалить standalone'
+					onRetry={(id) => setAction(`retry:${id}`)}
+					onRemove={(id) => setAction(`remove:${id}`)}
+				/>
+				<Text size='sm' data-testid='standalone-action'>
+					{action}
+				</Text>
+			</Flex>
+		);
+	},
+	parameters: story('Автономный Item без Root: retry/remove получают собственный id, preview остаётся 40×40.'),
 };

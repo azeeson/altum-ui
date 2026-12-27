@@ -3,9 +3,10 @@ import React, {useState} from 'react';
 import {SegmentedControl, SegmentedControlProps} from './SegmentedControl';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 const OPTIONS = [
 	{
@@ -37,11 +38,31 @@ const MULTI_LINE_OPTIONS = [
 	},
 ];
 
+function SegmentedVariantExample({
+	options = OPTIONS,
+	...props
+}: Omit<SegmentedControlProps, 'options' | 'value' | 'onChangeValue'> & {
+	options?: Array<{
+		label: string;
+		value: string
+	}>;
+}) {
+	const [value, setValue] = useState('one');
+	return (
+		<SegmentedControl
+			{...props}
+			options={options}
+			value={value}
+			onChangeValue={setValue}
+		/>
+	);
+}
+
 export default {
 	title: 'altum/Components/SegmentedControl',
 	component: SegmentedControl,
 	tags: ['autodocs'],
-	parameters: componentParameters('Один сегмент: SelectionGroup, выбранный пункт — заливка кнопки.'),
+	parameters: componentParameters('Переключатель одного значения с нативными сегментами и клавиатурной навигацией.'),
 	argTypes: {
 		size: {
 			control: {
@@ -53,16 +74,9 @@ export default {
 		variant: {
 			control: {
 				type: 'select',
-				options: [
-					'pill',
-					'primary',
-					'tinted',
-					'secondary',
-					'ghost',
-					'plain'
-				]
+				options: ['secondary', 'primary', 'tinted']
 			},
-			description: 'pill — скруглённый трек (default); primary — плотный акцент; tinted — приглушённая заливка; secondary — алиас pill; ghost — прозрачный трек; plain — минимальный',
+			description: 'secondary — нейтральный бегунок без тени; primary — brand; tinted — стальной трек',
 		},
 		itemFit: {
 			control: {
@@ -84,13 +98,14 @@ export default {
 			},
 			description: 'Ряд или колонка',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 		},
 	},
 } satisfies Meta<typeof SegmentedControl>;
 
 export const Playground: Story<SegmentedControlProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [value, setValue] = useState('one');
 		return (
@@ -98,25 +113,30 @@ export const Playground: Story<SegmentedControlProps> = {
 				{...args}
 				options={OPTIONS}
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 			/>
 		);
 	},
 	args: {
 		size: 'md',
-		variant: 'pill',
+		variant: 'secondary',
 		itemFit: 'equal',
 	},
 	parameters: story('Используйте панель Controls для настройки.'),
 };
 
 export const HeightsVsTextField: Story<SegmentedControlProps> = {
+	name: 'Compositions: Heights vs TextField',
 	render: function HeightsVsTextFieldRender() {
 		const [md, setMd] = useState('day');
 		const [lg, setLg] = useState('day');
 
 		return (
-			<Stack gap='md' style={{maxWidth: 720}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 720}}
+			>
 				{(
 					['sm', 'md', 'lg',] as const
 				).map((size) => (
@@ -124,7 +144,11 @@ export const HeightsVsTextField: Story<SegmentedControlProps> = {
 						<Text size='sm' color='secondary'>
 							{size}
 						</Text>
-						<Inline gap='sm' align='center'>
+						<Flex
+							width='auto'
+							gap='sm'
+							align='center'
+						>
 							<TextField
 								label={`Field ${size}`}
 								size={size}
@@ -139,12 +163,12 @@ export const HeightsVsTextField: Story<SegmentedControlProps> = {
 								<SegmentedControl
 									options={OPTIONS}
 									value='one'
-									onChange={() => {}}
+									onChangeValue={() => {}}
 									size={size}
 									variant='secondary'
 								/>
 							</div>
-						</Inline>
+						</Flex>
 					</div>
 				))}
 				<div>
@@ -154,7 +178,7 @@ export const HeightsVsTextField: Story<SegmentedControlProps> = {
 					<SegmentedControl
 						options={MULTI_LINE_OPTIONS}
 						value={md}
-						onChange={setMd}
+						onChangeValue={setMd}
 						size='md'
 						variant='secondary'
 					/>
@@ -166,156 +190,138 @@ export const HeightsVsTextField: Story<SegmentedControlProps> = {
 					<SegmentedControl
 						options={MULTI_LINE_OPTIONS}
 						value={lg}
-						onChange={setLg}
+						onChangeValue={setLg}
 						size='lg'
 						variant='secondary'
 					/>
 				</div>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Высота = chrome TextField; md/lg с длинными лейблами не раздвигаются.'),
 };
 
 export const AllVariants: Story<SegmentedControlProps> = {
-	render: function AllVariantsRender() {
-		const [val1, setVal1] = useState('one');
-		const [val2, setVal2] = useState('one');
-		const [val3, setVal3] = useState('one');
-		return (
-			<div style={{
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '20px'
-			}}
+	name: 'Variants: All variants',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 720}}
+		>
+			<StorySection
+				title='Вариант'
+				description='Вариант задаёт контраст трека и выбранного сегмента.'
 			>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Маленький (sm):
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val1}
-						onChange={setVal1}
-						size='sm'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Стандартный (md):
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val2}
-						onChange={setVal2}
-						size='md'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Крупный (lg):
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val3}
-						onChange={setVal3}
-						size='lg'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Вариант tinted, md:
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val2}
-						onChange={setVal2}
-						size='md'
-						variant='tinted'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Вариант secondary, sm:
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val1}
-						onChange={setVal1}
-						size='sm'
-						variant='secondary'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Вариант secondary, md:
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val2}
-						onChange={setVal2}
-						size='md'
-						variant='secondary'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Вариант ghost, md:
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val2}
-						onChange={setVal2}
-						size='md'
-						variant='ghost'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Вариант plain, md:
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val2}
-						onChange={setVal2}
-						size='md'
-						variant='plain'
-					/>
-				</div>
-				<div>
-					<div style={{marginBottom: '6px'}}>
-						<Text size='sm'>
-							Вариант secondary, lg:
-						</Text>
-					</div>
-					<SegmentedControl
-						options={OPTIONS}
-						value={val3}
-						onChange={setVal3}
-						size='lg'
-						variant='secondary'
-					/>
-				</div>
-			</div>
-		);
-	},
-	parameters: story('Размеры (`sm`–`lg`) и варианты.'),
+				<ValueCases
+					values={[
+						{
+							value: 'secondary',
+							description: 'Нейтральный трек и светлый выбранный сегмент — значение по умолчанию.',
+						},
+						{
+							value: 'primary',
+							description: 'Brand-подложка выбранного сегмента для основного переключателя.',
+						},
+						{
+							value: 'tinted',
+							description: 'Стальной трек и тонированный выбранный сегмент.',
+						},
+					]}
+					render={(variant) => (
+						<SegmentedVariantExample variant={variant} />
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер меняет высоту контрола и совпадает с соседними кнопками и полями.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Компактный переключатель для плотных панелей.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупный переключатель для основных форм.',
+						},
+					]}
+					render={(size) => (
+						<SegmentedVariantExample size={size} />
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ориентация'
+				description='Горизонтальный ряд — тулбар; вертикальная колонка — список разделов.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'horizontal',
+							description: 'Сегменты в ряд.',
+						},
+						{
+							value: 'vertical',
+							description: 'Сегменты в колонку.',
+						},
+					]}
+					render={(orientation) => (
+						<SegmentedVariantExample orientation={orientation} />
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ширина элементов'
+				description='`itemFit` распределяет ширину сегментов внутри трека.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'equal',
+							description: 'Все сегменты одинаковой ширины.',
+						},
+						{
+							value: 'content',
+							description: 'Ширина сегмента по его подписи.',
+						},
+					]}
+					render={(itemFit) => (
+						<SegmentedVariantExample itemFit={itemFit} />
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ширина контрола'
+				description='Контрол может занимать ширину контента или растягиваться на родителя.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'auto',
+							description: 'Ширина по содержимому — по умолчанию.',
+						},
+						{
+							value: 'full',
+							description: 'Контрол растягивается на доступную ширину.',
+						},
+					]}
+					render={(width) => (
+						<SegmentedVariantExample width={width} />
+					)}
+				/>
+			</StorySection>
+		</Flex>
+	),
+	parameters: story(
+		'Все варианты, размеры, ориентации, `itemFit` и ширины SegmentedControl.',
+	),
 };
 
 const CONTENT_FIT_OPTIONS = [
@@ -346,13 +352,23 @@ const CONTENT_FIT_OPTIONS = [
 ];
 
 export const ItemFitContent: Story<SegmentedControlProps> = {
+	name: 'Variants: Item fit content',
 	render: function ItemFitContentRender() {
 		const [equal, setEqual] = useState('5');
 		const [content, setContent] = useState('5');
 
 		return (
-			<Stack gap='md' style={{maxWidth: 560}}>
-				<div>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 560}}
+			>
+				<div style={{
+					width: '100%',
+					maxWidth: '100%',
+					minWidth: 0
+				}}
+				>
 					<div style={{marginBottom: '6px'}}>
 						<Text size='sm' color='secondary'>
 							itemFit=&quot;equal&quot; (по умолчанию)
@@ -360,13 +376,19 @@ export const ItemFitContent: Story<SegmentedControlProps> = {
 					</div>
 					<SegmentedControl
 						options={CONTENT_FIT_OPTIONS}
+						width='full'
 						value={equal}
-						onChange={setEqual}
+						onChangeValue={setEqual}
 						variant='secondary'
 						itemFit='equal'
 					/>
 				</div>
-				<div>
+				<div style={{
+					width: '100%',
+					maxWidth: '100%',
+					minWidth: 0
+				}}
+				>
 					<div style={{marginBottom: '6px'}}>
 						<Text size='sm' color='secondary'>
 							itemFit=&quot;content&quot; — ширина от подписи, трек на 100%
@@ -374,24 +396,26 @@ export const ItemFitContent: Story<SegmentedControlProps> = {
 					</div>
 					<SegmentedControl
 						options={CONTENT_FIT_OPTIONS}
+						width='full'
 						value={content}
-						onChange={setContent}
+						onChangeValue={setContent}
 						variant='secondary'
 						itemFit='content'
 					/>
 				</div>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Сравнение равных сегментов и ширины по контенту.'),
 };
 
 export const Disabled: Story<SegmentedControlProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<SegmentedControl
 			options={OPTIONS}
 			value='one'
-			onChange={() => {}}
+			onChangeValue={() => {}}
 			disabled
 		/>
 	),
@@ -399,19 +423,20 @@ export const Disabled: Story<SegmentedControlProps> = {
 };
 
 export const Interaction: Story<SegmentedControlProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState('one');
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<SegmentedControl
 					options={OPTIONS}
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 				/>
 				<Text size='sm' color='muted'>
 					{value}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -424,45 +449,48 @@ export const Interaction: Story<SegmentedControlProps> = {
 };
 
 export const UsageExample: Story<SegmentedControlProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [period, setPeriod] = useState('week');
 		return (
 			<Card
 				style={{maxWidth: 420}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Аналитика
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<SegmentedControl
-						options={[
-							{
-								label: 'День',
-								value: 'day'
-							},
-							{
-								label: 'Неделя',
-								value: 'week'
-							},
-							{
-								label: 'Месяц',
-								value: 'month'
-							},
-						]}
-						value={period}
-						onChange={setPeriod}
-						size='sm'
-						variant='secondary'
-					/>
-					<Text size='sm'>
-						Сводка за
-						{' '}
-						{period === 'day' ? 'день' : period === 'week' ? 'неделю' : 'месяц'}
-						.
-					</Text>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<SegmentedControl
+							options={[
+								{
+									label: 'День',
+									value: 'day'
+								},
+								{
+									label: 'Неделя',
+									value: 'week'
+								},
+								{
+									label: 'Месяц',
+									value: 'month'
+								},
+							]}
+							value={period}
+							onChangeValue={setPeriod}
+							size='sm'
+							variant='secondary'
+						/>
+						<Text size='sm'>
+							Сводка за
+							{' '}
+							{period === 'day' ? 'день' : period === 'week' ? 'неделю' : 'месяц'}
+							.
+						</Text>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -470,6 +498,7 @@ export const UsageExample: Story<SegmentedControlProps> = {
 };
 
 export const Vertical: Story<SegmentedControlProps> = {
+	name: 'Variants: Vertical',
 	render: function VerticalRender() {
 		const [value, setValue] = useState('one');
 		return (
@@ -478,10 +507,27 @@ export const Vertical: Story<SegmentedControlProps> = {
 					orientation='vertical'
 					options={OPTIONS}
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 				/>
 			</div>
 		);
 	},
 	parameters: story('Вертикальный трек.'),
+};
+
+export const Multiple: Story<SegmentedControlProps<string, true>> = {
+	name: 'Variants: Multiple',
+	render: function MultipleRender() {
+		const [value, setValue] = useState<string[]>(['one']);
+		return (
+			<SegmentedControl
+				multiple
+				options={OPTIONS}
+				value={value}
+				onChangeValue={setValue}
+				aria-label='Панели'
+			/>
+		);
+	},
+	parameters: story('`multiple`: пункты — независимые checkbox, `value` и `onChangeValue` работают с массивом.'),
 };

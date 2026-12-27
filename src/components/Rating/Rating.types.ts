@@ -1,4 +1,5 @@
 import type {
+	ChangeEventHandler,
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
@@ -10,7 +11,10 @@ import type {ControlSize} from '../../types';
 export interface RatingProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'onChange' | 'defaultValue'> {
 	value?: number;
 	defaultValue?: number;
-	onChange?: (value: number) => void;
+	/** Нативное событие `change` radio-input. */
+	onChange?: ChangeEventHandler<HTMLInputElement>;
+	/** Оценка без native event. */
+	onChangeValue?: (value: number) => void;
 	/** Максимум звёзд. @default 5 */
 	max?: number;
 	readOnly?: boolean;

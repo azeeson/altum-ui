@@ -1,20 +1,73 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
-import {Collapse, CollapseProps} from './Collapse';
+import {Collapse, type CollapseProps} from './Collapse';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
+import {Flex} from '../Flex';
+import {Link} from '../Link/Link';
 import {Text} from '../Text/Text';
-import {Box} from '../Box/Box';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {playClick} from '../../storybook/play';
+import {StoryCase, StoryCases} from '../../storybook/showcase';
 
-const LONG_TEXT = 'Дополнительные детали секции с очень длинным текстом, который проверяет переполнение блока: описание условий, ограничений и сопутствующих примечаний. '.repeat(4);
+const LONG_TEXT = 'Дополнительные детали секции с очень длинным текстом, который проверяет перенос строк и переполнение блока: описание условий, ограничений и сопутствующих примечаний. '.repeat(3);
+
+function Details() {
+	return (
+		<Flex direction='column' gap='sm'>
+			<Text size='sm' color='secondary'>
+				Заказы до 16:00 уезжают в тот же день. Самовывоз бесплатный.
+			</Text>
+			<Link href='#' size='sm'>
+				Открыть настройки
+			</Link>
+		</Flex>
+	);
+}
+
+function CardRevealDemo() {
+	const [open, setOpen] = useState(false);
+	const toggle = () => setOpen((value) => !value);
+
+	return (
+		<Card style={{maxWidth: 460}}>
+			<Card.Header>
+				Условия доставки
+			</Card.Header>
+			<Card.Body>
+				<Flex
+					direction='column'
+					align='start'
+					gap='sm'
+				>
+					<Text size='sm'>
+						Доставка по городу — 1–2 рабочих дня.
+					</Text>
+					<Button
+						tone='neutral'
+						appearance='ghost'
+						size='sm'
+						aria-expanded={open}
+						onClick={toggle}
+					>
+						{open ? 'Свернуть' : 'Подробнее'}
+					</Button>
+					<Collapse open={open}>
+						<Details />
+					</Collapse>
+				</Flex>
+			</Card.Body>
+		</Card>
+	);
+}
 
 export default {
 	title: 'altum/Components/Collapse',
 	component: Collapse,
 	tags: ['autodocs'],
-	parameters: componentParameters('Плавное раскрытие и сворачивание по высоте (`open`).'),
+	parameters: componentParameters(
+		'Управляемое раскрытие содержимого по высоте через `open`, без собственного триггера.',
+	),
 	argTypes: {
 		open: {
 			control: 'boolean',
@@ -27,157 +80,79 @@ export default {
 	},
 } satisfies Meta<typeof Collapse>;
 
-function CollapseDemo({
-	open: openArg,
-	children,
-}: CollapseProps) {
-	const [open, setOpen] = useState(openArg);
-
-	return (
-		<Stack gap='sm' style={{maxWidth: 360}}>
-			<Button
-				variant='secondary'
-				onClick={() => setOpen((value) => !value)}
-			>
-				{open ? 'Скрыть спойлер' : 'Показать спойлер'}
-			</Button>
-			<Collapse open={open}>
-				<Box
-					variant='muted'
-					radius='md'
-					style={{padding: 'var(--altum-g-space-3)'}}
-				>
-					<Text size='sm'>
-						{children}
-					</Text>
-				</Box>
-			</Collapse>
-		</Stack>
-	);
-}
-
 export const Playground: Story<CollapseProps> = {
+	name: 'Playground',
 	args: {
-		open: false,
-		children: 'Плавный раскрывающийся текст под спойлером!',
+		open: true,
+		children: 'Плавно раскрывающийся текст под спойлером.',
 	},
 	render: (args) => (
-		<CollapseDemo
-			key={String(args.open)}
-			{...args}
-		/>
+		<div style={{maxWidth: 420}}>
+			<Collapse {...args} />
+		</div>
 	),
 	parameters: story('Controls: `open`, текст содержимого.'),
 };
 
-export const Open: Story<CollapseProps> = {
+export const States: Story<CollapseProps> = {
+	name: 'Variants: States',
+	render: () => (
+		<StoryCases columns={2}>
+			<StoryCase
+				title='open={false}'
+				description='Контент в DOM, но свёрнут, исключён из Tab и скрыт от скринридеров.'
+			>
+				<Collapse open={false}>
+					<Text size='sm'>
+						Этот текст недоступен в свёрнутом состоянии.
+					</Text>
+				</Collapse>
+			</StoryCase>
+			<StoryCase
+				title='open={true}'
+				description='Содержимое занимает фактическую высоту и доступно для фокуса и чтения.'
+			>
+				<Collapse open>
+					<Text size='sm'>
+						Контент виден сразу при `open`.
+					</Text>
+				</Collapse>
+			</StoryCase>
+		</StoryCases>
+	),
+	parameters: story('Свёрнутое и раскрытое состояния.'),
+};
+
+export const CardReveal: Story<CollapseProps> = {
+	name: 'Compositions: Card reveal',
+	render: () => <CardRevealDemo />,
+	parameters: story('Card + Button + Collapse: кнопка снаружи управляет `open` и `aria-expanded`.'),
+};
+
+export const LongContent: Story<CollapseProps> = {
+	name: 'Edge cases: Long content',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<Collapse open>
-				<Box
-					variant='outlined'
-					border
-					style={{padding: 'var(--altum-g-space-3)'}}
-				>
+				<Flex direction='column' gap='sm'>
 					<Text size='sm'>
-						Контент виден сразу при `open` без анимации переключения.
+						{LONG_TEXT}
 					</Text>
-				</Box>
+					<Text size='xs' color='muted'>
+						Узкий контейнер не должен создавать горизонтальный overflow.
+					</Text>
+				</Flex>
 			</Collapse>
 		</div>
 	),
-	parameters: story('Статически раскрытый блок.'),
-};
-
-export const Closed: Story<CollapseProps> = {
-	render: () => (
-		<div style={{maxWidth: 320}}>
-			<Collapse open={false}>
-				<Box
-					variant='outlined'
-					border
-					style={{padding: 'var(--altum-g-space-3)'}}
-				>
-					<Text size='sm'>
-						Этот текст скрыт (`aria-hidden` + `inert`).
-					</Text>
-				</Box>
-			</Collapse>
-			<Text size='xs' color='muted'>
-				Свёрнутый Collapse занимает нулевую высоту.
-			</Text>
-		</div>
-	),
-	parameters: story('Свёрнутое состояние: контент в DOM, но недоступен.'),
-};
-
-export const OverflowText: Story<CollapseProps> = {
-	render: () => (
-		<CollapseDemo open>
-			{LONG_TEXT}
-		</CollapseDemo>
-	),
-	parameters: story('Длинный текст внутри раскрытого блока.'),
+	parameters: story('Длинный текст внутри раскрытого блока в узком контейнере.'),
 };
 
 export const Interaction: Story<CollapseProps> = {
-	args: {
-		open: false,
-		children: 'Плавный раскрывающийся текст под спойлером!',
-	},
-	render: (args) => (
-		<CollapseDemo {...args} />
-	),
+	name: 'Interaction',
+	render: () => <CardRevealDemo />,
 	play: async ({canvasElement}) => {
-		const button = canvasElement.querySelector('button');
-		if (!(button instanceof HTMLButtonElement)) {
-			throw new Error('Не найдена кнопка переключения Collapse');
-		}
-		button.click();
+		await playClick(canvasElement, 'button');
 	},
 	parameters: story('Play: клик по кнопке раскрывает блок.'),
-};
-
-export const UsageExample: Story<CollapseProps> = {
-	render: function UsageExampleRender() {
-		const [open, setOpen] = useState(false);
-		return (
-			<Card
-				variant='outlined'
-				header={(
-					<Text weight='bold'>
-						Условия доставки
-					</Text>
-				)}
-				actions={(
-					<Button
-						size='sm'
-						variant='ghost'
-						onClick={() => setOpen((value) => !value)}
-					>
-						{open ? 'Свернуть' : 'Подробнее'}
-					</Button>
-				)}
-				style={{maxWidth: 420}}
-			>
-				<Text size='sm'>
-					Доставка по городу — 1–2 рабочих дня.
-				</Text>
-				<Collapse open={open}>
-					<Stack
-						gap='xs'
-						style={{marginTop: 'var(--altum-g-space-3)'}}
-					>
-						<Text size='sm' color='secondary'>
-							Заказы до 16:00 уезжают в тот же день. Самовывоз бесплатный.
-						</Text>
-						<Text size='xs' color='muted'>
-							Возврат в течение 14 дней при сохранённой упаковке.
-						</Text>
-					</Stack>
-				</Collapse>
-			</Card>
-		);
-	},
-	parameters: story('Collapse внутри Card: краткое описание + раскрываемые детали.'),
 };

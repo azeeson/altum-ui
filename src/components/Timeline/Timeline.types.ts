@@ -30,8 +30,8 @@ export interface TimelineProps extends Omit<ComponentPropsWithoutRef<'ol'>, 'chi
 	items: TimelineItem[];
 	/** @default 'vertical' */
 	orientation?: 'vertical' | 'horizontal';
-	/** Акцент на текущем шаге */
-	currentId?: string;
+	/** id текущего шага. */
+	value?: string;
 	/** Раскрытые details по умолчанию */
 	defaultExpandedIds?: string[];
 	/** Узел `<ol>`. */

@@ -1,7 +1,4 @@
 import {
-	useCallback,
-	useMemo,
-	useRef,
 	useState,
 	type ComponentPropsWithoutRef,
 	type FocusEvent,
@@ -13,18 +10,20 @@ import {
 	type RefCallback,
 } from 'react';
 import {Popover, type PopoverTriggerSlotProps} from '../../Popover/Popover';
-import {bindFieldChromeRef} from '../../../core/utils/dom';
-import {uEvMerge, uRef} from '../../../core/utils/bundle';
-import {useFallbackId} from '../../../hooks/useFallbackId';
+import {useJoinedRef} from '../../../hooks/useJoinedRef';
+import {useFallbackId} from '../../../core/utils/useFallbackId';
 import {hidePopover, popoverDomId, showPopover} from '../../../core/utils/popover';
 import {cn} from '../../../core/utils/cn';
-import type {AnchorAlign} from '../../../types';
+import type {AnchorAlign, GridColSpan} from '../../../types';
 import floating from '../../../styles/floating.module.css';
+import gridSpan from '../../../styles/gridSpan.module.css';
 import {usePopoverFieldTrigger} from '../PopoverFieldTrigger/usePopoverFieldTrigger';
 
 export interface MaskedPopoverTriggerProps extends PopoverTriggerSlotProps {
 	fieldId: string;
 	inputRef?: Ref<HTMLInputElement>;
+	rootRef?: Ref<HTMLElement>;
+	anchorRef?: RefCallback<HTMLElement>;
 	onClick: (event: MouseEvent<HTMLElement>) => void;
 	onFocus: (event: FocusEvent<HTMLElement>) => void;
 	onFocusCapture: (event: FocusEvent<HTMLElement>) => void;
@@ -38,8 +37,12 @@ export interface MaskedPopoverPanelProps {
 interface MaskedPopoverFieldProps {
 	align: AnchorAlign;
 	children: (props: MaskedPopoverPanelProps) => ReactNode;
+	footer?: ReactNode;
 	className?: string;
+	/** Сколько колонок CSS Grid занимает поле. */
+	colSpan?: GridColSpan;
 	inputRef?: Ref<HTMLInputElement>;
+	fieldRootRef?: Ref<HTMLElement>;
 	interactive: boolean;
 	onTriggerClick?: MouseEventHandler<HTMLElement>;
 	onTriggerFocus?: FocusEventHandler<HTMLElement>;
@@ -61,8 +64,11 @@ function markExpanded(host: HTMLElement | null, open: boolean) {
 export function MaskedPopoverField({
 	align,
 	children,
+	footer,
 	className,
+	colSpan,
 	inputRef,
+	fieldRootRef,
 	interactive,
 	onTriggerClick,
 	onTriggerFocus,
@@ -71,84 +77,37 @@ export function MaskedPopoverField({
 	trackOpen = false,
 	trigger,
 }: MaskedPopoverFieldProps) {
-	const hostRef = useRef<HTMLDivElement>(null);
-	const panelRef = useRef<HTMLElement | null>(null);
+	const [panel, setPanel] = useState<HTMLElement | null>(null);
+	const [hostRef, composedRootRef] = useJoinedRef(rootRef);
+	const [panelRef, setPanelRefs] = useJoinedRef<HTMLElement>(setPanel);
 	const popoverId = popoverDomId(useFallbackId());
 	const fieldId = `${popoverId}-field`;
 	const [open, setOpen] = useState(false);
-	const composedRootRef = useMemo(() => uRef(rootRef, hostRef), [rootRef]);
-	const close = useCallback(() => hidePopover(panelRef.current), []);
-	const openPanel = useCallback(() => showPopover(panelRef.current), []);
+	const close = () => hidePopover(panelRef.current);
+	const openPanel = () => showPopover(panelRef.current);
 	const {
-		resolveRef,
-		onPointerDown,
-		onMouseDown,
-		onPointerUp,
-		onPointerCancel,
-		onPointerLeave,
+		className: rootClassName,
+		onPointerDownCapture: rootOnPointerDownCapture,
+		...restRootProps
+	} = rootProps ?? {};
+	const {
+		onPointerDown: onPointerDownCapture,
 		onClick,
 		onFocus,
-		onFocusCapture,
-		onBlur,
-		onKeyDown,
-		onToggle,
 	} = usePopoverFieldTrigger({
 		interactive,
 		openOnInteraction: true,
-		externalRef: inputRef,
-		hostRef,
-		panelRef,
-		bindAnchorRef: bindFieldChromeRef,
+		panel,
 		onOpen: openPanel,
+		externalHandlers: {onPointerDown: rootOnPointerDownCapture},
 		onClick: onTriggerClick,
 		onFocus: onTriggerFocus,
 		pointerControlOnly: true,
 	});
-	const handleToggle = useCallback((next: boolean) => {
-		onToggle(next);
+	const handleOpenChange = (next: boolean) => {
 		if (trackOpen) setOpen(next);
 		markExpanded(hostRef.current, next);
-	}, [onToggle, trackOpen]);
-
-	const {
-		className: rootClassName,
-		onPointerDownCapture: rootOnPointerDownCapture,
-		onMouseDownCapture: rootOnMouseDownCapture,
-		onPointerUpCapture: rootOnPointerUpCapture,
-		onPointerCancelCapture: rootOnPointerCancelCapture,
-		onPointerLeave: rootOnPointerLeave,
-		onBlurCapture: rootOnBlurCapture,
-		onKeyDownCapture: rootOnKeyDownCapture,
-		...restRootProps
-	} = rootProps ?? {};
-	const onPointerDownCapture = useMemo(
-		() => uEvMerge(rootOnPointerDownCapture, onPointerDown),
-		[onPointerDown, rootOnPointerDownCapture],
-	);
-	const onMouseDownCapture = useMemo(
-		() => uEvMerge(rootOnMouseDownCapture, onMouseDown),
-		[onMouseDown, rootOnMouseDownCapture],
-	);
-	const onPointerUpCapture = useMemo(
-		() => uEvMerge(rootOnPointerUpCapture, onPointerUp),
-		[onPointerUp, rootOnPointerUpCapture],
-	);
-	const onPointerCancelCapture = useMemo(
-		() => uEvMerge(rootOnPointerCancelCapture, onPointerCancel),
-		[onPointerCancel, rootOnPointerCancelCapture],
-	);
-	const handlePointerLeave = useMemo(
-		() => uEvMerge(rootOnPointerLeave, onPointerLeave),
-		[onPointerLeave, rootOnPointerLeave],
-	);
-	const onBlurCapture = useMemo(
-		() => uEvMerge(rootOnBlurCapture, onBlur),
-		[onBlur, rootOnBlurCapture],
-	);
-	const onKeyDownCapture = useMemo(
-		() => uEvMerge(rootOnKeyDownCapture, onKeyDown),
-		[onKeyDown, rootOnKeyDownCapture],
-	);
+	};
 
 	const renderTrigger = (
 		slot?: PopoverTriggerSlotProps,
@@ -156,24 +115,21 @@ export function MaskedPopoverField({
 	) => trigger({
 		...slot,
 		fieldId,
-		inputRef: resolveRef(anchorRef),
+		inputRef,
+		rootRef: fieldRootRef,
+		anchorRef,
 		onClick: (event) => onClick(event, slot?.onClick),
 		onFocus,
-		onFocusCapture,
+		onFocusCapture: onFocus,
 	}, anchorRef);
 
 	return (
 		<div
 			{...restRootProps}
 			ref={composedRootRef}
-			className={cn(className, rootClassName)}
+			className={cn(gridSpan.span, className, rootClassName)}
+			data-col-span={colSpan && colSpan !== 1 ? colSpan : undefined}
 			onPointerDownCapture={onPointerDownCapture}
-			onMouseDownCapture={onMouseDownCapture}
-			onPointerUpCapture={onPointerUpCapture}
-			onPointerCancelCapture={onPointerCancelCapture}
-			onPointerLeave={handlePointerLeave}
-			onBlurCapture={onBlurCapture}
-			onKeyDownCapture={onKeyDownCapture}
 		>
 			{interactive ? (
 				<Popover
@@ -184,8 +140,8 @@ export function MaskedPopoverField({
 					align={align}
 					widthMode='content'
 					className={floating.mobileSheet}
-					panelRef={panelRef}
-					onToggle={handleToggle}
+					panelRef={setPanelRefs}
+					onOpenChange={handleOpenChange}
 					trigger={(slot, anchorRef) => renderTrigger(slot, anchorRef)}
 				>
 					{children({
@@ -194,6 +150,7 @@ export function MaskedPopoverField({
 					})}
 				</Popover>
 			) : renderTrigger()}
+			{footer}
 		</div>
 	);
 }

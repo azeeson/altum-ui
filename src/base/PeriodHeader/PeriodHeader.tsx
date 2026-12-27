@@ -13,19 +13,21 @@ interface PeriodHeaderNavButtonProps extends Omit<ButtonIconProps, 'icon' | 'ari
 export function PeriodHeaderNavButton({
 	direction,
 	label,
-	variant = 'ghost',
+	tone = 'neutral',
+	appearance = 'ghost',
 	size = 'sm',
 	...rest
 }: PeriodHeaderNavButtonProps) {
 	return (
 		<ButtonIcon
 			{...rest}
-			variant={variant}
+			tone={tone}
+			appearance={appearance}
 			size={size}
 			icon={direction === 'prev'
 				? <IconChevronLeft aria-hidden />
 				: <IconChevronRight aria-hidden />}
-			aria-label={label}
+			aria-label={label ?? (direction === 'prev' ? 'Назад' : 'Вперёд')}
 		/>
 	);
 }
@@ -37,7 +39,8 @@ export interface PeriodHeaderProps extends Omit<ComponentPropsWithoutRef<'div'>,
 	showTitle?: boolean;
 	showTitleSpacer?: boolean;
 	showNav?: boolean;
-	navVariant?: ButtonIconProps['variant'];
+	navTone?: ButtonIconProps['tone'];
+	navAppearance?: ButtonIconProps['appearance'];
 	onPrev?: () => void;
 	onNext?: () => void;
 	prevLabel?: string;
@@ -60,7 +63,8 @@ export function PeriodHeader({
 	showTitle = true,
 	showTitleSpacer = true,
 	showNav = true,
-	navVariant = 'ghost',
+	navTone = 'neutral',
+	navAppearance = 'ghost',
 	onPrev,
 	onNext,
 	prevLabel,
@@ -84,7 +88,8 @@ export function PeriodHeader({
 					{showNav && (
 						<PeriodHeaderNavButton
 							direction='prev'
-							variant={navVariant}
+							tone={navTone}
+							appearance={navAppearance}
 							label={prevLabel}
 							onClick={onPrev}
 						/>
@@ -103,7 +108,8 @@ export function PeriodHeader({
 					{showNav && (
 						<PeriodHeaderNavButton
 							direction='next'
-							variant={navVariant}
+							tone={navTone}
+							appearance={navAppearance}
 							label={nextLabel}
 							onClick={onNext}
 						/>

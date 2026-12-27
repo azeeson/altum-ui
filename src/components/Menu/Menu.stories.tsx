@@ -5,10 +5,10 @@ import {Menu, type MenuProps} from './Menu';
 import {Button} from '../Button/Button';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {IconMenu} from '../../icons/icons/IconMenu';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const BASE_GROUPS = [
 	{
@@ -87,15 +87,23 @@ export default {
 } satisfies Meta<typeof Menu>;
 
 export const Playground: Story<MenuProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [last, setLast] = useState('—');
 
 		return (
-			<Inline gap='md' align='center'>
+			<Flex
+				width='auto'
+				gap='md'
+				align='center'
+			>
 				<Menu
-					trigger={(
+					trigger={(props, ref) => (
 						<ButtonIcon
-							variant='ghost'
+							{...props}
+							rootRef={ref}
+							tone='neutral'
+							appearance='ghost'
 							aria-label='Меню действий'
 							icon={<IconMenu size={18}/>}
 						/>
@@ -111,7 +119,7 @@ export const Playground: Story<MenuProps> = {
 					{' '}
 					{last}
 				</Text>
-			</Inline>
+			</Flex>
 		);
 	},
 	args: {
@@ -122,6 +130,7 @@ export const Playground: Story<MenuProps> = {
 };
 
 export const Context: Story<MenuProps> = {
+	name: 'Compositions: Context',
 	render: function ContextRender() {
 		const [last, setLast] = useState('—');
 
@@ -146,7 +155,8 @@ export const Context: Story<MenuProps> = {
 				</Menu>
 				<div style={{marginTop: 12}}>
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						size='sm'
 						onClick={() => setLast('—')}
 					>
@@ -160,10 +170,17 @@ export const Context: Story<MenuProps> = {
 };
 
 export const Separators: Story<MenuProps> = {
+	name: 'Variants: Separators',
 	render: () => (
 		<Menu
-			trigger={(
-				<Button size='sm' variant='secondary'>
+			trigger={(props, ref) => (
+				<Button
+					{...props}
+					rootRef={ref}
+					size='sm'
+					tone='neutral'
+					appearance='outline'
+				>
 					Действия
 				</Button>
 			)}
@@ -194,6 +211,7 @@ export const Separators: Story<MenuProps> = {
 };
 
 export const DisabledItem: Story<MenuProps> = {
+	name: 'Edge cases: Disabled item',
 	render: function DisabledRender() {
 		const items = useMemo(() => BASE_ITEMS.map((item) => (
 			item.id === 'delete' ? {
@@ -203,9 +221,12 @@ export const DisabledItem: Story<MenuProps> = {
 		)), []);
 		return (
 			<Menu
-				trigger={(
+				trigger={(props, ref) => (
 					<ButtonIcon
-						variant='ghost'
+						{...props}
+						rootRef={ref}
+						tone='neutral'
+						appearance='ghost'
 						aria-label='Меню действий'
 						icon={<IconMenu size={18}/>}
 					/>
@@ -219,11 +240,15 @@ export const DisabledItem: Story<MenuProps> = {
 };
 
 export const Empty: Story<MenuProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<Menu
-			trigger={(
+			trigger={(props, ref) => (
 				<ButtonIcon
-					variant='ghost'
+					{...props}
+					rootRef={ref}
+					tone='neutral'
+					appearance='ghost'
 					aria-label='Меню действий'
 					icon={<IconMenu size={18}/>}
 				/>
@@ -236,10 +261,17 @@ export const Empty: Story<MenuProps> = {
 };
 
 export const OverflowLabels: Story<MenuProps> = {
+	name: 'Edge cases: Overflow labels',
 	render: () => (
 		<Menu
-			trigger={(
-				<Button size='sm' variant='secondary'>
+			trigger={(props, ref) => (
+				<Button
+					{...props}
+					rootRef={ref}
+					size='sm'
+					tone='neutral'
+					appearance='outline'
+				>
 					Действия
 				</Button>
 			)}
@@ -257,6 +289,7 @@ export const OverflowLabels: Story<MenuProps> = {
 };
 
 export const Interaction: Story<MenuProps> = {
+	name: 'Interaction',
 	render: Playground.render,
 	args: {
 		align: 'end',
@@ -272,13 +305,17 @@ export const Interaction: Story<MenuProps> = {
 };
 
 export const UsageExample: Story<MenuProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [last, setLast] = useState('—');
 		return (
 			<Card
 				variant='outlined'
-				header={(
-					<Inline
+				style={{maxWidth: 360}}
+			>
+				<Card.Header>
+					<Flex
+						width='auto'
 						gap='sm'
 						align='center'
 						justify='between'
@@ -287,9 +324,12 @@ export const UsageExample: Story<MenuProps> = {
 							Отчёт за май
 						</Text>
 						<Menu
-							trigger={(
+							trigger={(props, ref) => (
 								<ButtonIcon
-									variant='ghost'
+									{...props}
+									rootRef={ref}
+									tone='neutral'
+									appearance='ghost'
 									aria-label='Меню действий'
 									icon={<IconMenu size={18}/>}
 									size='sm'
@@ -299,20 +339,20 @@ export const UsageExample: Story<MenuProps> = {
 							groups={BASE_GROUPS}
 							onAction={(item) => setLast(String(item.label))}
 						/>
-					</Inline>
-				)}
-				style={{maxWidth: 360}}
-			>
-				<Stack gap='xs'>
-					<Text size='sm'>
-						12 страниц, без замечаний.
-					</Text>
-					<Text size='xs' color='muted'>
-						Последнее действие:
-						{' '}
-						{last}
-					</Text>
-				</Stack>
+					</Flex>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='xs'>
+						<Text size='sm'>
+							12 страниц, без замечаний.
+						</Text>
+						<Text size='xs' color='muted'>
+							Последнее действие:
+							{' '}
+							{last}
+						</Text>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

@@ -14,9 +14,10 @@ export type {
 	SheetFooterProps,
 } from './Sheet.types';
 
-import type {CSSProperties} from 'react';
-import {createContext, useCallback, useContext, useRef} from 'react';
+import type {ComponentProps, CSSProperties} from 'react';
+import {createContext, useContext} from 'react';
 import {Box} from '../Box/Box';
+import {Header} from '../Header/Header';
 import {CloseControl} from '../internal/CloseControl/CloseControl';
 import {Layout} from '../Layout/Layout';
 import {Overlay} from '../Overlay/Overlay';
@@ -25,13 +26,23 @@ import styles from './Sheet.module.css';
 import overlayScrim from '../../styles/overlayScrim.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_sheet} from '../../locales/slices/sheet.ru';
+import {sheetRu as ru_sheet} from '../../locales/domains/overlays';
 
 const localeFallback = {
 	sheet: ru_sheet,
 };
 
 const SheetCloseContext = createContext<(() => void) | null>(null);
+
+const SheetHeaderTitle = ({
+	size = 'md',
+	...props
+}: ComponentProps<typeof Header.Title>) => (
+	<Header.Title
+		{...props}
+		size={size}
+	/>
+);
 
 /**
  * Шапка панели: сетка `leftControls` / заголовок / `rightControls`.
@@ -41,7 +52,7 @@ const SheetCloseContext = createContext<(() => void) | null>(null);
  * @component
  * @example
  * <Sheet.Header leftControls={<Button>Назад</Button>} showClose>
- *   <Title level={3}>Фильтры</Title>
+ *   <Sheet.Header.Title>Фильтры</Sheet.Header.Title>
  * </Sheet.Header>
  */
 const SheetHeader = ({
@@ -136,7 +147,7 @@ const SheetFooter = ({
 /**
  * Выезжающая панель на `Overlay` (`variant="sheet"`).
  * Поверхность — `Box`, шапка, тело и футер — `Layout`.
- * Заголовок — `Title`. Крестик — в правой ячейке `Sheet.Header`.
+ * Заголовок и подпись — `Sheet.Header.Title` / `Sheet.Header.Subtitle`; крестик — в правой ячейке шапки.
  * `mode="auto"` на узком экране становится нижней или верхней шторкой силами CSS.
  *
  * Держите `Sheet` смонтированным: закрытие — `open={false}`.
@@ -146,7 +157,7 @@ const SheetFooter = ({
  * @example
  * <Sheet open={open} onOpenChange={setOpen} mode="sheet" showHandle>
  *   <Sheet.Header showClose>
- *     <Title level={3}>Фильтры</Title>
+ *     <Sheet.Header.Title>Фильтры</Sheet.Header.Title>
  *   </Sheet.Header>
  *   <Sheet.Body>…</Sheet.Body>
  *   <Sheet.Footer>
@@ -158,7 +169,7 @@ const SheetRoot = ({
 	open,
 	onOpenChange,
 	children,
-	showHandle = false,
+	showHandle = true,
 	mode = 'auto',
 	direction = 'end',
 	width = 280,
@@ -168,6 +179,7 @@ const SheetRoot = ({
 	'aria-label': ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
 	rootRef,
+	scrollRef,
 	initialFocusRef,
 	...rest
 }: SheetProps) => {
@@ -175,16 +187,17 @@ const SheetRoot = ({
 	const side = mode === 'sheet'
 		? (direction === 'start' ? 'top' : 'bottom')
 		: (direction === 'start' ? 'left' : 'right');
-	const onOpenChangeRef = useRef(onOpenChange);
-	onOpenChangeRef.current = onOpenChange;
-	const close = useCallback(() => onOpenChangeRef.current(false), []);
+	const handleOpenChange = (next: boolean) => {
+		onOpenChange?.(next);
+	};
+	const close = () => handleOpenChange(false);
 
 	return (
 		<Overlay
 			variant='sheet'
 			side={side}
 			open={open}
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 			initialFocusRef={initialFocusRef}
 			hostClassName={overlayScrim.host}
 			aria-labelledby={ariaLabel ? undefined : ariaLabelledBy}
@@ -208,6 +221,7 @@ const SheetRoot = ({
 					<Layout
 						padding='md'
 						gap='md'
+						scrollRef={scrollRef}
 					>
 						{children}
 					</Layout>
@@ -221,7 +235,10 @@ const SheetRoot = ({
  * Выезжающая панель: `Header` / `Body` / `Footer`.
  */
 export const Sheet = Object.assign(SheetRoot, {
-	Header: SheetHeader,
+	Header: Object.assign(SheetHeader, {
+		Title: SheetHeaderTitle,
+		Subtitle: Header.Subtitle,
+	}),
 	Body: SheetBody,
 	Footer: SheetFooter,
 });

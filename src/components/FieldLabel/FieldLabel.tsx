@@ -8,7 +8,7 @@ export type {
 
 import type {CSSProperties, ElementType} from 'react';
 import {toCssSize} from '../../core/utils/cssSize';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import styles from './FieldLabel.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -30,6 +30,7 @@ export function FieldLabel({
 	labelWidth,
 	align = 'center',
 	justify = 'start',
+	required = false,
 	className,
 	style,
 	labelClassName,
@@ -66,6 +67,11 @@ export function FieldLabel({
 					: {id: labelledBy})}
 			>
 				{label}
+				{required ? (
+					<span className={styles.required} aria-hidden>
+						*
+					</span>
+				) : null}
 			</Element>
 			<div
 				className={cn(styles.content, contentClassName)}

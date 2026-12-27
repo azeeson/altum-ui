@@ -7,10 +7,11 @@ src/
 scripts/
 tests/
 ambient/
-design-system/
 .vscode/
 dist-storybook/
 
+.DS_Store
+Thumbs.db
 rollup.config.mjs
 tsconfig.json
 tsconfig.types.json

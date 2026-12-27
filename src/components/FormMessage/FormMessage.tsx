@@ -1,6 +1,7 @@
 import type {FormMessageProps} from './FormMessage.types';
 export type {
 	FormMessageVariant,
+	FormMessageTone,
 	FormMessageProps,
 } from './FormMessage.types';
 
@@ -16,19 +17,24 @@ import {cn} from '../../core/utils/cn';
  */
 export function FormMessage({
 	variant = 'hint',
+	tone,
 	className,
 	role,
 	children,
 	rootRef,
 	...rest
 }: FormMessageProps) {
+	const resolvedTone = tone ?? variant;
+
 	return (
 		<p
 			{...rest}
 			ref={rootRef}
 			className={cn(fieldMessage.message, className)}
-			data-variant={variant !== 'hint' ? variant : undefined}
-			role={role ?? (variant === 'error' ? 'alert' : undefined)}
+			data-tone={resolvedTone !== 'hint' ? resolvedTone : undefined}
+			data-variant={resolvedTone !== 'hint' ? resolvedTone : undefined}
+			data-field-message=''
+			role={role ?? (resolvedTone === 'error' ? 'alert' : undefined)}
 		>
 			{children}
 		</p>

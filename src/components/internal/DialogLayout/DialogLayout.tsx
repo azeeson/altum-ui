@@ -27,6 +27,7 @@ export const DialogLayout = ({
 	onClose,
 	showClose = true,
 	closeLabel,
+	closeClassName,
 	rootRef,
 	overlay,
 	...rest
@@ -40,7 +41,7 @@ export const DialogLayout = ({
 			{children}
 			{showClose && onClose != null && (
 				<CloseControl
-					className={styles.close}
+					className={cn(styles.close, closeClassName)}
 					aria-label={closeLabel}
 					onClick={onClose}
 				/>

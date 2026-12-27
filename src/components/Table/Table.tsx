@@ -1,6 +1,7 @@
 import type {TableEmptyConfig, TableProps} from './Table.types';
 export type {
 	TableSortDirection,
+	TableVariant,
 	Column,
 	TablePagination,
 	TableEmptyConfig,
@@ -8,17 +9,19 @@ export type {
 	TableRowActionsProps,
 } from './Table.types';
 
-import {isValidElement, useMemo} from 'react';
+import {isValidElement, useState} from 'react';
 import styles from './Table.module.css';
 import scroll from '../../styles/scrollable.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import {Pagination} from '../Pagination/Pagination';
 import {EmptyState} from '../EmptyState/EmptyState';
 import {Skeleton} from '../Skeleton/Skeleton';
+import {VisuallyHidden} from '../VisuallyHidden/VisuallyHidden';
 import {useLocale} from '../../locales/localeContext';
 import {TableView} from './TableView';
 import {TableRowActions} from './TableRowActions';
-import {ruSlice as ru_table} from '../../locales/slices/table.ru';
+import {tableRu as ru_table} from '../../locales/domains/data';
 
 const localeFallback = {
 	table: ru_table,
@@ -30,7 +33,9 @@ function isEmptyConfig(value: TableProps<object>['empty']): value is TableEmptyC
 
 /**
  * Таблица: `columns`, `data`, опционально `toolbar`, `loading`, `empty`, `footer`.
- * `virtualized` — окно строк в общем `<tbody>` (sticky thead сохраняется).
+ * `loading` задаёт корню `aria-busy`; постоянный скрытый status сообщает о загрузке
+ * и одном завершении с числом строк, но не объявляет recovery при первом монтировании.
+ * `useVirtualizer` — окно строк в общем `<tbody>` (sticky thead сохраняется).
  *
  * @component
  * @example
@@ -53,6 +58,7 @@ export function Table<T extends object>({
 	loadingRows = 5,
 	empty,
 	footer,
+	variant = 'bordered',
 	className,
 	'aria-label': ariaLabel,
 	stickyHeader,
@@ -65,17 +71,28 @@ export function Table<T extends object>({
 	expandedKeys,
 	onExpandedChange,
 	renderExpandedRow,
-	virtualized,
+	useVirtualizer,
 	estimateRowSize,
 	rootRef,
 	...rest
 }: TableProps<T>) {
 	const {t} = useLocale(localeFallback);
 	const isEmpty = data.length === 0;
+	const [status, setStatus] = useState(() => ({
+		loading,
+		recovery: '',
+	}));
+	const completed = status.loading && !loading;
+	if (status.loading !== loading) {
+		setStatus({
+			loading,
+			recovery: completed ? t('table.recovery', {count: data.length}) : status.recovery,
+		});
+	}
+	const statusMessage = loading ? t('table.loading') : status.recovery;
 	const actionsLabel = rowActionsLabel ?? t('table.rowActions');
-	const effectiveColumns = useMemo(() => {
-		if (!rowActions) return columns;
-		return [
+	const effectiveColumns = rowActions
+		? [
 			...columns,
 			{
 				key: '__actions',
@@ -85,12 +102,11 @@ export function Table<T extends object>({
 					<TableRowActions
 						items={rowActions(row)}
 						aria-label={actionsLabel}
-						className={styles.rowActions}
 					/>
 				),
 			},
-		];
-	}, [actionsLabel, columns, rowActions]);
+		]
+		: columns;
 
 	const emptyNode = empty == null
 		? (
@@ -116,7 +132,8 @@ export function Table<T extends object>({
 		|| footer.totalItems != null
 	);
 
-	const frame = cn(scroll.area, styles.frame);
+	const frame = cn(scroll.area, focusRing.outerDouble, styles.frame);
+	const frameVariant = variant === 'flush' ? 'flush' : undefined;
 
 	return (
 		<div
@@ -124,18 +141,23 @@ export function Table<T extends object>({
 			className={cn(styles.root, className)}
 			aria-label={ariaLabel}
 			{...rest}
+			aria-busy={loading || undefined}
 		>
+			<VisuallyHidden
+				as='div'
+				role='status'
+				aria-live='polite'
+				aria-atomic
+			>
+				{statusMessage}
+			</VisuallyHidden>
 			{toolbar != null ? (
 				<div className={styles.toolbar}>
 					{toolbar}
 				</div>
 			) : null}
 			{loading ? (
-				<div
-					className={frame}
-					aria-busy
-					aria-live='polite'
-				>
+				<div className={frame} data-variant={frameVariant}>
 					<Skeleton
 						variant='table'
 						rows={loadingRows}
@@ -143,7 +165,7 @@ export function Table<T extends object>({
 					/>
 				</div>
 			) : isEmpty ? (
-				<div className={frame}>
+				<div className={frame} data-variant={frameVariant}>
 					{emptyNode}
 				</div>
 			) : (
@@ -160,7 +182,7 @@ export function Table<T extends object>({
 					expandedKeys={expandedKeys}
 					onExpandedChange={onExpandedChange}
 					renderExpandedRow={renderExpandedRow}
-					virtualized={virtualized}
+					useVirtualizer={useVirtualizer}
 					estimateRowSize={estimateRowSize}
 					aria-label={ariaLabel}
 					effectiveColumns={effectiveColumns}
@@ -169,7 +191,7 @@ export function Table<T extends object>({
 			{showFooter && footer ? (
 				<div className={styles.footer}>
 					<Pagination
-						currentPage={footer.page}
+						page={footer.page}
 						totalPages={Math.max(1, footer.totalPages)}
 						onPageChange={footer.onPageChange}
 						totalItems={footer.totalItems}

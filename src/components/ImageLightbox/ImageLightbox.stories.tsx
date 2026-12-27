@@ -3,11 +3,11 @@ import React, {useState} from 'react';
 import {ImageLightbox, ImageLightboxProps} from './ImageLightbox';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Media} from '../Media/Media';
 import {Text} from '../Text/Text';
 import {demoGalleryItem} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const DEMO_IMAGES = [
 	demoGalleryItem(1, 'Горный пейзаж'),
@@ -40,13 +40,14 @@ export default {
 } satisfies Meta<typeof ImageLightbox>;
 
 export const Playground: Story<ImageLightboxProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		const [index, setIndex] = useState(0);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Открыть lightbox
 				</Button>
 				<ImageLightbox
@@ -63,6 +64,7 @@ export const Playground: Story<ImageLightboxProps> = {
 };
 
 export const WithThumbnails: Story<ImageLightboxProps> = {
+	name: 'Variants: With thumbnails',
 	render: function OpenAtIndexRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		const [startIndex, setStartIndex] = useState(0);
@@ -118,12 +120,14 @@ export const WithThumbnails: Story<ImageLightboxProps> = {
 };
 
 export const Empty: Story<ImageLightboxProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
 			<>
 				<Button
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					onClick={() => setIsOpen(true)}
 				>
 					Открыть пустой lightbox
@@ -140,6 +144,7 @@ export const Empty: Story<ImageLightboxProps> = {
 };
 
 export const SingleImage: Story<ImageLightboxProps> = {
+	name: 'Edge cases: Single image',
 	render: function SingleRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
@@ -159,6 +164,7 @@ export const SingleImage: Story<ImageLightboxProps> = {
 };
 
 export const Interaction: Story<ImageLightboxProps> = {
+	name: 'Interaction',
 	render: Playground.render,
 	play: async ({canvasElement}) => {
 		const button = canvasElement.querySelector('button');
@@ -171,56 +177,64 @@ export const Interaction: Story<ImageLightboxProps> = {
 };
 
 export const UsageExample: Story<ImageLightboxProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		const [index, setIndex] = useState(0);
 		return (
 			<Card
 				variant='outlined'
-				header={(
+				style={{maxWidth: 480}}
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Галерея объекта
 					</Text>
-				)}
-				style={{maxWidth: 480}}
-			>
-				<Stack gap='sm'>
-					<Inline gap='sm' wrap>
-						{DEMO_IMAGES.map((image, i) => (
-							<button
-								key={image.src}
-								type='button'
-								onClick={() => {
-									setIndex(i);
-									setIsOpen(true);
-								}}
-								style={{
-									padding: 0,
-									border: 'none',
-									background: 'none',
-									cursor: 'pointer',
-									width: 96,
-								}}
-							>
-								<Media
-									src={image.thumbnail ?? image.src}
-									alt={image.alt}
-									ratio={4 / 3}
-								/>
-							</button>
-						))}
-					</Inline>
-					<Text size='sm' color='secondary'>
-						Клик по превью открывает полноэкранный просмотр.
-					</Text>
-				</Stack>
-				<ImageLightbox
-					open={isOpen}
-					onOpenChange={setIsOpen}
-					images={DEMO_IMAGES}
-					index={index}
-					onIndexChange={setIndex}
-				/>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='sm'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							wrap
+						>
+							{DEMO_IMAGES.map((image, i) => (
+								<button
+									key={image.src}
+									type='button'
+									onClick={() => {
+										setIndex(i);
+										setIsOpen(true);
+									}}
+									style={{
+										padding: 0,
+										border: 'none',
+										background: 'none',
+										cursor: 'pointer',
+										width: 96,
+									}}
+								>
+									<Media
+										src={image.thumbnail ?? image.src}
+										alt={image.alt}
+										ratio={4 / 3}
+									/>
+								</button>
+							))}
+						</Flex>
+						<Text size='sm' color='secondary'>
+							Клик по превью открывает полноэкранный просмотр.
+						</Text>
+					</Flex>
+					<ImageLightbox
+						open={isOpen}
+						onOpenChange={setIsOpen}
+						images={DEMO_IMAGES}
+						index={index}
+						onIndexChange={setIndex}
+					/>
+				</Card.Body>
 			</Card>
 		);
 	},

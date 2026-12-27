@@ -1,78 +1,85 @@
 .root {
-  --altum-box-border-color: var(--altum-color-border);
+  --altum-box-border-color: var(--altum-color-border-hairline);
 
   box-sizing: border-box;
 
-  border: 1px solid transparent;
-  border-color: var(--altum-box-border-color);
-  border-radius: var(--altum-g-radius);
+  border: 1px solid var(--altum-box-border-color);
+  border-radius: var(--altum-radius-surface);
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
   background-color: var(--altum-color-surface);
 
-  &:is(
-    [data-variant='elevated'],
-    [data-variant='muted'],
-    [data-variant='ghost']
-  ) {
-    border-color: transparent;
-  }
+  &[data-variant='outlined'] {
+    border: 1px solid var(--altum-color-border-hairline);
 
-  &:is([data-variant='elevated'], [data-variant='glass']) {
-    box-shadow: var(--altum-shadow-surface);
+    background-color: var(--altum-color-surface);
   }
 
   &[data-variant='elevated'] {
+    --altum-field-surface-bg: var(--altum-color-surface-field-elevated);
+
+    border: 1px solid var(--altum-color-border-hairline);
+
     background-color: var(--altum-color-surface-elevated);
+    box-shadow: var(--altum-shadow-surface);
   }
 
   &[data-variant='floating'] {
-    --altum-box-border-color: var(--altum-color-dropdown-border);
+    --altum-field-surface-bg: var(--altum-color-surface-field-elevated);
 
-    color: var(--altum-color-fill-floating-fg);
-    background-color: var(--altum-color-fill-floating-bg);
+    border: 1px solid var(--altum-color-border);
+
+    color: var(--altum-color-text);
+    background-color: var(--altum-color-surface-elevated);
     box-shadow: var(--altum-shadow-dropdown);
   }
 
   &[data-variant='tinted'] {
-    --altum-box-border-color: var(--altum-color-brand-tint-border);
+    border: 0;
 
-    color: var(--altum-color-brand-tint-text);
-    background-color: var(--altum-color-brand-tint);
+    color: var(--altum-color-text);
+    background-color: color-mix(in oklch, light-dark(var(--altum-color-brand), var(--altum-color-brand-fg)) var(--altum-tint-rest), transparent);
   }
 
   &[data-variant='secondary'] {
+    border: 0;
+
     color: var(--altum-color-text-secondary);
-    background-color: color-mix(in srgb, var(--altum-color-text-secondary) 10%, var(--altum-color-surface));
+    background-color: var(--altum-color-surface-subtle);
   }
 
   &[data-variant='muted'] {
-    background-color: var(--altum-color-surface-active);
-  }
+    border: 0;
 
-  &[data-variant='ghost'] {
-    background-color: transparent;
+    color: var(--altum-color-muted);
+    background-color: var(--altum-color-disabled-bg);
   }
 
   &[data-variant='glass'] {
-    --altum-box-border-color: color-mix(in srgb, var(--altum-color-border) 55%, transparent);
+    border: 1px solid var(--altum-color-border-hairline);
 
-    background-color: color-mix(in srgb, var(--altum-color-surface) 62%, transparent);
-    -webkit-backdrop-filter: blur(var(--altum-backdrop-blur, 12px));
+    background-color: var(--altum-color-glass-bg);
     backdrop-filter: blur(var(--altum-backdrop-blur, 12px));
   }
 
   &[data-variant='overlay'] {
-    --altum-box-border-color: var(--altum-overlay-content-border);
+    --altum-field-surface-bg: var(--altum-color-surface-field-elevated);
 
-    color: var(--altum-overlay-on-scrim);
-    background-color: var(--altum-overlay-content-bg);
+    border: 1px solid var(--altum-color-border);
+
+    color: var(--altum-color-text);
+    background-color: var(--altum-color-surface-elevated);
+    box-shadow: var(--altum-shadow-dropdown);
+  }
+
+  &[data-variant='ghost'] {
+    border: 0;
+
+    background-color: transparent;
   }
 
   &[data-variant='plain'] {
-    --altum-box-border-color: transparent;
-
-    border: none;
+    border: 0;
     border-radius: 0;
 
     background-color: transparent;
@@ -80,15 +87,12 @@
 
   &[data-border] {
     border-width: 1px;
+    border-style: solid;
     border-color: var(--altum-box-border-color);
   }
 
   &[data-border='false'] {
-    border-color: transparent;
-  }
-
-  &[data-border-style='dashed'] {
-    border-style: dashed;
+    border: 0;
   }
 
   &[data-shadow='none'] {
@@ -116,6 +120,6 @@
   }
 
   &[data-radius='lg'] {
-    border-radius: var(--altum-g-radius-lg, 12px);
+    border-radius: var(--altum-radius-large);
   }
 }

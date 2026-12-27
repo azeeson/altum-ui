@@ -2,13 +2,13 @@ import type {Meta} from '@storybook/react';
 import React, {useMemo, useState} from 'react';
 import {Table, type TableProps, type TableSortDirection, type Column} from './Table';
 import {Badge} from '../Badge/Badge';
-import {Chip} from '../Chip/Chip';
 import {Text} from '../Text/Text';
-import {Stack} from '../Layout';
 import {Button} from '../Button/Button';
 import {TextField} from '../TextField/TextField';
 import {Card} from '../Card/Card';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {useVirtualizer} from '../../hooks/useVirtualizer';
+import {Flex} from '../Flex';
 
 interface UserRow {
 	id: string;
@@ -50,9 +50,11 @@ const COLUMNS = [
 		key: 'role',
 		header: 'Роль',
 		render: (row: UserRow) => (
-			<Chip mode='tag' variant={row.role === 'Админ' ? 'primary' : 'secondary'}>
-				{row.role}
-			</Chip>
+			<Badge
+				position='standalone'
+				tone={row.role === 'Админ' ? 'brand' : 'neutral'}
+				label={row.role}
+			/>
 		),
 		width: 120,
 	},
@@ -113,6 +115,13 @@ const ORDER_ROWS: OrderRow[] = Array.from({length: 23}, (_, index) => ({
 	amount: 1200 + index * 37,
 }));
 
+const VIRTUAL_ORDER_ROWS: OrderRow[] = Array.from({length: 1_000}, (_, index) => ({
+	id: `virtual-${index}`,
+	name: `Заказ #${2000 + index}`,
+	status: index % 3 === 0 ? 'Новый' : index % 3 === 1 ? 'В работе' : 'Закрыт',
+	amount: 1200 + index * 37,
+}));
+
 const ORDER_COLUMNS: Column<OrderRow>[] = [
 	{
 		key: 'name',
@@ -126,7 +135,7 @@ const ORDER_COLUMNS: Column<OrderRow>[] = [
 		render: (row) => (
 			<Badge
 				position='standalone'
-				variant={row.status === 'Закрыт' ? 'success' : row.status === 'В работе' ? 'warning' : 'info'}
+				tone={row.status === 'Закрыт' ? 'success' : row.status === 'В работе' ? 'warning' : 'info'}
 				label={row.status}
 			/>
 		),
@@ -136,6 +145,195 @@ const ORDER_COLUMNS: Column<OrderRow>[] = [
 		header: 'Сумма',
 		sortable: true,
 		render: (row) => `${row.amount} ₽`,
+	},
+];
+
+interface RunRow {
+	id: string;
+	name: string;
+	workflow: string;
+	status: string;
+	trigger: string;
+	actor: string;
+	commit: string;
+	started: string;
+	duration: string;
+}
+
+interface WorkflowRow {
+	id: string;
+	name: string;
+	status: string;
+	description: string;
+	owner: string;
+	repository: string;
+	schedule: string;
+	lastRun: string;
+}
+
+const RUN_ROWS: RunRow[] = [
+	{
+		id: 'run-4821',
+		name: '#4821 · Production deploy',
+		workflow: 'Release · API and worker',
+		status: 'Running',
+		trigger: 'Push · main',
+		actor: 'Alexandra Smirnova',
+		commit: 'fix: preserve retry metadata across nested workflow runs',
+		started: 'Today, 14:32:18',
+		duration: '12m 41s',
+	},
+	{
+		id: 'run-4820',
+		name: '#4820 · Nightly regression',
+		workflow: 'Full browser regression suite',
+		status: 'Failed',
+		trigger: 'Schedule · nightly',
+		actor: 'Automation service',
+		commit: 'chore: update fixtures for activity and workflow runs',
+		started: 'Today, 03:00:00',
+		duration: '48m 09s',
+	},
+	{
+		id: 'run-4819',
+		name: '#4819 · Production deploy',
+		workflow: 'Release · API and worker',
+		status: 'Completed',
+		trigger: 'Manual dispatch',
+		actor: 'Mikhail Petrov',
+		commit: 'feat: expose workflow execution timeline in activity',
+		started: 'Yesterday, 18:14:52',
+		duration: '9m 27s',
+	},
+];
+
+const RUN_COLUMNS: Column<RunRow>[] = [
+	{
+		key: 'name',
+		header: 'Run',
+		width: 220,
+		sticky: 'left',
+	},
+	{
+		key: 'status',
+		header: 'Status',
+		width: 130,
+		render: (row) => (
+			<Badge
+				position='standalone'
+				tone={row.status === 'Failed' ? 'danger' : row.status === 'Running' ? 'warning' : 'success'}
+				label={row.status}
+			/>
+		),
+	},
+	{
+		key: 'workflow',
+		header: 'Workflow',
+		width: 240,
+	},
+	{
+		key: 'trigger',
+		header: 'Trigger',
+		width: 170,
+	},
+	{
+		key: 'actor',
+		header: 'Started by',
+		width: 180,
+	},
+	{
+		key: 'commit',
+		header: 'Commit message',
+		width: 320,
+	},
+	{
+		key: 'started',
+		header: 'Started at',
+		width: 180,
+	},
+	{
+		key: 'duration',
+		header: 'Duration',
+		width: 130,
+	},
+];
+
+const WORKFLOW_ROWS: WorkflowRow[] = [
+	{
+		id: 'workflow-release',
+		name: 'Release · API and worker',
+		status: 'Active',
+		description: 'Build, test and deploy every production service after required checks complete',
+		owner: 'Platform engineering',
+		repository: 'uptik/platform-monorepository',
+		schedule: 'On push to main',
+		lastRun: 'Running for 12m 41s',
+	},
+	{
+		id: 'workflow-regression',
+		name: 'Full browser regression suite',
+		status: 'Attention',
+		description: 'Cross-browser checks for activity, workflows, billing and account management',
+		owner: 'Quality engineering',
+		repository: 'uptik/web-application',
+		schedule: 'Every day at 03:00',
+		lastRun: 'Failed 11 hours ago',
+	},
+	{
+		id: 'workflow-sync',
+		name: 'Synchronize connected repositories',
+		status: 'Active',
+		description: 'Refresh repository metadata and workflow definitions for every connected workspace',
+		owner: 'Integrations team',
+		repository: 'uptik/integrations-service',
+		schedule: 'Every 15 minutes',
+		lastRun: 'Completed 4 minutes ago',
+	},
+];
+
+const WORKFLOW_COLUMNS: Column<WorkflowRow>[] = [
+	{
+		key: 'name',
+		header: 'Workflow',
+		width: 220,
+		sticky: 'left',
+	},
+	{
+		key: 'status',
+		header: 'Status',
+		width: 130,
+		render: (row) => (
+			<Badge
+				position='standalone'
+				tone={row.status === 'Attention' ? 'warning' : 'success'}
+				label={row.status}
+			/>
+		),
+	},
+	{
+		key: 'description',
+		header: 'Description',
+		width: 340,
+	},
+	{
+		key: 'owner',
+		header: 'Owner',
+		width: 180,
+	},
+	{
+		key: 'repository',
+		header: 'Repository',
+		width: 240,
+	},
+	{
+		key: 'schedule',
+		header: 'Schedule',
+		width: 200,
+	},
+	{
+		key: 'lastRun',
+		header: 'Last run',
+		width: 170,
 	},
 ];
 
@@ -171,6 +369,7 @@ export default {
 } satisfies Meta<typeof Table>;
 
 export const Playground: Story<TableProps<UserRow>> = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [selected, setSelected] = useState<Set<string | number>>(new Set());
 		return (
@@ -190,6 +389,7 @@ export const Playground: Story<TableProps<UserRow>> = {
 };
 
 export const WithToolbar: Story<Record<string, never>> = {
+	name: 'Compositions: With toolbar',
 	render: function Render() {
 		const [page, setPage] = useState(1);
 		const [query, setQuery] = useState('');
@@ -223,7 +423,8 @@ export const WithToolbar: Story<Record<string, never>> = {
 							}}
 						/>
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							size='sm'
 							onClick={() => {
 								setLoading(true);
@@ -266,6 +467,7 @@ export const WithToolbar: Story<Record<string, never>> = {
 };
 
 export const ClientSort: Story<TableProps<UserRow>> = {
+	name: 'Variants: Client sort',
 	render: () => (
 		<div style={{maxWidth: 720}}>
 			<Table
@@ -279,12 +481,17 @@ export const ClientSort: Story<TableProps<UserRow>> = {
 };
 
 export const ServerSort: Story<TableProps<UserRow>> = {
+	name: 'Compositions: Server sort',
 	render: function ServerSortRender() {
 		const [sortKey, setSortKey] = useState<string | null>('name');
 		const [sortDirection, setSortDirection] = useState<TableSortDirection>('asc');
 
 		return (
-			<Stack gap='sm' style={{maxWidth: 720}}>
+			<Flex
+				direction='column'
+				gap='sm'
+				style={{maxWidth: 720}}
+			>
 				<Text size='sm'>
 					Сортировка: 
 					{' '}
@@ -305,13 +512,14 @@ export const ServerSort: Story<TableProps<UserRow>> = {
 						setSortDirection(direction);
 					}}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Контролируемая сортировка — данные сортируются на сервере, таблица только отображает состояние.'),
 };
 
 export const Loading: Story<Record<string, never>> = {
+	name: 'Edge cases: Loading',
 	render: () => (
 		<Table
 			columns={ORDER_COLUMNS}
@@ -325,6 +533,7 @@ export const Loading: Story<Record<string, never>> = {
 };
 
 export const Empty: Story<Record<string, never>> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<Table
 			columns={ORDER_COLUMNS}
@@ -345,6 +554,7 @@ export const Empty: Story<Record<string, never>> = {
 };
 
 export const WithPagination: Story<Record<string, never>> = {
+	name: 'Compositions: With pagination',
 	render: function Render() {
 		const [page, setPage] = useState(1);
 		const [pageSize, setPageSize] = useState(5);
@@ -375,6 +585,7 @@ export const WithPagination: Story<Record<string, never>> = {
 };
 
 export const RowActions: Story<Record<string, never>> = {
+	name: 'Compositions: Row actions',
 	render: () => (
 		<Table
 			columns={ORDER_COLUMNS}
@@ -400,6 +611,7 @@ export const RowActions: Story<Record<string, never>> = {
 };
 
 export const Compact: Story<TableProps<UserRow>> = {
+	name: 'Variants: Compact',
 	render: () => (
 		<div style={{maxWidth: 720}}>
 			<Table
@@ -414,6 +626,7 @@ export const Compact: Story<TableProps<UserRow>> = {
 };
 
 export const ExpandableRows: Story<Record<string, never>> = {
+	name: 'Variants: Expandable rows',
 	render: function Render() {
 		const [expandedKeys, setExpandedKeys] = useState<Set<string | number>>(new Set(['1']));
 		return (
@@ -424,7 +637,7 @@ export const ExpandableRows: Story<Record<string, never>> = {
 				expandedKeys={expandedKeys}
 				onExpandedChange={setExpandedKeys}
 				renderExpandedRow={(row) => (
-					<Stack gap='sm'>
+					<Flex direction='column' gap='sm'>
 						<Text size='sm' weight='medium'>
 							Детали 
 							{' '}
@@ -441,7 +654,7 @@ export const ExpandableRows: Story<Record<string, never>> = {
 							{' '}
 							₽
 						</Text>
-					</Stack>
+					</Flex>
 				)}
 			/>
 		);
@@ -450,6 +663,7 @@ export const ExpandableRows: Story<Record<string, never>> = {
 };
 
 export const StickyColumns: Story<TableProps<UserRow>> = {
+	name: 'Variants: Sticky columns',
 	render: () => (
 		<div style={{
 			maxWidth: 480,
@@ -469,6 +683,7 @@ export const StickyColumns: Story<TableProps<UserRow>> = {
 };
 
 export const StickyHeader: Story<Record<string, never>> = {
+	name: 'Variants: Sticky header',
 	render: () => (
 		<div style={{
 			maxHeight: 240,
@@ -488,6 +703,7 @@ export const StickyHeader: Story<Record<string, never>> = {
 };
 
 export const OverflowText: Story<TableProps<UserRow>> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<Table
@@ -518,7 +734,86 @@ export const OverflowText: Story<TableProps<UserRow>> = {
 	parameters: story('Длинный текст в ячейках при ограниченной ширине таблицы.'),
 };
 
+export const ActivityRuns: Story<TableProps<RunRow>> = {
+	name: 'Compositions: Activity runs',
+	render: () => (
+		<div style={{maxWidth: 960}}>
+			<Table
+				aria-label='Workflow runs'
+				columns={RUN_COLUMNS}
+				data={RUN_ROWS}
+				rowKey={(row) => row.id}
+				rowActions={(row) => [
+					{
+						id: 'open',
+						label: `Open ${row.name}`,
+					},
+					{
+						id: 'retry',
+						label: 'Retry run',
+					},
+					{
+						id: 'copy',
+						label: 'Copy run URL',
+					},
+				]}
+			/>
+		</div>
+	),
+	parameters: story('Uptik-подобный `/activity?tab=runs`: длинные рабочие процессы, коммиты и sticky actions внутри реального horizontal scrollport.'),
+};
+
+export const Workflows: Story<TableProps<WorkflowRow>> = {
+	name: 'Compositions: Workflows',
+	render: () => (
+		<div style={{maxWidth: 960}}>
+			<Table
+				aria-label='Workflows'
+				columns={WORKFLOW_COLUMNS}
+				data={WORKFLOW_ROWS}
+				rowKey={(row) => row.id}
+				rowActions={(row) => [
+					{
+						id: 'open',
+						label: `Open ${row.name}`,
+					},
+					{
+						id: 'run',
+						label: 'Run workflow',
+					},
+					{
+						id: 'disable',
+						label: 'Disable workflow',
+					},
+				]}
+			/>
+		</div>
+	),
+	parameters: story('Uptik-подобный `/workflows`: широкие описания, репозитории и расписания без сжатия колонок или page overflow.'),
+};
+
+export const Virtualized: Story<Record<string, never>> = {
+	name: 'Variants: Virtualized',
+	render: () => (
+		<Table
+			aria-label='Большая таблица заказов'
+			columns={ORDER_COLUMNS}
+			data={VIRTUAL_ORDER_ROWS}
+			rowKey={(row) => row.id}
+			stickyHeader
+			useVirtualizer={useVirtualizer}
+			style={{
+				display: 'grid',
+				gridTemplateRows: 'minmax(0, 1fr)',
+				height: 360,
+			}}
+		/>
+	),
+	parameters: story('1 000 строк в scroll-frame высотой 360px; хук передан из altum/hooks.'),
+};
+
 export const Interaction: Story<TableProps<UserRow>> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [selected, setSelected] = useState<Set<string | number>>(new Set());
 		return (
@@ -545,6 +840,7 @@ export const Interaction: Story<TableProps<UserRow>> = {
 };
 
 export const UsageExample: Story<Record<string, never>> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [page, setPage] = useState(1);
 		const [query, setQuery] = useState('');
@@ -558,7 +854,7 @@ export const UsageExample: Story<Record<string, never>> = {
 
 		return (
 			<Card>
-				<Stack gap='md'>
+				<Flex direction='column' gap='md'>
 					<Text weight='bold'>
 						Заказы
 					</Text>
@@ -579,7 +875,11 @@ export const UsageExample: Story<Record<string, never>> = {
 										setPage(1);
 									}}
 								/>
-								<Button variant='secondary' size='sm'>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									size='sm'
+								>
 									Экспорт
 								</Button>
 							</>
@@ -595,7 +895,7 @@ export const UsageExample: Story<Record<string, never>> = {
 							totalItems: filtered.length,
 						}}
 					/>
-				</Stack>
+				</Flex>
 			</Card>
 		);
 	},

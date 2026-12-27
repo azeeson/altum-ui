@@ -6,7 +6,6 @@ import {
 	type GridProps,
 } from './Grid';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 
@@ -23,7 +22,7 @@ function DemoKpiCard({
 }) {
 	return (
 		<Card>
-			<Stack gap='xs'>
+			<Flex direction='column' gap='xs'>
 				<Text size='xs' color='muted'>
 					{label}
 				</Text>
@@ -35,12 +34,13 @@ function DemoKpiCard({
 						{delta}
 					</Text>
 				)}
-			</Stack>
+			</Flex>
 		</Card>
 	);
 }
 import {componentParameters, story, Story} from '../../storybook/meta';
 import styles from './Grid.stories.module.css';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Grid',
@@ -88,6 +88,7 @@ export default {
 } satisfies Meta<typeof Grid>;
 
 export const Playground: Story<GridProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<Grid
 			{...args}
@@ -114,6 +115,7 @@ export const Playground: Story<GridProps> = {
 };
 
 export const FourColumnGrid: Story<GridProps> = {
+	name: 'Variants: Four-column grid',
 	render: () => (
 		<div className={styles.sectionBlock}>
 			<Text weight='bold'>
@@ -139,6 +141,7 @@ export const FourColumnGrid: Story<GridProps> = {
 };
 
 export const MetricsRow: Story<GridProps> = {
+	name: 'Variants: Metrics row',
 	render: () => (
 		<div className={styles.sectionBlock}>
 			<Text weight='bold'>
@@ -185,6 +188,7 @@ export const MetricsRow: Story<GridProps> = {
 };
 
 export const TwelveColumnDashboard: Story<GridProps> = {
+	name: 'Compositions: Twelve-column dashboard',
 	render: () => (
 		<div className={styles.sectionBlock}>
 			<Text weight='bold'>
@@ -228,6 +232,7 @@ export const TwelveColumnDashboard: Story<GridProps> = {
 };
 
 export const AutoFitGallery: Story<GridProps> = {
+	name: 'Variants: Auto-fit gallery',
 	render: () => {
 		const products = [
 			{
@@ -294,6 +299,7 @@ export const AutoFitGallery: Story<GridProps> = {
 };
 
 export const HeroAndTiles: Story<GridProps> = {
+	name: 'Compositions: Hero and tiles',
 	render: () => (
 		<div className={styles.sectionBlock}>
 			<Text weight='bold'>
@@ -330,6 +336,7 @@ export const HeroAndTiles: Story<GridProps> = {
 };
 
 export const ColumnVariations: Story<GridProps> = {
+	name: 'Variants: Column variations',
 	render: () => (
 		<div className={styles.section}>
 			<div className={styles.sectionBlock}>
@@ -399,6 +406,7 @@ export const ColumnVariations: Story<GridProps> = {
 };
 
 export const LayoutNamespace: Story<GridProps> = {
+	name: 'Compositions: Layout namespace',
 	render: () => (
 		<div className={styles.sectionBlock}>
 			<Text weight='bold'>
@@ -422,6 +430,7 @@ export const LayoutNamespace: Story<GridProps> = {
 };
 
 export const Empty: Story<GridProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<Grid columns={3} gap='md'>
 			<div className={styles.cellMuted}>
@@ -433,6 +442,7 @@ export const Empty: Story<GridProps> = {
 };
 
 export const UsageExample: Story<GridProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div className={styles.sectionBlock}>
 			<Text weight='bold'>

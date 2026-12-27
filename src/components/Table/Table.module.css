@@ -1,40 +1,106 @@
-.frame {
-  overflow: auto;
+.view {
+  display: grid;
+  isolation: isolate;
+
+  flex: 1 1 auto;
+  grid-template-rows: auto minmax(0, 1fr);
 
   width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
 
-  border: 1px solid var(--altum-surface-secondary-border);
+.frame {
+  grid-row: 2;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  border: 1px solid var(--altum-color-border-hairline);
   border-radius: var(--altum-g-radius);
 
   font-family: inherit;
 
-  background-color: var(--altum-surface-secondary-bg);
-  background-image:
-    linear-gradient(
-      to right,
-      var(--altum-surface-secondary-bg) 30%,
-      color-mix(in srgb, var(--altum-surface-secondary-bg) 0%, transparent)
-    ),
-    linear-gradient(
-      to left,
-      var(--altum-surface-secondary-bg) 30%,
-      color-mix(in srgb, var(--altum-surface-secondary-bg) 0%, transparent)
-    ),
-    radial-gradient(
-      farthest-side at left center,
-      color-mix(in srgb, var(--altum-color-input-text) 16%, transparent),
-      color-mix(in srgb, var(--altum-color-input-text) 0%, transparent)
-    ),
-    radial-gradient(
-      farthest-side at right center,
-      color-mix(in srgb, var(--altum-color-input-text) 16%, transparent),
-      color-mix(in srgb, var(--altum-color-input-text) 0%, transparent)
-    );
-  background-position: left center, right center, left center, right center;
-  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
-  background-repeat: no-repeat;
-  background-attachment: local, local, scroll, scroll;
-  box-shadow: var(--altum-surface-secondary-shadow);
+  background-color: var(--altum-color-surface);
+  box-shadow: none;
+
+  &[data-variant='flush'] {
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* `.area` позже ставит overflow-x: hidden. [class] поднимает специфичность — ось X скроллится. */
+  &[class] {
+    overflow: auto;
+    overscroll-behavior: auto;
+  }
+
+  &.frame:focus-visible {
+    outline-offset: -3px;
+  }
+
+  &[data-scrolled-left] :is(th, td):is(
+    [data-sticky-edge='left'],
+    [data-sticky='left']:not(:has(~ [data-sticky='left']))
+  ) {
+    box-shadow: 12px 0 16px -12px color-mix(in oklch, var(--altum-color-text) 12%, transparent);
+  }
+
+  &[data-scrolled-right] :is(th, td)[data-sticky-edge='right'] {
+    box-shadow: -6px 0 10px color-mix(in oklch, var(--altum-color-text) 5%, transparent);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .frame {
+    &[data-scrolled-left] {
+      box-shadow: -12px 0 16px -10px color-mix(in oklch, var(--altum-color-text) 20%, transparent);
+    }
+
+    &[data-scrolled-right] {
+      box-shadow: 12px 0 16px -10px color-mix(in oklch, var(--altum-color-text) 20%, transparent);
+    }
+
+    &[data-scrolled-left][data-scrolled-right] {
+      box-shadow:
+        -12px 0 16px -10px color-mix(in oklch, var(--altum-color-text) 20%, transparent),
+        12px 0 16px -10px color-mix(in oklch, var(--altum-color-text) 20%, transparent);
+    }
+  }
+
+  .scrollHint[class] {
+    position: static;
+
+    display: flex;
+    box-sizing: border-box;
+    overflow: visible;
+    clip: auto;
+
+    align-items: center;
+    gap: var(--altum-g-space-2);
+
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+
+    margin: 0 0 var(--altum-g-space-2);
+    padding: var(--altum-g-space-2) var(--altum-g-space-3);
+
+    border: 1px solid var(--altum-color-border-hairline);
+    border-radius: var(--altum-g-radius);
+
+    font-size: var(--altum-g-font-size-xs);
+    line-height: var(--altum-g-line-height-xs);
+    white-space: normal;
+
+    color: var(--altum-color-text-secondary);
+    background-color: var(--altum-color-surface);
+
+    & > span {
+      flex: none;
+    }
+  }
 }
 
 .table {
@@ -45,7 +111,7 @@
 
   font-size: var(--altum-g-font-size-sm);
   line-height: var(--altum-g-line-height-sm);
-  text-align: left;
+  text-align: start;
 
   table-layout: fixed;
   border-collapse: separate;
@@ -54,9 +120,11 @@
   & :is(th, td) {
     box-sizing: border-box;
 
-    border-bottom: 1px solid var(--altum-color-panel-border);
+    border-bottom: 1px solid var(--altum-color-border-hairline);
 
-    background-color: var(--altum-color-panel-bg);
+    overflow-wrap: break-word;
+
+    background-color: var(--altum-color-surface);
   }
 
   & td,
@@ -67,10 +135,13 @@
   & th {
     position: relative;
 
-    font-weight: var(--altum-g-font-weight-semibold);
+    font-size: var(--altum-g-font-size-2xs);
+    font-weight: var(--altum-g-font-weight-medium);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     user-select: none;
 
-    color: var(--altum-color-text-secondary);
+    color: var(--altum-color-muted);
   }
 
   & th[data-sortable] {
@@ -81,23 +152,54 @@
     transition: var(--altum-transition-smooth);
   }
 
-  & th[data-sortable]:hover {
-    color: var(--altum-color-field-text);
-    background-color: var(--altum-color-option-hover);
+  @media (hover: hover) {
+
+    & th[data-sortable]:hover {
+      color: var(--altum-color-text);
+      background-color: var(--altum-color-surface-subtle);
+    }
   }
 
   & td {
     font-variant-numeric: tabular-nums;
 
-    color: var(--altum-color-field-text);
+    color: var(--altum-color-text);
+  }
+
+  & :is(th, td)[data-align='center'] {
+    text-align: center;
+  }
+
+  & :is(th, td)[data-align='end'] {
+    text-align: end;
+  }
+
+  & th[data-align='end'] .sortButton {
+    justify-content: flex-end;
+
+    text-align: end;
+  }
+
+  & :is(th, td).controlCol {
+    width: 40px;
+
+    padding-inline-start: var(--altum-g-space-2);
+    padding-inline-end: var(--altum-g-space-2);
+
+    text-align: center;
+    vertical-align: middle;
   }
 
   & tr:last-child td {
     border-bottom: none;
   }
 
-  & tr:hover td {
-    background-color: var(--altum-color-option-hover);
+  @media (hover: hover) {
+
+    & tr:hover td {
+      color: var(--altum-color-text);
+      background-color: var(--altum-color-surface-subtle);
+    }
   }
 
   &[data-density='compact'] {
@@ -108,31 +210,27 @@
   &[data-sticky-header] th {
     position: sticky;
     top: 0;
-    z-index: calc(var(--altum-g-z-local) + 1);
+    z-index: var(--altum-g-z-raised-above);
   }
 
   & :is(th, td)[data-sticky='left'] {
     position: sticky;
-    left: var(--altum-table-col-left, 0);
-    z-index: var(--altum-g-z-local);
-  }
-
-  & :is(th, td)[data-sticky-edge='left'] {
-    box-shadow: 12px 0 16px -12px color-mix(in srgb, var(--altum-color-input-text) 12%, transparent);
+    inset-inline-start: var(--altum-table-col-left, 0);
+    z-index: var(--altum-g-z-raised);
   }
 
   & :is(th, td)[data-sticky='right'] {
     position: sticky;
-    right: 0;
-    z-index: var(--altum-g-z-local);
-  }
-
-  & :is(th, td)[data-sticky-edge='right'] {
-    box-shadow: -6px 0 10px color-mix(in srgb, var(--altum-color-input-text) 5%, transparent);
+    inset-inline-end: 0;
+    z-index: var(--altum-g-z-raised);
   }
 
   & .controlCol[data-sticky='left'] {
-    z-index: calc(var(--altum-g-z-local) + 1);
+    z-index: var(--altum-g-z-raised);
+  }
+
+  &[data-sticky-header] th[data-sticky] {
+    z-index: var(--altum-g-z-raised-above);
   }
 
   & .virtualSpacer,
@@ -165,44 +263,35 @@
   gap: var(--altum-g-space-2);
 
   width: 100%;
+  min-width: 0;
 
-  text-align: left;
+  text-align: start;
 
   transition: var(--altum-transition-smooth);
 
-  &:hover:not(:disabled) {
-    color: var(--altum-color-field-text);
-    background-color: var(--altum-color-option-hover);
+  & > span {
+    min-width: 0;
+
+    overflow-wrap: break-word;
   }
 
-  &:focus-visible {
-    outline-offset: -2px;
-  }
 }
 
 .headerText {
   display: block;
-}
 
-.controlCol {
-  --altum-color-control-bg: transparent;
+  min-width: 0;
 
-  width: 40px;
-
-  padding-right: var(--altum-g-space-2) !important;
-  padding-left: var(--altum-g-space-2) !important;
-
-  text-align: center;
-  vertical-align: middle;
+  overflow-wrap: break-word;
 }
 
 .expandBtn {
   width: 24px;
   height: 24px;
 
-  font-size: var(--altum-g-font-size-3xs);
+  font-size: var(--altum-g-font-size-xs);
 
-  color: var(--altum-field-label);
+  color: var(--altum-color-muted);
 
   transition: transform 0.15s ease;
 }
@@ -211,20 +300,25 @@
   transform: rotate(90deg);
 }
 
-tr[data-expanded] td {
-  background-color: var(--altum-color-option-hover);
+.table tr[data-expanded] td {
+  border-color: var(--altum-color-border-hairline);
+
+  color: var(--altum-color-text);
+  background-color: color-mix(in oklch, var(--altum-color-brand-fg) var(--altum-tint-soft), transparent);
 }
 
-.expandedRow td {
-  border-bottom: 1px solid var(--altum-color-panel-border);
+.table .expandedRow td {
+  border-bottom: 1px solid var(--altum-color-border-hairline);
 
-  background-color: var(--altum-color-option-hover);
+  color: var(--altum-color-text);
+  background-color: color-mix(in oklch, var(--altum-color-brand-fg) var(--altum-tint-soft), transparent);
 }
 
 .resizeHandle {
   position: absolute;
-  top: 0;
-  right: 0;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: var(--altum-g-z-raised);
 
   width: 6px;
   height: 100%;
@@ -236,8 +330,8 @@ tr[data-expanded] td {
 
   &::after {
     position: absolute;
-    top: 25%;
-    right: 2px;
+    inset-block-start: 25%;
+    inset-inline-end: 2px;
 
     content: '';
 
@@ -245,13 +339,20 @@ tr[data-expanded] td {
     height: 50%;
 
     opacity: 0;
-    background-color: var(--altum-color-border-hover);
+    background-color: var(--altum-color-focus-border);
 
     transition: var(--altum-transition-smooth);
   }
 
-  &:hover::after,
-  &:focus-visible::after,
+  @media (hover: hover) {
+
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+
+  
+  &:focus-visible::after, 
   &:active::after {
     opacity: 1;
   }
@@ -265,7 +366,12 @@ tr[data-expanded] td {
 }
 
 .root {
+  display: flex;
+
+  flex-direction: column;
+
   width: 100%;
+  min-width: 0;
 
   font-family: inherit;
 }
@@ -284,11 +390,10 @@ tr[data-expanded] td {
   margin-top: var(--altum-g-space-3);
   padding-top: var(--altum-g-space-3);
 
-  border-top: 1px solid var(--altum-color-panel-border);
+  border-top: 1px solid var(--altum-color-border-hairline);
 }
 
-.rowActions {
-  display: flex;
-
-  justify-content: flex-end;
+/* Колонка меню действий — кнопка прижата к правому краю ячейки. */
+.table td[data-col='__actions'] {
+  text-align: end;
 }

@@ -2,18 +2,18 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {AspectRatio, AspectRatioProps} from './AspectRatio';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {demoImage} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const placeholder: React.CSSProperties = {
 	display: 'grid',
 	placeItems: 'center',
 	height: '100%',
 	width: '100%',
-	background: 'var(--altum-color-option-hover)',
+	background: 'var(--altum-color-surface-subtle)',
 };
 
 export default {
@@ -32,6 +32,7 @@ export default {
 } satisfies Meta<typeof AspectRatio>;
 
 export const Playground: Story<AspectRatioProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 480}}>
 			<AspectRatio {...args}>
@@ -50,6 +51,7 @@ export const Playground: Story<AspectRatioProps> = {
 };
 
 export const Square: Story<AspectRatioProps> = {
+	name: 'Variants: Square',
 	render: () => (
 		<div style={{maxWidth: 240}}>
 			<AspectRatio ratio={1}>
@@ -65,6 +67,7 @@ export const Square: Story<AspectRatioProps> = {
 };
 
 export const Portrait: Story<AspectRatioProps> = {
+	name: 'Variants: Portrait',
 	render: () => (
 		<div style={{maxWidth: 200}}>
 			<AspectRatio ratio={3 / 4}>
@@ -80,8 +83,13 @@ export const Portrait: Story<AspectRatioProps> = {
 };
 
 export const Ratios: Story<AspectRatioProps> = {
+	name: 'Variants: Ratios',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 480}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 480}}
+		>
 			{([['21 / 9', 21 / 9], ['16 / 9', 16 / 9], ['4 / 3', 4 / 3],] as const).map(([label, ratio]) => (
 				<AspectRatio key={label} ratio={ratio}>
 					<div style={placeholder}>
@@ -91,12 +99,13 @@ export const Ratios: Story<AspectRatioProps> = {
 					</div>
 				</AspectRatio>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Широкий, стандартный и классический кадры.'),
 };
 
 export const Empty: Story<AspectRatioProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<AspectRatio ratio={16 / 9} />
@@ -106,10 +115,16 @@ export const Empty: Story<AspectRatioProps> = {
 };
 
 export const UsageExample: Story<AspectRatioProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 360}}>
-			<Card
-				media={(
+			<Card>
+				<Card.Header>
+					<Title level={4}>
+						Обложка статьи
+					</Title>
+				</Card.Header>
+				<Card.Media>
 					<AspectRatio ratio={16 / 9}>
 						<img
 							src={demoImage(1)}
@@ -122,27 +137,27 @@ export const UsageExample: Story<AspectRatioProps> = {
 							}}
 						/>
 					</AspectRatio>
-				)}
-				header={(
-					<Title level={4}>
-						Обложка статьи
-					</Title>
-				)}
-			>
-				<Stack gap='sm'>
-					<Text
-						as='p'
-						size='sm'
-						color='secondary'
-					>
-						Превью 16:9 внутри карточки: картинка растягивается по grid-слою.
-					</Text>
-					<Inline gap='sm'>
-						<Text size='xs' color='muted'>
-							8 мин чтения
+				</Card.Media>
+				<Card.Body>
+					<Flex direction='column' gap='sm'>
+						<Text
+							as='p'
+							size='sm'
+							color='secondary'
+						>
+							Превью 16:9 внутри карточки: картинка растягивается по grid-слою.
 						</Text>
-					</Inline>
-				</Stack>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
+							<Text size='xs' color='muted'>
+								8 мин чтения
+							</Text>
+						</Flex>
+					</Flex>
+				</Card.Body>
 			</Card>
 		</div>
 	),

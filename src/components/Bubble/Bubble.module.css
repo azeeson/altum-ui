@@ -37,7 +37,7 @@
     font-size: var(--altum-g-font-size-xs);
     line-height: 1.3;
 
-    color: var(--altum-field-label);
+    color: var(--altum-color-muted);
   }
 
   & .bubble {
@@ -47,57 +47,52 @@
 
     padding: var(--altum-g-space-2) var(--altum-g-space-3);
 
-    border: 1px solid transparent;
-    border-radius: var(--altum-g-radius-lg);
+    border: 0;
+    border-radius: var(--altum-radius-large);
 
-    color: var(--altum-color-input-text);
-    background-color: var(--altum-color-surface-active);
+    color: var(--altum-color-text);
+    background-color: var(--altum-color-surface-subtle);
 
     transition: var(--altum-transition-smooth);
   }
 
   /* Group chrome: link adjacent corners on the tail side */
   &:is([data-align='start'], [data-align='end'])[data-group='middle'] .bubble {
-    border-radius: var(--altum-g-radius-sm);
+    border-radius: var(--altum-g-radius-xs);
   }
 
   &[data-align='start'] {
     &[data-group='first'] .bubble {
-      border-bottom-left-radius: var(--altum-g-radius-sm);
+      border-end-start-radius: var(--altum-g-radius-xs);
     }
 
     &[data-group='last'] .bubble {
-      border-top-left-radius: var(--altum-g-radius-sm);
+      border-start-start-radius: var(--altum-g-radius-xs);
     }
   }
 
   &[data-align='end'] {
     &[data-group='first'] .bubble {
-      border-bottom-right-radius: var(--altum-g-radius-sm);
+      border-end-end-radius: var(--altum-g-radius-xs);
     }
 
     &[data-group='last'] .bubble {
-      border-top-right-radius: var(--altum-g-radius-sm);
+      border-start-end-radius: var(--altum-g-radius-xs);
     }
   }
 
   & .bubble[data-variant='outgoing'] {
-    border-color: var(--altum-color-brand-tint-border);
-
-    color: var(--altum-color-brand-tint-text);
-    background-color: var(--altum-color-brand-tint);
+    color: var(--altum-color-brand-fg);
+    background-color: color-mix(in oklch, light-dark(var(--altum-color-brand), var(--altum-color-brand-fg)) 14%, transparent);
   }
 
   & .bubble[data-variant='system'] {
     padding: var(--altum-g-space-1) var(--altum-g-space-3);
 
-    border-style: dashed;
-    border-color: var(--altum-color-border);
+    font-size: var(--altum-g-font-size-sm);
 
-    font-size: var(--altum-g-font-size-2xs);
-
-    color: var(--altum-field-label);
-    background-color: transparent;
+    color: var(--altum-color-muted);
+    background-color: var(--altum-color-surface-subtle);
   }
 
   & .body {
@@ -112,42 +107,26 @@
   & .toggle {
     margin: var(--altum-g-space-1) 0 0;
 
-    font-size: var(--altum-g-font-size-2xs);
-    font-weight: var(--altum-g-font-weight-semibold);
+    font-size: var(--altum-g-font-size-sm);
+    font-weight: var(--altum-g-font-weight-medium);
 
-    color: var(--altum-color-brand-tint-text);
+    color: var(--altum-color-brand-fg);
 
-    &:hover:not(:disabled) {
-      text-decoration: underline;
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        text-decoration: underline;
+      }
     }
   }
 
-  /*
-   * Reactions float on the bubble’s bottom edge (half overlap).
-   * padding-bottom reserves the hanging half so the next bubble clears them;
-   * groups without reactions keep only the tight margin-bottom above.
-   */
-  &:has(.reactions) {
-    padding-bottom: calc(var(--altum-g-space-5) / 2);
-  }
-
   & .reactions {
-    position: absolute;
-    bottom: 0;
-    z-index: 1;
-
     display: inline-flex;
 
     flex-wrap: wrap;
     gap: var(--altum-g-space-1);
-  }
 
-  &[data-align='start'] .reactions {
-    inset-inline-start: var(--altum-g-space-2);
-  }
-
-  &[data-align='end'] .reactions {
-    inset-inline-end: var(--altum-g-space-2);
+    margin-top: var(--altum-g-space-1);
   }
 
   & .reaction {
@@ -156,40 +135,47 @@
     align-items: center;
     gap: var(--altum-g-space-1);
 
-    min-height: var(--altum-g-space-5);
+    min-height: 22px;
 
     padding: 0 var(--altum-g-space-2);
 
-    border: 1px solid var(--altum-color-panel-border);
+    border: 0;
     border-radius: var(--altum-g-radius-pill);
 
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-xs);
     line-height: 1;
 
-    color: var(--altum-color-field-text);
-    background: var(--altum-color-panel-bg);
+    color: var(--altum-color-text);
+    background-color: var(--altum-color-surface-elevated);
+    box-shadow: 0 0 0 2px var(--altum-bubble-cutout, var(--altum-color-bg));
 
     transition: var(--altum-transition-smooth);
 
-    &:hover:not(:disabled) {
-      background: var(--altum-color-panel-bg-hover);
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        color: var(--altum-color-text);
+        background: var(--altum-color-surface-subtle);
+      }
     }
 
     &[data-active] {
-      border-color: var(--altum-color-brand-tint-border);
-
-      color: var(--altum-color-brand-tint-text);
-      background: var(--altum-color-brand-tint);
+      color: var(--altum-color-brand-fg);
+      background: color-mix(
+        in oklch,
+        light-dark(var(--altum-color-brand), var(--altum-color-brand-fg)) 16%,
+        var(--altum-color-surface-elevated)
+      );
 
       & .reactionCount {
-        color: var(--altum-color-brand-tint-text);
+        color: var(--altum-color-brand-fg);
       }
     }
   }
 
   & .reactionCount {
-    font-weight: var(--altum-g-font-weight-semibold);
+    font-weight: var(--altum-g-font-weight-medium);
 
-    color: var(--altum-field-label);
+    color: var(--altum-color-muted);
   }
 }

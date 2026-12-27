@@ -21,7 +21,7 @@ export type OverflowItemDomProps = Omit<
 >;
 
 /**
- * Свойства `Overflow.Item`.
+ * Свойства действия из `Overflow.items`.
  * `data-*` / `aria-*` / `title` / `id` пробрасываются на видимую кнопку и пункт в меню ⋯.
  */
 export type OverflowItemProps = {
@@ -41,28 +41,35 @@ export type OverflowItemProps = {
 /**
  * Как считать ширину корня.
  * - `content` — по видимым children;
- * - `container` — на всю ширину родителя: сколько влезает, считает `fitCount`.
+ * - `container` — на всю ширину родителя: сколько влезает, считает `useFitCount`.
  */
 export type OverflowFit = 'content' | 'container';
 
 /**
  * Свойства `Overflow`.
  *
- * Дети `Overflow.Item` — панель действий (`visibleCount`, `display`).
+ * `items` — панель действий (`visibleCount`, `display`, `longPress`).
  * `fit="container"` без `visibleCount` прячет не влезшие действия в ⋯.
- * Произвольные дети — измерение ширины (`fit`, `maxVisible`, `gap`).
+ * `children` без `items` — произвольное содержимое, измеряемое по ширине
+ * (`fit`, `maxVisible`, `gap`); при `longPress` + `items` — контент строки.
  */
 export interface OverflowProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+	/** Действия панели; при `longPress` — пункты меню. Пустой массив — режим действий без кнопок. */
+	items?: OverflowItemProps[];
+	/**
+	 * Произвольное содержимое для измерения ширины.
+	 * При `longPress` + `items` — контент строки перед действиями.
+	 */
 	children?: ReactNode;
 	/**
-	 * Сколько `Overflow.Item` показывать снаружи.
+	 * Сколько действий из `items` показывать снаружи.
 	 * `0` — все только в меню ⋯.
 	 * Не задано / `Infinity` — показать все (⋯ не нужен),
 	 * либо при `fit="container"` — сколько влезает по ширине контейнера.
 	 */
 	visibleCount?: number;
 	/**
-	 * Вид видимых `Overflow.Item`. На меню ⋯ не влияет.
+	 * Вид видимых действий из `items`. На меню ⋯ не влияет.
 	 * @default 'icon-label'
 	 */
 	display?: OverflowDisplay;
@@ -73,7 +80,8 @@ export interface OverflowProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	showOverflowTrigger?: boolean;
 	/**
 	 * Long-press по хосту открывает меню ⋯.
-	 * Не-Item дети рендерятся как контент строки (SwipeToAction, Item, …).
+	 * При `items` `children` рендерятся как контент строки (SwipeToAction, Item, …),
+	 * без `items` — измеряемое содержимое.
 	 * @default false; при `true` кнопка ⋯ на touch+mobile скрыта, пока не задан `showOverflowTrigger`.
 	 */
 	longPress?: boolean;
@@ -84,11 +92,11 @@ export interface OverflowProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	 * @default 8
 	 */
 	moveThreshold?: number;
-	/** Размер видимых кнопок и ⋯. @default 'sm' для Item, 'md' для измерения. */
+	/** Размер видимых кнопок и ⋯. @default 'sm' для `items`, 'md' для измерения. */
 	size?: ControlSize;
 	/** Заголовок Sheet на мобильных. */
 	mobileTitle?: ReactNode;
-	/** Промежуток между измеряемыми children. @default 'md' */
+	/** Промежуток между измеряемыми `children`. @default 'md' */
 	gap?: GroupGap;
 	/**
 	 * Ширина корня. `container` — на всю ширину родителя, лишнее в ⋯.

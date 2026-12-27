@@ -1,15 +1,20 @@
-import type {Ref} from 'react';
+import type {ChangeEventHandler, Ref} from 'react';
 import {TextFieldProps} from '../TextField/TextField';
 
 /**
  * Свойства `MaskedField`.
  */
-export interface MaskedFieldProps extends Omit<TextFieldProps, 'value' | 'onChange'> {
-	/** Шаблон маски: `9` — цифра пользователя, остальные символы — литералы */
+export interface MaskedFieldProps extends Omit<TextFieldProps, 'value' | 'onChange' | 'onChangeValue'> {
+	/** Шаблон маски: `9` — цифра, `A` — буква/цифра, остальные символы — литералы */
 	mask: string;
-	/** Только «чистые» цифры пользователя без литералов маски */
+	/** Моноширинный шрифт для кодов/IBAN/карт. Для масок с `A` включается автоматически. */
+	mono?: boolean;
+	/** Значение без литералов маски: цифры (и буквы для слотов `A`). */
 	value: string;
-	onChange: (value: string) => void;
+	/** Нативное событие `change`. */
+	onChange?: ChangeEventHandler<HTMLInputElement>;
+	/** Значение без литералов маски: цифры (и буквы для слотов `A`). */
+	onChangeValue: (value: string) => void;
 	/** Узел `<input>`. */
 	inputRef?: Ref<HTMLInputElement>;
 	/**

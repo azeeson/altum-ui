@@ -4,7 +4,6 @@ import {PasswordField, PasswordFieldProps} from './PasswordField';
 import {TextField} from '../TextField/TextField';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playClick, playFocus, playType} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/PasswordField',
@@ -48,6 +48,7 @@ export default {
 } satisfies Meta<typeof PasswordField>;
 
 export const Playground: Story<PasswordFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [value, setValue] = useState('');
 		return (
@@ -72,8 +73,13 @@ export const Playground: Story<PasswordFieldProps> = {
 };
 
 export const Sizes: Story<PasswordFieldProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<PasswordField
 					key={size}
@@ -83,12 +89,13 @@ export const Sizes: Story<PasswordFieldProps> = {
 					showStrength
 				/>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры `sm`–`lg`.'),
 };
 
 export const WithoutStrength: Story<PasswordFieldProps> = {
+	name: 'Variants: Without strength',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<PasswordField
@@ -102,8 +109,13 @@ export const WithoutStrength: Story<PasswordFieldProps> = {
 };
 
 export const Disabled: Story<PasswordFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			<PasswordField
 				label='Пароль'
 				disabled
@@ -117,12 +129,13 @@ export const Disabled: Story<PasswordFieldProps> = {
 				width='full'
 				showStrength
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Заблокированное поле и ошибка сложности.'),
 };
 
 export const Empty: Story<PasswordFieldProps> = {
+	name: 'Edge cases: Empty',
 	args: {
 		label: 'Пароль',
 		description: 'Не менее 8 символов',
@@ -133,6 +146,7 @@ export const Empty: Story<PasswordFieldProps> = {
 };
 
 export const OverflowText: Story<PasswordFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<PasswordField
@@ -147,6 +161,7 @@ export const OverflowText: Story<PasswordFieldProps> = {
 };
 
 export const WithClear: Story<PasswordFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [value, setValue] = useState('Secret123!');
 		return (
@@ -166,6 +181,7 @@ export const WithClear: Story<PasswordFieldProps> = {
 };
 
 export const Focused: Story<PasswordFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<PasswordField
@@ -183,6 +199,7 @@ export const Focused: Story<PasswordFieldProps> = {
 };
 
 export const Interaction: Story<PasswordFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState('');
 		return (
@@ -205,6 +222,7 @@ export const Interaction: Story<PasswordFieldProps> = {
 };
 
 export const UsageExample: Story<PasswordFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [email, setEmail] = useState('');
 		const [password, setPassword] = useState('');
@@ -214,7 +232,7 @@ export const UsageExample: Story<PasswordFieldProps> = {
 					legend='Вход'
 					description='Рабочая почта и пароль учётной записи.'
 					footer={(
-						<Button variant='primary' fullWidth>
+						<Button  fullWidth>
 							Войти
 						</Button>
 					)}

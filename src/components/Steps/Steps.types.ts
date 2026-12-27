@@ -7,7 +7,7 @@ export type StepStatus = 'pending' | 'current' | 'complete' | 'error';
 export interface StepItem {
 	title: React.ReactNode;
 	description?: React.ReactNode;
-	/** Явный статус; иначе выводится из `currentStep` */
+	/** Явный статус; иначе выводится из `value` */
 	status?: StepStatus;
 	disabled?: boolean;
 	/** Кастомная иконка в круге (вместо номера / ✓) */
@@ -18,7 +18,8 @@ export interface StepItem {
  * Свойства `Steps`.
  */
 export interface StepsProps extends Omit<React.ComponentPropsWithoutRef<'ol'>, 'children'> {
-	currentStep: number;
+	/** Индекс текущего шага (0-based). */
+	value?: number;
 	items: StepItem[];
 	/** @default 'horizontal' */
 	orientation?: 'horizontal' | 'vertical';

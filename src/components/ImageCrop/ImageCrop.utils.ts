@@ -49,6 +49,29 @@ export function clampOffset(
 	};
 }
 
+export interface CropRectangle {
+	x: number;
+	y: number;
+	size: number;
+}
+
+export function getCropRectangle(
+	natural: ImageNaturalSize,
+	baseScale: number,
+	zoom: number,
+	offsetX: number,
+	offsetY: number,
+	cropSize: number,
+): CropRectangle {
+	const display = getDisplaySize(natural, baseScale, zoom);
+	const scaleToNatural = natural.width / display.width;
+	return {
+		x: (display.width / 2 - offsetX - cropSize / 2) * scaleToNatural,
+		y: (display.height / 2 - offsetY - cropSize / 2) * scaleToNatural,
+		size: cropSize * scaleToNatural,
+	};
+}
+
 interface ExportCroppedImageParams {
 	image: HTMLImageElement;
 	natural: ImageNaturalSize;
@@ -85,18 +108,7 @@ export async function exportCroppedImage({
 	file: File;
 	dataUrl: string
 }> {
-	const display = getDisplaySize(natural, baseScale, zoom);
-	const scaleToNatural = natural.width / display.width;
-
-	// Центр crop в системе координат display-изображения
-	const cropCenterX = display.width / 2 - offsetX;
-	const cropCenterY = display.height / 2 - offsetY;
-	const cropLeft = cropCenterX - cropSize / 2;
-	const cropTop = cropCenterY - cropSize / 2;
-
-	const sx = cropLeft * scaleToNatural;
-	const sy = cropTop * scaleToNatural;
-	const sSize = cropSize * scaleToNatural;
+	const crop = getCropRectangle(natural, baseScale, zoom, offsetX, offsetY, cropSize);
 
 	const canvas = document.createElement('canvas');
 	canvas.width = outputSize;
@@ -113,7 +125,7 @@ export async function exportCroppedImage({
 		ctx.clip();
 	}
 
-	ctx.drawImage(image, sx, sy, sSize, sSize, 0, 0, outputSize, outputSize);
+	ctx.drawImage(image, crop.x, crop.y, crop.size, crop.size, 0, 0, outputSize, outputSize);
 
 	const blob = await new Promise<Blob>((resolve, reject) => {
 		canvas.toBlob(

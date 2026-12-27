@@ -8,6 +8,13 @@
   }
 }
 
+.picker {
+  display: flex;
+
+  flex-direction: column;
+  gap: var(--altum-g-space-3);
+}
+
 .splitFields {
   --altum-field-size-height: var(--altum-control-height-md);
   display: flex;

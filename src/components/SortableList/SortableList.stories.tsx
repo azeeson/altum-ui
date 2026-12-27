@@ -12,6 +12,9 @@ import {IconTrash} from '../../icons/icons/IconTrash';
 import {IconArchive} from '../../icons/icons/IconArchive';
 import {IconChecklist} from '../../icons/icons/IconChecklist';
 import {componentParameters, story} from '../../storybook/meta';
+import {useVirtualizer} from '../../hooks/useVirtualizer';
+import {Flex} from '../Flex';
+import {Text} from '../Text/Text';
 
 const meta = {
 	title: 'altum/Components/SortableList',
@@ -137,6 +140,7 @@ const taskRows: TaskRow[] = [
 ];
 
 export const Playground: Story = {
+	name: 'Playground',
 	render: function PlaygroundStory(args) {
 		const [items, setItems] = useState(initialItems);
 		return (
@@ -159,6 +163,7 @@ export const Playground: Story = {
 };
 
 export const GrabAnywhere: Story = {
+	name: 'Variants: Grab anywhere',
 	render: function GrabAnywhereStory() {
 		const [items, setItems] = useState(initialItems);
 		return (
@@ -175,6 +180,7 @@ export const GrabAnywhere: Story = {
 };
 
 export const WithMoveButtons: Story = {
+	name: 'Variants: With move buttons',
 	render: function MoveButtonsStory() {
 		const [items, setItems] = useState(initialItems);
 		return (
@@ -192,6 +198,7 @@ export const WithMoveButtons: Story = {
 };
 
 export const WithRowActions: Story = {
+	name: 'Compositions: With row actions',
 	render: function RowActionsStory() {
 		const [items, setItems] = useState<SortableItem[]>([
 			{
@@ -209,7 +216,8 @@ export const WithRowActions: Story = {
 						</span>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => alert('Править 1')}
 						>
 							Править
@@ -232,7 +240,8 @@ export const WithRowActions: Story = {
 						</span>
 						<Button
 							size='sm'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							onClick={() => alert('Править 2')}
 						>
 							Править
@@ -255,7 +264,7 @@ export const WithRowActions: Story = {
 						</span>
 						<Button
 							size='sm'
-							variant='danger'
+							tone='danger'
 							onClick={() => alert('Удалить 3')}
 						>
 							Удалить
@@ -280,6 +289,7 @@ export const WithRowActions: Story = {
 };
 
 export const WithItem: Story = {
+	name: 'Compositions: With Item',
 	render: function WithItemStory() {
 		const [items, setItems] = useState(settingsRows);
 
@@ -298,7 +308,11 @@ export const WithItem: Story = {
 							title={row.title}
 							description={row.description}
 							actions={(
-								<Button size='sm' variant='ghost'>
+								<Button
+									size='sm'
+									tone='neutral'
+									appearance='ghost'
+								>
 									Открыть
 								</Button>
 							)}
@@ -311,7 +325,29 @@ export const WithItem: Story = {
 	parameters: story('Режим `plain`: `variant="plain"` + `renderItem` → SortableList + Item.'),
 };
 
+export const Virtualized: Story = {
+	name: 'Variants: Virtualized',
+	render: function VirtualizedStory() {
+		const [items, setItems] = useState<SortableItem[]>(() => Array.from({length: 200}, (_, index) => ({
+			id: `virtual-${index}`,
+			content: `Виртуальная строка ${index + 1}`,
+		})));
+		return (
+			<div style={{maxWidth: 480}}>
+				<SortableList
+					items={items}
+					onOrderChange={setItems}
+					useVirtualizer={useVirtualizer}
+					height={360}
+				/>
+			</div>
+		);
+	},
+	parameters: story('200 строк; хук передан явно, на время drag рендерится полный список.'),
+};
+
 export const WithSwipeToAction: Story = {
+	name: 'Compositions: With SwipeToAction',
 	render: function WithSwipeToActionStory() {
 		const [items, setItems] = useState(taskRows);
 
@@ -366,14 +402,15 @@ export const WithSwipeToAction: Story = {
 										<>
 											<Button
 												size='sm'
-												variant='ghost'
+												tone='neutral'
+												appearance='ghost'
 												onClick={() => archive(row.id)}
 											>
 												Архив
 											</Button>
 											<Button
 												size='sm'
-												variant='danger'
+												tone='danger'
 												onClick={() => remove(row.id)}
 											>
 												Удал.
@@ -391,4 +428,35 @@ export const WithSwipeToAction: Story = {
 	parameters: story(
 		'`variant="plain"` + SwipeToAction + Item: drag за handle, свайп/кнопки — действия.',
 	),
+};
+
+export const EdgeCases: Story = {
+	name: 'Edge cases: Empty and single item',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 420}}
+		>
+			<Flex direction='column' gap='sm'>
+				<Text size='sm' color='muted'>
+					Пустой список
+				</Text>
+				<SortableList
+					items={[]}
+					onOrderChange={() => {}}
+				/>
+			</Flex>
+			<Flex direction='column' gap='sm'>
+				<Text size='sm' color='muted'>
+					Один элемент — переставлять нечего
+				</Text>
+				<SortableList
+					items={[initialItems[0]]}
+					onOrderChange={() => {}}
+				/>
+			</Flex>
+		</Flex>
+	),
+	parameters: story('Пустой список и список из одного элемента: drag и клавиатура не меняют порядок.'),
 };

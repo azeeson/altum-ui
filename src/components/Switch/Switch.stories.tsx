@@ -1,11 +1,11 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {Switch, SwitchProps} from './Switch';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Switch',
@@ -28,6 +28,9 @@ export default {
 		readOnly: {
 			control: 'boolean',
 		},
+		error: {
+			control: 'text',
+		},
 		size: {
 			control: {
 				type: 'select',
@@ -41,13 +44,14 @@ export default {
 			},
 			description: 'Сторона метки',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 		},
 	},
 } satisfies Meta<typeof Switch>;
 
 export const Playground: Story<SwitchProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [active, setActive] = useState(false);
 		return (
@@ -55,8 +59,10 @@ export const Playground: Story<SwitchProps> = {
 				{...args}
 				label={args.label ?? 'Включить тёмный режим'}
 				checked={active}
-				onChange={args.onChange}
-				onCheckedChange={setActive}
+				onChangeValue={(next) => {
+					args.onChangeValue?.(next);
+					setActive(next);
+				}}
 			/>
 		);
 	},
@@ -71,6 +77,7 @@ export const Playground: Story<SwitchProps> = {
 };
 
 export const Uncontrolled: Story<SwitchProps> = {
+	name: 'Variants: Uncontrolled',
 	render: () => (
 		<Switch
 			defaultChecked
@@ -89,63 +96,66 @@ export const Uncontrolled: Story<SwitchProps> = {
 };
 
 export const Sizes: Story<SwitchProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [sm, setSm] = useState(false);
 		const [md, setMd] = useState(true);
 		const [lg, setLg] = useState(false);
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<Switch
 					label='Маленький'
 					size='sm'
 					checked={sm}
-					onCheckedChange={setSm}
+					onChangeValue={setSm}
 				/>
 				<Switch
 					label='Средний'
 					size='md'
 					checked={md}
-					onCheckedChange={setMd}
+					onChangeValue={setMd}
 				/>
 				<Switch
 					label='Большой'
 					size='lg'
 					checked={lg}
-					onCheckedChange={setLg}
+					onChangeValue={setLg}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры sm / md / lg.'),
 };
 
 export const LabelSide: Story<SwitchProps> = {
+	name: 'Variants: Label side',
 	render: function LabelSideRender() {
 		const [end, setEnd] = useState(true);
 		const [start, setStart] = useState(false);
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<Switch
 					label='Метка справа (end)'
 					labelSide='end'
 					checked={end}
-					onCheckedChange={setEnd}
+					onChangeValue={setEnd}
 				/>
 				<Switch
 					label='Метка слева (start)'
 					labelSide='start'
 					checked={start}
-					onCheckedChange={setStart}
+					onChangeValue={setStart}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`labelSide`: end (по умолчанию) и start.'),
 };
 
 export const States: Story<SwitchProps> = {
+	name: 'Variants: States',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<Switch
 				label='Выключен'
 				checked={false}
@@ -169,12 +179,23 @@ export const States: Story<SwitchProps> = {
 				checked
 				readOnly
 			/>
-		</Stack>
+			<Switch
+				label='Ошибка'
+				error='Проверьте значение'
+				checked={false}
+			/>
+			<Switch
+				label='Ошибка включено'
+				error='Проверьте значение'
+				checked
+			/>
+		</Flex>
 	),
-	parameters: story('Выкл / вкл, disabled и readOnly.'),
+	parameters: story('Выкл / вкл, disabled, readOnly и error.'),
 };
 
 export const OverflowText: Story<SwitchProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 240}}>
 			<Switch
@@ -187,19 +208,20 @@ export const OverflowText: Story<SwitchProps> = {
 };
 
 export const Interaction: Story<SwitchProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [on, setOn] = useState(false);
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Switch
 					label='Уведомления'
 					checked={on}
-					onCheckedChange={setOn}
+					onChangeValue={setOn}
 				/>
 				<Text size='sm' color='muted'>
 					{on ? 'вкл' : 'выкл'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -211,51 +233,59 @@ export const Interaction: Story<SwitchProps> = {
 };
 
 export const UsageExample: Story<SwitchProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [email, setEmail] = useState(true);
 		const [push, setPush] = useState(false);
 		return (
 			<Card
 				style={{maxWidth: 360}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Уведомления
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<Switch
-						label='Email'
-						checked={email}
-						onCheckedChange={setEmail}
-					/>
-					<Switch
-						label='Push'
-						checked={push}
-						onCheckedChange={setPush}
-					/>
-					<Inline gap='sm'>
-						<Button
-							size='sm'
-							onClick={() => {
-								setEmail(true);
-								setPush(true);
-							}}
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<Switch
+							label='Email'
+							checked={email}
+							onChangeValue={setEmail}
+						/>
+						<Switch
+							label='Push'
+							checked={push}
+							onChangeValue={setPush}
+						/>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
 						>
-							Включить все
-						</Button>
-						<Button
-							size='sm'
-							variant='ghost'
-							onClick={() => {
-								setEmail(false);
-								setPush(false);
-							}}
-						>
-							Сбросить
-						</Button>
-					</Inline>
-				</Stack>
+							<Button
+								size='sm'
+								onClick={() => {
+									setEmail(true);
+									setPush(true);
+								}}
+							>
+								Включить все
+							</Button>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='ghost'
+								onClick={() => {
+									setEmail(false);
+									setPush(false);
+								}}
+							>
+								Сбросить
+							</Button>
+						</Flex>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

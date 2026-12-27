@@ -1,10 +1,12 @@
-import {useCallback, useMemo, type ChangeEvent, type KeyboardEvent, type MouseEvent} from 'react';
+import {useMemo, type ChangeEvent, type KeyboardEvent, type MouseEvent} from 'react';
 import type {MaskedFieldProps} from './MaskedField.types';
 export type {MaskedFieldProps} from './MaskedField.types';
 
 import {TextField, fieldOverlayClassName} from '../TextField/TextField';
 import styles from './MaskedField.module.css';
+import {cn} from '../../core/utils/cn';
 import {
+	NON_ALNUM,
 	NON_DIGITS,
 	compileMask,
 	formatMask,
@@ -17,21 +19,25 @@ export {
 } from './MaskedField.utils';
 
 /**
- * Текстовое поле с маской ввода: хранит только цифры, отображает форматированное значение.
+ * Текстовое поле с маской ввода: `9` — цифра, `A` — буква/цифра,
+ * остальные символы — литералы; отображает форматированное значение.
  *
  * @component
  * @example
- * <MaskedField label="Телефон" mask="+7 (999) 999-99-99" value={phone} onChange={setPhone} />
+ * <MaskedField label="Телефон" mask="+7 (999) 999-99-99" value={phone} onChangeValue={setPhone} />
  */
 export function MaskedField({
 	mask,
 	value,
 	onChange,
+	onChangeValue,
 	onClear,
 	clearLabel,
 	onKeyDown,
 	disabled,
 	readOnly,
+	mono = false,
+	className,
 	maskAsPlaceholder = false,
 	placeholder: placeholderProp,
 	onClick,
@@ -40,7 +46,8 @@ export function MaskedField({
 }: MaskedFieldProps) {
 	const locked = !!disabled || !!readOnly;
 	const plan = useMemo(() => compileMask(mask), [mask]);
-	const storedDigits = value.replace(NON_DIGITS, '');
+	const useMono = mono || plan.alnum;
+	const storedDigits = value.replace(plan.alnum ? NON_ALNUM : NON_DIGITS, '');
 	const display = storedDigits ? formatMask(storedDigits, plan) : '';
 	const guides = plan.guide.slice(display.length);
 
@@ -50,17 +57,18 @@ export function MaskedField({
 		caret: number,
 		formatted = formatMask(digits, plan),
 	) => {
-		onChange(digits);
+		onChangeValue(digits);
 		input.value = digits ? formatted : '';
 		input.setSelectionRange(caret, caret);
 	};
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		if (locked) return;
+		onChange?.(event);
 		const input = event.target;
 		const start = input.selectionStart || 0;
 		const raw = input.value;
-		let clean = raw.replace(NON_DIGITS, '');
+		let clean = raw.replace(plan.alnum ? NON_ALNUM : NON_DIGITS, '');
 		if (plan.prefix && clean.startsWith(plan.prefix)) {
 			clean = clean.slice(plan.prefix.length);
 		}
@@ -86,7 +94,7 @@ export function MaskedField({
 		let seen = 0;
 		if (!(dir < 0 && start > mask.length)) {
 			for (let index = 0; index < mask.length; index += 1) {
-				if (mask[index] !== '9') continue;
+				if (mask[index] !== '9' && mask[index] !== 'A') continue;
 				if (dir < 0 ? index < start : index >= start) {
 					slot = seen;
 					if (dir > 0) break;
@@ -111,10 +119,10 @@ export function MaskedField({
 		}
 	};
 
-	const handleClear = useCallback(() => {
-		onChange('');
+	const handleClear = () => {
+		onChangeValue('');
 		onClear?.();
-	}, [onChange, onClear]);
+	};
 
 	return (
 		<TextField
@@ -132,7 +140,7 @@ export function MaskedField({
 			clearLabel={clearLabel}
 			controlOverlay={guides.length > 0 ? (
 				<div
-					className={fieldOverlayClassName}
+					className={cn(fieldOverlayClassName, useMono && styles.mono)}
 					aria-hidden='true'
 					data-testid='masked-overlay'
 				>
@@ -141,6 +149,7 @@ export function MaskedField({
 					</span>
 				</div>
 			) : null}
+			className={cn(useMono && styles.mono, className)}
 		/>
 	);
 }

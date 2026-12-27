@@ -1,15 +1,10 @@
 import type {ActionSheetTriggerProps} from './ActionSheetTrigger.types';
 export type {ActionSheetTriggerProps} from './ActionSheetTrigger.types';
-import {
-	useCallback,
-	useMemo,
-	useRef,
-	type AnimationEvent,
-} from 'react';
-import {uRef} from '../../core/utils/bundle';
-import {useLongPress} from '../../hooks/useLongPress';
+import {useEffect, useRef, type AnimationEvent} from 'react';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {attachLongPress, type LongPressOptions} from '../../core/utils/longPress';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_overflow} from '../../locales/slices/overflow.ru';
+import {overflowRu as ru_overflow} from '../../locales/domains/actions';
 import {cn} from '../../core/utils/cn';
 import {popoverFromInvoker, showPopover} from '../../core/utils/popover';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
@@ -31,10 +26,16 @@ const localeFallback = {
  *   <Item title="Задача" />
  * </ActionSheetTrigger>
  * @example
- * <ActionSheetTrigger>
- *   <Item title="Задача" />
- *   <Overflow visibleCount={0}>…</Overflow>
- * </ActionSheetTrigger>
+ * <Overflow
+ *   longPress
+ *   visibleCount={0}
+ *   items={[
+ *     {label: 'Копировать', onSelect: () => {}},
+ *     {label: 'Удалить', onSelect: () => {}},
+ *   ]}
+ * >
+ *   <div>Контент строки</div>
+ * </Overflow>
  */
 export function ActionSheetTrigger({
 	children,
@@ -60,10 +61,9 @@ export function ActionSheetTrigger({
 	...rest
 }: ActionSheetTriggerProps) {
 	const {t} = useLocale(localeFallback);
-	const hostRef = useRef<HTMLDivElement | null>(null);
-	const composedRootRef = useMemo(() => uRef(hostRef, rootRef), [rootRef]);
+	const [hostRef, composedRootRef] = useJoinedRef(rootRef);
 
-	const handleLongPress = useCallback(() => {
+	const handleLongPress = () => {
 		const host = hostRef.current;
 		if (!host || disabled) return;
 		host.classList.remove(styles.pulse);
@@ -73,37 +73,31 @@ export function ActionSheetTrigger({
 		const panel = popoverFromInvoker(trigger);
 		if (panel) showPopover(panel);
 		else trigger?.click();
-	}, [disabled]);
-
-	const {
-		onPointerDown: handlePointerDown,
-		onPointerUp: handlePointerUp,
-		onPointerCancel: handlePointerCancel,
-		onContextMenu: handleContextMenu,
-		onClick: handleClick,
-	} = useLongPress(handleLongPress, {
+	};
+	const latest = useRef<LongPressOptions>({onLongPress: handleLongPress});
+	latest.current = {
 		delay: longPressMs,
 		disabled,
 		moveThreshold,
 		ignoreSelector: '[data-overflow-trigger]',
-		onPointerDown,
-		onPointerUp,
-		onPointerCancel,
-		onContextMenu,
-		onClick,
-	});
+		onLongPress: handleLongPress,
+	};
+	useEffect(() => {
+		const host = hostRef.current;
+		return host ? attachLongPress(host, () => latest.current) : undefined;
+	}, [hostRef]);
 
-	const handleAnimationEnd = useCallback((event: AnimationEvent<HTMLDivElement>) => {
+	const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
 		onAnimationEnd?.(event);
 		if (!event.defaultPrevented && event.target === event.currentTarget) {
 			event.currentTarget.classList.remove(styles.pulse);
 		}
-	}, [onAnimationEnd]);
+	};
 
-	const handleMenuOpenChange = useCallback((open: boolean) => {
+	const handleMenuOpenChange = (open: boolean) => {
 		hostRef.current?.toggleAttribute('data-overflow-open', open);
 		onOpenChange?.(open);
-	}, [onOpenChange]);
+	};
 
 	return (
 		<div
@@ -114,18 +108,17 @@ export function ActionSheetTrigger({
 			data-show-overflow-trigger={showOverflowTrigger ? '' : undefined}
 			data-disabled={disabled ? '' : undefined}
 			aria-label={items ? undefined : ariaLabel}
-			onPointerDown={handlePointerDown}
+			onPointerDown={onPointerDown}
 			onPointerMove={onPointerMove}
-			onPointerUp={handlePointerUp}
-			onPointerCancel={handlePointerCancel}
-			onContextMenu={handleContextMenu}
-			onClick={handleClick}
+			onPointerUp={onPointerUp}
+			onPointerCancel={onPointerCancel}
+			onContextMenu={onContextMenu}
+			onClick={onClick}
 			onAnimationEnd={handleAnimationEnd}
 		>
 			{children}
 			{items ? (
 				<Menu
-					className={styles.menu}
 					align='end'
 					widthMode='content'
 					mobileTitle={mobileTitle}
@@ -134,9 +127,13 @@ export function ActionSheetTrigger({
 					groups={groups}
 					onAction={onAction}
 					onOpenChange={handleMenuOpenChange}
-					trigger={(
+					trigger={(props, ref) => (
 						<ButtonIcon
-							variant='ghost'
+							{...props}
+							rootRef={ref}
+							tone='neutral'
+							appearance='ghost'
+							className={styles.menu}
 							icon={<IconDots3 />}
 							aria-label={t('overflow.more')}
 							data-overflow-trigger=''

@@ -1,67 +1,99 @@
 .card {
-  --altum-card-px: var(--altum-g-space-4);
-  --altum-card-hover-shadow: var(--altum-shadow-surface-hover);
+  --altum-card-px: var(--altum-g-space-5);
 
   position: relative;
 
   display: flex;
   box-sizing: border-box;
   overflow: hidden;
+  isolation: isolate;
 
   flex-direction: column;
 
   min-width: 0;
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
 
-  &[data-hoverable] {
+  &[data-interactive] {
+    background-image: linear-gradient(var(--local-card-tint, transparent) 0 0);
+
     cursor: pointer;
 
-    transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: border-color 0.16s ease, background-image 0.16s ease, box-shadow 0.16s ease;
 
-    @media (prefers-reduced-motion: no-preference) {
-      &:hover:not(:is(:disabled,[aria-disabled='true'])) {
-        transform: translateY(-2px);
+    &:not(:disabled, [aria-disabled='true'], [data-disabled]) {
+      @media (hover: hover) {
+        &:hover {
+          --local-card-tint: color-mix(in oklch, var(--altum-color-text) 4%, transparent);
+          border-color: var(--altum-color-border-strong);
+        }
       }
-    }
 
-    &:is(:hover, :focus-visible):not(:is(:disabled,[aria-disabled='true'])) {
-      box-shadow: var(--altum-card-hover-shadow);
+      &:active {
+        --local-card-tint: color-mix(in oklch, var(--altum-color-text) 8%, transparent);
+        border-color: var(--altum-color-border-strong);
+      }
+
+      &:is([data-selected], [aria-selected='true'], [aria-pressed='true']) {
+        --local-card-tint: color-mix(in oklch, var(--altum-color-brand-fg) 9%, transparent);
+        border-color: color-mix(in oklch, var(--altum-color-brand-fg) 42%, transparent);
+
+        @media (hover: hover) {
+          &:hover {
+            --local-card-tint: color-mix(in oklch, var(--altum-color-brand-fg) 13%, transparent);
+            border-color: color-mix(in oklch, var(--altum-color-brand-fg) 56%, transparent);
+          }
+        }
+
+        &:active {
+          --local-card-tint: color-mix(in oklch, var(--altum-color-brand-fg) 17%, transparent);
+          border-color: color-mix(in oklch, var(--altum-color-brand-fg) 64%, transparent);
+        }
+      }
     }
   }
 
-  &[aria-busy='true'] {
+  &[data-loading='spinner'] > :not([data-card-loading]) {
+    opacity: 0.35;
+
+    transition: opacity 0.16s ease;
+  }
+
+  & .loading {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    display: grid;
+
+    place-items: center;
+
+    color: var(--altum-color-text);
+
     pointer-events: none;
+  }
 
-    &::before {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
+  & .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
 
-      content: '';
+    display: grid;
 
-      background-color: color-mix(in srgb, var(--altum-color-surface) 72%, transparent);
-    }
-
-    & .busy {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-
-      display: flex;
-      box-sizing: border-box;
-
-      justify-content: center;
-      align-items: center;
-    }
+    place-items: center;
   }
 
   & .header {
-    padding: var(--altum-g-space-4) var(--altum-card-px) var(--altum-g-space-2);
+    padding: var(--altum-g-space-5) var(--altum-card-px) var(--altum-g-space-2);
+
+    font-size: var(--altum-g-font-size-lg);
+    font-weight: var(--altum-g-font-weight-semibold);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
   }
 
   & .footer {
-    padding: var(--altum-g-space-2) var(--altum-card-px) var(--altum-g-space-4);
+    padding: var(--altum-g-space-2) var(--altum-card-px) var(--altum-g-space-5);
   }
 
   & .media {
@@ -80,10 +112,14 @@
   & .body {
     flex: 1;
 
-    padding: var(--altum-g-space-2) var(--altum-card-px) var(--altum-g-space-4);
+    padding: var(--altum-g-space-2) var(--altum-card-px) var(--altum-g-space-5);
   }
 
   &:not(:has(.header)) .body {
-    padding-top: var(--altum-g-space-4);
+    padding-top: var(--altum-g-space-5);
+  }
+
+  &:not(:has(> :is(.header, .body, .footer, .media))) {
+    padding: var(--altum-g-space-5) var(--altum-card-px);
   }
 }

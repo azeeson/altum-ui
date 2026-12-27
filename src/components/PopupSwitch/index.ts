@@ -3,6 +3,7 @@ export type {
 	PopupSwitchAlign,
 	PopupSwitchOption,
 	PopupSwitchProps,
-	PopupSwitchVariant,
+	PopupSwitchTone,
+	PopupSwitchAppearance,
 	PopupSwitchWidth,
 } from './PopupSwitch.types';

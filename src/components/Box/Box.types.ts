@@ -9,7 +9,7 @@ import type {
  *
  * - `outlined` — фон `--altum-color-surface`
  * - `elevated` — фон `--altum-color-surface-elevated` (в dark ступенью светлее surface)
- * - `floating` — `--altum-color-dropdown-bg`
+ * - `floating` — `--altum-color-surface-elevated`
  * - `tinted` — тонированная заливка primary
  * - `secondary` — приглушённый secondary
  * - `muted` — `--altum-color-surface-active`
@@ -35,9 +35,6 @@ export type BoxVariant =
 /** Уровень тени. */
 export type BoxShadow = 'none' | 'sm' | 'md' | 'lg';
 
-/** Стиль рамки при `border`. */
-export type BoxBorderStyle = 'solid' | 'dashed';
-
 /** Радиус скругления. */
 export type BoxRadius = 'none' | 'sm' | 'md' | 'lg';
 
@@ -57,10 +54,6 @@ export type BoxProps<T extends BoxAs = 'div'> = ComponentPropsWithoutRef<T> & {
 	 * Рамка. Если не задано — дефолт по `variant`.
 	 */
 	border?: boolean;
-	/**
-	 * Стиль рамки. @default 'solid'
-	 */
-	borderStyle?: BoxBorderStyle;
 	/**
 	 * Тень. Если не задано — дефолт по `variant`.
 	 */

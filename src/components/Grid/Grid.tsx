@@ -8,7 +8,7 @@ export type {
 	GridItemProps,
 } from './Grid.types';
 
-import {type CSSProperties} from 'react';
+import {type CSSProperties, type ElementType} from 'react';
 import styles from './Grid.module.css';
 import {cn} from '../../core/utils/cn';
 import {spacingCss} from '../../core/utils/spacing';
@@ -69,6 +69,7 @@ export function Grid({
 	rootRef,
 	...rest
 }: GridProps) {
+	const Component = Comp as ElementType;
 	const vars: Record<string, string | number | undefined> = {
 		'--altum-grid-gap': spacingCss(gap),
 		'--altum-grid-cols': mode === 'autoFit' || mode === 'autoFill'
@@ -77,9 +78,9 @@ export function Grid({
 	};
 
 	return (
-		<Comp
-			{...(rest as Record<string, unknown>)}
-			ref={rootRef as never}
+		<Component
+			{...rest}
+			ref={rootRef}
 			className={cn(styles.grid, className)}
 			style={{
 				...vars,
@@ -110,6 +111,7 @@ export function GridItem({
 	rootRef,
 	...rest
 }: GridItemProps) {
+	const Component = Comp as ElementType;
 	const hasItemStyle = span !== undefined
 		|| colStart !== undefined
 		|| colEnd !== undefined
@@ -125,9 +127,9 @@ export function GridItem({
 	}
 
 	return (
-		<Comp
-			{...(rest as Record<string, unknown>)}
-			ref={rootRef as never}
+		<Component
+			{...rest}
+			ref={rootRef}
 			className={cn(styles.gridItem, className)}
 			style={hasItemStyle ? ({
 				...vars,

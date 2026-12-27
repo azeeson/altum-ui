@@ -1,8 +1,24 @@
 .link {
-  color: var(--altum-color-link-color);
+  text-decoration: none;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 
-  &:hover:not(:disabled, [aria-disabled='true']) {
-    color: var(--altum-color-link-color-hover);
+  color: var(--altum-color-link);
+
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+
+  @media (hover: hover) {
+
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      text-decoration: underline;
+      text-decoration-color: color-mix(in oklch, currentColor 55%, transparent);
+
+      color: var(--altum-color-brand-fg);
+    }
+  }
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    color: var(--altum-color-brand-fg);
   }
 
   &[data-size='xs'] {
@@ -43,26 +59,57 @@
   }
 
   &[data-variant='secondary'] {
-    color: var(--altum-color-link-secondary);
+    color: var(--altum-color-text-secondary);
 
-    &:hover:not(:disabled, [aria-disabled='true']) {
-      color: var(--altum-color-link-secondary-hover);
+    @media (hover: hover) {
+
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        color: var(--altum-color-text);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      color: var(--altum-color-text);
     }
   }
 
   &[data-variant='muted'] {
-    color: var(--altum-color-link-muted);
+    color: var(--altum-color-muted);
 
-    &:hover:not(:disabled, [aria-disabled='true']) {
-      color: var(--altum-color-link-muted-hover);
+    @media (hover: hover) {
+
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        color: var(--altum-color-text);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      color: var(--altum-color-text);
     }
   }
 
-  &[data-status='danger'] {
-    color: var(--altum-color-link-danger);
+  &[data-status='danger'],
+  &[data-tone='danger'] {
+    color: var(--altum-color-status-error-fg);
 
-    &:hover:not(:disabled, [aria-disabled='true']) {
-      color: var(--altum-color-link-danger-hover);
+    @media (hover: hover) {
+
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        color: var(--altum-color-status-error-fg);
+      }
     }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      color: var(--altum-color-status-error-fg);
+    }
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    color: var(--altum-color-disabled-fg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }

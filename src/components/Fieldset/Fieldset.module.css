@@ -4,21 +4,19 @@
   width: 100%;
   min-width: 0;
 
-  /* default variant = default/card chrome */
-  padding: var(--altum-g-space-4);
+  /* Fieldset без рамки: рамку рисует только вариант card. */
+  color: var(--altum-color-text);
 
-  border: 1px solid var(--altum-color-border);
-  border-radius: var(--altum-g-radius);
+  &[data-variant='card'] {
+    padding: var(--altum-g-space-4);
 
-  color: var(--altum-color-input-text);
-  background-color: var(--altum-color-surface);
+    border: 1px solid var(--altum-color-border-hairline);
+    border-radius: var(--altum-radius-surface);
+
+    background-color: var(--altum-color-surface);
+  }
 
   &[data-variant='plain'] {
-    padding: 0;
-
-    border: none;
-    border-radius: 0;
-
     background-color: transparent;
   }
 
@@ -53,7 +51,7 @@
     margin-top: var(--altum-g-space-4);
     padding-top: var(--altum-g-space-4);
 
-    border-top: 1px solid var(--altum-color-border);
+    border-top: 1px solid var(--altum-color-border-hairline);
   }
 
   &[data-variant='plain'] .footer {

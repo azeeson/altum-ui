@@ -4,30 +4,27 @@ import type {
 	ReactNode,
 	Ref,
 } from 'react';
-import type {ControlSize} from '../../types';
+import type {AltumAppearance, AltumTone, Bleed, ControlSize} from '../../types';
 
-/**
- * Визуальный variant кнопки.
- */
-export type ButtonVariant =
-	| 'primary'
-	| 'tinted'
-	| 'secondary'
-	| 'danger'
-	| 'danger_tinted'
-	| 'ghost'
-	| 'link';
+/** Семантический тон кнопки Altum v3.0. */
+export type ButtonTone = AltumTone;
+
+/** Поверхность кнопки Altum v3.0. */
+export type ButtonAppearance = AltumAppearance;
 
 /** Корень `Button`. */
 export type ButtonAs = 'button' | 'a';
 
 type ButtonChrome = {
-	/** @default 'primary' */
-	variant?: ButtonVariant;
+	/** Семантический тон. @default 'brand' */
+	tone?: ButtonTone;
+	/** Поверхность. @default 'solid' */
+	appearance?: ButtonAppearance;
 	/** @default 'md' */
 	size?: ControlSize;
 	/**
-	 * Toggle-состояние. Если задано — `aria-pressed` и приглушённый вид до активации.
+	 * Toggle-состояние. Если задано — `aria-pressed`.
+	 * Нажатый контрол получает tint-состояние поверх выбранной поверхности.
 	 */
 	active?: boolean;
 	/**
@@ -41,6 +38,10 @@ type ButtonChrome = {
 	/** Состояние загрузки: спиннер, клики блокируются, заливка как у enabled. */
 	loading?: boolean;
 	fullWidth?: boolean;
+	/** Геометрия контрола: обычная, квадратная или круглая. @default 'default' */
+	shape?: 'default' | 'square' | 'circle';
+	/** Optical Bleed Hover для ghost-кнопок в плотных рядах. @default 'none' */
+	bleed?: Bleed;
 	className?: string;
 	/** Корень. На `<a>` не ставится `type`. @default `'button'` */
 	as?: ButtonAs;
@@ -57,8 +58,9 @@ type ButtonChrome = {
 /**
  * Свойства `Button`.
  * `as="a"` даёт якорь; `disabled` на якорь не ставится.
+ * Литерал `iconOnly` требует `aria-label`; динамический `boolean` проверяется в рантайме.
  */
-export type ButtonProps = ButtonChrome & Omit<
-	ButtonHTMLAttributes<HTMLButtonElement>,
-	keyof ButtonChrome
->;
+export type ButtonProps<IconOnly extends boolean = false> = ButtonChrome
+	& {iconOnly?: IconOnly}
+	& (IconOnly extends true ? {'aria-label': string} : {'aria-label'?: string})
+	& Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof ButtonChrome | 'iconOnly' | 'aria-label'>;

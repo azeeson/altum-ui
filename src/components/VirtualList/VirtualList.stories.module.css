@@ -23,7 +23,6 @@
   border-radius: var(--altum-g-radius);
 
   background-color: var(--altum-color-bg);
-  box-shadow: var(--altum-shadow-brand);
 }
 
 .rowTitle {
@@ -34,7 +33,7 @@
   font-size: var(--altum-g-font-size-base);
   font-weight: var(--altum-g-font-weight-medium, 500);
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
 }
 
 .rowBody {
@@ -61,7 +60,7 @@
 
   font-size: var(--altum-g-font-size-sm);
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
   background-color: var(--altum-color-bg);
 }
 
@@ -92,7 +91,7 @@
   border: 1px solid var(--altum-color-input-border);
   border-radius: var(--altum-g-radius);
 
-  background-color: var(--altum-color-input-bg);
+  background-color: var(--altum-color-surface);
 }
 
 .externalLead {

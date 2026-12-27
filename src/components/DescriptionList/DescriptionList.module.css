@@ -8,17 +8,19 @@
 
   margin: 0;
 
+  font-family: var(--altum-g-font-family-ui);
+
   & .row {
     display: flex;
 
     flex-direction: column;
-    gap: var(--altum-control-inset);
+    gap: 3px;
 
     min-width: 0;
 
-    padding: var(--altum-g-space-2) 0;
+    padding: 10px 0;
 
-    border-bottom: 1px solid var(--altum-color-border);
+    border-bottom: 1px solid var(--altum-color-border-hairline);
 
     &:last-child {
       border-bottom: none;
@@ -36,7 +38,7 @@
   & .label {
     margin: 0;
 
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-xs);
     font-weight: var(--altum-g-font-weight-medium);
     line-height: 1.35;
 
@@ -48,15 +50,17 @@
 
     margin: 0;
 
-    font-size: var(--altum-g-font-size-sm);
+    font-size: var(--altum-g-font-size-base);
+    font-weight: var(--altum-g-font-weight-normal);
+    font-variant-numeric: tabular-nums;
     line-height: 1.45;
     overflow-wrap: anywhere;
 
-    color: var(--altum-color-input-text);
+    color: var(--altum-color-text);
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .list {
     grid-template-columns: 1fr;
   }

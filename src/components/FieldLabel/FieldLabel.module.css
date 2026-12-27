@@ -7,7 +7,7 @@
   flex-wrap: nowrap;
   justify-content: flex-start;
   align-items: flex-start;
-  gap: var(--altum-g-space-1);
+  gap: var(--altum-g-space-1_5);
 
   width: 100%;
   min-width: 0;
@@ -64,7 +64,7 @@
 
         width: auto;
 
-        margin-left: auto;
+        margin-inline-start: auto;
 
         text-align: end;
       }
@@ -94,9 +94,16 @@
   font-family: var(--altum-g-font-family-ui);
   font-weight: var(--altum-g-font-weight-medium);
 
-  color: var(--altum-field-label, var(--altum-color-muted));
+  color: var(--altum-color-text-secondary);
 }
 
 .content {
   min-width: 0;
+}
+
+
+.required {
+  margin-inline-start: 2px;
+
+  color: var(--altum-color-status-error);
 }

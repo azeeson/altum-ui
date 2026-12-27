@@ -1,4 +1,5 @@
 import type {
+	ChangeEventHandler,
 	ComponentPropsWithoutRef,
 	ReactNode,
 	Ref,
@@ -16,7 +17,10 @@ export interface PinInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	size?: ControlSize;
 	value?: string;
 	defaultValue?: string;
-	onChange?: (value: string) => void;
+	/** Нативное событие `change` с ячейки. */
+	onChange?: ChangeEventHandler<HTMLInputElement>;
+	/** Код без native event. */
+	onChangeValue?: (value: string) => void;
 	onComplete?: (value: string) => void;
 	/** Только цифры. @default true */
 	numeric?: boolean;
@@ -28,11 +32,12 @@ export interface PinInputProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	masked?: boolean;
 	/** Автофокус первой ячейки. @default false */
 	autoFocus?: boolean;
-	error?: boolean | string;
+	error?: boolean | React.ReactNode;
 	/** Снаружи ячеек, через `FieldLabel`. */
 	label?: string;
 	/** Снаружи ячеек, через `FormMessage` (строка) или слот (узел). */
 	description?: ReactNode;
+	/** Имя одного скрытого native input с полным очищенным значением для формы. */
 	name?: string;
 	width?: FieldWidth;
 	/** Корень поля. */

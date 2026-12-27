@@ -1,11 +1,11 @@
 import type {Meta} from '@storybook/react';
 import React from 'react';
 import {RelativeTime, RelativeTimeProps} from './RelativeTime';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Item} from '../Item/Item';
 import {Card} from '../Card/Card';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
@@ -70,14 +70,17 @@ export default {
 } satisfies Meta<typeof RelativeTime>;
 
 export const Playground: Story<RelativeTimeProps> = {
+	name: 'Playground',
 	parameters: story('Controls: дата, локаль, интервал и tooltip.'),
 };
 
 export const Offsets: Story<RelativeTimeProps> = {
+	name: 'Variants: Offsets',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			{OFFSETS.map((item) => (
-				<Inline
+				<Flex
+					width='auto'
 					key={item.label}
 					gap='sm'
 					align='center'
@@ -89,18 +92,20 @@ export const Offsets: Story<RelativeTimeProps> = {
 						</Text>
 					</span>
 					<RelativeTime date={item.date} updateInterval={0} />
-				</Inline>
+				</Flex>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Минуты, часы, дни и будущее смещение.'),
 };
 
 export const Locales: Story<RelativeTimeProps> = {
+	name: 'Variants: Locales',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			{(['ru-RU', 'en-US'] as const).map((locale) => (
-				<Inline
+				<Flex
+					width='auto'
 					key={locale}
 					gap='sm'
 					align='center'
@@ -113,33 +118,43 @@ export const Locales: Story<RelativeTimeProps> = {
 						locale={locale}
 						updateInterval={0}
 					/>
-				</Inline>
+				</Flex>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Одна дата в `ru-RU` и `en-US`.'),
 };
 
 export const InvalidDate: Story<RelativeTimeProps> = {
+	name: 'Edge cases: Invalid date',
 	render: () => (
-		<Inline gap='sm' align='center'>
+		<Flex
+			width='auto'
+			gap='sm'
+			align='center'
+		>
 			<Text size='sm'>
 				Нет даты:
 			</Text>
 			<RelativeTime date='not-a-date' updateInterval={0} />
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Невалидная дата рендерится как «—».'),
 };
 
 export const UsageExample: Story<RelativeTimeProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card style={{maxWidth: 400}}>
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Item
 					title='Отчёт сверки'
 					description={(
-						<Inline gap='xs' align='center'>
+						<Flex
+							width='auto'
+							gap='xs'
+							align='center'
+						>
 							<Text size='sm' color='muted'>
 								Обновлено
 							</Text>
@@ -147,7 +162,7 @@ export const UsageExample: Story<RelativeTimeProps> = {
 								date={NOW - 2 * HOUR_MS}
 								updateInterval={0}
 							/>
-						</Inline>
+						</Flex>
 					)}
 				/>
 				<Item
@@ -159,7 +174,7 @@ export const UsageExample: Story<RelativeTimeProps> = {
 						/>
 					)}
 				/>
-			</Stack>
+			</Flex>
 		</Card>
 	),
 	parameters: story('Относительное время в строках списка внутри карточки.'),

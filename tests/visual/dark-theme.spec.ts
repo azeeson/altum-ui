@@ -14,9 +14,16 @@ const DARK_STORY_IDS = [
 	'altum-components-segmentedcontrol--playground',
 	'altum-components-pagination--playground',
 	'altum-components-notification--playground',
+	'altum-components-notification--variants',
+	'altum-examples-app-examples--sales-crm-console',
+	'altum-examples-app-examples--support-desk-app',
+	'altum-examples-app-examples--media-library-app',
+	'altum-examples-app-examples--private-finance-app',
+	'altum-examples-app-examples--smart-home-app',
+	'altum-examples-app-examples--rivet-tables-app',
 ];
 
-const DARK_OVERLAY_STORY_IDS = ['altum-test-visualopenstates--modal-open', 'altum-test-visualopenstates--sheet-open'];
+const DARK_OVERLAY_STORY_IDS = ['altum-test-visualopenstates--modal-open', 'altum-test-visualopenstates--sheet-open', 'altum-examples-variants--open-states',];
 
 test.describe('Визуальная регрессия — тёмная тема', () => {
 	for (const storyId of DARK_STORY_IDS) {
@@ -69,6 +76,27 @@ test.describe('Визуальная регрессия — тёмная тема
 			fullPage: true,
 			animations: 'disabled',
 		});
+	});
+
+	test('dark Accordion open', async ({page}) => {
+		await visitStory(page, 'altum-components-accordion--playground', {theme: 'dark'});
+		const trigger = page.locator('summary').filter({hasText: /тарифный план/i});
+		await trigger.click();
+		await page.locator('details[data-accordion-item][open]').filter({has: trigger}).waitFor({state: 'visible'});
+		const root = await getStoryRoot(page);
+		await expect(root).toHaveScreenshot('dark-accordion-open.png', {
+			fullPage: true,
+		});
+	});
+
+	test('dark Accordion keyboard focus-visible', async ({page}) => {
+		await visitStory(page, 'altum-components-accordion--playground', {theme: 'dark'});
+		const trigger = page.locator('summary').filter({hasText: /тарифный план/i});
+		await page.keyboard.press('Tab');
+		await expect(trigger).toBeFocused();
+		expect(await trigger.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
+		const root = await getStoryRoot(page);
+		await expect(root).toHaveScreenshot('dark-accordion-focus-visible.png');
 	});
 
 	test('dark focus-visible на Button', async ({page}) => {

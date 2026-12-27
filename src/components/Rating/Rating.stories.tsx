@@ -2,13 +2,13 @@ import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {Rating, RatingProps} from './Rating';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {Avatar} from '../Avatar/Avatar';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Rating',
@@ -35,28 +35,29 @@ export default {
 			description: 'Сброс повторным кликом',
 		},
 		defaultValue: {control: 'number'},
-		onChange: {action: 'change'},
+		onChangeValue: {action: 'change'},
 	},
 } satisfies Meta<typeof Rating>;
 
 export const Playground: Story<RatingProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender({
 		defaultValue = 3,
 		max = 5,
-		onChange,
+		onChangeValue,
 		...rest
 	}) {
 		const [value, setValue] = useState(defaultValue);
 
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Rating
 					{...rest}
 					max={max}
 					value={value}
-					onChange={(next) => {
+					onChangeValue={(next) => {
 						setValue(next);
-						onChange?.(next);
+						onChangeValue?.(next);
 					}}
 				/>
 				<Text size='sm'>
@@ -68,7 +69,7 @@ export const Playground: Story<RatingProps> = {
 					{' '}
 					{max}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	args: {
@@ -84,8 +85,9 @@ export const Playground: Story<RatingProps> = {
 };
 
 export const Sizes: Story<RatingProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<Rating
 				size='sm'
 				defaultValue={4}
@@ -101,12 +103,13 @@ export const Sizes: Story<RatingProps> = {
 				defaultValue={4}
 				aria-label='Крупный'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры звёзд: `sm`, `md`, `lg`.'),
 };
 
 export const Empty: Story<RatingProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<Rating defaultValue={0} aria-label='Без оценки' />
 	),
@@ -114,6 +117,7 @@ export const Empty: Story<RatingProps> = {
 };
 
 export const CustomMax: Story<RatingProps> = {
+	name: 'Variants: Custom max',
 	render: () => (
 		<Rating
 			max={10}
@@ -125,6 +129,7 @@ export const CustomMax: Story<RatingProps> = {
 };
 
 export const ReadOnly: Story<RatingProps> = {
+	name: 'Edge cases: Read only',
 	render: () => (
 		<Rating
 			value={4}
@@ -136,6 +141,7 @@ export const ReadOnly: Story<RatingProps> = {
 };
 
 export const Disabled: Story<RatingProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<Rating
 			value={2}
@@ -147,6 +153,7 @@ export const Disabled: Story<RatingProps> = {
 };
 
 export const NoClear: Story<RatingProps> = {
+	name: 'Variants: No clear',
 	render: () => (
 		<Rating
 			defaultValue={3}
@@ -158,19 +165,20 @@ export const NoClear: Story<RatingProps> = {
 };
 
 export const Interaction: Story<RatingProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState(0);
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<Rating
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					aria-label='Интерактивная оценка'
 				/>
 				<Text size='sm' data-testid='rating-value'>
 					{value}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -180,26 +188,31 @@ export const Interaction: Story<RatingProps> = {
 };
 
 export const UsageExample: Story<RatingProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [value, setValue] = useState(5);
 		return (
 			<div style={{maxWidth: 400}}>
 				<Card>
-					<Stack gap='md'>
-						<Inline gap='sm' align='center'>
+					<Flex direction='column' gap='md'>
+						<Flex
+							width='auto'
+							gap='sm'
+							align='center'
+						>
 							<Avatar name='Мария Сидорова' size='sm' />
-							<Stack gap='none'>
+							<Flex direction='column' gap='none'>
 								<Title level={4}>
 									Мария Сидорова
 								</Title>
 								<Text size='xs' color='muted'>
 									Отзыв о доставке
 								</Text>
-							</Stack>
-						</Inline>
+							</Flex>
+						</Flex>
 						<Rating
 							value={value}
-							onChange={setValue}
+							onChangeValue={setValue}
 							size='sm'
 							aria-label='Оценка доставки'
 						/>
@@ -210,10 +223,14 @@ export const UsageExample: Story<RatingProps> = {
 						>
 							Курьер приехал вовремя, заказ целый. Рекомендую.
 						</Text>
-						<Button size='sm' variant='secondary'>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='outline'
+						>
 							Ответить
 						</Button>
-					</Stack>
+					</Flex>
 				</Card>
 			</div>
 		);

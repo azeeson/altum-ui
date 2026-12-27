@@ -4,7 +4,6 @@ import {TimeField, type TimeFieldProps} from './TimeField';
 import {DateField} from '../DateField/DateField';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playClick, playFocus} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/TimeField',
@@ -33,14 +33,15 @@ export default {
 } satisfies Meta<typeof TimeField>;
 
 export const Playground: Story<TimeFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState('12:00');
 		return (
 			<TimeField
 				{...args}
 				value={val}
-				onChange={(next) => {
-					args.onChange?.(next);
+				onChangeValue={(next) => {
+					args.onChangeValue?.(next);
 					setVal(next);
 				}}
 			/>
@@ -53,13 +54,14 @@ export const Playground: Story<TimeFieldProps> = {
 };
 
 export const CustomMinute: Story<TimeFieldProps> = {
+	name: 'Variants: Custom minute',
 	render: function CustomMinuteRender() {
 		const [val, setVal] = useState('14:32');
 		return (
 			<TimeField
 				label='Укажите точное время'
 				value={val}
-				onChange={setVal}
+				onChangeValue={setVal}
 			/>
 		);
 	},
@@ -67,72 +69,88 @@ export const CustomMinute: Story<TimeFieldProps> = {
 };
 
 export const Sizes: Story<TimeFieldProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [val, setVal] = useState('09:30');
 		return (
-			<Stack gap='md' style={{maxWidth: 280}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 280}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<TimeField
 						key={size}
 						label={`Время (${size})`}
 						size={size}
 						value={val}
-						onChange={setVal}
+						onChangeValue={setVal}
 						width='full'
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры `sm`–`lg`.'),
 };
 
 export const LabelPlacement: Story<TimeFieldProps> = {
+	name: 'Variants: Label placement',
 	render: function LabelPlacementRender() {
 		const [withLabel, setWithLabel] = useState('');
 		const [withoutLabel, setWithoutLabel] = useState('');
 		return (
-			<Stack gap='md' style={{maxWidth: 280}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 280}}
+			>
 				<TimeField
 					label='Время'
 					value={withLabel}
-					onChange={setWithLabel}
+					onChangeValue={setWithLabel}
 					width='full'
 				/>
 				<TimeField
 					aria-label='Время'
 					value={withoutLabel}
-					onChange={setWithoutLabel}
+					onChangeValue={setWithoutLabel}
 					maskAsPlaceholder
 					width='full'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('С `label` — floating-лейбл; без `label` маска видна как placeholder.'),
 };
 
 export const Disabled: Story<TimeFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 280}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 280}}
+		>
 			<TimeField
 				label='Время'
 				value='12:00'
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				disabled
 			/>
 			<TimeField
 				label='Время'
 				value=''
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				error='Укажите время'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled` и ошибка.'),
 };
 
 export const Empty: Story<TimeFieldProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [val, setVal] = useState('');
 		return (
@@ -140,7 +158,7 @@ export const Empty: Story<TimeFieldProps> = {
 				<TimeField
 					label='Время'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					description='Формат ЧЧ:ММ'
 				/>
 			</div>
@@ -150,6 +168,7 @@ export const Empty: Story<TimeFieldProps> = {
 };
 
 export const OverflowText: Story<TimeFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [val, setVal] = useState('18:45');
 		return (
@@ -157,7 +176,7 @@ export const OverflowText: Story<TimeFieldProps> = {
 				<TimeField
 					label={STORY_OVERFLOW_LABEL}
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					width='full'
 				/>
 			</div>
@@ -167,6 +186,7 @@ export const OverflowText: Story<TimeFieldProps> = {
 };
 
 export const WithClear: Story<TimeFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [val, setVal] = useState('12:00');
 		return (
@@ -174,7 +194,7 @@ export const WithClear: Story<TimeFieldProps> = {
 				<TimeField
 					label='Время'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					onClear={() => setVal('')}
 					width='full'
 				/>
@@ -185,6 +205,7 @@ export const WithClear: Story<TimeFieldProps> = {
 };
 
 export const Focused: Story<TimeFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: function FocusedRender() {
 		const [val, setVal] = useState('12:00');
 		return (
@@ -192,7 +213,7 @@ export const Focused: Story<TimeFieldProps> = {
 				<TimeField
 					label='Время'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 				/>
 			</div>
 		);
@@ -204,6 +225,7 @@ export const Focused: Story<TimeFieldProps> = {
 };
 
 export const Interaction: Story<TimeFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [val, setVal] = useState('12:00');
 		return (
@@ -211,7 +233,7 @@ export const Interaction: Story<TimeFieldProps> = {
 				<TimeField
 					label='Время'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 				/>
 			</div>
 		);
@@ -223,6 +245,7 @@ export const Interaction: Story<TimeFieldProps> = {
 };
 
 export const UsageExample: Story<TimeFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [date, setDate] = useState<Date | undefined>(new Date(2026, 8, 8));
 		const [start, setStart] = useState('09:00');
@@ -233,33 +256,42 @@ export const UsageExample: Story<TimeFieldProps> = {
 					legend='Слот'
 					description='Дата и интервал времени.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button >
 								Забронировать
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<DateField
 						label='Дата'
 						value={date}
-						onChange={setDate}
+						onChangeValue={setDate}
 						width='full'
 					/>
-					<Inline gap='sm' align='end'>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='end'
+					>
 						<TimeField
 							label='С'
 							value={start}
-							onChange={setStart}
+							onChangeValue={setStart}
 							width='full'
 						/>
 						<TimeField
 							label='По'
 							value={end}
-							onChange={setEnd}
+							onChangeValue={setEnd}
 							width='full'
 						/>
-					</Inline>
+					</Flex>
 				</Fieldset>
 			</div>
 		);

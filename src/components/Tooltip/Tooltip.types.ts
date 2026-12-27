@@ -1,6 +1,6 @@
 import type {ReactNode, Ref} from 'react';
 import type {AnchorSide} from '../../types';
-import type {WithEnrichedChildren} from '../../core/utils/renderChildren';
+import type {EnrichedThroughFn} from '../../core/utils/renderChildren';
 
 /**
  * Сторона подсказки относительно триггера (`TooltipSide`).
@@ -8,11 +8,9 @@ import type {WithEnrichedChildren} from '../../core/utils/renderChildren';
 export type TooltipSide = AnchorSide;
 
 /**
- * Slot-пропсы триггера Tooltip.
- * Вешаются на единственный элемент или приходят первым аргументом render-prop.
+ * Slot-пропсы триггера Tooltip: приходят первым аргументом render-prop.
  */
 export type TooltipTriggerProps = {
-	className?: string;
 	'aria-describedby'?: string;
 };
 
@@ -26,15 +24,13 @@ type TooltipBaseProps = {
 	 * Это атрибут, не стейт открытия: ховер по-прежнему считает CSS.
 	 */
 	open?: boolean;
-	/** То же, что `open`: подсказка видна без наведения. */
-	defaultOpen?: boolean;
-	/** Задержка появления при hover (мс). Пишется в CSS, без таймера. @default 200 */
+	/** Задержка появления при hover (мс). Пишется в CSS, без таймера. @default 300 */
 	openDelay?: number;
-	/** Задержка скрытия (мс). Пишется в CSS, без таймера. @default 100 */
+	/** Задержка скрытия (мс) в CSS; native popover закрывается по концу opacity-перехода. @default 100 */
 	closeDelay?: number;
 	/** Не показывать подсказку */
 	disabled?: boolean;
-	/** Хост подсказки. Если подсказка скрыта — узел триггера. */
+	/** Стабильный хост подсказки, включая disabled и пустой `content`. */
 	rootRef?: Ref<HTMLElement>;
 };
 
@@ -42,6 +38,11 @@ type TooltipBaseProps = {
  * Свойства `Tooltip`.
  * Ховер и клавиатурный фокус — CSS (`:hover`, `:focus-visible`) и CSS Anchor Positioning.
  * Пузырь — ленивый `popover="manual"` в top layer: `overflow` предка его не обрезает.
- * Триггер: элемент-child (slot) или render-prop.
+ * Триггер — render-prop `(props, ref) => …`.
+ *
+ * @example
+ * <Tooltip content="Сохранить">
+ *   {(props, ref) => <Button {...props} rootRef={ref}>Сохранить</Button>}
+ * </Tooltip>
  */
-export type TooltipProps = WithEnrichedChildren<TooltipBaseProps, TooltipTriggerProps>;
+export type TooltipProps = EnrichedThroughFn<TooltipTriggerProps> & TooltipBaseProps;

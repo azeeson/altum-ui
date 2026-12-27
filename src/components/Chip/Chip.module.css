@@ -1,166 +1,226 @@
 .chip {
-  --altum-chip-border: var(--altum-color-chip-secondary-border);
-  --altum-chip-fg: var(--altum-color-chip-secondary-text);
-  --altum-chip-bg: var(--altum-color-chip-secondary-bg);
-  --altum-chip-border-hover: var(--altum-color-chip-secondary-border-hover);
-  --altum-chip-bg-hover: var(--altum-color-chip-secondary-bg-hover);
-  --altum-chip-border-active: var(--altum-color-selection-neutral-border);
-  --altum-chip-fg-active: var(--altum-color-field-text);
-  --altum-chip-bg-active: var(--altum-color-selection-neutral-fill);
-  --altum-chip-remove-icon: 10px;
+  --_h: var(--altum-chip-height-md, 26px);
+  --_px: var(--altum-g-space-2_5);
+  --_gap: var(--altum-g-space-1_5);
+  --_icon: var(--altum-icon-xs);
+  --_fs: 12.5px;
+  --altum-chip-remove-size: 24px;
+  --altum-chip-remove-height: calc(var(--_h) - 2px);
+  --altum-chip-remove-icon: 11px;
+  --_chip-tone: var(--_soft-tone, var(--_tone));
 
   display: inline-flex;
   box-sizing: border-box;
+  overflow: hidden;
 
   align-items: center;
-  gap: var(--altum-g-space-1);
+  gap: var(--_gap);
 
   max-width: 100%;
+  height: var(--_h);
 
-  border: 1px solid var(--altum-chip-border);
-  border-radius: var(--altum-g-radius-sm);
+  padding: 0 var(--_px);
+
+  border: 1px solid var(--_bd);
+  border-radius: var(--altum-radius-chip);
 
   font-family: var(--altum-g-font-family-ui);
+  font-size: var(--_fs);
   font-weight: var(--altum-g-font-weight-medium);
+  line-height: 1;
+  vertical-align: middle;
   user-select: none;
 
-  color: var(--altum-chip-fg);
-  background-color: var(--altum-chip-bg);
+  color: var(--_fg);
+  background-color: var(--_bg);
+  background-image: linear-gradient(var(--_state-tint, transparent) 0 0);
 
   transition: var(--altum-transition-smooth);
 
-  &[data-mode='tag'] {
-    border-radius: var(--altum-g-radius-pill);
+  /* Нейтральный soft в покое — поверхность surface-subtle + text-secondary. */
+  &[data-tone='neutral'][data-appearance='soft'] {
+    --_chip-tone: var(--altum-color-brand);
+    --_bg: var(--altum-color-surface-subtle);
+    --_fg: var(--altum-color-text-secondary);
+    --_bd: transparent;
+  }
+
+  /* Тональные soft в покое — 11% dark / 9% light поверх surface, border: transparent. */
+  &:not([data-tone='neutral'])[data-appearance='soft'] {
+    --_bg: color-mix(in oklch, var(--_chip-tone) var(--altum-tint-soft), transparent);
+    --_fg: var(--_tone-fg);
+    --_bd: transparent;
   }
 
   &[data-size='sm'] {
-    --altum-chip-remove-size: var(--altum-g-space-4);
-    --altum-chip-remove-icon: var(--altum-g-space-2);
-
-    min-height: var(--altum-g-space-5);
-
-    padding: 0 var(--altum-g-space-2);
-
-    font-size: var(--altum-g-font-size-xs);
-    line-height: 1.2;
-
-    & .removeBtn {
-      padding: 1px;
-    }
-  }
-
-  &:not([data-size]) {
-    --altum-chip-remove-size: var(--altum-g-space-5);
-
-    min-height: calc(var(--altum-g-space-6) + var(--altum-control-inset));
-
-    padding: var(--altum-control-inset) var(--altum-g-space-2);
-
-    font-size: var(--altum-g-font-size-2xs);
-    line-height: 1.25;
+    --_h: var(--altum-chip-height-sm, 22px);
+    --_px: var(--altum-g-space-2);
+    --_gap: 5px;
+    --_icon: var(--altum-icon-xs);
+    --_fs: 11.5px;
+    --altum-chip-remove-size: 20px;
+    --altum-chip-remove-icon: 10px;
   }
 
   &[data-size='lg'] {
-    --altum-chip-remove-size: var(--altum-g-space-6);
-    --altum-chip-remove-icon: var(--altum-g-space-3);
+    --_h: var(--altum-chip-height-lg, 30px);
+    --_px: var(--altum-g-space-3);
+    --_gap: var(--altum-g-space-1_5);
+    --_icon: var(--altum-icon-sm);
+    --_fs: var(--altum-g-font-size-sm);
+    --altum-chip-remove-size: 26px;
+    --altum-chip-remove-icon: 12px;
+  }
 
-    gap: var(--altum-g-space-2);
+  &[data-removable] {
+    gap: 0;
 
-    min-height: var(--altum-g-space-7);
+    padding-inline: 0;
+  }
 
-    padding: 0 var(--altum-g-space-3);
+  &[data-removable]:not([data-interactive]) {
+    gap: var(--_gap);
 
-    font-size: var(--altum-g-font-size-sm);
-    line-height: 1.3;
+    padding-inline-start: var(--_px);
+  }
 
-    & .removeBtn {
-      padding: var(--altum-control-inset);
+  &[data-mode='tag'] {
+    --_h: 22px;
+    --_px: var(--altum-g-space-2_5);
+    --_fs: 11.5px;
+
+    border-radius: var(--altum-g-radius-pill);
+  }
+
+  /* Выбранный чип: СОХРАНЯЕТ свой tone (не перетирает на brand!), нейтральный — акцент brand. */
+  &:is([aria-pressed='true'], [data-selected]):not([data-disabled]) {
+
+    &[data-tone='neutral'] {
+      --_bg: light-dark(
+        color-mix(in oklch, var(--altum-color-brand) 12%, transparent),
+        color-mix(in oklch, var(--altum-color-brand) 22%, transparent)
+      );
+      --_fg: var(--altum-color-text);
+      --_bd: light-dark(
+        color-mix(in oklch, var(--altum-color-brand) 22%, transparent),
+        color-mix(in oklch, var(--altum-color-brand) 34%, transparent)
+      );
+    }
+
+    &:not([data-tone='neutral']) {
+      --_bg: light-dark(
+        color-mix(in oklch, var(--_chip-tone) 16%, transparent),
+        color-mix(in oklch, var(--_chip-tone) 22%, transparent)
+      );
+      --_fg: var(--_tone-fg);
+      --_bd: light-dark(
+        color-mix(in oklch, var(--_chip-tone) 22%, transparent),
+        color-mix(in oklch, var(--_chip-tone) 28%, transparent)
+      );
     }
   }
 
-  &[data-removable][data-size='sm'] {
-    padding-right: var(--altum-control-inset);
-  }
-
-  &[data-removable]:not([data-size]),
-  &[data-removable][data-size='lg'] {
-    padding-right: var(--altum-g-space-1);
-  }
-
-  &[data-variant='primary'] {
-    --altum-chip-border: color-mix(in srgb, var(--altum-color-brand-text) 28%, var(--altum-color-brand));
-    --altum-chip-fg: var(--altum-color-fill-primary-fg);
-    --altum-chip-bg: var(--altum-color-fill-primary-bg);
-    --altum-chip-border-hover: color-mix(in srgb, var(--altum-color-brand-text) 40%, var(--altum-color-brand-hover));
-    --altum-chip-bg-hover: var(--altum-color-brand-hover);
-    --altum-chip-border-active: color-mix(in srgb, var(--altum-color-brand-text) 55%, var(--altum-color-brand));
-    --altum-chip-fg-active: var(--altum-color-selection-fill-fg);
-    --altum-chip-bg-active: var(--altum-color-selection-fill-emphasis);
-  }
-
-  &[data-variant='tinted'] {
-    --altum-chip-border: var(--altum-color-chip-tinted-border);
-    --altum-chip-fg: var(--altum-color-chip-tinted-text);
-    --altum-chip-bg: var(--altum-color-chip-tinted-bg);
-    --altum-chip-border-hover: var(--altum-color-chip-tinted-border-hover);
-    --altum-chip-bg-hover: var(--altum-color-chip-tinted-bg-hover);
-    --altum-chip-border-active: color-mix(in srgb, var(--altum-color-brand-tint-text) 45%, transparent);
-    --altum-chip-fg-active: var(--altum-color-selection-fill-fg);
-    --altum-chip-bg-active: var(--altum-color-selection-fill);
-  }
-
-  &[data-variant='success'],
-  &[data-variant='info'],
-  &[data-variant='warning'],
-  &[data-variant='error'] {
-    --altum-chip-border: var(--altum-status-border);
-    --altum-chip-fg: var(--altum-status-fg);
-    --altum-chip-bg: var(--altum-status-bg);
-    --altum-chip-border-hover: var(--altum-status-border-hover);
-    --altum-chip-bg-hover: var(--altum-status-bg-hover);
-  }
-
-  &[data-interactive] {
-    cursor: pointer;
-  }
-
-  &[data-mode='toggle']:not(
-    [data-variant='success'],
-    [data-variant='info'],
-    [data-variant='warning'],
-    [data-variant='error']
-  ) {
-    border-color: var(--altum-color-selection-plate-border);
-
-    color: var(--altum-color-selection-plate-fg);
-    background-color: var(--altum-color-selection-plate-bg);
-    box-shadow: var(--altum-color-selection-plate-shadow);
-  }
-
-  &[data-mode='toggle'][data-variant='success'],
-  &[data-mode='toggle'][data-variant='info'],
-  &[data-mode='toggle'][data-variant='warning'],
-  &[data-mode='toggle'][data-variant='error'] {
-    border-color: color-mix(in srgb, var(--altum-status-fill) 70%, transparent);
-
-    color: var(--altum-status-fg);
-    background-color: color-mix(in srgb, var(--altum-status-fill) 28%, transparent);
+  /* Split-чип: кольцо рисует корень, внутренняя кнопка не дублирует его. */
+  &[data-removable] > .action:focus-visible {
     box-shadow: none;
   }
 
-  &[data-interactive]:hover:not([data-disabled]) {
-    border-color: var(--altum-chip-border-hover);
+  /* Одиночный интерактивный чип (в т.ч. выбранный!): работает hover, active и усиление рамки. */
+  &[data-interactive]:not([data-removable], [data-disabled]) {
+    cursor: pointer;
 
-    background-color: var(--altum-chip-bg-hover);
+    @media (hover: hover) {
+
+      &:is(:hover, [data-force-state='hover']) {
+        --_state-tint: color-mix(in oklch, currentColor 11%, transparent);
+        --_bd: light-dark(
+          color-mix(in oklch, var(--_chip-tone) 20%, transparent),
+          color-mix(in oklch, var(--_chip-tone) 26%, transparent)
+        );
+        box-shadow: 0 1px 2px color-mix(in oklch, black 8%, transparent);
+      }
+
+      &:is([aria-pressed='true'], [data-selected]):is(:hover, [data-force-state='hover']) {
+        --_bd: light-dark(
+          color-mix(in oklch, var(--_chip-tone) 32%, transparent),
+          color-mix(in oklch, var(--_chip-tone) 40%, transparent)
+        );
+      }
+
+      &[data-appearance='outline']:is(:hover, [data-force-state='hover']) {
+        --_bd: var(--_bd-hover);
+      }
+    }
+
+    &:is(:active, [data-force-state='active']) {
+      --_state-tint: color-mix(in oklch, currentColor 17%, transparent);
+    }
+
+    &:is([aria-pressed='true'], [data-selected]):is(:active, [data-force-state='active']) {
+      --_bd: light-dark(
+        color-mix(in oklch, var(--_chip-tone) 38%, transparent),
+        color-mix(in oklch, var(--_chip-tone) 48%, transparent)
+      );
+    }
   }
 
+  /* Split-чип: shell-hover рамки для ОБЕИХ фаз (невыбранной и выбранной). */
+  &[data-interactive][data-removable]:not([data-disabled]) {
+    @media (hover: hover) {
+
+      &:is(:hover, [data-force-state='hover']) {
+        --_bd: light-dark(
+          color-mix(in oklch, var(--_chip-tone) 20%, transparent),
+          color-mix(in oklch, var(--_chip-tone) 26%, transparent)
+        );
+        box-shadow: 0 1px 2px color-mix(in oklch, black 8%, transparent);
+      }
+
+      &:is([aria-pressed='true'], [data-selected]):is(:hover, [data-force-state='hover']) {
+        --_bd: light-dark(
+          color-mix(in oklch, var(--_chip-tone) 32%, transparent),
+          color-mix(in oklch, var(--_chip-tone) 40%, transparent)
+        );
+      }
+    }
+  }
+
+  &:is([data-interactive]:not([data-removable]):focus-visible, [data-interactive][data-removable]:has(> .action:focus-visible)) {
+    outline: none;
+
+    box-shadow: 0 0 0 var(--altum-button-focus-inner) var(--altum-focus-gap-color, var(--altum-color-bg)), 0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+  }
+
+  /* Внутренняя кнопка split-чипа: hover/active работают и у выбранного чипа. */
   & .action {
     display: inline-flex;
 
     align-items: center;
-    gap: inherit;
+    gap: var(--_gap);
 
     min-width: 0;
+    height: 100%;
+
+    padding-inline: var(--_px) var(--altum-g-space-1_5);
+
+    border-radius: 0;
+
+    transition: background-color 140ms ease, color 140ms ease;
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        background-color: color-mix(in oklch, currentColor 11%, transparent);
+      }
+    }
+
+    &:active:not(:disabled) {
+      background-color: color-mix(in oklch, currentColor 17%, transparent);
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
   }
 
   & .icon {
@@ -172,6 +232,13 @@
     align-items: center;
 
     line-height: 0;
+
+    & svg {
+      flex-shrink: 0;
+
+      width: var(--_icon);
+      height: var(--_icon);
+    }
   }
 
   & .label {
@@ -179,6 +246,7 @@
 
     min-width: 0;
 
+    line-height: var(--altum-g-line-height-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -191,12 +259,15 @@
     justify-content: center;
     align-items: center;
 
-    width: var(--altum-chip-remove-size, var(--altum-g-space-5));
-    height: var(--altum-chip-remove-size, var(--altum-g-space-5));
+    width: var(--altum-chip-remove-size);
+    height: var(--altum-chip-remove-height);
 
-    border-radius: 50%;
+    border-radius: 0;
+    border-start-end-radius: inherit;
+    border-end-end-radius: inherit;
 
-    opacity: 0.7;
+    color: currentColor;
+    opacity: 0.72;
 
     transition: var(--altum-transition-smooth);
 
@@ -205,38 +276,53 @@
       height: var(--altum-chip-remove-icon);
     }
 
-    &:hover:not(:disabled) {
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        opacity: 1;
+        background-color: color-mix(in oklch, currentColor 14%, transparent);
+      }
+    }
+
+    &:active:not(:disabled) {
       opacity: 1;
-      background-color: color-mix(in srgb, currentColor 12%, transparent);
+      background-color: color-mix(in oklch, currentColor 22%, transparent);
     }
 
     &:focus-visible {
-      opacity: 1;
+      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
+      outline-offset: -2px;
     }
   }
 
   &[data-disabled] {
-    opacity: var(--altum-opacity-disabled);
+    --_bg: var(--altum-color-disabled-bg);
+    --_fg: var(--altum-color-disabled-fg);
+    --_bd: transparent;
 
     cursor: not-allowed;
     pointer-events: none;
   }
+
+  @media (forced-colors: active) {
+
+    &:has(> .action:focus-visible) {
+      outline: var(--altum-focus-ring-width) solid Highlight;
+      outline-offset: var(--altum-focus-ring-offset);
+    }
+  }
 }
 
-.chipGroup {
-  display: flex;
+@media (pointer: coarse) {
 
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-content: flex-start;
-  align-items: center;
-  gap: var(--altum-g-space-2);
+  .removeBtn {
+    position: relative;
 
-  &[data-gap='sm'] {
-    gap: var(--altum-g-space-1);
-  }
+    &::after {
+      position: absolute;
+      inset: -8px;
 
-  &[data-gap='lg'] {
-    gap: var(--altum-g-space-3);
+      content: '';
+    }
   }
 }

@@ -1,5 +1,5 @@
 import type React from 'react';
-import type {ComponentPropsWithoutRef, Ref} from 'react';
+import type {Ref} from 'react';
 import type {AnchorAlign} from '../../types';
 import type {BoxProps} from '../Box/Box.types';
 import type {PopoverTriggerSlotProps} from '../Popover/Popover.types';
@@ -39,7 +39,7 @@ export type DropdownTriggerAttrs = Pick<
 	type?: 'button';
 };
 
-/** Slot-пропсы, которые `renderChildren` вешает на `trigger`. */
+/** Slot-пропсы, которые `Dropdown` передаёт в render-prop `trigger`. */
 export type DropdownTriggerSlotProps = DropdownTriggerAttrs & PopoverTriggerSlotProps;
 
 /** Состояние панели для render-prop `children`. */
@@ -50,19 +50,26 @@ export type DropdownPanelState = {
 /**
  * Свойства `Dropdown` — панель через `children`, якорь через `trigger`.
  */
-export interface DropdownProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+export interface DropdownProps {
 	/**
 	 * Содержимое панели.
 	 * Функция получает `{open}` — активность поповера без отдельного стейта у вызывающего кода.
 	 */
 	children?: React.ReactNode | ((state: DropdownPanelState) => React.ReactNode);
 	/**
-	 * Якорь: элемент или `(props, ref) => …`. Слот навешивает `renderChildren`.
+	 * Якорь: render-prop `(props, ref) => …`. `props` содержит `popovertarget`
+	 * и нативные обработчики, `ref` получает `anchor-name`.
 	 * @example
-	 * <Dropdown trigger={<Button>Меню</Button>}>Пункты</Dropdown>
+	 * <Dropdown
+	 *   trigger={(props, ref) => <Button {...props} rootRef={ref}>Меню</Button>}
+	 * >
+	 *   Пункты
+	 * </Dropdown>
 	 */
-	trigger: React.ReactElement | RenderChildrenFn<DropdownTriggerSlotProps>;
-	/** Показать панель после монтирования. */
+	trigger: RenderChildrenFn<DropdownTriggerSlotProps>;
+	/** Управляемая видимость. Без пропа панель управляется нативным Popover API. */
+	open?: boolean;
+	/** Показать панель после монтирования (неконтролируемый режим). */
 	defaultOpen?: boolean;
 	/** Закрывать панель после выбора пункта без `data-keep-open`. @default true */
 	closeOnSelect?: boolean;
@@ -70,8 +77,8 @@ export interface DropdownProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	onOpenChange?: (open: boolean) => void;
 	/** `show` / `hide` без React-стейта. */
 	popupRef?: Ref<DropdownPopup | null>;
-	/** Корень. */
-	rootRef?: Ref<HTMLDivElement>;
+	/** Узел панели (тот же `Overlay`, что у `Popover`). */
+	rootRef?: Ref<HTMLElement>;
 	/**
 	 * Роль панели. `'none'` — без `role` на панели (роль у внутреннего Listbox/ActionList);
 	 * триггер получает `aria-haspopup="listbox"` (не `"menu"`).
@@ -90,6 +97,12 @@ export interface DropdownProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	mobileRightControls?: React.ReactNode;
 	/** Внутренний скролл контента (пикеры) — панель не обрезает дочерние scroll-области */
 	panelScroll?: DropdownPanelScroll;
-	/** className панели (не корня). */
+	/** Дополнительный className панели; применяется после `className`. */
 	panelClassName?: string;
+	/** className панели. */
+	className?: string;
+	/** Доступное имя панели (для `popupRole="dialog"`). */
+	'aria-label'?: string;
+	/** Доступное имя панели через связанный элемент (для `popupRole="dialog"`). */
+	'aria-labelledby'?: string;
 }

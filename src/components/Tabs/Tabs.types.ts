@@ -2,10 +2,12 @@ import type {
 	ComponentPropsWithoutRef,
 	ReactNode,
 	Ref,
-	RefObject,
 } from 'react';
 
-/** Вариант оформления вкладок. */
+/**
+ * Вариант оформления вкладок.
+ * `pill` оставлен как совместимый алиас `line`: гайд запрещает коробку-трек вокруг вкладок.
+ */
 export type TabsVariant = 'line' | 'pill';
 
 /** Ориентация списка вкладок. */
@@ -20,15 +22,31 @@ export interface TabsItem {
 	badgeDot?: boolean;
 }
 
-/** Свойства списка `Tabs`. Панели к нему не вложены: связь через `rootRef`. */
+/**
+ * Общее состояние, когда список и панели стоят в разных ветках.
+ * Без `value` и `defaultValue` контекст стартует пустым; вложенный список заполняет его первой доступной вкладкой, как только есть пункты.
+ */
+export interface TabsRootProps {
+	value?: string;
+	/** Начальная вкладка. Пустой неконтролируемый контекст список заполняет первой доступной. */
+	defaultValue?: string;
+	onChangeValue?: (id: string) => void;
+	/** База id для триггера и панели. */
+	id?: string;
+	children: ReactNode;
+}
+
+/** Свойства списка `Tabs`. Панели — дети или соседи внутри `Tabs.Root`. */
 export interface TabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onChange' | 'defaultValue'> {
 	items: TabsItem[];
+	/** Вложенные `Tabs.Panel`. */
+	children?: ReactNode;
 	value?: string;
 	defaultValue?: string;
-	onChange?: (id: string) => void;
+	onChangeValue?: (id: string) => void;
 	variant?: TabsVariant;
 	orientation?: TabsOrientation;
-	/** Узел списка. На нём `data-value` — его читает `Tabs.Panel`. */
+	/** Узел списка вкладок. */
 	rootRef?: Ref<HTMLDivElement>;
 }
 
@@ -36,8 +54,6 @@ export interface TabsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'onChan
 export interface TabsPanelProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
 	children?: ReactNode;
 	value: string;
-	/** Тот же ref, что `rootRef` у `Tabs`. */
-	tabsRef: RefObject<HTMLDivElement | null>;
 	/** Корень панели. */
 	rootRef?: Ref<HTMLDivElement>;
 }

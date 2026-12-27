@@ -3,6 +3,7 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
+import type {UseVirtualizerHook} from '../../hooks/useVirtualizer';
 
 /**
  * Публичный тип `SortableItem` — дефолтная форма записи со строковым `content`.
@@ -53,23 +54,22 @@ export interface SortableListProps<T extends {id: string} = SortableItem> extend
 	showDragHandle?: boolean;
 	/**
 	 * `true` — drag только за handle (отведённое место); контент и action-кнопки кликабельны.
-	 * `false` — схватить можно за всю строку (интерактив внутри `content` блокируется на время drag).
+	 * `false` — схватить можно за всю строку, кроме интерактивных элементов и `[data-no-drag]`: они не начинают drag.
 	 * @default true
 	 */
 	handleOnly?: boolean;
 	/**
-	 * Оценка высоты строки для `VirtualList` (длинные списки).
+	 * Оценка высоты строки, пока ResizeObserver не измерил ячейку.
 	 * @default 56
 	 */
 	estimateSize?: number;
 	/**
-	 * Порог длины: при `items.length > virtualThreshold` включается VirtualList.
-	 * На время drag виртуализация отключается.
-	 * @default 40
+	 * Виртуализация длинного списка. Хук из `altum/hooks`.
+	 * Без пропа рендерятся все строки. На время drag окно снимается.
 	 */
-	virtualThreshold?: number;
+	useVirtualizer?: UseVirtualizerHook;
 	/**
-	 * Высота scroll-хоста при виртуализации.
+	 * Высота scroll-хоста, когда передан `useVirtualizer`.
 	 * @default 360
 	 */
 	height?: number | string;

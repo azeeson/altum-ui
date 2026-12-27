@@ -34,4 +34,15 @@ test.describe('SortableList', () => {
 		expect(textsAfter[0]).toContain(secondText.trim());
 		expect(textsAfter[1]).toContain(firstText.trim());
 	});
+
+	test('виртуализированный список прокручивается', async ({page}) => {
+		await visitStory(page, 'altum-components-sortablelist--virtualized');
+		const list = page.getByRole('list').first();
+		const box = await list.boundingBox();
+		expect(box).not.toBeNull();
+		if (!box) return;
+		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+		await page.mouse.wheel(0, 400);
+		await expect.poll(() => list.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+	});
 });

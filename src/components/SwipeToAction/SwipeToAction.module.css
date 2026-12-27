@@ -1,23 +1,21 @@
 /* Touch-обёртка: без chrome строки. Высота = высота children. */
 
-
+.passthrough {
+  display: contents;
+}
 
 .root {
   position: relative;
 
   overflow: hidden;
+  isolation: isolate;
 
   width: 100%;
   min-width: 0;
 
-  -webkit-user-select: none;
   user-select: none;
 
   touch-action: pan-y;
-
-  & .passthrough {
-    display: contents;
-  }
 
   & .content {
     position: relative;
@@ -37,8 +35,7 @@
 
   & .actionContainer {
     position: absolute;
-    top: 0;
-    bottom: 0;
+    inset-block: 0;
     z-index: 1;
 
     display: flex;
@@ -50,36 +47,28 @@
     align-items: stretch;
 
     width: 0;
+
+    & .actionButton:first-child {
+      border-start-start-radius: var(--altum-g-radius);
+      border-end-start-radius: var(--altum-g-radius);
+    }
+
+    & .actionButton:last-child {
+      border-start-end-radius: var(--altum-g-radius);
+      border-end-end-radius: var(--altum-g-radius);
+    }
   }
 
   & .actionContainerLeft {
-    left: 0;
+    inset-inline-start: 0;
 
     justify-content: flex-start;
-    & .actionButton:first-child {
-      border-top-left-radius: var(--altum-g-radius);
-      border-bottom-left-radius: var(--altum-g-radius);
-    }
-
-    & .actionButton:last-child {
-      border-top-right-radius: var(--altum-g-radius);
-      border-bottom-right-radius: var(--altum-g-radius);
-    }
   }
 
   & .actionContainerRight {
-    right: 0;
+    inset-inline-end: 0;
 
     justify-content: flex-end;
-    & .actionButton:first-child {
-      border-top-left-radius: var(--altum-g-radius);
-      border-bottom-left-radius: var(--altum-g-radius);
-    }
-
-    & .actionButton:last-child {
-      border-top-right-radius: var(--altum-g-radius);
-      border-bottom-right-radius: var(--altum-g-radius);
-    }
   }
 
   & .actionButton {
@@ -106,7 +95,7 @@
     font-family: inherit;
     font-weight: var(--altum-g-font-weight-medium);
 
-    color: var(--altum-overlay-on-scrim);
+    color: var(--altum-color-tooltip-fg);
 
     cursor: pointer;
 
@@ -120,12 +109,12 @@
 
   &[data-full-swipe-active='left'] .actionContainerLeft .actionButton[data-swipe-trigger],
   &[data-full-swipe-active='right'] .actionContainerRight .actionButton[data-swipe-trigger] {
-    flex: 1 1 auto !important;
+    flex: 1 1 auto;
 
-    min-width: 100% !important;
-    max-width: 100% !important;
+    min-width: 100%;
+    max-width: 100%;
 
-    border-radius: var(--altum-g-radius) !important;
+    border-radius: var(--altum-g-radius);
     & .actionIcon {
       transform: scale(1.15);
     }
@@ -133,13 +122,12 @@
 
   &[data-full-swipe-active='left'] .actionContainerLeft .actionButton:not([data-swipe-trigger]),
   &[data-full-swipe-active='right'] .actionContainerRight .actionButton:not([data-swipe-trigger]) {
-    flex: 0 0 0 !important;
+    flex: 0 0 0;
 
-    min-width: 0 !important;
-    max-width: 0 !important;
+    min-width: 0;
+    max-width: 0;
 
-    padding-right: 0 !important;
-    padding-left: 0 !important;
+    padding-inline: 0;
 
     opacity: 0;
 
@@ -170,33 +158,6 @@
     opacity: 0.95;
   }
 }
-
-
-
-/* --- Действия (стиль iOS notification / Mail) --- */
-
-
-
-
-
-
-
-
-
-/* Скругление группы — как у стека действий iOS */
-
-.actionContainerLeft .actionButton:only-child,
-.actionContainerRight .actionButton:only-child {
-  border-radius: var(--altum-g-radius);
-}
-
-
-
-
-
-
-
-
 
 @media (prefers-reduced-motion: reduce) {
   .actionButton,

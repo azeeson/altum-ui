@@ -2,6 +2,7 @@ export {ButtonGroup} from './ButtonGroup';
 export type {
 	ButtonGroupOrientation,
 	ButtonGroupItemFit,
-	ButtonGroupVariant,
+	ButtonGroupTone,
+	ButtonGroupAppearance,
 	ButtonGroupRootProps,
 } from './ButtonGroup.types';

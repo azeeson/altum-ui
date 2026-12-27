@@ -4,6 +4,7 @@ import {
 	useRef,
 	useState,
 	type ChangeEvent,
+	type ChangeEventHandler,
 	type FocusEvent,
 	type KeyboardEvent,
 	type MouseEvent,
@@ -19,7 +20,8 @@ type UseTextTriggerArgs = {
 	options: SelectOption[];
 	value?: string;
 	defaultValue?: string;
-	onChange?: (value: string) => void;
+	onChange?: ChangeEventHandler<HTMLInputElement>;
+	onChangeValue?: (value: string) => void;
 	/** `true` — значение может быть свободным текстом. */
 	allowCustom?: boolean;
 	placeholder?: string;
@@ -41,6 +43,7 @@ export function useTextTrigger({
 	value: controlledValue,
 	defaultValue = '',
 	onChange,
+	onChangeValue,
 	allowCustom = false,
 	placeholder,
 	name,
@@ -52,7 +55,7 @@ export function useTextTrigger({
 	onKeyDown,
 }: UseTextTriggerArgs): {
 	value: string;
-	onChange: (next: string | string[]) => void;
+	onChangeValue: (next: string | string[]) => void;
 	filterQuery: string;
 	inputProps: SelectInputProps;
 } {
@@ -66,6 +69,7 @@ export function useTextTrigger({
 		value,
 		display,
 		onChange,
+		onChangeValue,
 		allowCustom,
 		onFocus,
 		onBlur,
@@ -77,6 +81,7 @@ export function useTextTrigger({
 		value,
 		display,
 		onChange,
+		onChangeValue,
 		allowCustom,
 		onFocus,
 		onBlur,
@@ -86,7 +91,7 @@ export function useTextTrigger({
 
 	const commit = useCallback((next: string, nextDraft?: string) => {
 		setValue(next);
-		latest.current.onChange?.(next);
+		latest.current.onChangeValue?.(next);
 		setDraftText(nextDraft ?? getListboxDisplayValue(latest.current.options, next));
 	}, [setValue]);
 	const handleChange = useCallback((next: string | string[]) => {
@@ -94,6 +99,7 @@ export function useTextTrigger({
 	}, [commit]);
 	const handleInput = useCallback((event: ChangeEvent<HTMLInputElement>) => {
 		const nextText = event.target.value;
+		latest.current.onChange?.(event);
 		setFocused(true);
 		if (latest.current.allowCustom) commit(nextText, nextText);
 		else setDraftText(nextText);
@@ -154,7 +160,7 @@ export function useTextTrigger({
 
 	return {
 		value,
-		onChange: handleChange,
+		onChangeValue: handleChange,
 		filterQuery: text,
 		inputProps,
 	};

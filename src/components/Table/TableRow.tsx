@@ -1,4 +1,4 @@
-import {Fragment, memo, type ReactElement, type ReactNode} from 'react';
+import {Fragment, type ReactNode} from 'react';
 import styles from './Table.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
@@ -13,7 +13,7 @@ function renderCellValue<T extends object>(row: T, key: string): ReactNode {
 	return String(value);
 }
 
-function TableRowImpl<T extends object>({
+export function TableRow<T extends object>({
 	row,
 	rowKey: rKey,
 	columns,
@@ -21,9 +21,8 @@ function TableRowImpl<T extends object>({
 	isExpanded,
 	isRowSelected,
 	onSelectionChange,
-	stickyLeftOffsets,
 	controlSticky = false,
-	selectStickyLeft = 0,
+	selectSticky = false,
 	stickyLeftEdgeKeyId,
 	colCount,
 	renderExpandedRow,
@@ -62,7 +61,7 @@ function TableRowImpl<T extends object>({
 					<td
 						className={styles.controlCol}
 						{...stickyAttrs(controlSticky ? 'left' : undefined, false)}
-						style={controlSticky ? tableControlStickyStyle(selectStickyLeft) : undefined}
+						style={selectSticky ? tableControlStickyStyle() : undefined}
 					>
 						<Checkbox
 							size='sm'
@@ -73,21 +72,19 @@ function TableRowImpl<T extends object>({
 						/>
 					</td>
 				)}
-				{columns.map((col) => {
+				{columns.map((col, index) => {
 					const key = String(col.key);
 					const isLeftEdge = key === stickyLeftEdgeKeyId;
 					return (
 						<td
 							key={key}
 							data-col={key}
+							data-align={col.align}
 							{...stickyAttrs(
 								col.sticky,
 								col.sticky === 'left' ? isLeftEdge : col.sticky === 'right',
 							)}
-							style={tableColCellStyle(key, {
-								sticky: col.sticky,
-								stickyLeft: stickyLeftOffsets[key] ?? 0,
-							})}
+							style={tableColCellStyle(index, col.sticky)}
 						>
 							{col.render ? col.render(row) : renderCellValue(row, key)}
 						</td>
@@ -104,7 +101,3 @@ function TableRowImpl<T extends object>({
 		</Fragment>
 	);
 }
-
-export const TableRow = memo(TableRowImpl) as <T extends object>(
-	props: TableRowComponentProps<T>
-) => ReactElement;

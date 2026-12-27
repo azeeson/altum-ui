@@ -28,4 +28,6 @@ export interface TextareaFieldProps
 	autoResize?: boolean;
 	/** Узел `<textarea>`. */
 	inputRef?: Ref<HTMLTextAreaElement>;
+	/** Значение поля без native event. */
+	onChangeValue?: (value: string) => void;
 }

@@ -1,58 +1,57 @@
 import {
-	useCallback,
 	useLayoutEffect,
-	useMemo,
 	useRef,
 	type FocusEvent,
 	type FocusEventHandler,
+	type KeyboardEventHandler,
 	type MouseEvent,
 	type MouseEventHandler,
 	type PointerEvent,
-	type Ref,
-	type RefCallback,
-	type RefObject,
+	type PointerEventHandler,
 } from 'react';
-import {uRef} from '../../../core/utils/bundle';
+import {uEvMerge} from '../../../core/utils/bundle';
 
-interface PopoverFieldTriggerOptions<T extends HTMLElement> {
-	interactive: boolean;
-	openOnInteraction: boolean;
-	externalRef?: Ref<T>;
-	hostRef?: RefObject<HTMLElement | null>;
-	panelRef?: RefObject<HTMLElement | null>;
-	bindAnchorRef?: (anchorRef: RefCallback<HTMLElement>) => RefCallback<HTMLElement>;
-	anchorRefFirst?: boolean;
-	onOpen: (target: HTMLElement) => void;
+interface PopoverFieldTriggerHandlers {
+	onPointerDown?: PointerEventHandler<HTMLElement>;
 	onClick?: MouseEventHandler<HTMLElement>;
 	onFocus?: FocusEventHandler<HTMLElement>;
+	onKeyDown?: KeyboardEventHandler<HTMLElement>;
+}
+
+interface PopoverFieldTriggerOptions {
+	interactive: boolean;
+	openOnInteraction: boolean;
+	panel?: HTMLElement | null;
+	onOpen: (target: HTMLElement) => void;
+	externalHandlers?: PopoverFieldTriggerHandlers;
+	onClick?: MouseEventHandler<HTMLElement>;
+	onFocus?: FocusEventHandler<HTMLElement>;
+	onKeyDown?: KeyboardEventHandler<HTMLElement>;
 	pointerControlOnly?: boolean;
 }
 
-export function usePopoverFieldTrigger<T extends HTMLElement>({
+export function usePopoverFieldTrigger({
 	interactive,
 	openOnInteraction,
-	externalRef,
-	hostRef,
-	panelRef,
-	bindAnchorRef,
-	anchorRefFirst = false,
+	panel,
 	onOpen,
+	externalHandlers,
 	onClick,
 	onFocus,
+	onKeyDown,
 	pointerControlOnly = false,
-}: PopoverFieldTriggerOptions<T>) {
+}: PopoverFieldTriggerOptions) {
 	const pointerDownRef = useRef(false);
 	const closingRef = useRef(false);
-	const refCache = useMemo(() => {
-		void externalRef;
-		void bindAnchorRef;
-		return new WeakMap<RefCallback<HTMLElement>, RefCallback<T>>();
-	}, [externalRef, bindAnchorRef]);
+	const {
+		onPointerDown: externalOnPointerDown,
+		onClick: externalOnClick,
+		onFocus: externalOnFocus,
+		onKeyDown: externalOnKeyDown,
+	} = externalHandlers ?? {};
 
 	useLayoutEffect(() => {
-		if (!interactive) return;
-		const panel = panelRef?.current;
-		if (!panel) return;
+		if (!interactive || !panel) return;
 		const onBeforeToggle = (event: Event) => {
 			if ((event as ToggleEvent).newState !== 'closed') return;
 			closingRef.current = true;
@@ -62,60 +61,40 @@ export function usePopoverFieldTrigger<T extends HTMLElement>({
 		};
 		panel.addEventListener('beforetoggle', onBeforeToggle);
 		return () => panel.removeEventListener('beforetoggle', onBeforeToggle);
-	}, [interactive, panelRef]);
+	}, [interactive, panel]);
 
-	const resolveRef = useCallback((anchorRef?: RefCallback<HTMLElement>) => {
-		if (!anchorRef) return externalRef;
-		const cached = refCache.get(anchorRef);
-		if (cached) return cached;
-		const boundAnchorRef = bindAnchorRef ? bindAnchorRef(anchorRef) : anchorRef;
-		const composed = anchorRefFirst
-			? uRef(boundAnchorRef, externalRef)
-			: uRef(externalRef, boundAnchorRef);
-		refCache.set(anchorRef, composed);
-		return composed;
-	}, [
-		anchorRefFirst,
-		bindAnchorRef,
-		externalRef,
-		refCache,
-	]);
-	const markPointerDown = useCallback((target: EventTarget | null) => {
-		if (!interactive || !openOnInteraction) return;
+	const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+		externalOnPointerDown?.(event);
+		if (event.defaultPrevented || !interactive || !openOnInteraction) return;
 		if (
 			pointerControlOnly
-			&& (!(target instanceof Element) || !target.closest('[data-field-control]'))
+			&& (!(event.target instanceof Element) || !event.target.closest('[data-field-control]'))
 		) return;
 		pointerDownRef.current = true;
-	}, [interactive, openOnInteraction, pointerControlOnly]);
-	const handlePointerDown = useCallback((event: PointerEvent<HTMLElement>) => {
-		markPointerDown(event.target);
-	}, [markPointerDown]);
-	const handleMouseDown = useCallback((event: MouseEvent<HTMLElement>) => {
-		markPointerDown(event.target);
-	}, [markPointerDown]);
-	const handleClick = useCallback((
+	};
+	const handleClick = (
 		event: MouseEvent<HTMLElement>,
 		slotOnClick?: MouseEventHandler<HTMLElement>,
 	) => {
 		pointerDownRef.current = false;
+		externalOnClick?.(event);
+		if (event.defaultPrevented) return;
 		onClick?.(event);
 		slotOnClick?.(event);
 		if (interactive && openOnInteraction && !event.defaultPrevented) {
 			onOpen(event.currentTarget);
 		}
-	}, [
-		interactive,
-		onClick,
-		onOpen,
-		openOnInteraction,
-	]);
-	const openFromFocus = useCallback((target: EventTarget | null, beforeOpen?: () => void) => {
+	};
+	const handleFocus = (event: FocusEvent<HTMLElement>) => {
 		const fromPointer = pointerDownRef.current;
 		const fromClose = closingRef.current;
 		pointerDownRef.current = false;
 		closingRef.current = false;
-		beforeOpen?.();
+		externalOnFocus?.(event);
+		if (event.defaultPrevented) return;
+		onFocus?.(event);
+		const currentTarget = event.currentTarget;
+		const target = currentTarget.matches(':focus-visible') ? currentTarget : event.target;
 		if (
 			!fromPointer
 			&& !fromClose
@@ -126,39 +105,13 @@ export function usePopoverFieldTrigger<T extends HTMLElement>({
 		) {
 			onOpen(target);
 		}
-	}, [interactive, onOpen, openOnInteraction]);
-	const handleFocus = useCallback((event: FocusEvent<HTMLElement>) => {
-		openFromFocus(event.currentTarget, () => onFocus?.(event));
-	}, [onFocus, openFromFocus]);
-	const handleFocusCapture = useCallback((event: FocusEvent<HTMLElement>) => {
-		openFromFocus(event.target);
-	}, [openFromFocus]);
-	const handleBlur = useCallback((event: FocusEvent<HTMLElement>) => {
-		if (event.relatedTarget instanceof Node && hostRef?.current?.contains(event.relatedTarget)) return;
-		pointerDownRef.current = false;
-	}, [hostRef]);
-	const resetPointer = useCallback(() => {
-		pointerDownRef.current = false;
-	}, []);
-	const handlePointerEnd = useCallback(() => {
-		queueMicrotask(resetPointer);
-	}, [resetPointer]);
-	const handleToggle = useCallback((next: boolean) => {
-		if (!next) closingRef.current = false;
-	}, []);
+	};
+	const handleKeyDown = uEvMerge(externalOnKeyDown, onKeyDown);
 
 	return {
-		resolveRef,
 		onPointerDown: handlePointerDown,
-		onMouseDown: handleMouseDown,
-		onPointerUp: handlePointerEnd,
-		onPointerCancel: resetPointer,
-		onPointerLeave: handlePointerEnd,
 		onClick: handleClick,
 		onFocus: handleFocus,
-		onFocusCapture: handleFocusCapture,
-		onBlur: handleBlur,
-		onKeyDown: resetPointer,
-		onToggle: handleToggle,
+		onKeyDown: handleKeyDown,
 	};
 }

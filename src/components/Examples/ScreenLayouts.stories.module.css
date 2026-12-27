@@ -19,7 +19,7 @@
 
   font-family: var(--altum-g-font-family-ui);
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
   background: var(--altum-color-bg);
 }
 
@@ -126,7 +126,7 @@
   background: var(--altum-color-surface);
 }
 
-.mobileHeader :global(header) {
+.mobileHeader header {
   margin-bottom: 0;
   padding: 0;
 
@@ -364,16 +364,22 @@
 }
 
 .candidateRow:hover {
-  background: var(--altum-color-option-hover);
+  background: var(--altum-color-surface-subtle);
 }
 
 .candidateRowActive {
-  outline: 2px solid color-mix(in srgb, var(--altum-color-brand) 45%, transparent);
+  outline: 2px solid color-mix(in oklch, var(--altum-color-brand) 45%, transparent);
 }
 
 @media (max-width: 900px) {
   .productHero,
   .recruitGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .candidateRow {
+    transition: none;
   }
 }

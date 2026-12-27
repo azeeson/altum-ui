@@ -6,14 +6,13 @@
  */
 
 .host {
-  --altum-overlay-scrim-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --altum-overlay-scrim-ease: var(--altum-motion-overlay-ease, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .host::backdrop {
   opacity: 0;
   background-color: var(--altum-overlay-scrim);
-  -webkit-backdrop-filter: blur(var(--altum-backdrop-blur, 4px));
-  backdrop-filter: blur(var(--altum-backdrop-blur, 4px));
+  backdrop-filter: blur(var(--altum-backdrop-blur, 2px));
 
   transition:
     opacity var(--altum-motion-overlay) var(--altum-overlay-scrim-ease),

@@ -4,6 +4,7 @@ import {PopupSwitch, PopupSwitchProps} from './PopupSwitch';
 import {IconClock} from '../../icons/icons/IconClock';
 import {IconList} from '../../icons/icons/IconList';
 import {IconStar} from '../../icons/icons/IconStar';
+import {FormSection} from '../FormSection/FormSection';
 import {componentParameters, story, Story} from '../../storybook/meta';
 
 const OPTIONS = [
@@ -58,7 +59,7 @@ function Controlled({
 			{...rest}
 			options={options}
 			value={value}
-			onChange={setValue}
+			onChangeValue={setValue}
 		/>
 	);
 }
@@ -70,7 +71,8 @@ export default {
 	parameters: componentParameters('Кнопка текущего значения. Список открывается под кнопкой: позицию считает CSS Anchor.'),
 	args: {
 		size: 'md',
-		variant: 'secondary',
+		tone: 'neutral',
+		appearance: 'outline',
 		align: 'start',
 		width: 'auto',
 		disabled: false,
@@ -84,12 +86,31 @@ export default {
 			},
 			description: 'Размер кнопки и пунктов',
 		},
-		variant: {
+		tone: {
 			control: {
 				type: 'select',
-				options: ['secondary', 'tinted', 'ghost'],
+				options: [
+					'neutral',
+					'brand',
+					'success',
+					'info',
+					'warning',
+					'danger'
+				],
 			},
-			description: 'Вариант кнопки',
+			description: 'Семантический тон кнопки',
+		},
+		appearance: {
+			control: {
+				type: 'select',
+				options: [
+					'solid',
+					'soft',
+					'outline',
+					'ghost'
+				],
+			},
+			description: 'Поверхность кнопки',
 		},
 		align: {
 			control: {
@@ -115,11 +136,12 @@ export default {
 		},
 		options: {control: false},
 		value: {control: false},
-		onChange: {control: false},
+		onChangeValue: {control: false},
 	},
 } satisfies Meta<typeof PopupSwitch>;
 
 export const Playground: Story<PopupSwitchProps<string>> = {
+	name: 'Playground',
 	parameters: story('Текущее значение — «Неделя», средний пункт списка.'),
 	render: function PlaygroundRender(args) {
 		return (
@@ -135,6 +157,7 @@ export const Playground: Story<PopupSwitchProps<string>> = {
 };
 
 export const StableWidth: Story<Record<string, never>> = {
+	name: 'Variants: Stable width',
 	parameters: story('Ширина по самой длинной подписи: «День» и «Неделя» одного размера.'),
 	render: function StableWidthRender() {
 		return (
@@ -148,6 +171,7 @@ export const StableWidth: Story<Record<string, never>> = {
 };
 
 export const Icons: Story<Record<string, never>> = {
+	name: 'Variants: Icons',
 	parameters: story('Иконка выбранного пункта на кнопке и в списке.'),
 	render: function IconsRender() {
 		return (
@@ -160,6 +184,7 @@ export const Icons: Story<Record<string, never>> = {
 };
 
 export const Placeholder: Story<Record<string, never>> = {
+	name: 'Variants: Placeholder',
 	parameters: story('Значения нет в списке — на кнопке placeholder, панель от верхнего края.'),
 	render: function PlaceholderRender() {
 		return (
@@ -173,6 +198,7 @@ export const Placeholder: Story<Record<string, never>> = {
 };
 
 export const Disabled: Story<Record<string, never>> = {
+	name: 'Edge cases: Disabled',
 	parameters: story('Кнопка недоступна, список не открывается.'),
 	render: function DisabledRender() {
 		return (
@@ -186,6 +212,7 @@ export const Disabled: Story<Record<string, never>> = {
 };
 
 export const LongList: Story<Record<string, never>> = {
+	name: 'Edge cases: Long list',
 	parameters: story('Длинный список: у панели max-height и внутренний скролл.'),
 	render: function LongListRender() {
 		return (
@@ -198,6 +225,7 @@ export const LongList: Story<Record<string, never>> = {
 };
 
 export const NearTop: Story<Record<string, never>> = {
+	name: 'Edge cases: Near top',
 	parameters: {
 		layout: 'fullscreen',
 		...story('Кнопка у верхнего края, выбран последний пункт.'),
@@ -215,6 +243,7 @@ export const NearTop: Story<Record<string, never>> = {
 };
 
 export const NearBottom: Story<Record<string, never>> = {
+	name: 'Edge cases: Near bottom',
 	parameters: {
 		layout: 'fullscreen',
 		...story('Кнопка у нижнего края: длинный список остаётся внутри вьюпорта.'),
@@ -236,4 +265,37 @@ export const NearBottom: Story<Record<string, never>> = {
 			</div>
 		);
 	},
+};
+
+export const Compositions: Story<PopupSwitchProps<string>> = {
+	name: 'Compositions: In FormSection',
+	render: function CompositionsRender() {
+		const [period, setPeriod] = useState('week');
+		return (
+			<div style={{maxWidth: 420}}>
+				<FormSection
+					variant='card'
+					divided
+					title='Отчёт'
+					description='Период и формат выгрузки.'
+					footer='Первый запуск — в ближайший понедельник.'
+				>
+					<FormSection.Group>
+						<FormSection.Group.Row
+							label='Период'
+							hint='Влияет на интервал в отчёте'
+						>
+							<PopupSwitch
+								aria-label='Период отчёта'
+								options={OPTIONS}
+								value={period}
+								onChangeValue={setPeriod}
+							/>
+						</FormSection.Group.Row>
+					</FormSection.Group>
+				</FormSection>
+			</div>
+		);
+	},
+	parameters: story('`PopupSwitch` как контрол строки в `FormSection`.'),
 };

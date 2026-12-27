@@ -26,14 +26,14 @@ function openDetailsOnce(node: HTMLDetailsElement | null) {
  * @example
  * <Timeline
  *   orientation="horizontal"
- *   currentId="2"
+ *   value="2"
  *   items={[{ id: '1', title: 'Создан', details: '…' }]}
  * />
  */
 export function Timeline({
 	items,
 	orientation = 'vertical',
-	currentId,
+	value,
 	defaultExpandedIds,
 	className,
 	rootRef,
@@ -51,7 +51,7 @@ export function Timeline({
 					key={item.id}
 					className={styles.item}
 					data-status={item.status === 'default' ? undefined : item.status}
-					data-current={currentId === item.id ? '' : undefined}
+					data-current={value === item.id ? '' : undefined}
 				>
 					<div className={styles.rail} aria-hidden>
 						<span className={styles.dot}>
@@ -81,7 +81,9 @@ export function Timeline({
 								ref={defaultExpandedIds?.includes(item.id) ? openDetailsOnce : undefined}
 							>
 								<summary className={styles.summary}>
-									›
+									<span className={styles.summaryIcon}>
+										›
+									</span>
 								</summary>
 								<div className={styles.panel}>
 									{item.details}

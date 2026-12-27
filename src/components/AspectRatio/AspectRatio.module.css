@@ -5,9 +5,9 @@
   width: 100%;
   aspect-ratio: var(--altum-aspect-ratio, 1.7778);
 
-  border-radius: var(--altum-g-radius-md);
+  border-radius: inherit;
 
-  background-color: var(--altum-color-option-hover);
+  background-color: var(--altum-color-surface-subtle);
 
   & > * {
     grid-area: 1 / 1;

@@ -22,43 +22,6 @@ export interface VirtualListRange {
 	count: number;
 }
 
-/**
- * Метрики контейнера прокрутки для контролируемого / внешнего store-режима.
- * `scrollTop` — в координатах scroller; offset списка учитывается внутри VirtualList.
- */
-export interface VirtualScrollMetrics {
-	scrollTop: number;
-	clientHeight: number;
-}
-
-/**
- * Внешний store метрик (`useSyncExternalStore`).
- * Если задан — VirtualList не вешает свой scroll listener.
- */
-export interface VirtualScrollMetricsStore {
-	subscribe: (onStoreChange: () => void) => () => void;
-	getSnapshot: () => VirtualScrollMetrics;
-}
-
-/**
- * Опции вызова `onRangeChange`.
- * Не используйте колбэк для синхронного UI на каждый тик скролла —
- * summary лучше debounce / `requestIdleCallback`.
- */
-export interface VirtualListOnRangeChangeOptions {
-	/**
-	 * `visible` — только видимые индексы (без overscan).
-	 * `withOverscan` — смонтированное окно (visible ± overscan).
-	 * @default 'visible'
-	 */
-	mode?: 'visible' | 'withOverscan';
-	/**
-	 * Когда вызывать колбэк после смены range.
-	 * @default 'sync'
-	 */
-	flush?: 'sync' | 'layout' | 'idle';
-}
-
 export type ScrollTarget = HTMLElement | Window;
 
 export interface VirtualListHandle {
@@ -66,13 +29,6 @@ export interface VirtualListHandle {
 	scrollToOffset: (offset: number) => void;
 	getScrollElement: () => ScrollTarget | null;
 }
-
-export type MountRange = {
-	visibleStart: number;
-	visibleEnd: number;
-	start: number;
-	end: number;
-};
 
 export interface VirtualListProps<T> extends Omit<
 	ComponentPropsWithoutRef<'div'>,
@@ -89,18 +45,15 @@ export interface VirtualListProps<T> extends Omit<
 	/**
 	 * Высота собственного вьюпорта.
 	 * Не нужна при `useWindowScroll` / `scrollElement`.
+	 * Без неё и без внешнего скролла хук берёт scrollport ближайшего `Layout`.
 	 */
 	height?: number | string;
 	gap?: number;
 	getItemKey?: (item: T, index: number) => string | number;
 	renderItem: (info: VirtualListRenderItemInfo<T>) => React.ReactNode;
 	onScroll?: (event: Event | React.UIEvent<HTMLDivElement>) => void;
-	/**
-	 * Range при смене окна (не на каждый пиксель scrollTop).
-	 * Не для синхронного UI на каждый тик — см. `onRangeChangeOptions`.
-	 */
+	/** Видимый диапазон при смене окна, не на каждый пиксель `scrollTop`. */
 	onRangeChange?: (range: VirtualListRange) => void;
-	onRangeChangeOptions?: VirtualListOnRangeChangeOptions;
 	/**
 	 * Внешний scroll-контейнер (workspace). Список не создаёт свой overflow.
 	 * Можно передать element или ref.
@@ -109,21 +62,17 @@ export interface VirtualListProps<T> extends Omit<
 	/** Виртуализация относительно window / document scrolling. */
 	useWindowScroll?: boolean;
 	/**
-	 * Контролируемые метрики. Если заданы — VirtualList НЕ вешает слушатель scroll;
-	 * окно считается из этих метрик и кэшированного `listOffset`.
-	 */
-	scrollMetrics?: VirtualScrollMetrics;
-	/**
-	 * Внешний store метрик (`useSyncExternalStore`).
-	 * Если задано — VirtualList НЕ вешает scroll listener.
-	 */
-	scrollMetricsStore?: VirtualScrollMetricsStore;
-	/**
 	 * Оборачивать каждую ячейку в `div.item` (`role="listitem"`).
 	 * `false` — `renderItem` возвращает узел сам (например `<tr>` для Table).
 	 * @default true
 	 */
 	itemWrapper?: boolean;
+	/** Показывать Skeleton вместо строк. @default false */
+	loading?: boolean;
+	/** Число строк Skeleton при `loading`. @default 5 */
+	loadingRows?: number;
+	/** Узел пустого состояния вместо строк. По умолчанию — `EmptyState`. */
+	empty?: React.ReactNode;
 	/** Imperative API: `scrollToIndex`, `scrollToOffset`, `getScrollElement`. */
 	controlRef?: MutableRefObject<VirtualListHandle | null>;
 	/** Корень списка. */

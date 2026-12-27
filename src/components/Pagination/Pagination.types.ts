@@ -3,7 +3,8 @@ import type {Ref} from 'react';
 
 /** Свойства корня `Pagination`. */
 export interface PaginationRootProps extends Omit<React.ComponentPropsWithoutRef<'nav'>, 'children'> {
-	currentPage: number;
+	/** Текущая страница (1-based). */
+	page?: number;
 	totalPages: number;
 	onPageChange: (page: number) => void;
 	children?: React.ReactNode;

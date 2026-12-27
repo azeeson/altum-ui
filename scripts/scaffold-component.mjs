@@ -69,7 +69,7 @@ export interface ${name}Props extends ComponentPropsWithoutRef<'div'> {
 `;
 
 const css = `.root {
-  color: var(--altum-color-field-text);
+  color: var(--altum-color-text);
 
   &:focus-visible {
     outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);

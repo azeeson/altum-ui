@@ -6,7 +6,6 @@ export type {
 } from './UploadZone.types';
 
 import {
-	useCallback,
 	useRef,
 	useState,
 	type ChangeEvent,
@@ -14,10 +13,10 @@ import {
 import styles from './UploadZone.module.css';
 import visuallyHidden from '../../styles/visuallyHidden.module.css';
 import {cn} from '../../core/utils/cn';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {useFileDrop} from '../../hooks/useFileDrop';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_upload} from '../../locales/slices/upload.ru';
+import {uploadRu as ru_upload} from '../../locales/domains/data';
 
 const localeFallback = {
 	upload: ru_upload,
@@ -30,18 +29,20 @@ const localeFallback = {
  *
  * @component
  * @example
- * <UploadZone onChange={(files) => upload(files)}>
+ * <UploadZone onChangeValue={(files) => upload(files)}>
  *   Перетащите файл или нажмите для выбора
  * </UploadZone>
  */
 export const UploadZone = ({
 	onChange,
+	onChangeValue,
 	onDragEnter,
 	onDragOver,
 	onDragLeave,
 	onDrop,
 	multiple = true,
 	accept,
+	inputLabel,
 	className,
 	children,
 	readOnly = false,
@@ -56,17 +57,18 @@ export const UploadZone = ({
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const isInteractive = !disabled && !readOnly;
 
-	const processFiles = useCallback((files: FileList) => {
+	const processFiles = (files: FileList) => {
 		if (!files.length) return;
 		setSelectedText(t('upload.selectedCount', {count: files.length}));
-		onChange?.(files);
-	}, [onChange, t]);
-	const handleFileInputChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+		onChangeValue?.(files);
+	};
+	const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+		onChange?.(event);
 		if (event.target.files) processFiles(event.target.files);
-	}, [processFiles]);
-	const openFileDialog = useCallback(() => {
+	};
+	const openFileDialog = () => {
 		fileInputRef.current?.click();
-	}, []);
+	};
 
 	const {
 		over,
@@ -104,6 +106,7 @@ export const UploadZone = ({
 				type='file'
 				accept={accept}
 				multiple={multiple}
+				aria-label={inputLabel ?? t('upload.inputLabel')}
 				disabled={!isInteractive}
 				className={visuallyHidden.root}
 				ref={fileInputRef}

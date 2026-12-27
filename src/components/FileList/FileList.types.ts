@@ -4,9 +4,13 @@ import type {
 	Ref,
 } from 'react';
 import {type AttachmentSize} from '../Attachment/Attachment';
+import type {FileStatus} from '../../types/fileStatus';
 
-/** Статус строки `FileList.Item`. */
-export type FileListItemStatus = 'idle' | 'uploading' | 'done' | 'error';
+/**
+ * Статус строки `FileList.Item`.
+ * @deprecated Используйте `FileStatus`.
+ */
+export type FileListItemStatus = FileStatus;
 
 /** Свойства `FileList.Item`. */
 export interface FileListItemProps extends Omit<ComponentPropsWithoutRef<'li'>, 'id' | 'itemRef'> {
@@ -23,6 +27,8 @@ export interface FileListItemProps extends Omit<ComponentPropsWithoutRef<'li'>, 
 	retryLabel?: string;
 	attachmentSize?: AttachmentSize;
 	/** Строка списка. */
+	rootRef?: Ref<HTMLLIElement>;
+	/** @deprecated Используйте `rootRef`. */
 	itemRef?: Ref<HTMLLIElement>;
 }
 

@@ -48,6 +48,28 @@ test.describe('ImageCrop', () => {
 		});
 		await expect(page.getByRole('dialog')).toBeVisible({timeout: 5000});
 	});
+
+	test('уголки масштаба остаются внутри области кадрирования', async ({page}) => {
+		await visitStory(page, 'altum-components-imagecrop--playground');
+		await page.getByRole('button', {name: /Обрезать|Crop/i}).click();
+		await expect(page.getByRole('dialog')).toBeVisible({timeout: 5000});
+		await expect(page.locator('[data-corner]')).toHaveCount(4);
+		const result = await page.evaluate(() => {
+			const dialog = document.querySelector('dialog[open]');
+			const viewport = dialog?.querySelector('[class*="ImageCrop-module__viewport"]');
+			if (!viewport) return null;
+			const frame = viewport.getBoundingClientRect();
+			const corners = [...(dialog?.querySelectorAll('[data-corner]') ?? [])];
+			return corners.every((corner) => {
+				const rect = corner.getBoundingClientRect();
+				return rect.left >= frame.left - 1
+					&& rect.right <= frame.right + 1
+					&& rect.top >= frame.top - 1
+					&& rect.bottom <= frame.bottom + 1;
+			});
+		});
+		expect(result).toBe(true);
+	});
 });
 
 test.describe('UploadZone', () => {
@@ -66,6 +88,31 @@ test.describe('FileList', () => {
 	test('показывает список файлов', async ({page}) => {
 		await visitStory(page, 'altum-components-filelist--playground');
 		await expect(page.getByText('contract.pdf')).toBeVisible();
+	});
+
+	test('автономный Item вызывает retry/remove с собственным id и держит preview 40×40', async ({page}) => {
+		await visitStory(page, 'altum-components-filelist--standalone-item');
+		const item = page.getByTestId('standalone-file');
+		const image = item.locator('img');
+		const imageBox = await image.boundingBox();
+		expect(imageBox!.width).toBe(40);
+		expect(imageBox!.height).toBe(40);
+		await page.getByRole('button', {name: 'Повторить standalone'}).click();
+		await expect(page.getByTestId('standalone-action')).toHaveText('retry:standalone-file');
+		await page.getByRole('button', {name: 'Удалить standalone'}).click();
+		await expect(page.getByTestId('standalone-action')).toHaveText('remove:standalone-file');
+	});
+
+	test('uploading progress расположен отдельно от meta', async ({page}) => {
+		await visitStory(page, 'altum-components-filelist--playground');
+		const item = page.locator('[data-file-id="2"]');
+		const meta = item.getByText('62%');
+		const progress = item.getByRole('progressbar');
+		await expect(meta).toBeVisible();
+		await expect(progress).toBeVisible();
+		const metaBox = await meta.boundingBox();
+		const progressBox = await progress.boundingBox();
+		expect(progressBox!.y).toBeGreaterThanOrEqual(metaBox!.y + metaBox!.height);
 	});
 });
 
@@ -102,6 +149,31 @@ test.describe('Calendar', () => {
 		await expect(page.getByRole('grid')).toBeVisible();
 		await page.getByRole('button', {name: /следующ|next/i}).click();
 		await expect(page.getByRole('grid')).toBeVisible();
+	});
+
+	test('месяц и год в заголовке — ghost-кнопки', async ({page}) => {
+		await visitStory(page, 'altum-components-calendar--playground');
+		const month = page.getByRole('button', {name: /Выбрать месяц/i});
+		const year = page.getByRole('button', {name: /Выбрать год/i});
+		await expect(month).toHaveAttribute('data-appearance', 'ghost');
+		await expect(month).toHaveAttribute('data-tone', 'neutral');
+		await expect(year).toHaveAttribute('data-appearance', 'ghost');
+		await expect(year).toHaveAttribute('data-tone', 'neutral');
+	});
+
+	test('диапазон — непрерывная лента с плоскими внутренними углами', async ({page}) => {
+		await visitStory(page, 'altum-components-calendar--range');
+		const start = page.locator('[data-date="2026-09-08"]');
+		const middle = page.locator('[data-date="2026-09-09"]');
+		const end = page.locator('[data-date="2026-09-12"]');
+		await expect(start).toHaveAttribute('data-range-start', '');
+		await expect(middle).toHaveAttribute('data-in-range', '');
+		await expect(end).toHaveAttribute('data-range-end', '');
+		await expect(middle).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(start).toHaveCSS('border-top-right-radius', '0px');
+		await expect(start).toHaveCSS('border-bottom-right-radius', '0px');
+		await expect(end).toHaveCSS('border-top-left-radius', '0px');
+		await expect(end).toHaveCSS('border-bottom-left-radius', '0px');
 	});
 });
 
@@ -168,15 +240,6 @@ test.describe('DayStripCalendar', () => {
 	});
 });
 
-test.describe('CalendarBoard', () => {
-	test('переключается с месячного вида на недельный', async ({page}) => {
-		await visitStory(page, 'altum-components-calendarboard--playground');
-		await expect(page.getByText('Отпуск').first()).toBeVisible();
-		await page.getByRole('radio', {name: 'Неделя'}).click();
-		await expect(page.getByRole('radio', {name: 'Неделя'})).toHaveAttribute('aria-checked', 'true');
-	});
-});
-
 test.describe('TimeField', () => {
 	test('показывает списки часов и минут', async ({page}) => {
 		await visitStory(page, 'altum-components-formfield-timefield--playground');
@@ -186,10 +249,50 @@ test.describe('TimeField', () => {
 	});
 });
 
+test.describe('TimeField — Chromium touch', () => {
+	test.use({
+		hasTouch: true,
+		isMobile: true,
+		viewport: {
+			width: 390,
+			height: 844
+		},
+	});
+
+	test('tap выбирает час, ручной invalid показывает ошибку и valid очищает её', async ({page}) => {
+		await visitStory(page, 'altum-components-formfield-timefield--playground');
+		const input = page.getByRole('textbox');
+		await input.tap();
+		const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+		await expect(hours).toBeVisible();
+		await hours.getByRole('option', {
+			name: '09',
+			exact: true
+		}).tap();
+		await expect(input).toHaveValue('09:00');
+
+		await input.fill('25:99');
+		await input.blur();
+		await expect(input).toHaveValue('25:99');
+		await expect(input).toHaveAttribute('aria-invalid', 'true');
+		const error = page.getByText('Введите время в диапазоне 00:00–23:59');
+		await expect(error).toBeVisible();
+		const errorId = await error.getAttribute('id');
+		expect(errorId).toBeTruthy();
+		expect((await input.getAttribute('aria-describedby'))?.split(/\s+/)).toContain(errorId);
+
+		await input.fill('23:59');
+		await input.blur();
+		await expect(input).toHaveValue('23:59');
+		await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+		await expect(error).toHaveCount(0);
+	});
+});
+
 test.describe('BarChart', () => {
 	test('hover-подсказка имеет отступ справа от текста', async ({page}) => {
 		await visitStory(page, 'altum-components-barchart--playground');
-		const bar = page.locator('[data-bar]').nth(1).locator('rect');
+		const bar = page.locator('[data-bar]').nth(1);
 		await bar.hover();
 
 		const bubbleText = page.locator('svg text', {hasText: 'Вт: 19'});

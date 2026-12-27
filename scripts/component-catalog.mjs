@@ -1,9 +1,11 @@
 /**
  * Обновляет список и размер компонентов для Storybook About.
- * В каталог попадают папки, которые экспортирует `src/index.ts`.
+ * В каталог попадают папки, чьё имя экспортируется как value из `src/index.ts`.
+ * Type-only экспорты и value-экспорты других символов папку не публикуют.
  * `src/components/internal/` туда не входит: эти узлы не экспортируются.
  *
- * `bytes` — минифицированный бандл `index.ts` папки. CSS минифицирует esbuild.
+ * `jsBytes` — минифицированный бандл `index.ts` папки без содержимого CSS.
+ * `cssBytes` — собственный CSS, минифицированный esbuild. `bytes` — их сумма.
  * react / react-dom и импорты вне папки — external, их код не входит.
  * Stories не импортируются из `index.ts`, поэтому в замер не попадают.
  * Существующие `description` не перезаписываются.
@@ -20,7 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const catalogPath = path.join(root, 'src/storybook/componentCatalog.ts');
 const storiesPath = path.join(root, 'src/storybook/AboutComponents.stories.tsx');
 
-const cssText = {
+const cssText = (onSize) => ({
 	name: 'css-text',
 	setup(build) {
 		build.onLoad({filter: /\.css$/}, async (args) => {
@@ -29,17 +31,23 @@ const cssText = {
 				minify: true,
 				legalComments: 'none',
 			});
+			onSize(Buffer.byteLength(code));
 			return {
-				contents: `export default ${JSON.stringify(code)};`,
+				contents: 'export default "";',
 				loader: 'js',
 			};
 		});
 	},
-};
+});
 
 function publicNames() {
 	const index = fs.readFileSync(path.join(root, 'src/index.ts'), 'utf8');
-	return [...new Set([...index.matchAll(/from '\.\/components\/([^'/]+)'/g)].map((match) => match[1]))].sort();
+	const names = [];
+	for (const match of index.matchAll(/^export\s+(?!type\b)\{([^}]*)\}\s+from '\.\/components\/([^'/]+)';/gm)) {
+		const exported = match[1].split(',').map((name) => name.trim().split(/\s+as\s+/).pop());
+		if (exported.includes(match[2])) names.push(match[2]);
+	}
+	return [...new Set(names)].sort();
 }
 
 function tsString(value) {
@@ -84,13 +92,13 @@ function readCatalog(source) {
 
 function renderCatalog(rows) {
 	const body = rows.map((row) => (
-		`\t{\n\t\tname: ${tsString(row.name)},\n\t\tbytes: ${row.bytes},\n\t\tdescription: ${tsString(row.description)},\n\t}`
+		`\t{\n\t\tname: ${tsString(row.name)},\n\t\tbytes: ${row.bytes},\n\t\tjsBytes: ${row.jsBytes},\n\t\tcssBytes: ${row.cssBytes},\n\t\tdescription: ${tsString(row.description)},\n\t}`
 	)).join(',\n');
 	const total = rows.reduce((sum, row) => sum + row.bytes, 0);
 	return `/**
  * Каталог для Storybook About.
- * Список и \`bytes\` обновляет \`npm run catalog\`. Описания скрипт не перезаписывает.
- * \`bytes\` — минифицированный бандл папки: свой код и свой минифицированный CSS.
+ * Список и размеры обновляет \`npm run catalog\`. Описания скрипт не перезаписывает.
+ * \`jsBytes\` и \`cssBytes\` — собственный минифицированный JS и CSS папки; \`bytes\` — их сумма.
  * Stories и код из других папок не входят, сумма не считает общее дважды.
  */
 export const componentCatalog = [
@@ -101,8 +109,9 @@ export const componentCatalogBytes = ${total};
 `;
 }
 
-async function ownMin(name) {
+async function ownSizes(name) {
 	const dir = path.join(root, 'src/components', name);
+	let cssBytes = 0;
 	const entry = path.join(dir, 'index.ts');
 	if (!fs.existsSync(entry)) {
 		throw new Error(`${name} экспортируется из src/index.ts, но нет ${path.relative(root, entry)}`);
@@ -132,10 +141,13 @@ async function ownMin(name) {
 					return null;
 				});
 			},
-		}, cssText],
+		}, cssText((bytes) => {
+				cssBytes += bytes;
+			})],
 		logLevel: 'silent',
 	});
-	return Buffer.byteLength(result.outputFiles[0].text);
+	const jsBytes = Buffer.byteLength(result.outputFiles[0].text);
+	return {bytes: jsBytes + cssBytes, jsBytes, cssBytes};
 }
 
 function readIcons(source) {
@@ -172,9 +184,9 @@ if (previousSource) {
 
 const rows = [];
 for (const name of names) {
-	const bytes = await ownMin(name);
+	const sizes = await ownSizes(name);
 	const description = previous.get(name) ?? descriptionFromSource(name);
-	rows.push({name, bytes, description});
+	rows.push({name, ...sizes, description});
 }
 
 const nextCatalog = renderCatalog(rows);
@@ -191,7 +203,7 @@ if (nextCatalog !== previousSource) fs.writeFileSync(catalogPath, nextCatalog);
 if (nextStories !== storiesSource) fs.writeFileSync(storiesPath, nextStories);
 
 const total = rows.reduce((sum, row) => sum + row.bytes, 0);
-if (added.length === 0 && removed.length === 0 && resized.length === 0 && newIcons.length === 0) {
+if (nextCatalog === previousSource && added.length === 0 && removed.length === 0 && resized.length === 0 && newIcons.length === 0) {
 	console.log(`Каталог без изменений: ${names.length} компонентов, ${total} байт`);
 } else {
 	for (const name of added) {

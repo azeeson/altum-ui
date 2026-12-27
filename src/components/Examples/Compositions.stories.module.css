@@ -16,7 +16,7 @@
 
   font-family: var(--altum-g-font-family-ui);
 
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
   background: var(--altum-color-bg);
 }
 
@@ -63,7 +63,7 @@
   border: 1px solid var(--altum-color-border);
   border-radius: var(--altum-g-radius);
 
-  background: var(--altum-color-dropdown-bg);
+  background: var(--altum-color-surface-elevated);
 }
 
 .mailRow {
@@ -103,7 +103,7 @@
 .mailMeta {
   flex-shrink: 0;
 
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
 
   color: var(--altum-color-muted);
 }
@@ -126,7 +126,7 @@
 
   margin: 0;
 
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -136,7 +136,7 @@
 
 .mailUnread .mailFrom,
 .mailUnread .mailSubject {
-  color: var(--altum-color-input-text);
+  color: var(--altum-color-text);
 }
 
 .mailRead {
@@ -144,7 +144,7 @@
 }
 
 .rangeHint {
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
 
   color: var(--altum-color-muted);
 }

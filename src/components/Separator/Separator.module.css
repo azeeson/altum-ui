@@ -10,9 +10,9 @@
 
   margin-block: var(--altum-separator-start, 0) var(--altum-separator-end, 0);
 
-  font-size: var(--altum-g-font-size-2xs);
+  font-size: var(--altum-g-font-size-sm);
 
-  color: var(--altum-field-label);
+  color: var(--altum-color-muted);
 
   &::before,
   &::after {
@@ -23,7 +23,7 @@
     min-width: var(--altum-g-space-2);
     height: 1px;
 
-    background-color: var(--altum-color-panel-border);
+    background-color: var(--altum-color-border-hairline);
   }
 
   &[data-orientation='vertical'] {

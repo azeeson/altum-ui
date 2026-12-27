@@ -1,7 +1,7 @@
-import {addDays, compareDay, getWeekStart, isSameDay, startOfDay} from '../../core/utils/date';
+import {addDays, compareDay, getWeekStart, isDateInRange, isSameDay, startOfDay} from '../../core/utils/date';
 import type {DateRangeValue} from './Calendar.types';
 
-export {addDays, compareDay, getWeekStart, isSameDay, startOfDay};
+export {addDays, compareDay, getWeekStart, isDateInRange, isSameDay, startOfDay};
 export {
 	buildDayStrip,
 	isToday,
@@ -10,12 +10,6 @@ export {
 } from '../internal/CalendarGrid/CalendarGrid';
 
 export type {CalendarDayCell, DateRangeValue} from './Calendar.types';
-
-/** Дата строго между start и end (не включая концы). */
-export function isDateInRange(date: Date, start?: Date, end?: Date): boolean {
-	if (!start || !end) return false;
-	return compareDay(date, start) > 0 && compareDay(date, end) < 0;
-}
 
 /**
  * Следующий диапазон при клике по дню в mode=range:

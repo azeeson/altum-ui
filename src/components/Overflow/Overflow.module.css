@@ -2,6 +2,8 @@
 
   --altum-ov-gap: var(--altum-g-space-1);
 
+  position: relative;
+
   display: flex;
   box-sizing: border-box;
 
@@ -76,9 +78,13 @@
       background-color: transparent;
       box-shadow: none;
 
-      &:hover:not(:disabled) {
-        opacity: 1;
-        background-color: color-mix(in srgb, var(--altum-field-label) 8%, transparent);
+      @media (hover: hover) {
+
+        &:hover:not(:disabled) {
+          opacity: 1;
+          background-color: var(--altum-color-surface-hover);
+        }
+
       }
 
       &:focus-visible {
@@ -92,6 +98,23 @@
     flex-shrink: 0;
   }
 
+  & .measurement {
+    position: absolute;
+
+    visibility: hidden;
+    overflow: clip;
+
+    width: 0;
+    height: 0;
+
+    pointer-events: none;
+
+    & .item {
+      width: max-content;
+      max-width: none;
+    }
+  }
+
   & .slot {
     display: flex;
 
@@ -99,27 +122,28 @@
     align-items: center;
   }
 
-  & .menuPanel {
-    max-width: min(20rem, calc(100vw - var(--altum-g-space-8)));
-  }
+}
 
-  & .menuStack {
-    display: flex;
+.menuPanel {
+  max-width: min(20rem, calc(100vw - var(--altum-g-space-8)));
+}
 
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--altum-g-space-2);
+.menuStack {
+  display: flex;
 
-    width: max-content;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--altum-g-space-2);
+
+  width: max-content;
+  max-width: 100%;
+
+  padding: var(--altum-g-space-2);
+
+  & > * {
+    width: 100%;
     max-width: 100%;
-
-    padding: var(--altum-g-space-2);
-
-    & > * {
-      width: 100%;
-      max-width: 100%;
-      height: auto;
-      min-height: var(--altum-control-height-sm);
-    }
+    height: auto;
+    min-height: var(--altum-control-height-sm);
   }
 }

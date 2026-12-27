@@ -33,7 +33,7 @@ export const ChartCartesian = ({
 	const getX = (index: number) => xScale(index, categories.length, scale.left, scale.plotW);
 	const items = datasets.map((dataset, index) => ({
 		name: dataset.name,
-		color: chartSeriesColor(index, dataset.color),
+		color: chartSeriesColor(index, dataset.color, dataset.data.length === 0),
 	}));
 
 	return (

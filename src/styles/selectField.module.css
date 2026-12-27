@@ -1,32 +1,39 @@
 /* Общий chrome триггера Select / MultiSelect (TextField-кнопка). */
 
-.field :global([data-field-chrome]) {
+.field [data-field-chrome] {
   cursor: pointer;
 }
 
 .trigger {
   position: relative;
 
-  display: grid;
+  display: flex;
   overflow: hidden;
 
-  align-content: center;
+  align-items: center;
 
   height: 100%;
   min-height: 0;
 
-  text-align: left;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 
   cursor: pointer;
+
+  [data-field-label]:not([data-label-position='top'], [data-label-position='inline']) & {
+    align-items: flex-start;
+
+    padding-block: var(--altum-field-pad-top) var(--altum-field-pad-bottom);
+
+    line-height: 1.25;
+  }
 
   & .triggerText {
     display: flex;
     overflow: hidden;
 
     align-items: center;
-    grid-area: 1 / 1;
 
     min-width: 0;
     min-height: 1.25em;
@@ -42,9 +49,9 @@
 }
 
 .placeholder {
-  color: var(--altum-color-input-placeholder, var(--altum-field-label));
+  color: var(--altum-color-input-placeholder, var(--altum-color-muted));
 }
 
-:global([data-field-label]) .placeholder {
+[data-field-label]:not([data-label-position='top'], [data-label-position='inline']) .placeholder {
   color: transparent;
 }

@@ -1,6 +1,8 @@
 .panel {
   z-index: var(--altum-g-z-raised);
 
+  isolation: isolate;
+
   width: min(100%, var(--altum-image-crop-panel-max));
 
   pointer-events: auto;
@@ -19,6 +21,25 @@
 
     flex-direction: column;
     gap: var(--altum-g-space-1);
+  }
+
+  & .title {
+    margin: 0;
+
+    font-size: var(--altum-g-font-size-2xl);
+    font-weight: var(--altum-g-font-weight-semibold);
+    line-height: 1.25;
+
+    color: var(--altum-color-text);
+  }
+
+  & .hint {
+    margin: 0;
+
+    font-size: var(--altum-g-font-size-sm);
+    line-height: var(--altum-g-line-height-sm);
+
+    color: var(--altum-color-muted);
   }
 
   & .content {
@@ -51,11 +72,11 @@
 
     overflow: hidden;
 
-    color: var(--altum-overlay-on-scrim);
-    background-color: var(--altum-overlay-content-bg);
+    color: var(--altum-color-tooltip-fg);
+    background-color: var(--altum-overlay-scrim);
   }
 
-  & :is(.imageLayer, .handleLayer) {
+  & .imageLayer {
     width: var(--local-crop-w);
     height: var(--local-crop-h);
 
@@ -68,8 +89,8 @@
 
   & .imageLayer {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
 
     cursor: grab;
 
@@ -100,18 +121,21 @@
 
   & .cropFrame {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
     z-index: var(--altum-g-z-raised);
 
     box-sizing: border-box;
+    overflow: hidden;
 
     width: var(--altum-image-crop-size);
+    max-width: 100%;
     height: var(--altum-image-crop-size);
+    max-height: 100%;
 
-    border: 2px solid var(--altum-overlay-on-scrim);
+    border: 1px solid color-mix(in oklch, white 70%, transparent);
 
-    box-shadow: 0 0 0 9999px var(--altum-overlay-scrim-strong);
+    box-shadow: 0 0 0 9999px var(--altum-overlay-scrim);
 
     pointer-events: none;
 
@@ -126,15 +150,51 @@
     }
   }
 
+  & .thirds {
+    position: absolute;
+    inset: 0;
+
+    background-image:
+      linear-gradient(
+        to right,
+        transparent calc(33.333% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(33.333% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(33.333% + 0.5px),
+        transparent calc(33.333% + 0.5px),
+        transparent calc(66.666% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(66.666% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(66.666% + 0.5px),
+        transparent calc(66.666% + 0.5px)
+      ),
+      linear-gradient(
+        to bottom,
+        transparent calc(33.333% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(33.333% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(33.333% + 0.5px),
+        transparent calc(33.333% + 0.5px),
+        transparent calc(66.666% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(66.666% - 0.5px),
+        color-mix(in oklch, white 25%, transparent) calc(66.666% + 0.5px),
+        transparent calc(66.666% + 0.5px)
+      );
+
+    pointer-events: none;
+  }
+
   & .handleLayer {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
     z-index: calc(var(--altum-g-z-raised) + 1);
+
+    width: var(--altum-image-crop-size);
+    max-width: 100%;
+    height: var(--altum-image-crop-size);
+    max-height: 100%;
 
     pointer-events: none;
 
-    will-change: transform;
+    transform: translate(-50%, -50%);
   }
 
   & .handle {
@@ -146,51 +206,80 @@
     margin: 0;
     padding: 0;
 
-    border: 2px solid var(--altum-overlay-on-scrim);
+    border: 2px solid var(--altum-color-focus-border);
     border-radius: var(--altum-g-radius-sm);
 
-    background-color: var(--altum-color-brand);
-    box-shadow: var(--altum-shadow-brand);
+    background-color: var(--altum-color-surface);
 
     pointer-events: auto;
-
-    transform: translate(-50%, -50%);
 
     transition: background-color 0.15s ease;
 
     &[data-corner='nw'] {
-      top: 0;
-      left: 0;
+      inset-block-start: 0;
+      inset-inline-start: 0;
 
       cursor: nwse-resize;
+
+      transform: translate(-50%, -50%);
+
+      &:dir(rtl) {
+        transform: translate(50%, -50%);
+      }
     }
 
     &[data-corner='ne'] {
-      top: 0;
-      left: 100%;
+      inset-block-start: 0;
+      inset-inline-end: 0;
 
       cursor: nesw-resize;
+
+      transform: translate(50%, -50%);
+
+      &:dir(rtl) {
+        transform: translate(-50%, -50%);
+      }
     }
 
     &[data-corner='se'] {
-      top: 100%;
-      left: 100%;
+      inset-block-end: 0;
+      inset-inline-end: 0;
 
       cursor: nwse-resize;
+
+      transform: translate(50%, 50%);
+
+      &:dir(rtl) {
+        transform: translate(-50%, 50%);
+      }
     }
 
     &[data-corner='sw'] {
-      top: 100%;
-      left: 0;
+      inset-block-end: 0;
+      inset-inline-start: 0;
 
       cursor: nesw-resize;
+
+      transform: translate(-50%, 50%);
+
+      &:dir(rtl) {
+        transform: translate(50%, 50%);
+      }
     }
 
-    &:hover,
-    &:focus-visible {
-      outline: none;
+    @media (hover: hover) {
 
-      background-color: var(--altum-color-brand-hover);
+      &:hover {
+        background-color: var(--altum-color-surface-hover);
+      }
+    }
+
+    
+    &:focus-visible {
+      outline: var(--altum-focus-ring-width) solid var(--altum-color-focus-border);
+      outline-offset: 2px;
+
+      background-color: var(--altum-color-surface-hover);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -218,6 +307,6 @@
 
   & .error {
     color: var(--altum-color-status-error);
-    background-color: color-mix(in srgb, var(--altum-color-dropdown-bg) 88%, transparent);
+    background-color: color-mix(in oklch, var(--altum-color-surface-elevated) 88%, transparent);
   }
 }

@@ -6,7 +6,7 @@ import {useId, useState} from 'react';
 import styles from './LineChart.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_chart} from '../../locales/slices/chart.ru';
+import {chartRu as ru_chart} from '../../locales/domains/data';
 import {
 	ChartCartesian,
 	ChartHoverBubble,
@@ -70,7 +70,7 @@ function renderLineGradients(gradientUid: string, items: ChartLegendItem[]) {
 			<stop
 				offset='0%'
 				stopColor={item.color}
-				stopOpacity='0.25'
+				stopOpacity='0.12'
 			/>
 			<stop
 				offset='100%'
@@ -96,6 +96,8 @@ export const LineChart = ({
 	categories,
 	datasets,
 	height = 300,
+	showValues = false,
+	showHoverValue = true,
 	className,
 	rootRef,
 	...rest
@@ -134,16 +136,19 @@ export const LineChart = ({
 						<defs>
 							{renderLineGradients(gradientUid, plot.items)}
 						</defs>
+						{datasets.map((dataset, datasetIndex) => (
+							<path
+								key={`area-${dataset.name}`}
+								d={areaPath(dataset.data, plot.getX, plot.getY)}
+								fill={`url(#${gradientUid}-${datasetIndex})`}
+								data-dimmed={hover && hover[0] !== datasetIndex ? '' : undefined}
+							/>
+						))}
 						{datasets.map((dataset, datasetIndex) => {
 							const seriesOn = hover?.[0] === datasetIndex;
 							const color = plot.items[datasetIndex].color;
 							return (
 								<g key={dataset.name}>
-									<path
-										d={areaPath(dataset.data, plot.getX, plot.getY)}
-										fill={`url(#${gradientUid}-${datasetIndex})`}
-										data-dimmed={hover && !seriesOn ? '' : undefined}
-									/>
 									<path
 										className={styles.line}
 										d={splinePath(dataset.data, plot.getX, plot.getY)}
@@ -154,25 +159,44 @@ export const LineChart = ({
 									{dataset.data.map((value, index) => {
 										const on = seriesOn && hover?.[1] === index;
 										return (
-											<circle
+											<g
 												key={index}
-												className={styles.node}
 												data-point=''
 												data-series={datasetIndex}
 												data-index={index}
-												cx={plot.getX(index)}
-												cy={plot.getY(value)}
-												r={4}
-												fill={color}
-												data-dimmed={hover && !on ? '' : undefined}
-												data-active={on ? '' : undefined}
-											/>
+											>
+												<circle
+													className={styles.hitArea}
+													cx={plot.getX(index)}
+													cy={plot.getY(value)}
+													r={12}
+												/>
+												<circle
+													className={styles.node}
+													cx={plot.getX(index)}
+													cy={plot.getY(value)}
+													r={4}
+													style={{'--local-color': color} as CSSProperties}
+													data-dimmed={hover && !on ? '' : undefined}
+													data-active={on ? '' : undefined}
+												/>
+												{showValues && (
+													<text
+														className={styles.value}
+														x={plot.getX(index)}
+														y={plot.getY(value) - 8}
+														textAnchor='middle'
+													>
+														{value}
+													</text>
+												)}
+											</g>
 										);
 									})}
 								</g>
 							);
 						})}
-						{point && hover && (
+						{point && hover && showHoverValue && (
 							<ChartHoverBubble
 								x={plot.getX(hover[1])}
 								y={plot.getY(point.data[hover[1]])}

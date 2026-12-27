@@ -5,6 +5,10 @@
     border-radius: 0;
   }
 
+  &[data-rounded] {
+    border-radius: var(--altum-radius-surface);
+  }
+
   &[data-fit='contain'] .el {
     object-fit: contain;
   }

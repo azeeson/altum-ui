@@ -1,6 +1,6 @@
 /* eslint-disable @stylistic/indent -- Существующее форматирование фикстуры раскладки сохраняет примеры inline-вёрстки. */
 import type {Meta} from '@storybook/react';
-import React, {useRef, useState} from 'react';
+import React, {useState} from 'react';
 import {Accordion} from '../Accordion/Accordion';
 import {Alert} from '../Alert/Alert';
 import {AspectRatio} from '../AspectRatio/AspectRatio';
@@ -20,7 +20,6 @@ import {DonutChart} from '../DonutChart/DonutChart';
 import {FieldLabel} from '../FieldLabel/FieldLabel';
 import {Fieldset} from '../Fieldset/Fieldset';
 import {ImageGallery} from '../ImageGallery/ImageGallery';
-import {Inline, Split, Stack} from '../Layout';
 import {MaskedField} from '../MaskedField/MaskedField';
 import {Modal} from '../Modal/Modal';
 import {NumberField} from '../NumberField/NumberField';
@@ -31,7 +30,6 @@ import {Slider} from '../Slider/Slider';
 import {Rating} from '../Rating/Rating';
 import {RelativeTime} from '../RelativeTime/RelativeTime';
 import {SafeArea} from '../SafeArea/SafeArea';
-import {ScrollArea} from '../ScrollArea/ScrollArea';
 import {SearchField} from '../SearchField/SearchField';
 import {SegmentedControl} from '../SegmentedControl/SegmentedControl';
 import {Select} from '../Select/Select';
@@ -55,6 +53,7 @@ import {IconWallet} from '../../icons/icons/IconWallet';
 import {demoImage} from '../../storybook/demoImages';
 import {Story} from '../../storybook/meta';
 import styles from './ScreenLayouts.stories.module.css';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Examples/Screen Layouts',
@@ -93,7 +92,7 @@ function DemoKpiCard({
 }) {
 	return (
 		<Card>
-			<Stack gap='xs'>
+			<Flex direction='column' gap='xs'>
 				<Text size='xs' color='muted'>
 					{label}
 				</Text>
@@ -110,7 +109,7 @@ function DemoKpiCard({
 						{description}
 					</Text>
 				)}
-			</Stack>
+			</Flex>
 		</Card>
 	);
 }
@@ -129,7 +128,7 @@ function DemoHeader({
 	level?: 1 | 2 | 3 | 4;
 }) {
 	const heading = (
-		<Stack gap='xs'>
+		<Flex direction='column' gap='xs'>
 			{crumbs ? (
 				<Text size='xs' color='muted'>
 					{crumbs}
@@ -143,7 +142,7 @@ function DemoHeader({
 					{description}
 				</Text>
 			) : null}
-		</Stack>
+		</Flex>
 	);
 
 	if (!actions) {
@@ -151,10 +150,14 @@ function DemoHeader({
 	}
 
 	return (
-		<Split align='start' gap='md'>
+		<Flex
+			justify='between'
+			align='start'
+			gap='md'
+		>
 			{heading}
 			{actions}
-		</Split>
+		</Flex>
 	);
 }
 
@@ -209,7 +212,7 @@ function DemoFilterBar({
 	const canClear = onClear && (Boolean(query?.length) || hasActiveFilters);
 
 	return (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<SearchField
 				label='Поиск'
 				placeholder={searchPlaceholder}
@@ -220,15 +223,20 @@ function DemoFilterBar({
 				onClear={query ? () => onQueryChange?.('') : undefined}
 			/>
 			{(filters.length > 0 || canClear || end != null) && (
-				<Split align='center'>
+				<Flex justify='between' align='center'>
 					{filters.length > 0 && (
-						<Inline gap='sm' wrap>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							wrap
+						>
 							{filters.map((item) => (
 								<Chip
 									key={item.id}
+									tone={item.active ? 'brand' : 'neutral'}
 									size='sm'
-									variant={item.active ? 'tinted' : 'secondary'}
-									mode={item.active ? 'toggle' : 'chip'}
+									selected={item.active}
 									onClick={onFilterChange
 										? () => onFilterChange(item.id, !item.active)
 										: undefined}
@@ -236,13 +244,18 @@ function DemoFilterBar({
 									{item.label}
 								</Chip>
 							))}
-						</Inline>
+						</Flex>
 					)}
-					<Inline gap='sm' align='center'>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='center'
+					>
 						{canClear && (
 							<Button
 								type='button'
-								variant='ghost'
+								tone='neutral'
+								appearance='ghost'
 								size='sm'
 								onClick={onClear}
 							>
@@ -250,10 +263,10 @@ function DemoFilterBar({
 							</Button>
 						)}
 						{end}
-					</Inline>
-				</Split>
+					</Flex>
+				</Flex>
 			)}
-		</Stack>
+		</Flex>
 	);
 }
 
@@ -295,26 +308,38 @@ export const AnalyticsDashboard: Story<Record<string, never>> = {
 					title='Аналитика продукта'
 					description='Сессии, конверсия и источники за выбранный период'
 					actions={(
-						<Inline gap='sm' align='end'>
+						<Flex
+							width='auto'
+							gap='sm'
+							align='end'
+						>
 							<DateRangeField
 								label='Период'
 								size='sm'
 								value={range}
-								onChange={setRange}
+								onChangeValue={setRange}
 							/>
-							<Button size='sm' variant='secondary'>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='outline'
+							>
 								Экспорт
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				/>
 
 				<Alert
-					variant='warning'
+					tone='warning'
 					size='sm'
 					title='Аномалия трафика'
 					actions={(
-						<Button size='sm' variant='tinted'>
+						<Button
+							size='sm'
+							tone='brand'
+							appearance='soft'
+						>
 							Разбор
 						</Button>
 					)}
@@ -354,7 +379,7 @@ export const AnalyticsDashboard: Story<Record<string, never>> = {
 										value: 'revenue'
 									},
 								]}
-								onChange={() => undefined}
+								onChangeValue={() => undefined}
 								label='Метрика'
 								size='sm'
 								width='full'
@@ -476,7 +501,6 @@ export const TeamPermissionsSettings: Story<Record<string, never>> = {
 	name: 'Права команды',
 	render: function TeamPermissionsSettingsRender() {
 		const [tab, setTab] = useState('roles');
-		const tabsRef = useRef<HTMLDivElement>(null);
 		const [role, setRole] = useState('editor');
 		const [perms, setPerms] = useState(['read', 'comment', 'export']);
 		const [notif, setNotif] = useState({
@@ -487,11 +511,11 @@ export const TeamPermissionsSettings: Story<Record<string, never>> = {
 
 		const rolesContent = (
 			<div className={styles.panel}>
-				<Stack gap='md'>
+				<Flex direction='column' gap='md'>
 					<SegmentedControl
 						aria-label='Роль'
 						value={role}
-						onChange={setRole}
+						onChangeValue={setRole}
 						options={[
 							{
 								value: 'viewer',
@@ -510,7 +534,7 @@ export const TeamPermissionsSettings: Story<Record<string, never>> = {
 					<CheckboxGroup
 						label='Права роли'
 						value={perms}
-						onChange={setPerms}
+						onChangeValue={setPerms}
 						options={[
 							{
 value: 'read',
@@ -539,19 +563,19 @@ label: 'Журнал аудита'
 						]}
 					/>
 					<Alert
-						variant='info'
+						
 						size='sm'
 						title='Подсказка'
 					>
 						CheckboxGroup отражает права выбранного профиля SegmentedControl.
 					</Alert>
-				</Stack>
+				</Flex>
 			</div>
 		);
 
 		const securityContent = (
 			<form className={styles.panel} onSubmit={(event) => event.preventDefault()}>
-				<Stack gap='md'>
+				<Flex direction='column' gap='md'>
 					<Fieldset
 						variant='card'
 						legend='Доступ'
@@ -588,7 +612,7 @@ label: 'Журнал аудита'
 												value: '24h'
 											},
 										]}
-										onChange={() => undefined}
+										onChangeValue={() => undefined}
 										label='Таймаут'
 										size='sm'
 									/>
@@ -612,7 +636,7 @@ label: 'Журнал аудита'
 							</Text>
 						</Accordion.Item>
 					</Accordion>
-				</Stack>
+				</Flex>
 			</form>
 		);
 
@@ -626,7 +650,7 @@ label: 'Журнал аудита'
 							>
 								<Switch
 									checked={notif.email}
-									onCheckedChange={(checked) => setNotif((p) => ({
+									onChangeValue={(checked) => setNotif((p) => ({
 										...p,
 										email: checked
 									}))}
@@ -640,7 +664,7 @@ label: 'Журнал аудита'
 							>
 								<Switch
 									checked={notif.push}
-									onCheckedChange={(checked) => setNotif((p) => ({
+									onChangeValue={(checked) => setNotif((p) => ({
 										...p,
 										push: checked
 									}))}
@@ -654,7 +678,7 @@ label: 'Журнал аудита'
 							>
 								<Switch
 									checked={notif.digest}
-									onCheckedChange={(checked) => setNotif((p) => ({
+									onChangeValue={(checked) => setNotif((p) => ({
 										...p,
 										digest: checked
 									}))}
@@ -673,18 +697,16 @@ label: 'Журнал аудита'
 					description='Роли, доступ и уведомления команды'
 				/>
 
-				<div style={{
-					display: 'flex',
-					alignItems: 'flex-start',
-					gap: 'var(--altum-g-space-4)',
-				}}
-				>
-					<Tabs
-						rootRef={tabsRef}
-						orientation='vertical'
-						value={tab}
-						onChange={setTab}
-						items={[
+				<Tabs.Root value={tab} onChangeValue={setTab}>
+					<div style={{
+						display: 'flex',
+						alignItems: 'flex-start',
+						gap: 'var(--altum-g-space-4)',
+					}}
+					>
+						<Tabs
+							orientation='vertical'
+							items={[
 							{
 								value: 'roles',
 								label: 'Роли',
@@ -704,26 +726,27 @@ label: 'Журнал аудита'
 								disabled: true,
 							},
 						]}
-					/>
+						/>
 					<div style={{
 						flex: '1 1 auto',
 						minWidth: 0,
 					}}
 					>
-						<Tabs.Panel tabsRef={tabsRef} value='roles'>
+						<Tabs.Panel value='roles'>
 							{rolesContent}
 						</Tabs.Panel>
-						<Tabs.Panel tabsRef={tabsRef} value='security'>
+						<Tabs.Panel value='security'>
 							{securityContent}
 						</Tabs.Panel>
-						<Tabs.Panel tabsRef={tabsRef} value='notifications'>
+						<Tabs.Panel value='notifications'>
 							{notificationsContent}
 						</Tabs.Panel>
-						<Tabs.Panel tabsRef={tabsRef} value='billing'>
+						<Tabs.Panel value='billing'>
 							{null}
 						</Tabs.Panel>
 					</div>
-				</div>
+					</div>
+				</Tabs.Root>
 			</div>
 		);
 	},
@@ -751,7 +774,7 @@ export const CheckoutFlow: Story<Record<string, never>> = {
 				/>
 
 				<Steps
-					currentStep={step}
+					value={step}
 					onStepClick={setStep}
 					items={[
 						{
@@ -769,7 +792,7 @@ export const CheckoutFlow: Story<Record<string, never>> = {
 				<div className={styles.twoCol}>
 					<div className={styles.panel}>
 						{step === 0 && (
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<FieldLabel label='Регион / город'>
 									<Select
 										options={[
@@ -791,7 +814,7 @@ export const CheckoutFlow: Story<Record<string, never>> = {
 											},
 										]}
 										value={region}
-										onChange={(next) => {
+										onChangeValue={(next) => {
 											if (!Array.isArray(next) && next != null) setRegion(String(next));
 										}}
 										aria-label='Регион / город'
@@ -810,23 +833,23 @@ export const CheckoutFlow: Story<Record<string, never>> = {
 										aria-label='Телефон'
 										mask='+7 (999) 999-99-99'
 										value={phone}
-										onChange={setPhone}
+										onChangeValue={setPhone}
 										width='full'
 									/>
 								</FieldLabel>
-								<Button variant='primary' onClick={() => setStep(1)}>
+								<Button  onClick={() => setStep(1)}>
 									Далее
 								</Button>
-							</Stack>
+							</Flex>
 						)}
 
 						{step === 1 && (
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<RadioGroup
 									name='pay-method'
 									label='Способ оплаты'
 									value={method}
-									onChange={setMethod}
+									onChangeValue={setMethod}
 									options={[
 										{
 											value: 'card',
@@ -848,23 +871,27 @@ export const CheckoutFlow: Story<Record<string, never>> = {
 											label='Номер карты'
 											mask='9999 9999 9999 9999'
 											value={card}
-											onChange={setCard}
+											onChangeValue={setCard}
 											width='full'
 										/>
-										<Inline gap='md'>
+										<Flex
+											align='center'
+											width='auto'
+											gap='md'
+										>
 											<MaskedField
 												label='MM/YY'
 												mask='99/99'
 												value={exp}
-												onChange={setExp}
+												onChangeValue={setExp}
 											/>
 											<MaskedField
 												label='CVC'
 												mask='999'
 												value={cvc}
-												onChange={setCvc}
+												onChangeValue={setCvc}
 											/>
-										</Inline>
+										</Flex>
 									</>
 								)}
 								<FieldLabel label={`Бюджет кампании: ${budget[0]}–${budget[1]}K ₽`}>
@@ -872,40 +899,56 @@ export const CheckoutFlow: Story<Record<string, never>> = {
 										min={0}
 										max={100}
 										value={budget}
-										onChange={setBudget}
+										onChangeValue={setBudget}
 										aria-label='Бюджет'
 									/>
 								</FieldLabel>
-								<Inline gap='sm'>
-									<Button variant='secondary' onClick={() => setStep(0)}>
+								<Flex
+									align='center'
+									width='auto'
+									gap='sm'
+								>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setStep(0)}
+									>
 										Назад
 									</Button>
-									<Button variant='primary' onClick={() => setStep(2)}>
+									<Button  onClick={() => setStep(2)}>
 										Далее
 									</Button>
-								</Inline>
-							</Stack>
+								</Flex>
+							</Flex>
 						)}
 
 						{step === 2 && (
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<Alert
-									variant='success'
+									tone='success'
 									size='sm'
 									title='Почти готово'
 								>
 									Проверьте сводку справа и подтвердите заказ.
 								</Alert>
 								<Checkbox label='Согласен с офертой и политикой возврата' defaultChecked />
-								<Inline gap='sm'>
-									<Button variant='secondary' onClick={() => setStep(1)}>
+								<Flex
+									align='center'
+									width='auto'
+									gap='sm'
+								>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setStep(1)}
+									>
 										Назад
 									</Button>
-									<Button variant='primary'>
+									<Button >
 										Оплатить
 									</Button>
-								</Inline>
-							</Stack>
+								</Flex>
+							</Flex>
 						)}
 					</div>
 
@@ -991,7 +1034,8 @@ export const MobileHomeShell: Story<Record<string, never>> = {
 							actions={(
 								<Badge label={2} size='sm'>
 									<ButtonIcon
-										variant='ghost'
+										tone='neutral'
+										appearance='ghost'
 										size='sm'
 										aria-label='Уведомления'
 										icon={<IconBell size={18} />}
@@ -1032,51 +1076,66 @@ export const MobileHomeShell: Story<Record<string, never>> = {
 									},
 								].map((item) => (
 									<div key={item.title} className={styles.feedCard}>
-										<Split align='center'>
-											<Stack gap='none'>
+										<Flex justify='between' align='center'>
+											<Flex direction='column' gap='none'>
 												<Text size='sm'>
 													{item.title}
 												</Text>
 												<RelativeTime date={new Date(item.when)} />
-											</Stack>
+											</Flex>
 											<Text size='sm' weight='medium'>
 												{item.amount}
 											</Text>
-										</Split>
+										</Flex>
 									</div>
 								))}
 							</>
 						)}
 						{tab === 'wallet' && (
 							<Fieldset variant='card' legend='Карты'>
-								<Inline gap='sm' align='center'>
+								<Flex
+									width='auto'
+									gap='sm'
+									align='center'
+								>
 									<IconCard size={20} />
 									<Text size='sm'>
 										·· 4242
 									</Text>
-									<Badge size='sm' variant='success'>
-										Активна
-									</Badge>
-								</Inline>
+									<Badge
+										position='standalone'
+										size='sm'
+										tone='success'
+										label='Активна'
+									/>
+								</Flex>
 							</Fieldset>
 						)}
 						{tab === 'profile' && (
-							<Stack gap='md'>
-								<Inline gap='sm' align='center'>
+							<Flex direction='column' gap='md'>
+								<Flex
+									width='auto'
+									gap='sm'
+									align='center'
+								>
 									<Avatar name='Alex' size={48} />
-									<Stack gap='none'>
+									<Flex direction='column' gap='none'>
 										<Text>
 											Alex Petrov
 										</Text>
 										<Text size='xs' color='muted'>
 											alex@altum.dev
 										</Text>
-									</Stack>
-								</Inline>
-								<Button variant='secondary' fullWidth>
+									</Flex>
+								</Flex>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									fullWidth
+								>
 									Редактировать
 								</Button>
-							</Stack>
+							</Flex>
 						)}
 						{tab === 'more' && (
 							<Text size='sm' color='muted'>
@@ -1161,7 +1220,7 @@ export const ApiPlaygroundScreen: Story<Record<string, never>> = {
 							defaultValue={'{\n  "type": "signup",\n  "userId": "u_42"\n}'}
 							width='full'
 						/>
-						<Button size='sm' variant='primary'>
+						<Button size='sm' >
 							Отправить
 						</Button>
 					</div>
@@ -1169,12 +1228,18 @@ export const ApiPlaygroundScreen: Story<Record<string, never>> = {
 						<p className={styles.panelTitle}>
 							Ответ · 201
 						</p>
-						<ScrollArea maxHeight={220}>
+						<div style={{
+							overflow: 'auto',
+							maxHeight: 220,
+							scrollbarWidth: 'thin',
+							scrollbarColor: 'var(--altum-color-border) transparent',
+						}}
+						>
 							<DemoCode
 								language='json'
 								code={'{\n  "id": "evt_91",\n  "ok": true,\n  "receivedAt": "2026-07-15T12:00:00Z"\n}'}
 							/>
-						</ScrollArea>
+						</div>
 						<Accordion>
 							<Accordion.Item value='auth' title='Авторизация'>
 								<Text size='sm'>
@@ -1267,7 +1332,7 @@ export const ProjectBoardScreen: Story<Record<string, never>> = {
 					actions={(
 						<Button
 							size='sm'
-							variant='primary'
+							
 							prefix={<IconPlus size={16} />}
 							onClick={() => setCreateOpen(true)}
 						>
@@ -1281,8 +1346,10 @@ export const ProjectBoardScreen: Story<Record<string, never>> = {
 						<Card
 							key={column.id}
 							variant='outlined'
-							header={(
-								<Inline
+						>
+							<Card.Header>
+								<Flex
+									width='auto'
 									align='center'
 									justify='between'
 									gap='sm'
@@ -1290,37 +1357,38 @@ export const ProjectBoardScreen: Story<Record<string, never>> = {
 									<Title level={4}>
 										{column.title}
 									</Title>
-									<Chip
-										mode='tag'
+									<Badge
+										position='standalone'
 										size='sm'
-										variant='tinted'
-									>
-										{column.items.length}
-									</Chip>
-								</Inline>
-							)}
-						>
-							<Stack gap='sm'>
-								{column.items.map((item) => (
-									<div key={item.id} className={styles.kanbanCardBody}>
-										<Text size='sm'>
-											{item.title}
-										</Text>
-										<Inline gap='sm' align='center'>
-											<Avatar name={item.owner} size={22} />
-											<Chip
-												mode='tag'
-												size='sm'
-												variant='tinted'
+										tone='brand'
+										label={column.items.length}
+									/>
+								</Flex>
+							</Card.Header>
+							<Card.Body>
+								<Flex direction='column' gap='sm'>
+									{column.items.map((item) => (
+										<div key={item.id} className={styles.kanbanCardBody}>
+											<Text size='sm'>
+												{item.title}
+											</Text>
+											<Flex
+												width='auto'
+												gap='sm'
+												align='center'
 											>
-												{item.points}
-												{' '}
-												сп
-											</Chip>
-										</Inline>
-									</div>
-								))}
-							</Stack>
+												<Avatar name={item.owner} size={22} />
+												<Badge
+													position='standalone'
+													size='sm'
+													tone='brand'
+													label={`${item.points} сп`}
+												/>
+											</Flex>
+										</div>
+									))}
+								</Flex>
+							</Card.Body>
 						</Card>
 					))}
 				</div>
@@ -1340,11 +1408,15 @@ export const ProjectBoardScreen: Story<Record<string, never>> = {
 						/>
 					</Modal.Body>
 					<Modal.Footer>
-						<Button variant='secondary' onClick={() => setCreateOpen(false)}>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							onClick={() => setCreateOpen(false)}
+						>
 							Отмена
 						</Button>
 						<Button
-							variant='primary'
+							
 							onClick={() => {
 								if (!draft.trim()) return;
 								setColumns((prev) => prev.map((column, index) => (
@@ -1392,7 +1464,7 @@ export const OnboardingWizard: Story<Record<string, never>> = {
 					description='Профиль, подтверждение и рабочее пространство'
 				/>
 				<Steps
-					currentStep={step}
+					value={step}
 					onStepClick={setStep}
 					items={[{title: 'Обзор'}, {title: 'Профиль'}, {title: '2FA'},]}
 				/>
@@ -1400,45 +1472,51 @@ export const OnboardingWizard: Story<Record<string, never>> = {
 				<div className={styles.onboardingHero}>
 					{step === 0 && (
 						<>
-							<Stack gap='sm'>
+							<Flex direction='column' gap='sm'>
 								<Card
 									variant='outlined'
-									header={(
+								>
+									<Card.Header>
 										<Title level={4}>
 											Команды
 										</Title>
-									)}
-								>
-									<Text size='sm'>
-										Собирайте команды и роли
-									</Text>
+									</Card.Header>
+									<Card.Body>
+										<Text size='sm'>
+											Собирайте команды и роли
+										</Text>
+									</Card.Body>
 								</Card>
 								<Card
 									variant='outlined'
-									header={(
+								>
+									<Card.Header>
 										<Title level={4}>
 											Автоматизации
 										</Title>
-									)}
-								>
-									<Text size='sm'>
-										Сценарии без кода
-									</Text>
+									</Card.Header>
+									<Card.Body>
+										<Text size='sm'>
+											Сценарии без кода
+										</Text>
+									</Card.Body>
 								</Card>
 								<Card
 									variant='outlined'
-									header={(
+								>
+									<Card.Header>
 										<Title level={4}>
 											Аналитика
 										</Title>
-									)}
-								>
-									<Text size='sm'>
-										Метрики с первого дня
-									</Text>
+									</Card.Header>
+									<Card.Body>
+										<Text size='sm'>
+											Метрики с первого дня
+										</Text>
+									</Card.Body>
 								</Card>
-							</Stack>
-							<Button variant='primary' onClick={() => setStep(1)}>
+							</Flex>
+							<Button  onClick={() => setStep(1)}>
 								Продолжить
 							</Button>
 						</>
@@ -1446,7 +1524,7 @@ export const OnboardingWizard: Story<Record<string, never>> = {
 
 					{step === 1 && (
 						<div className={styles.panel}>
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<TextField
 									label='Имя'
 									value={name}
@@ -1469,26 +1547,34 @@ export const OnboardingWizard: Story<Record<string, never>> = {
 											value: 'eng'
 										},
 									]}
-									onChange={() => undefined}
+									onChangeValue={() => undefined}
 									label='Роль'
 								/>
-								<Inline gap='sm'>
-									<Button variant='secondary' onClick={() => setStep(0)}>
+								<Flex
+									align='center'
+									width='auto'
+									gap='sm'
+								>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setStep(0)}
+									>
 										Назад
 									</Button>
-									<Button variant='primary' onClick={() => setStep(2)}>
+									<Button  onClick={() => setStep(2)}>
 										Далее
 									</Button>
-								</Inline>
-							</Stack>
+								</Flex>
+							</Flex>
 						</div>
 					)}
 
 					{step === 2 && (
 						<div className={styles.panel}>
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<Alert
-									variant='info'
+									
 									size='sm'
 									title='Код из SMS'
 								>
@@ -1497,18 +1583,26 @@ export const OnboardingWizard: Story<Record<string, never>> = {
 								<PinInput
 									length={6}
 									value={pin}
-									onChange={setPin}
+									onChangeValue={setPin}
 									aria-label='Код подтверждения'
 								/>
-								<Inline gap='sm'>
-									<Button variant='secondary' onClick={() => setStep(1)}>
+								<Flex
+									align='center'
+									width='auto'
+									gap='sm'
+								>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setStep(1)}
+									>
 										Назад
 									</Button>
-									<Button variant='primary' disabled={pin.length < 6}>
+									<Button  disabled={pin.length < 6}>
 										Готово
 									</Button>
-								</Inline>
-							</Stack>
+								</Flex>
+							</Flex>
 						</div>
 					)}
 				</div>
@@ -1524,7 +1618,6 @@ export const ProductDetailScreen: Story<Record<string, never>> = {
 	render: function ProductDetailScreenRender() {
 		const [qty, setQty] = useState<number | undefined>(1);
 		const [tab, setTab] = useState('desc');
-		const productTabsRef = useRef<HTMLDivElement>(null);
 
 		return (
 			<div className={styles.shell}>
@@ -1540,15 +1633,18 @@ export const ProductDetailScreen: Story<Record<string, never>> = {
 							<ImageGallery images={[demoImage(4), demoImage(5), demoImage(6)]} />
 						</AspectRatio>
 					</div>
-					<Stack gap='md'>
-						<Inline gap='sm' align='center'>
-							<Chip
-								mode='tag'
+					<Flex direction='column' gap='md'>
+						<Flex
+							width='auto'
+							gap='sm'
+							align='center'
+						>
+							<Badge
+								position='standalone'
 								size='sm'
-								variant='success'
-							>
-								В наличии
-							</Chip>
+								tone='success'
+								label='В наличии'
+							/>
 							<Rating
 								value={4}
 								readOnly
@@ -1558,7 +1654,7 @@ export const ProductDetailScreen: Story<Record<string, never>> = {
 							<Text size='xs' color='muted'>
 								128 отзывов
 							</Text>
-						</Inline>
+						</Flex>
 						<Text>
 							Настольная лампа с регулируемой температурой света и USB-C.
 						</Text>
@@ -1585,30 +1681,28 @@ export const ProductDetailScreen: Story<Record<string, never>> = {
 								value={qty}
 								min={1}
 								max={20}
-								onChange={setQty}
+								onChangeValue={setQty}
 							/>
 						</FieldLabel>
-						<Tabs
-							rootRef={productTabsRef}
-							value={tab}
-							onChange={setTab}
-							items={[
-								{
-									value: 'desc',
-									label: 'Описание',
-								},
-								{
-									value: 'specs',
-									label: 'Характеристики',
-								},
-							]}
-						/>
-						<Tabs.Panel tabsRef={productTabsRef} value='desc'>
+						<Tabs.Root value={tab} onChangeValue={setTab}>
+							<Tabs
+								items={[
+									{
+										value: 'desc',
+										label: 'Описание',
+									},
+									{
+										value: 'specs',
+										label: 'Характеристики',
+									},
+								]}
+							/>
+							<Tabs.Panel value='desc'>
 							<Text size='sm' color='muted'>
 								Алюминиевый корпус, диммирование, сенсорный управление.
 							</Text>
 						</Tabs.Panel>
-						<Tabs.Panel tabsRef={productTabsRef} value='specs'>
+							<Tabs.Panel value='specs'>
 							<Accordion>
 								<Accordion.Item value='p' title='Питание'>
 									<Text size='sm'>
@@ -1621,8 +1715,9 @@ export const ProductDetailScreen: Story<Record<string, never>> = {
 									</Text>
 								</Accordion.Item>
 							</Accordion>
-						</Tabs.Panel>
-					</Stack>
+							</Tabs.Panel>
+						</Tabs.Root>
+					</Flex>
 				</div>
 
 				<div className={styles.buyBar}>
@@ -1630,14 +1725,18 @@ export const ProductDetailScreen: Story<Record<string, never>> = {
 						₽
 						{(12900 * (qty ?? 1)).toLocaleString('ru-RU')}
 					</strong>
-					<Inline gap='sm'>
-						<Button variant='secondary'>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
+						<Button tone='neutral' appearance='outline'>
 							В избранное
 						</Button>
-						<Button variant='primary'>
+						<Button >
 							В корзину
 						</Button>
-					</Inline>
+					</Flex>
 				</div>
 			</div>
 		);
@@ -1682,7 +1781,7 @@ export const RecruitingPipelineScreen: Story<Record<string, never>> = {
 					title='Интервью сегодня'
 					description='Календарь собеседований и этапы кандидата'
 					actions={(
-						<Chip size='sm' variant='tinted'>
+						<Chip size='sm' tone='brand'>
 							{candidates.length}
 							{' '}
 							слота
@@ -1692,7 +1791,7 @@ export const RecruitingPipelineScreen: Story<Record<string, never>> = {
 
 				<DayStripCalendar
 					value={day}
-					onChange={setDay}
+					onChangeValue={setDay}
 					daysCount={7}
 				/>
 
@@ -1705,49 +1804,55 @@ export const RecruitingPipelineScreen: Story<Record<string, never>> = {
 								className={[styles.candidateRow, person.id === activeId ? styles.candidateRowActive : '',].filter(Boolean).join(' ')}
 								onClick={() => setActiveId(person.id)}
 							>
-								<Split align='center'>
-									<Inline gap='sm' align='center'>
+								<Flex justify='between' align='center'>
+									<Flex
+										width='auto'
+										gap='sm'
+										align='center'
+									>
 										<Avatar name={person.name} size={28} />
-										<Stack gap='none'>
+										<Flex direction='column' gap='none'>
 											<Text size='sm'>
 												{person.name}
 											</Text>
 											<Text size='xs' color='muted'>
 												{person.role}
 											</Text>
-										</Stack>
-									</Inline>
-									<Chip
-										mode='tag'
+										</Flex>
+									</Flex>
+									<Badge
+										position='standalone'
 										size='sm'
-										variant='secondary'
-									>
-										{person.when}
-									</Chip>
-								</Split>
+										tone='neutral'
+										label={person.when}
+									/>
+								</Flex>
 							</button>
 						))}
 					</div>
 
 					<div className={styles.panel}>
-						<Stack gap='md'>
-							<Split align='center'>
-								<Stack gap='none'>
+						<Flex direction='column' gap='md'>
+							<Flex justify='between' align='center'>
+								<Flex direction='column' gap='none'>
 									<strong>
 										{active.name}
 									</strong>
 									<Text size='xs' color='muted'>
 										{active.role}
 									</Text>
-								</Stack>
-								<Badge size='sm' variant='info'>
-									на месте
-								</Badge>
-							</Split>
+								</Flex>
+								<Badge
+									position='standalone'
+									size='sm'
+									tone='info'
+									label='на месте'
+								/>
+							</Flex>
 
 							<Steps
 								size='sm'
-								currentStep={stage}
+								value={stage}
 								onStepClick={setStage}
 								items={[
 									{title: 'Скрининг'},
@@ -1759,7 +1864,7 @@ export const RecruitingPipelineScreen: Story<Record<string, never>> = {
 
 							<MultiSelect
 								value={skills}
-								onChange={setSkills}
+								onChangeValue={setSkills}
 								options={[
 									{
 										label: 'React',
@@ -1804,19 +1909,27 @@ export const RecruitingPipelineScreen: Story<Record<string, never>> = {
 								]}
 							/>
 
-							<Inline gap='sm'>
-								<Button size='sm' variant='secondary'>
+							<Flex
+								align='center'
+								width='auto'
+								gap='sm'
+							>
+								<Button
+									size='sm'
+									tone='neutral'
+									appearance='outline'
+								>
 									Отклонить
 								</Button>
 								<Button
 									size='sm'
-									variant='primary'
+									
 									onClick={() => setStage((s) => Math.min(3, s + 1))}
 								>
 									След. этап
 								</Button>
-							</Inline>
-						</Stack>
+							</Flex>
+						</Flex>
 					</div>
 				</div>
 			</div>

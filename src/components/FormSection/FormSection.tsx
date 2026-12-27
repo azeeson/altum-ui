@@ -3,16 +3,14 @@ export type {
 	FormSectionVariant,
 	FormSectionRowAlign,
 	FormSectionRowLayout,
-	FormSectionActionStatusTone,
 	FormSectionProps,
 	FormSectionGroupProps,
 	FormSectionRowProps,
 	FormSectionActionProps,
 } from './FormSection.types';
 
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {cn} from '../../core/utils/cn';
-import {Stack} from '../Layout/Stack';
 import {Text} from '../Text/Text';
 import styles from './FormSection.module.css';
 import {
@@ -20,11 +18,12 @@ import {
 	FormSectionGroup,
 	FormSectionRow,
 } from './FormSection.slots';
+import {Flex} from '../Flex';
 
 /**
  * Семантическая секция настроек: uppercase-заголовок, описание, дети и футер.
  * Слоты: `FormSection.Group` / `Group.Row` / `Group.Action`.
- * `variant`, `divided` и `flush` на корне — `data-*`; группы и строки читают их в CSS.
+ * `variant`, `divided` и `bleed` на корне — `data-*`; группы и строки читают их в CSS.
  *
  * @component
  * @example
@@ -38,6 +37,7 @@ import {
 function FormSectionRoot({
 	variant = 'plain',
 	divided = false,
+	bleed,
 	flush = false,
 	title,
 	description,
@@ -49,9 +49,11 @@ function FormSectionRoot({
 	...rest
 }: FormSectionProps) {
 	const titleId = useFallbackId(providedId ? `${providedId}-title` : undefined);
+	const resolvedBleed = bleed ?? (flush ? 'lg' : 'none');
 
 	return (
-		<Stack
+		<Flex
+			direction='column'
 			{...rest}
 			as='section'
 			rootRef={rootRef}
@@ -60,7 +62,7 @@ function FormSectionRoot({
 			className={cn(styles.root, className)}
 			data-variant={variant !== 'plain' ? variant : undefined}
 			data-divided={divided ? '' : undefined}
-			data-flush={flush && variant === 'plain' ? '' : undefined}
+			data-bleed={variant === 'plain' && resolvedBleed !== 'none' ? resolvedBleed : undefined}
 			aria-labelledby={title != null ? titleId : undefined}
 		>
 			{title != null ? (
@@ -94,7 +96,7 @@ function FormSectionRoot({
 					{footer}
 				</Text>
 			) : null}
-		</Stack>
+		</Flex>
 	);
 }
 

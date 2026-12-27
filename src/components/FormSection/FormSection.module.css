@@ -14,9 +14,10 @@
   --altum-form-section-radius: var(--altum-g-radius-lg);
 
   &[data-variant='card'] .group {
+    border: 1px solid var(--altum-color-border-hairline);
     border-radius: var(--altum-form-section-radius);
 
-    background-color: var(--altum-color-surface-elevated);
+    background-color: var(--altum-color-surface);
 
     & .action {
       border-radius: 0;
@@ -35,17 +36,32 @@
 
       height: 1px;
 
-      background-color: var(--altum-color-border);
+      background-color: var(--altum-color-border-hairline);
     }
   }
 
-  /* Только plain: выравнивает строки с краем родителя секции. */
-  &[data-flush] .group {
-    margin-inline: calc(-1 * var(--altum-form-section-row-pad-inline));
+  /* Только plain: Optical Bleed Hover через стандартные токены --altum-bleed-{sm,md,lg}. */
+  &[data-bleed='sm'] {
+    --_bleed: var(--altum-bleed-sm);
+    --altum-form-section-row-pad-inline: var(--altum-bleed-sm);
+  }
+
+  &[data-bleed='md'] {
+    --_bleed: var(--altum-bleed-md);
+    --altum-form-section-row-pad-inline: var(--altum-bleed-md);
+  }
+
+  &[data-bleed='lg'] {
+    --_bleed: var(--altum-bleed-lg);
+    --altum-form-section-row-pad-inline: var(--altum-bleed-lg);
+  }
+
+  &[data-bleed] .group {
+    margin-inline: calc(-1 * var(--_bleed, 0px));
   }
 
   & .title {
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -109,7 +125,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
 
-      color: var(--altum-color-input-text);
+      color: var(--altum-color-text);
     }
 
     & .hint {
@@ -153,6 +169,14 @@
         width: 100%;
       }
 
+      & .label {
+        overflow: visible;
+
+        text-overflow: unset;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+
       & .control,
       &[data-control-width] .control {
         flex: 0 1 auto;
@@ -164,6 +188,7 @@
     }
 
     &[data-layout='stacked'] .control > * {
+      min-width: 0;
       max-width: 100%;
     }
 
@@ -199,9 +224,9 @@
 
       min-width: 0;
 
-      font-size: var(--altum-g-font-size-2xs);
+      font-size: var(--altum-g-font-size-sm);
       font-weight: var(--altum-g-font-weight-medium);
-      line-height: var(--altum-g-line-height-2xs);
+      line-height: var(--altum-g-line-height-sm);
 
       color: var(--altum-status-fill, var(--altum-color-status-warning));
 
@@ -224,10 +249,10 @@
     & .hintMeta {
       margin: 0;
 
-      font-size: var(--altum-g-font-size-2xs);
-      line-height: var(--altum-g-line-height-2xs);
+      font-size: var(--altum-g-font-size-sm);
+      line-height: var(--altum-g-line-height-sm);
 
-      color: var(--altum-color-ink-muted);
+      color: var(--altum-color-muted);
     }
 
     & .actionTrail {

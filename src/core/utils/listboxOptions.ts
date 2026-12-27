@@ -1,7 +1,7 @@
 import type {ButtonHTMLAttributes, ReactNode} from 'react';
 
 /**
- * Элемент списка выбора (Listbox, Select, SuggestField).
+ * Элемент списка выбора (Listbox, Select, AutocompleteField).
  * Значение `value` — стабильный идентификатор; подпись может быть JSX.
  */
 export interface ListboxOption {

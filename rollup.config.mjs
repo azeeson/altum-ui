@@ -1,18 +1,19 @@
 import path from 'path';
+import {Buffer} from 'node:buffer';
 import {fileURLToPath} from 'url';
 import fs from 'node:fs';
 import resolve from '@rollup/plugin-node-resolve';
+import browserslist from 'browserslist';
+import {browserslistToTargets, transform} from 'lightningcss';
 import esbuild from 'rollup-plugin-esbuild';
 import postcss from 'rollup-plugin-postcss';
-import postcssNesting from 'postcss-nesting';
-import autoprefixer from 'autoprefixer';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname);
-const cssShrinkCore = JSON.parse(fs.readFileSync(path.join(root, 'src/core/utils/cssShrinkTokens.json'), 'utf8'));
 const distDir = path.join(root, 'dist');
 
 const externals = ['react', 'react-dom', 'react/jsx-runtime'];
+const lightningTargets = browserslistToTargets(browserslist());
 
 const entryInputs = {
 	index: path.join(root, 'src/index.ts'),
@@ -22,85 +23,22 @@ const entryInputs = {
 	'entries/locales': path.join(root, 'src/entries/locales.ts'),
 };
 
-/** Ядро symbol-shrink — общий словарь из `src/core/utils/cssShrinkTokens.json`. */
-const CSS_SHRINK_MAX_TOKENS = 30;
-const CSS_SHRINK_CORE = cssShrinkCore;
-
-function compressCssWithSymbols(css, tokens) {
-	const indexed = tokens.map((token, i) => ({
-		token,
-		sym: String.fromCharCode(1 + i),
-	}));
-	indexed.sort((a, b) => b.token.length - a.token.length);
-
-	let out = css;
-	for (const {token, sym} of indexed) {
-		if (!token) continue;
-		out = out.split(token).join(sym);
-	}
-	return out;
+function lightningCss() {
+	return {
+		postcssPlugin: 'lightningcss',
+		OnceExit(root, {result}) {
+			const {code} = transform({
+				filename: result.opts.from ?? 'input.css',
+				code: Buffer.from(root.toString()),
+				minify: true,
+				targets: lightningTargets,
+				sourceMap: false,
+			});
+			root.removeAll();
+			root.append(code.toString());
+		},
+	};
 }
-
-/** Извлекает CSS-строку, которую передают в `injectCss` (с учётом minify-алиаса). */
-function extractCssVarAssignment(code) {
-	const importMatch = code.match(/import\s*\{\s*injectCss(?:\s+as\s+(\w+))?\s*\}/);
-	if (!importMatch) return null;
-	const fnName = importMatch[1] ?? 'injectCss';
-	const call = code.match(new RegExp(`${fnName}\\((\\w+)\\)`));
-	if (!call) return null;
-	const name = call[1];
-	const re = new RegExp(
-		`((?:var|const|let) ${name})\\s*=\\s*("(?:\\\\.|[^"\\\\])*"|'(?:\\\\.|[^'\\\\])*')`,
-	);
-	const match = code.match(re);
-	if (!match) return null;
-	const literal = match[2];
-	const css = Function(`return ${literal}`)();
-	return {full: match[0], decl: match[1], name, css};
-}
-
-/**
- * Symbol-shrink: длинные CSS-подстроки → `\x01…\x1E` в бандле, разворот в `injectCss`.
- * Жёсткий лимит 30 токенов: дальше начинаются печатаемые ASCII и ломают CSS.
- */
-const cssSymbolShrinkPlugin = () => ({
-	name: 'css-symbol-shrink',
-
-	generateBundle(_options, bundle) {
-		const cssModuleChunks = [];
-
-		for (const fileName in bundle) {
-			const chunk = bundle[fileName];
-			if (chunk.type !== 'chunk') continue;
-			if (!fileName.endsWith('.module.css.js') && !chunk.code.includes('injectCss')) continue;
-
-			const extracted = extractCssVarAssignment(chunk.code);
-			if (!extracted) continue;
-
-			cssModuleChunks.push({fileName, chunk, extracted});
-		}
-
-		if (cssModuleChunks.length === 0) return;
-
-		const dictionary = [...new Set(CSS_SHRINK_CORE)].slice(0, CSS_SHRINK_MAX_TOKENS);
-		if (dictionary.length > CSS_SHRINK_MAX_TOKENS) {
-			this.warn(`css-symbol-shrink: словарь обрезан до ${CSS_SHRINK_MAX_TOKENS} токенов`);
-		}
-
-		for (const {chunk, extracted} of cssModuleChunks) {
-			const compressed = compressCssWithSymbols(extracted.css, dictionary);
-			const newAssignment = `${extracted.decl}=${JSON.stringify(compressed)}`;
-			chunk.code = chunk.code.replace(extracted.full, newAssignment);
-		}
-
-		const tokensChunkKey = Object.keys(bundle).find(
-			(k) => k.replace(/\\/g, '/').endsWith('utils/cssShrinkTokens.js'),
-		);
-		if (tokensChunkKey && bundle[tokensChunkKey].type === 'chunk') {
-			bundle[tokensChunkKey].code = `export const CSS_SHRINK_MAX_TOKENS=${CSS_SHRINK_MAX_TOKENS};export const CSS_SHRINK_TOKENS=${JSON.stringify(dictionary)};`;
-		}
-	},
-});
 
 /** @type {import('rollup').RollupOptions} */
 const config = {
@@ -129,13 +67,6 @@ const config = {
 				return null;
 			},
 		},
-		{
-			name: 'css-shrink-json',
-			transform(code, id) {
-				if (!id.replace(/\\/g, '/').endsWith('/src/core/utils/cssShrinkTokens.json')) return null;
-				return {code: `export default ${code};`, map: null};
-			},
-		},
 		esbuild({
 			include: /\.(?:[jt]sx?|json)$/,
 			exclude: /node_modules/,
@@ -154,24 +85,26 @@ const config = {
 			},
 			autoModules: (id) => id.endsWith('.module.css'),
 			extract: false,
-			minimize: {
-				preset: ['default', {discardComments: {removeAll: true}}],
-			},
-			plugins: [
-				postcssNesting(),
-				autoprefixer(),
-			],
+			plugins: [lightningCss()],
 			inject: (cssVariableName, id) => {
 				const fromDir = path.dirname(id);
 				const injectFile = path.join(root, 'src/core/utils/injectCss.ts');
 				let rel = path.relative(fromDir, injectFile).replace(/\\/g, '/');
 				if (!rel.startsWith('.')) rel = `./${rel}`;
 				rel = rel.replace(/\.ts$/, '.js');
-				return `import {injectCss} from '${rel}';injectCss(${cssVariableName});`;
+				if (id.endsWith(`${path.sep}styles${path.sep}tokens.css`)) {
+					return `import {injectCssRaw} from '${rel}';injectCssRaw(${cssVariableName});`;
+				}
+				const layer = id.endsWith(`${path.sep}styles${path.sep}focusRing.module.css`)
+					? 'overrides'
+					: id.includes(`${path.sep}styles${path.sep}`)
+						? 'recipes'
+						: id.includes(`${path.sep}base${path.sep}`)
+							? 'base'
+							: 'components';
+				return `import {injectCss} from '${rel}';injectCss(${cssVariableName}, '${layer}');`;
 			},
 		}),
-	
-		cssSymbolShrinkPlugin(),
 	],
 	output: {
 		dir: distDir,
@@ -188,7 +121,7 @@ const config = {
 			if (
 				name === 'index'
 				|| name === 'entries/hooks'
-				|| name === 'entries/locales'
+				|| name === 'locales/localeContext'
 				|| name.startsWith('components/')
 				|| name.startsWith('base/')
 				|| name.startsWith('hooks/')

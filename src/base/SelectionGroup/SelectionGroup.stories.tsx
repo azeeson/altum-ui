@@ -6,17 +6,17 @@ import {
 	type SelectionGroupRadioProps,
 	type SelectionOption,
 } from './SelectionGroup';
-import {Stack} from '../../components/Layout';
 import {Text} from '../../components/Text/Text';
 import {Card} from '../../components/Card/Card';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../../components/Flex';
 
 export default {
 	title: 'altum/Base/SelectionGroup',
 	component: SelectionGroup,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Выбор по `options` на треке `ButtonGroup`: кнопки — `Button`. `type` `radio` / `checkbox`. Бегунок — SegmentedControl.',
+		'Headless-выбор по `options`: `type` `radio` / `checkbox`, нативный корень и пункты через `customRenderOption`.',
 	),
 	argTypes: {
 		orientation: {
@@ -35,7 +35,7 @@ export default {
 			control: 'boolean',
 			description: 'Менять value стрелками',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 		},
 		type: {
@@ -46,6 +46,19 @@ export default {
 		},
 	},
 } satisfies Meta<typeof SelectionGroup>;
+
+const renderOption: NonNullable<SelectionGroupRadioProps['customRenderOption']> = (
+	option,
+	{selected, optionProps},
+) => (
+	<button type='button' {...optionProps}>
+		{selected ? (
+			<strong>
+				{option.label}
+			</strong>
+		) : option.label}
+	</button>
+);
 
 const PERIODS: SelectionOption[] = [
 	{
@@ -69,11 +82,12 @@ export const Playground: Story<SelectionGroupRadioProps> = {
 		return (
 			<SelectionGroup
 				{...args}
+				customRenderOption={renderOption}
 				options={PERIODS}
 				value={value}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					setValue(next);
-					args.onChange?.(next);
+					args.onChangeValue?.(next);
 				}}
 				aria-label='Период'
 			/>
@@ -94,20 +108,22 @@ export const Vertical: Story<SelectionGroupRadioProps> = {
 
 		return (
 			<SelectionGroup
+				customRenderOption={renderOption}
 				options={PERIODS}
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 				orientation='vertical'
 				aria-label='Период'
 			/>
 		);
 	},
-	parameters: story('`orientation="vertical"`.'),
+	parameters: story('`orientation="vertical"` и `customRenderOption`.'),
 };
 
 export const Disabled: Story<SelectionGroupRadioProps> = {
 	render: () => (
 		<SelectionGroup
+			customRenderOption={renderOption}
 			options={PERIODS}
 			value='week'
 			disabled
@@ -121,17 +137,18 @@ export const Interaction: Story<SelectionGroupRadioProps> = {
 	render: function InteractionRender() {
 		const [value, setValue] = useState('day');
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<SelectionGroup
+					customRenderOption={renderOption}
 					options={PERIODS}
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					aria-label='Период'
 				/>
 				<Text size='sm' color='muted'>
 					{value}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -149,26 +166,29 @@ export const UsageExample: Story<SelectionGroupRadioProps> = {
 		return (
 			<Card
 				style={{maxWidth: 360}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Период отчёта
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<SelectionGroup
-						options={PERIODS}
-						value={value}
-						onChange={setValue}
-						aria-label='Период'
-					/>
-					<Text size='sm'>
-						Показаны данные за
-						{' '}
-						{value === 'day' ? 'день' : value === 'week' ? 'неделю' : 'месяц'}
-						.
-					</Text>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<SelectionGroup
+							customRenderOption={renderOption}
+							options={PERIODS}
+							value={value}
+							onChangeValue={setValue}
+							aria-label='Период'
+						/>
+						<Text size='sm'>
+							Показаны данные за
+							{' '}
+							{value === 'day' ? 'день' : value === 'week' ? 'неделю' : 'месяц'}
+							.
+						</Text>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -191,19 +211,20 @@ export const CheckboxButtons: Story<SelectionGroupCheckboxProps> = {
 		const [marks, setMarks] = useState<string[]>(['italic']);
 
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<SelectionGroup
+					customRenderOption={renderOption}
 					type='checkbox'
 					options={MARKS}
 					value={marks}
-					onChange={setMarks}
+					onChangeValue={setMarks}
 					aria-label='Форматирование'
 				/>
 				<Text size='sm' color='muted'>
 					{marks.join(', ') || 'ничего'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
-	parameters: story('`type="checkbox"`: несколько пунктов, без бегунка.'),
+	parameters: story('`type="checkbox"`: несколько значений через `customRenderOption`.'),
 };

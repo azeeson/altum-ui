@@ -1,8 +1,6 @@
 import type {PinInputProps} from './PinInput.types';
 export type {PinInputProps} from './PinInput.types';
 import {
-	useCallback,
-	useMemo,
 	useRef,
 	type ChangeEvent,
 	type ClipboardEvent,
@@ -11,17 +9,19 @@ import {
 } from 'react';
 import styles from './PinInput.module.css';
 import {cn} from '../../core/utils/cn';
+import fieldChrome from '../../styles/fieldChrome.module.css';
 import {useLocale} from '../../locales/localeContext';
-import {TextField} from '../TextField/TextField';
 import {FieldLabel} from '../FieldLabel/FieldLabel';
-import {FormMessage} from '../FormMessage/FormMessage';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {FieldMessages} from '../internal/FieldMessages/FieldMessages';
+import {FieldChrome} from '../internal/FieldChrome/FieldChrome';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {useControlledState} from '../../hooks/useControlledState';
 import {ariaIds} from '../../core/utils/bundle';
 import {resolveFieldMessages} from '../../core/utils/fieldMessage';
-import {ruSlice as ru_pinInput} from '../../locales/slices/pinInput.ru';
+import {pinInputRu as ru_pinInput} from '../../locales/domains/forms';
 
 const localeFallback = {pinInput: ru_pinInput};
+const noop = () => {};
 const clean = (raw: string, n: number, num: boolean) => (num ? raw.replace(/\D/g, '') : raw.replace(/\s/g, '')).slice(0, n);
 const indexFromTarget = (target: EventTarget | null) => {
 	const element = target instanceof HTMLElement
@@ -31,43 +31,38 @@ const indexFromTarget = (target: EventTarget | null) => {
 	return Number.isInteger(index) ? index : null;
 };
 
-/** PIN / OTP на `TextField`. @component */
+/** PIN / OTP на общем chrome поля. @component */
 export function PinInput({
-	length = 6, size = 'md', value: controlled, defaultValue = '', onChange, onComplete, numeric = true,
-	disabled = false, masked = false, autoFocus = false, 'aria-label': ariaLabel, className, style, error,
+	length = 6, size = 'md', value: controlled, defaultValue = '', onChange, onChangeValue, onComplete, numeric = true,
+	disabled = false, masked = false, autoFocus = false, 'aria-label': ariaLabel,
+	'aria-labelledby': ariaLabelledBy, className, style, error,
 	label, description, name, width = 'full', rootRef, ...rest
 }: PinInputProps) {
 	const {t} = useLocale(localeFallback);
 	const id = useFallbackId().replace(/:/g, '');
+	const labelId = `${id}-label`;
 	const [storedValue, setValue] = useControlledState(
 		controlled,
 		clean(defaultValue, length, numeric),
 	);
 	const value = clean(storedValue, length, numeric);
-	const chars = useMemo(() => Array.from({length}, (_, i) => value[i] ?? ''), [length, value]);
+	const chars = Array.from({length}, (_, i) => value[i] ?? '');
 	const groupRef = useRef<HTMLDivElement>(null);
-	const focus = useCallback((index: number) => {
+	const focus = (index: number) => {
 		const clamped = Math.max(0, Math.min(length - 1, index));
 		const input = groupRef.current
 			?.querySelectorAll<HTMLInputElement>('[data-field-control]')[clamped];
 		input?.focus();
 		input?.select();
-	}, [length]);
-	const commit = useCallback((next: string) => {
+	};
+	const commit = (next: string) => {
 		const cleaned = clean(next, length, numeric);
 		setValue(cleaned);
-		onChange?.(cleaned);
+		onChangeValue?.(cleaned);
 		if (cleaned.length === length) onComplete?.(cleaned);
-	}, [
-		length,
-		numeric,
-		onChange,
-		onComplete,
-		setValue
-	]);
+	};
 	const {
 		hasError,
-		isDescriptionText,
 		errorId,
 		descriptionId,
 	} = resolveFieldMessages(id, {
@@ -75,9 +70,10 @@ export function PinInput({
 		description
 	});
 
-	const handleChange = useCallback((event: ChangeEvent<HTMLDivElement>) => {
+	const handleChange = (event: ChangeEvent<HTMLDivElement>) => {
 		const index = indexFromTarget(event.target);
 		if (index == null || !(event.target instanceof HTMLInputElement) || disabled) return;
+		onChange?.(event as unknown as ChangeEvent<HTMLInputElement>);
 		const incoming = clean(event.target.value, length, numeric);
 		if (!incoming) {
 			const next = chars.slice();
@@ -94,17 +90,9 @@ export function PinInput({
 		next[index] = incoming;
 		commit(next.join(''));
 		if (index < length - 1) focus(index + 1);
-	}, [
-		chars,
-		commit,
-		disabled,
-		focus,
-		length,
-		numeric,
-		value
-	]);
+	};
 
-	const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+	const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		const index = indexFromTarget(event.target);
 		if (index == null || disabled) return;
 		if (event.key === 'Backspace') {
@@ -131,15 +119,9 @@ export function PinInput({
 			event.preventDefault();
 			focus(index + (event.key === 'ArrowLeft' ? -1 : 1));
 		}
-	}, [
-		chars,
-		commit,
-		disabled,
-		focus,
-		length
-	]);
+	};
 
-	const handlePaste = useCallback((event: ClipboardEvent<HTMLDivElement>) => {
+	const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
 		const index = indexFromTarget(event.target);
 		if (index == null) return;
 		event.preventDefault();
@@ -147,19 +129,13 @@ export function PinInput({
 		if (!pasted) return;
 		commit((value.slice(0, index) + pasted).slice(0, length));
 		focus(Math.min(length - 1, index + pasted.length));
-	}, [
-		commit,
-		focus,
-		length,
-		numeric,
-		value
-	]);
+	};
 
-	const handleFocus = useCallback((event: FocusEvent<HTMLDivElement>) => {
+	const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
 		if (event.target instanceof HTMLInputElement && indexFromTarget(event.target) != null) {
 			event.target.select();
 		}
-	}, []);
+	};
 
 	const cells = (
 		<div
@@ -167,7 +143,10 @@ export function PinInput({
 			className={styles.group}
 			role='group'
 			id={id}
-			aria-label={label ? undefined : (ariaLabel ?? t('pinInput.ariaLabel'))}
+			aria-label={ariaLabel ?? (label || ariaLabelledBy !== undefined
+				? undefined
+				: t('pinInput.ariaLabel'))}
+			aria-labelledby={ariaLabelledBy ?? (label && ariaLabel === undefined ? labelId : undefined)}
 			aria-invalid={hasError || undefined}
 			aria-describedby={ariaIds(errorId, descriptionId)}
 			onChange={handleChange}
@@ -176,25 +155,33 @@ export function PinInput({
 			onFocus={handleFocus}
 		>
 			{chars.map((char, i) => (
-				<TextField
+				<FieldChrome
 					key={i}
-					id={i === 0 ? `${id}-0` : undefined}
 					wrapperClassName={styles.cell}
-					className={styles.cellInput}
 					size={size}
-					type='text'
-					inputMode={numeric ? 'numeric' : 'text'}
-					name={i === 0 ? name : undefined}
-					data-index={i}
-					autoComplete={i === 0 ? 'one-time-code' : 'off'}
-					maxLength={1}
-					value={char}
+					error={hasError}
 					disabled={disabled}
-					error={hasError || undefined}
-					aria-label={t('pinInput.digit', {index: i + 1})}
-					autoFocus={autoFocus && i === 0}
-					data-masked={masked ? '' : undefined}
-				/>
+					hasValue={char !== ''}
+				>
+					<input
+						className={cn(fieldChrome.controlSurface, styles.cellInput)}
+						data-field-control=''
+						data-index={i}
+						id={i === 0 ? `${id}-0` : undefined}
+						type='text'
+						inputMode={numeric ? 'numeric' : 'text'}
+						autoComplete={i === 0 ? 'one-time-code' : 'off'}
+						maxLength={1}
+						value={char}
+						disabled={disabled}
+						aria-label={t('pinInput.digit', {index: i + 1})}
+						aria-invalid={hasError || undefined}
+						aria-describedby={ariaIds(errorId, descriptionId)}
+						autoFocus={autoFocus && i === 0}
+						data-masked={masked ? '' : undefined}
+						onChange={noop}
+					/>
+				</FieldChrome>
 			))}
 		</div>
 	);
@@ -208,26 +195,27 @@ export function PinInput({
 			data-width={width !== 'full' ? width : undefined}
 			data-error={hasError ? '' : undefined}
 		>
+			<input
+				type='hidden'
+				name={name}
+				value={value}
+				disabled={disabled}
+			/>
 			{label ? (
 				<FieldLabel
+					id={labelId}
 					label={label}
-					htmlFor={`${id}-0`}
 					size={size}
 				>
 					{cells}
 				</FieldLabel>
 			) : cells}
-			{isDescriptionText && !hasError ? (
-				<FormMessage id={descriptionId}>
-					{description}
-				</FormMessage>
-			) : null}
-			{typeof error === 'string' ? (
-				<FormMessage variant='error' id={errorId}>
-					{error}
-				</FormMessage>
-			) : null}
-			{!isDescriptionText ? description : null}
+			<FieldMessages
+				description={description}
+				error={error}
+				descriptionId={descriptionId}
+				errorId={errorId}
+			/>
 		</div>
 	);
 }

@@ -32,6 +32,8 @@ export interface DialogLayoutProps extends BoxProps {
 	showClose?: boolean;
 	/** Подпись крестика. По умолчанию — «Закрыть» из локали. */
 	closeLabel?: string;
+	/** Дополнительный класс крестика для позиционирования в конкретном диалоге. */
+	closeClassName?: string;
 	/**
 	 * Слой `Overlay` (`variant="modal"`) и scrim вокруг поверхности.
 	 * `aria-*` и `role` из этого объекта ставятся на `<dialog>`.

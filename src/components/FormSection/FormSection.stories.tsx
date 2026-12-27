@@ -6,11 +6,24 @@ import {Select} from '../Select/Select';
 import {Switch} from '../Switch/Switch';
 import {SegmentedControl} from '../SegmentedControl/SegmentedControl';
 import {TextField} from '../TextField/TextField';
-import {Stack} from '../Layout';
-import {Collapse} from '../Collapse/Collapse';
+import {Button} from '../Button/Button';
+import {Modal} from '../Modal/Modal';
+import {Sheet} from '../Sheet/Sheet';
+import {ColorSwatchGroup} from '../ColorSwatchGroup/ColorSwatchGroup';
 import {IconBell} from '../../icons/icons/IconBell';
-import {IconClock} from '../../icons/icons/IconClock';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
+
+const STACKED_COLORS = [
+	'var(--altum-color-status-error)',
+	'var(--altum-color-status-warning)',
+	'var(--altum-color-status-success)',
+	'var(--altum-color-status-info)',
+	'var(--altum-color-brand)',
+	'var(--altum-color-chart-4)',
+	'var(--altum-color-chart-5)',
+];
 
 export default {
 	title: 'altum/Components/FormSection',
@@ -36,6 +49,7 @@ export default {
 } satisfies Meta<typeof FormSection>;
 
 export const Playground: Story<FormSectionProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [push, setPush] = useState(true);
 		const [mail, setMail] = useState(false);
@@ -51,13 +65,15 @@ export const Playground: Story<FormSectionProps> = {
 						<FormSection.Group.Row label='Пуш'>
 							<Switch
 								checked={push}
-								onCheckedChange={setPush}
+								onChangeValue={setPush}
+								aria-label='Пуш'
 							/>
 						</FormSection.Group.Row>
 						<FormSection.Group.Row label='Эл. почта'>
 							<Switch
 								checked={mail}
-								onCheckedChange={setMail}
+								onChangeValue={setMail}
+								aria-label='Эл. почта'
 							/>
 						</FormSection.Group.Row>
 					</FormSection.Group>
@@ -65,7 +81,7 @@ export const Playground: Story<FormSectionProps> = {
 						<FormSection.Group.Action
 							title='Электронная почта'
 							status='Не подтверждена'
-							statusTone='warning'
+							tone='warning'
 							onClick={() => {}}
 						/>
 					</FormSection.Group>
@@ -85,48 +101,136 @@ export const Playground: Story<FormSectionProps> = {
 };
 
 export const Variants: Story<FormSectionProps> = {
-	render: function VariantsRender() {
-		const [a, setA] = useState(true);
-		const [b, setB] = useState(false);
-		return (
-			<Stack gap='lg' style={{maxWidth: 420}}>
-				<FormSection
-					variant='plain'
-					divided
-					title='Plain'
-					description='Прозрачная группа без chrome.'
-				>
-					<FormSection.Group>
-						<FormSection.Group.Row label='Пуш'>
-							<Switch checked={a} onCheckedChange={setA} />
-						</FormSection.Group.Row>
-						<FormSection.Group.Row label='Эл. почта'>
-							<Switch checked={b} onCheckedChange={setB} />
-						</FormSection.Group.Row>
-					</FormSection.Group>
-				</FormSection>
-				<FormSection
-					variant='card'
-					divided
-					title='Card'
-					description='Elevated-карточка у Group.'
-				>
-					<FormSection.Group>
-						<FormSection.Group.Row label='Пуш'>
-							<Switch checked={a} onCheckedChange={setA} />
-						</FormSection.Group.Row>
-						<FormSection.Group.Row label='Эл. почта'>
-							<Switch checked={b} onCheckedChange={setB} />
-						</FormSection.Group.Row>
-					</FormSection.Group>
-				</FormSection>
-			</Stack>
-		);
-	},
-	parameters: story('`variant` `plain` и `card` на корне секции.'),
+	name: 'Variants: All variants',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 640}}
+		>
+			<StorySection
+				title='Поверхность'
+				description='`variant` определяет chrome секции: прозрачный plain или elevated-карточка.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'plain',
+							description: 'Прозрачная секция без собственного chrome.',
+						},
+						{
+							value: 'card',
+							description: 'Elevated-карточка вокруг группы настроек.',
+						},
+					]}
+					render={(variant) => (
+						<FormSection
+							variant={variant}
+							divided
+							title={`variant="${variant}"`}
+							description='Заголовок и описание секции.'
+						>
+							<FormSection.Group>
+								<FormSection.Group.Row label='Пуш'>
+									<Switch
+										defaultChecked
+										aria-label='Пуш'
+									/>
+								</FormSection.Group.Row>
+							</FormSection.Group>
+						</FormSection>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Разделители'
+				description='`divided` включает тонкие разделители между прямыми детьми группы.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'false',
+							description: 'Без разделителей — строки разделяются только отступами.',
+						},
+						{
+							value: 'true',
+							description: 'С разделителями — каждая строка отделена hairline.',
+						},
+					]}
+					render={(divided) => (
+						<FormSection
+							variant='plain'
+							divided={divided === 'true'}
+							title={`divided=${divided}`}
+						>
+							<FormSection.Group>
+								<FormSection.Group.Row label='Пуш'>
+									<Switch
+										defaultChecked
+										aria-label='Пуш'
+									/>
+								</FormSection.Group.Row>
+								<FormSection.Group.Row label='Эл. почта'>
+									<Switch
+										aria-label='Эл. почта'
+									/>
+								</FormSection.Group.Row>
+							</FormSection.Group>
+						</FormSection>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Оптический выступ'
+				description='`bleed` выносит группу к краям секции, сохраняя одну ось с заголовком.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'none',
+							description: 'Без выступа — группа внутри контейнера секции.',
+						},
+						{
+							value: 'sm',
+							description: 'Малый оптический выступ для плотных панелей.',
+						},
+						{
+							value: 'md',
+							description: 'Средний выступ — стандартная плотная компоновка.',
+						},
+						{
+							value: 'lg',
+							description: 'Большой выступ для широких страниц настроек.',
+						},
+					]}
+					render={(bleed) => (
+						<FormSection
+							variant='plain'
+							divided
+							bleed={bleed}
+							title={`bleed="${bleed}"`}
+						>
+							<FormSection.Group>
+								<FormSection.Group.Row label='Уведомления'>
+									<Switch
+										defaultChecked
+										aria-label='Уведомления'
+									/>
+								</FormSection.Group.Row>
+							</FormSection.Group>
+						</FormSection>
+					)}
+				/>
+			</StorySection>
+		</Flex>
+	),
+	parameters: story(
+		'Поверхности, разделители и оптический bleed FormSection с пояснениями.',
+	),
 };
 
 export const RowsAndActions: Story<FormSectionProps> = {
+	name: 'Compositions: Rows and actions',
 	render: function RowsAndActionsRender() {
 		const id = useId();
 		const [on, setOn] = useState(true);
@@ -149,14 +253,14 @@ export const RowsAndActions: Story<FormSectionProps> = {
 							<Switch
 								id={id}
 								checked={on}
-								onCheckedChange={setOn}
+								onChangeValue={setOn}
 							/>
 						</FormSection.Group.Row>
 						<FormSection.Group.Row label='Режим'>
 							<SegmentedControl
 								size='sm'
 								value={mode}
-								onChange={setMode}
+								onChangeValue={setMode}
 								options={[
 									{
 										label: 'День',
@@ -174,7 +278,7 @@ export const RowsAndActions: Story<FormSectionProps> = {
 								size='sm'
 								width='md'
 								value={lang}
-								onChange={(next) => setLang(String(next))}
+								onChangeValue={(next) => setLang(String(next))}
 								options={[
 									{
 										label: 'Русский',
@@ -197,23 +301,24 @@ export const RowsAndActions: Story<FormSectionProps> = {
 						<FormSection.Group.Action
 							title='Электронная почта'
 							status='Не подтверждена'
-							statusTone='warning'
+							tone='warning'
 							onClick={() => {}}
 						/>
-						<FormSection.Group.Action
-							title='Часовой пояс'
-							value='Москва'
-							media={<IconClock size={16} aria-hidden />}
-							status='Активен'
-							statusTone='success'
-							expanded={open}
-							onClick={() => setOpen((v) => !v)}
-						/>
-						<Collapse open={open}>
+						<details
+							open={open}
+							onToggle={(event) => setOpen(event.currentTarget.open)}
+						>
+							<summary style={{
+								padding: '8px 16px',
+								cursor: 'pointer'
+							}}
+							>
+								Часовой пояс — Москва (UTC+3)
+							</summary>
 							<div style={{padding: '8px 16px 16px'}}>
 								Смещение UTC+3
 							</div>
-						</Collapse>
+						</details>
 						<FormSection.Group.Action
 							title='Уведомления'
 							value='Настроено'
@@ -225,10 +330,11 @@ export const RowsAndActions: Story<FormSectionProps> = {
 			</div>
 		);
 	},
-	parameters: story('`Group.Row` с контролами и `Group.Action` с аккордеоном.'),
+	parameters: story('`Group.Row` с контролами, `Group.Action` и нативный `details` для раскрытия.'),
 };
 
 export const EqualControlWidth: Story<FormSectionProps> = {
+	name: 'Variants: Equal control width',
 	render: function EqualControlWidthRender() {
 		const [theme, setTheme] = useState('system');
 		const [lang, setLang] = useState('ru');
@@ -250,7 +356,7 @@ export const EqualControlWidth: Story<FormSectionProps> = {
 							<SegmentedControl
 								size='sm'
 								value={theme}
-								onChange={setTheme}
+								onChangeValue={setTheme}
 								options={[
 									{
 										label: 'Светлая',
@@ -275,7 +381,7 @@ export const EqualControlWidth: Story<FormSectionProps> = {
 								size='sm'
 								width='full'
 								value={lang}
-								onChange={(next) => setLang(String(next))}
+								onChangeValue={(next) => setLang(String(next))}
 								options={[
 									{
 										label: 'Русский',
@@ -296,7 +402,7 @@ export const EqualControlWidth: Story<FormSectionProps> = {
 							<SegmentedControl
 								size='sm'
 								value={voice}
-								onChange={setVoice}
+								onChangeValue={setVoice}
 								options={[
 									{
 										label: 'Удержание',
@@ -331,34 +437,128 @@ export const EqualControlWidth: Story<FormSectionProps> = {
 };
 
 export const StackedRows: Story<FormSectionProps> = {
-	render: () => (
-		<div style={{maxWidth: 560}}>
+	name: 'Variants: Stacked rows',
+	render: function StackedRowsRender() {
+		const [color, setColor] = useState(STACKED_COLORS[4]);
+		return (
+			<div style={{maxWidth: 560}}>
+				<FormSection
+					variant='card'
+					divided
+					title='Описание проекта'
+					description='Широкий контрол расположен под подписью.'
+				>
+					<FormSection.Group>
+						<FormSection.Group.Row
+							layout='stacked'
+							label='Публичное описание проекта с дополнительным пояснением для всех участников'
+							hint='Длинная подпись переносится, а текст виден всем участникам проекта.'
+						>
+							<TextField
+								width='full'
+								defaultValue='Дизайн-система и библиотека интерфейсных компонентов продукта.'
+								aria-label='Публичное описание'
+							/>
+						</FormSection.Group.Row>
+						<FormSection.Group.Row
+							layout='stacked'
+							label='Цвет проекта'
+							hint='Свотчи остаются в общем слоте контрола.'
+						>
+							<ColorSwatchGroup
+								label='Цвет проекта'
+								colors={STACKED_COLORS}
+								value={color}
+								onChangeValue={setColor}
+							/>
+						</FormSection.Group.Row>
+					</FormSection.Group>
+				</FormSection>
+			</div>
+		);
+	},
+	parameters: story('`layout="stacked"`: длинная подпись сверху, широкое поле и свотчи занимают слот на всю ширину.'),
+};
+
+export const CardInOverlays: Story<FormSectionProps> = {
+	name: 'Compositions: Card in overlays',
+	render: function CardInOverlaysRender() {
+		const [overlay, setOverlay] = useState<'modal' | 'sheet' | null>(null);
+		const [enabled, setEnabled] = useState(true);
+		const handleOpenChange = (open: boolean) => {
+			if (!open) setOverlay(null);
+		};
+		const section = (
 			<FormSection
 				variant='card'
 				divided
-				title='Описание проекта'
-				description='Широкий контрол расположен под подписью.'
+				title='Настройки проекта'
+				description='Рамка отделяет card от поверхности overlay.'
 			>
 				<FormSection.Group>
+					<FormSection.Group.Row label='Уведомления'>
+						<Switch checked={enabled} onChangeValue={setEnabled} />
+					</FormSection.Group.Row>
 					<FormSection.Group.Row
 						layout='stacked'
-						label='Публичное описание'
-						hint='Текст виден всем участникам проекта.'
+						label='Публичное описание проекта с дополнительным пояснением'
 					>
 						<TextField
 							width='full'
-							defaultValue='Дизайн-система и библиотека интерфейсных компонентов продукта.'
-							aria-label='Публичное описание'
+							defaultValue='Компоненты и правила интерфейса продукта.'
+							aria-label='Публичное описание проекта'
 						/>
 					</FormSection.Group.Row>
 				</FormSection.Group>
 			</FormSection>
-		</div>
-	),
-	parameters: story('`layout="stacked"`: подпись сверху, контрол занимает всю доступную ширину.'),
+		);
+		return (
+			<>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
+					<Button onClick={() => setOverlay('modal')}>
+						Открыть Modal
+					</Button>
+					<Button onClick={() => setOverlay('sheet')}>
+						Открыть Sheet
+					</Button>
+				</Flex>
+				<Modal open={overlay === 'modal'} onOpenChange={handleOpenChange}>
+					<Modal.Header>
+						<Modal.Header.Title level={3}>
+							Настройки в Modal
+						</Modal.Header.Title>
+					</Modal.Header>
+					<Modal.Body>
+						{section}
+					</Modal.Body>
+				</Modal>
+				<Sheet
+					open={overlay === 'sheet'}
+					onOpenChange={handleOpenChange}
+					mode='sidebar'
+					width={420}
+				>
+					<Sheet.Header>
+						<Sheet.Header.Title level={3}>
+							Настройки в Sheet
+						</Sheet.Header.Title>
+					</Sheet.Header>
+					<Sheet.Body>
+						{section}
+					</Sheet.Body>
+				</Sheet>
+			</>
+		);
+	},
+	parameters: story('`variant="card"` с `divided` и stacked-строкой в Modal и Sheet; light/dark переключаются общим toolbar.'),
 };
 
 export const WithoutLabel: Story<FormSectionProps> = {
+	name: 'Variants: Without label',
 	render: function WithoutLabelRender() {
 		const [note, setNote] = useState('Комментарий к настройкам');
 		return (
@@ -393,6 +593,7 @@ export const WithoutLabel: Story<FormSectionProps> = {
 };
 
 export const SettingsForm: Story<FormSectionProps> = {
+	name: 'Compositions: Settings form',
 	render: function SettingsFormRender() {
 		const pushId = useId();
 		const [push, setPush] = useState(true);
@@ -403,7 +604,7 @@ export const SettingsForm: Story<FormSectionProps> = {
 
 		return (
 			<div style={{maxWidth: 420}}>
-				<Stack gap='lg'>
+				<Flex direction='column' gap='lg'>
 					<FormSection
 						variant='card'
 						divided
@@ -420,14 +621,14 @@ export const SettingsForm: Story<FormSectionProps> = {
 								<Switch
 									id={pushId}
 									checked={push}
-									onCheckedChange={setPush}
+									onChangeValue={setPush}
 								/>
 							</FormSection.Group.Row>
 							<FormSection.Group.Row label='Плотность'>
 								<SegmentedControl
 									size='sm'
 									value={density}
-									onChange={setDensity}
+									onChangeValue={setDensity}
 									options={[
 										{
 											label: 'Комфорт',
@@ -445,7 +646,7 @@ export const SettingsForm: Story<FormSectionProps> = {
 									size='sm'
 									width='md'
 									value={theme}
-									onChange={(next) => setTheme(String(next))}
+									onChangeValue={(next) => setTheme(String(next))}
 									options={[
 										{
 											label: 'Системная',
@@ -474,7 +675,7 @@ export const SettingsForm: Story<FormSectionProps> = {
 							<FormSection.Group.Action
 								title='Электронная почта'
 								status='Не подтверждена'
-								statusTone='warning'
+								tone='warning'
 								onClick={() => setClicks((n) => n + 1)}
 							/>
 						</FormSection.Group>
@@ -486,17 +687,17 @@ export const SettingsForm: Story<FormSectionProps> = {
 						title='Регион'
 					>
 						<FormSection.Group>
-							<FormSection.Group.Action
-								title='Часовой пояс'
-								description='Влияет на отчёты и напоминания'
-								value='Москва (UTC+3)'
-								media={<IconClock size={16} aria-hidden />}
-								status='Активен'
-								statusTone='success'
-								expanded={timezoneOpen}
-								onClick={() => setTimezoneOpen((open) => !open)}
-							/>
-							<Collapse open={timezoneOpen}>
+							<details
+								open={timezoneOpen}
+								onToggle={(event) => setTimezoneOpen(event.currentTarget.open)}
+							>
+								<summary style={{
+									padding: '8px 16px',
+									cursor: 'pointer'
+								}}
+								>
+									Часовой пояс — Москва (UTC+3)
+								</summary>
 								<FormSection.Group.Row label='Смещение'>
 									<Select
 										size='sm'
@@ -514,7 +715,7 @@ export const SettingsForm: Story<FormSectionProps> = {
 										]}
 									/>
 								</FormSection.Group.Row>
-							</Collapse>
+							</details>
 							<FormSection.Group.Action
 								title='Уведомления'
 								value='Настроено'
@@ -531,9 +732,46 @@ export const SettingsForm: Story<FormSectionProps> = {
 							{clicks}
 						</span>
 					) : null}
-				</Stack>
+				</Flex>
 			</div>
 		);
 	},
 	parameters: story('Собранный экран: секции, Group.Row и Group.Action.'),
+};
+
+export const EdgeCases: Story<FormSectionProps> = {
+	name: 'Edge cases: Long labels and narrow panel',
+	render: () => (
+		<div style={{maxWidth: 280}}>
+			<FormSection
+				variant='card'
+				divided
+				title='Очень длинный заголовок секции настроек уведомлений'
+				description='Описание переносится на несколько строк и не вытесняет контролы.'
+				footer='Длинное пояснение в футере тоже переносится.'
+			>
+				<FormSection.Group>
+					<FormSection.Group.Row
+						layout='stacked'
+						label='Очень длинная подпись строки с уточнением по каналу доставки и приоритету'
+					>
+						<TextField
+							label='Адрес для уведомлений'
+							placeholder='name@example.com'
+							width='full'
+						/>
+					</FormSection.Group.Row>
+					<FormSection.Group.Row
+						label='Копировать важные события на почту руководителя'
+					>
+						<Switch
+							defaultChecked
+							aria-label='Копировать важные события'
+						/>
+					</FormSection.Group.Row>
+				</FormSection.Group>
+			</FormSection>
+		</div>
+	),
+	parameters: story('Узкая панель и длинные строки: перенос подписей, stacked-строка и контролы.'),
 };

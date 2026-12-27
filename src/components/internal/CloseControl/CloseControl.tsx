@@ -4,16 +4,16 @@ import {IconCross} from '../../../icons/icons/IconCross';
 import overlayClose from '../../../styles/overlayClose.module.css';
 import {cn} from '../../../core/utils/cn';
 import {useLocale} from '../../../locales/localeContext';
-import {ruSlice as ru_common} from '../../../locales/slices/common.ru';
+import {commonRu as ru_common} from '../../../locales/domains/common';
 
 const localeFallback = {
 	common: ru_common,
 };
 
 type CloseControlProps = Omit<
-	ButtonProps,
-	'prefix' | 'postfix' | 'children' | 'variant' | 'loading' | 'fullWidth'
->;
+	ButtonProps<true>,
+	'prefix' | 'postfix' | 'children' | 'loading' | 'fullWidth' | 'aria-label'
+> & {'aria-label'?: string};
 
 /**
  * Крестик закрытия overlay: `ButtonIcon` и chrome `overlayClose`.
@@ -32,10 +32,9 @@ export function CloseControl({
 
 	return (
 		<ButtonIcon
-			variant='ghost'
+			tone='neutral'
+			appearance='ghost'
 			className={cn(overlayClose.close, className)}
-			data-shape='circle'
-			data-appearance='diskClose'
 			aria-label={ariaLabel ?? t('common.close')}
 			icon={<IconCross aria-hidden />}
 			{...props}

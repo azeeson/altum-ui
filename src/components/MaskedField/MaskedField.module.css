@@ -1,12 +1,15 @@
 .guide {
   font-variant-numeric: tabular-nums;
 
-  color: var(--altum-field-label);
-  opacity: 0.6;
+  color: var(--altum-color-input-placeholder);
 
   &::before {
     content: attr(data-fill);
 
     color: transparent;
   }
+}
+
+.mono {
+  font-family: var(--altum-g-font-family-mono);
 }

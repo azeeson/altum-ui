@@ -1,0 +1,47 @@
+/* Встроенный фильтр списков: ActionList, Select, CommandPalette. */
+.filter {
+  flex-shrink: 0;
+
+  padding: 0;
+
+  border-bottom: 1px solid var(--altum-color-border-hairline);
+
+  &:focus-within {
+    border-bottom-color: var(--altum-color-focus-border);
+  }
+
+  & [data-field-chrome] {
+    height: 44px;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+
+    &:focus-within {
+      --_sh: none;
+
+      border-bottom-color: var(--altum-color-focus-border);
+    }
+
+    /* Встроенный фильтр не получает двойное кольцо ни в одном режиме фокуса. */
+    [data-focus-modality='keyboard'] & {
+      --_sh: none;
+
+      box-shadow: none;
+    }
+  }
+
+  & [data-field-affix='prefix'] {
+    gap: 0;
+
+    padding-inline: 12px 0;
+  }
+
+  & [data-field-control] {
+    padding-inline: 8px 12px;
+
+    font-size: var(--altum-g-font-size-base);
+  }
+}

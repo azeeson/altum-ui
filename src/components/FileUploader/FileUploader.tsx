@@ -6,8 +6,7 @@ export type {
 
 import {UploadZone} from '../UploadZone/UploadZone';
 import {FileList} from '../FileList/FileList';
-import styles from './FileUploader.module.css';
-import {cn} from '../../core/utils/cn';
+import {Flex} from '../Flex/Flex';
 
 /**
  * Зона загрузки + опциональный список файлов со статусом и Progress.
@@ -23,6 +22,7 @@ import {cn} from '../../core/utils/cn';
 export function FileUploader({
 	files,
 	onFiles,
+	onChangeValue,
 	children,
 	multiple = true,
 	accept,
@@ -37,9 +37,12 @@ export function FileUploader({
 	const showList = files != null && files.length > 0;
 
 	return (
-		<div
-			ref={rootRef}
-			className={cn(styles.root, className)}
+		<Flex
+			direction='column'
+			gap='md'
+			wrap={false}
+			rootRef={rootRef}
+			className={className}
 			{...rest}
 		>
 			<UploadZone
@@ -47,7 +50,7 @@ export function FileUploader({
 				accept={accept}
 				disabled={disabled}
 				readOnly={readOnly}
-				onChange={onFiles}
+				onChangeValue={onChangeValue ?? onFiles}
 			>
 				{children}
 			</UploadZone>
@@ -58,6 +61,6 @@ export function FileUploader({
 					onRetry={onRetry}
 				/>
 			) : null}
-		</div>
+		</Flex>
 	);
 }

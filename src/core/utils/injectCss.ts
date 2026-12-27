@@ -1,49 +1,31 @@
-import {CSS_SHRINK_TOKENS} from './cssShrinkTokens';
-
 let sharedSheet: CSSStyleSheet | null = null;
-let sharedStyle: HTMLStyleElement | null = null;
-let sheetCss = '';
+const injected = new Map<string, string>();
+const LAYER_ORDER = '@layer altum.reset, altum.tokens, altum.base, altum.recipes, altum.components, altum.overrides;';
 
-/**
- * Разворачивает control-символы `\x01…` в исходные CSS-подстроки (сборка symbol-shrink).
- */
-function expandCss(css: string): string {
-	// eslint-disable-next-line no-control-regex -- \x01-\x1E are intentional symbol-shrink placeholders.
-	return css.replace(/[\x01-\x1E]/g, (ch) => CSS_SHRINK_TOKENS[ch.charCodeAt(0) - 1] ?? '');
-}
-
-function supportsConstructedSheets(): boolean {
-	return typeof CSSStyleSheet !== 'undefined'
-		&& typeof CSSStyleSheet.prototype.replaceSync === 'function'
-		&& 'adoptedStyleSheets' in document;
-}
-
-/**
- * Инжект CSS Modules в общий constructed stylesheet, а при отсутствии поддержки — в общий
- * `<style data-altum>` в document.head. Слой `altum` ниже обычного CSS приложения:
- * один класс в `className` перекрывает размер и hover `Button` и статус `Chip`.
- */
-export function injectCss(css: string): void {
-	if (typeof document === 'undefined') return;
-	const layerCss = `@layer altum{${expandCss(css)}}`;
-
-	if (supportsConstructedSheets()) {
-		if (!sharedSheet) {
-			sharedSheet = new CSSStyleSheet();
-			document.adoptedStyleSheets = [...document.adoptedStyleSheets, sharedSheet];
-		}
-		sheetCss += layerCss;
-		sharedSheet.replaceSync(sheetCss);
-		return;
-	}
-
-	if (!sharedStyle?.isConnected) {
-		sharedStyle = document.head.querySelector<HTMLStyleElement>('style[data-altum]');
-		if (!sharedStyle) {
-			sharedStyle = document.createElement('style');
-			sharedStyle.setAttribute('data-altum', '');
-			document.head.appendChild(sharedStyle);
+function ensureSheet(): CSSStyleSheet | null {
+	if (typeof document === 'undefined') return null;
+	if (!sharedSheet || !document.adoptedStyleSheets.includes(sharedSheet)) {
+		sharedSheet = new CSSStyleSheet();
+		document.adoptedStyleSheets = [...document.adoptedStyleSheets, sharedSheet];
+		sharedSheet.insertRule(LAYER_ORDER, 0);
+		for (const [rule, layer] of injected) {
+			sharedSheet.insertRule(`@layer altum.${layer}{${rule}}`, sharedSheet.cssRules.length);
 		}
 	}
-	sharedStyle.textContent = `${sharedStyle.textContent ?? ''}${layerCss}`;
+	return sharedSheet;
+}
+
+export function injectCss(css: string, layer = 'components'): void {
+	const sheet = ensureSheet();
+	if (!sheet || typeof css !== 'string' || injected.has(css)) return;
+	injected.set(css, layer);
+	sheet.insertRule(`@layer altum.${layer}{${css}}`, sheet.cssRules.length);
+}
+
+/** Вставить CSS, который уже содержит собственный `@layer`-блок (tokens.css). */
+export function injectCssRaw(css: string): void {
+	const sheet = ensureSheet();
+	if (!sheet || typeof css !== 'string' || injected.has(css)) return;
+	injected.set(css, '');
+	sheet.insertRule(css, sheet.cssRules.length);
 }

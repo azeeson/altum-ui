@@ -1,20 +1,20 @@
 import type {PasswordFieldProps, PasswordStrength} from './PasswordField.types';
 export type {PasswordStrength, PasswordFieldProps} from './PasswordField.types';
 
+import {useState, type ChangeEvent} from 'react';
 import {useControlledState} from '../../hooks/useControlledState';
 import {ariaIds} from '../../core/utils/bundle';
 import {resolveFieldMessages} from '../../core/utils/fieldMessage';
 import {TextField, FieldBaseButton} from '../TextField/TextField';
 import {IconPreview} from '../../icons/icons/IconPreview';
 import {IconPreviewOff} from '../../icons/icons/IconPreviewOff';
-import {Text} from '../Text/Text';
 import {FormMessage} from '../FormMessage/FormMessage';
 import fieldMessage from '../../styles/fieldMessage.module.css';
 import styles from './PasswordField.module.css';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {useFallbackId} from '../../hooks/useFallbackId';
-import {ruSlice as ru_password} from '../../locales/slices/password.ru';
+import {useFallbackId} from '../../core/utils/useFallbackId';
+import {passwordRu as ru_password} from '../../locales/domains/forms';
 
 const localeFallback = {
 	password: ru_password,
@@ -66,6 +66,8 @@ export function PasswordField({
 	value,
 	defaultValue,
 	onChange,
+	onChangeValue,
+	onClear,
 	description,
 	'aria-describedby': ariaDescribedBy,
 	id: providedId,
@@ -76,8 +78,9 @@ export function PasswordField({
 	const id = useFallbackId(providedId);
 	const strengthId = `${id}-strength`;
 	const [visible, setVisible] = useControlledState(controlledVisible, defaultVisible);
-	const password = String(value ?? defaultValue ?? '');
-	const strength = getPasswordStrength(password);
+	const [uncontrolledPassword, setUncontrolledPassword] = useState(String(defaultValue ?? ''));
+	const password = value === undefined ? uncontrolledPassword : String(value);
+	const strength = showStrength ? getPasswordStrength(password) : 'empty';
 	const {hasError, descriptionId} = resolveFieldMessages(id, {
 		error: props.error,
 		description,
@@ -94,6 +97,14 @@ export function PasswordField({
 		const next = !visible;
 		setVisible(next);
 		onVisibleChange?.(next);
+	};
+	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+		onChange?.(event);
+		if (showStrength && value === undefined) setUncontrolledPassword(event.target.value);
+	};
+	const handleClear = () => {
+		if (value === undefined) setUncontrolledPassword('');
+		onClear?.();
 	};
 
 	const strengthMeter = showStrength && strength !== 'empty' ? (
@@ -112,14 +123,9 @@ export function PasswordField({
 					<span key={i} className={styles.strengthSeg} />
 				))}
 			</div>
-			<Text
-				as='span'
-				size='xs'
-				color={strength === 'weak' ? 'error' : strength === 'strong' ? 'success' : 'muted'}
-				className={styles.strengthLabel}
-			>
+			<span className={styles.strengthLabel}>
 				{labels?.[strength]}
-			</Text>
+			</span>
 		</div>
 	) : null;
 	const describedBy = strengthMeter
@@ -146,7 +152,9 @@ export function PasswordField({
 					{strengthMeter}
 				</>
 			) : description}
-			onChange={onChange}
+			onChange={handleChange}
+			onChangeValue={onChangeValue}
+			onClear={onClear ? handleClear : undefined}
 			postfix={(
 				<FieldBaseButton
 					aria-label={visible

@@ -8,13 +8,13 @@ export type {
 	BubbleProps,
 } from './Bubble.types';
 
-import {useCallback, useRef, useState, type CSSProperties, type MouseEvent} from 'react';
+import {useRef, useState, type CSSProperties, type MouseEvent} from 'react';
 import styles from './Bubble.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
 import {cn} from '../../core/utils/cn';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_bubble} from '../../locales/slices/bubble.ru';
+import {bubbleRu as ru_bubble} from '../../locales/domains/feedback';
 
 const localeFallback = {
 	bubble: ru_bubble,
@@ -52,7 +52,7 @@ export const Bubble = ({
 	const reactionsRef = useRef(reactions);
 	reactionsRef.current = reactions;
 	const resolvedAlign = align ?? (variant === 'outgoing' ? 'end' : 'start');
-	const handleToggle = useCallback(() => setExpanded((value) => !value), []);
+	const handleToggle = () => setExpanded((value) => !value);
 
 	const handleReactionClick = (event: MouseEvent<HTMLDivElement>) => {
 		const target = (event.target as HTMLElement).closest(`[${BUBBLE_REACTION_ATTR}]`);

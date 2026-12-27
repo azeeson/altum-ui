@@ -403,6 +403,19 @@ export default {
 	],
 	overrides: [
 		{
+			files: ['**/ThemeProvider/ThemeProvider.module.css', '**/styles/tokens.css'],
+			rules: {
+				'color-no-hex': null,
+				'function-disallowed-list': null,
+			},
+		},
+		{
+			files: ['**/UploadZone/UploadZone.module.css'],
+			rules: {
+				'declaration-property-value-disallowed-list': null,
+			},
+		},
+		{
 			files: ['**/*.{css,module.css}'],
 			rules: {
 				'property-no-unknown': [
@@ -426,6 +439,15 @@ export default {
 		},
 	],
 	rules: {
+		/* Инженерные запреты: цвета только из токенов, без `transition: all` и пунктира вне UploadZone. */
+		'color-no-hex': true,
+		'function-disallowed-list': ['rgb', 'rgba', 'hsl', 'hsla'],
+		'declaration-property-value-disallowed-list': {
+			'/^transition$/': ['/\\ball\\b/'],
+			'/^border/': ['/\\bdashed\\b/'],
+			'margin-left': ['-1px'],
+			'margin-right': ['-1px'],
+		},
 		/* Форматирование: одно свойство на строку, переносы у `{` / `}` */
 		'@stylistic/block-opening-brace-newline-after': 'always',
 		'@stylistic/block-opening-brace-space-after': 'never-single-line',

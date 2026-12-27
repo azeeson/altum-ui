@@ -2,20 +2,23 @@ import type {ItemProps} from './Item.types';
 export type {
 	ItemSize,
 	ItemMediaVariant,
-	ItemVariant,
+	ItemTone,
+	ItemAppearance,
 	ItemProps,
 } from './Item.types';
 
-import {Box} from '../Box/Box';
-import {Text} from '../Text/Text';
+import type {ElementType, Ref} from 'react';
 import mediaItem from '../../styles/MediaItem.module.css';
+import surface from '../../styles/surfaceRecipe.module.css';
 import styles from './Item.module.css';
 import unstyled from '../../styles/unstyledControl.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import {cn} from '../../core/utils/cn';
 import {implicitAs} from '../../core/utils/implicitAs';
 
 /**
  * Строка списка: media, title, description, actions.
+ * Поверхность — ортогональная пара `tone × appearance` из `surfaceRecipe`.
  *
  * @component
  * @example
@@ -29,9 +32,12 @@ import {implicitAs} from '../../core/utils/implicitAs';
  */
 export function Item({
 	size = 'md',
-	variant = 'ghost',
+	tone = 'neutral',
+	appearance = 'ghost',
 	interactive = false,
 	wrap = false,
+	divider = false,
+	bleed = 'none',
 	as,
 	media,
 	mediaVariant = 'icon',
@@ -50,18 +56,29 @@ export function Item({
 	...rest
 }: ItemProps) {
 	const resolvedAs = interactive ? implicitAs(as, onClick, role) : (as ?? 'div');
+	const Tag = resolvedAs as ElementType;
 	const isButton = resolvedAs === 'button';
 
 	return (
-		<Box
-			rootRef={rootRef}
-			as={resolvedAs}
-			variant={variant}
-			className={cn(isButton && unstyled.control, styles.item, wrap && mediaItem.wrap, className)}
-			onClick={onClick}
-			role={role}
+		<Tag
+			ref={rootRef as Ref<HTMLElement>}
+			className={cn(
+				isButton && unstyled.control,
+				surface.surface,
+				focusRing.outerDouble,
+				styles.item,
+				wrap && mediaItem.wrap,
+				className,
+			)}
+			{...(isButton ? {type: 'button' as const} : null)}
+			data-tone={tone}
+			data-appearance={appearance}
 			data-size={size !== 'md' ? size : undefined}
+			data-bleed={bleed !== 'none' ? bleed : undefined}
+			data-divider={divider ? '' : undefined}
 			data-interactive={interactive ? '' : undefined}
+			onClick={interactive ? onClick : undefined}
+			role={role}
 			{...rest}
 		>
 			<div className={mediaItem.row}>
@@ -76,21 +93,14 @@ export function Item({
 				{title != null || description != null ? (
 					<div className={cn(mediaItem.content, bodyClassName)}>
 						{title != null ? (
-							<Text
-								as='div'
-								weight='medium'
-								className={cn(mediaItem.title, styles.title, titleClassName)}
-							>
+							<div className={cn(mediaItem.title, styles.title, titleClassName)}>
 								{title}
-							</Text>
+							</div>
 						) : null}
 						{description != null ? (
-							<Text
-								as='div'
-								className={cn(mediaItem.description, styles.description, descriptionClassName)}
-							>
+							<div className={cn(mediaItem.description, styles.description, descriptionClassName)}>
 								{description}
-							</Text>
+							</div>
 						) : null}
 					</div>
 				) : null}
@@ -100,6 +110,6 @@ export function Item({
 					</div>
 				) : null}
 			</div>
-		</Box>
+		</Tag>
 	);
 }

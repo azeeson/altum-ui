@@ -9,23 +9,25 @@ export type {
 	CheckboxGroupProps,
 } from './Checkbox.types';
 
-import {useCallback, useEffect, useMemo, useRef, type ChangeEvent} from 'react';
+import {useEffect, useRef, type ChangeEvent} from 'react';
 import {ToggleControlBase} from '../../base/ToggleControlBase';
+import {CheckMark} from '../internal/CheckMark/CheckMark';
 import {ToggleGroupBase} from '../../base/ToggleGroupBase';
 import {useControlledStateWithCallback} from '../../hooks/useControlledState';
 import box from '../../styles/toggleBox.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import styles from './Checkbox.module.css';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
 
 /**
- * Чекбокс: `size`, `labelSide`, `indeterminate`, `mode` (`default` | `task`),
- * `labelVisibility` (`visible` | `hidden`).
+ * Чекбокс: `size`, `error`, `labelSide`, `indeterminate`,
+ * `mode` (`default` | `task`), `labelVisibility` (`visible` | `hidden`).
  *
  * @component
  * @example
- * <Checkbox label="Выбрать всё" indeterminate checked={false} onChange={...} />
- * <Checkbox labelVisibility="hidden" aria-label="Выполнено" mode="task" checked={done} onChange={...} />
+ * <Checkbox label="Выбрать всё" indeterminate checked={false} onChangeValue={setAll} />
+ * <Checkbox labelVisibility="hidden" aria-label="Выполнено" mode="task" checked={done} onChangeValue={setDone} />
  */
 export const Checkbox = ({
 	label,
@@ -34,30 +36,32 @@ export const Checkbox = ({
 	disabled,
 	readOnly,
 	size = 'md',
+	error,
 	labelSide = 'end',
 	indeterminate = false,
 	mode = 'default',
 	align: alignProp,
 	checked,
 	onChange,
-	onCheckedChange,
+	onChangeValue,
 	'aria-label': ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
+	rootRef,
 	inputRef,
 	...props
 }: CheckboxProps) => {
 	const isTask = mode === 'task';
 	const hideLabel = labelVisibility === 'hidden';
 	const warnedRef = useRef(false);
-	const localRef = useRef<HTMLInputElement>(null);
-	const composedInputRef = useMemo(() => uRef(inputRef, localRef), [inputRef]);
+	const [localRef, composedInputRef] = useJoinedRef(inputRef);
 	const missingName = hideLabel && !ariaLabel && !ariaLabelledBy;
 
 	useEffect(() => {
 		if (localRef.current) localRef.current.indeterminate = indeterminate;
-	}, [indeterminate]);
+	}, [indeterminate, localRef]);
 
-	if (process.env.NODE_ENV !== 'production') {
+	useEffect(() => {
+		if (process.env.NODE_ENV === 'production') return;
 		if (missingName && !warnedRef.current) {
 			warnedRef.current = true;
 			console.warn(
@@ -65,13 +69,15 @@ export const Checkbox = ({
 			);
 		}
 		if (!missingName) warnedRef.current = false;
-	}
+	}, [missingName]);
 
 	return (
 		<ToggleControlBase
+			rootRef={rootRef}
 			inputRef={composedInputRef}
 			type='checkbox'
 			size={size}
+			error={error}
 			align={alignProp ?? (isTask ? 'start' : 'center')}
 			labelSide={labelSide}
 			readOnly={readOnly}
@@ -79,9 +85,10 @@ export const Checkbox = ({
 			checked={checked}
 			className={cn(box.root, styles.root, className)}
 			inputClassName={cn(box.input, styles.input)}
-			boxClassName={cn(box.box, styles.box)}
+			boxClassName={cn(box.box, focusRing.outline, styles.box)}
 			label={label}
 			labelHidden={hideLabel}
+			boxContent={<CheckMark variant={indeterminate ? 'dash' : 'check'} className={styles.mark} />}
 			{...props}
 			labelProps={{
 				'data-mode': mode !== 'default' ? mode : undefined,
@@ -91,7 +98,7 @@ export const Checkbox = ({
 			aria-labelledby={ariaLabelledBy}
 			aria-checked={indeterminate ? 'mixed' : checked}
 			onChange={onChange}
-			onCheckedChange={onCheckedChange}
+			onChangeValue={onChangeValue}
 		/>
 	);
 };
@@ -113,10 +120,12 @@ export const CheckboxGroup = ({
 	value,
 	defaultValue,
 	onChange,
+	onChangeValue,
 	orientation = 'vertical',
 	readOnly = false,
 	disabled = false,
 	size = 'md',
+	error,
 	labelSide = 'end',
 	rootRef,
 	...rest
@@ -124,19 +133,20 @@ export const CheckboxGroup = ({
 	const [selectedValue, setValue] = useControlledStateWithCallback(
 		value,
 		defaultValue ?? [],
-		onChange,
+		onChangeValue,
 	);
 
-	const handleChange = useCallback((event: ChangeEvent<HTMLFieldSetElement>) => {
+	const handleChange = (event: ChangeEvent<HTMLFieldSetElement>) => {
 		if (readOnly || disabled) return;
 		const target = event.target;
 		if (!(target instanceof HTMLInputElement)) return;
+		onChange?.(event as unknown as ChangeEvent<HTMLInputElement>);
 		const next = Array.from(
 			event.currentTarget.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'),
 			(input) => input.value,
 		);
 		setValue(next);
-	}, [disabled, readOnly, setValue]);
+	};
 
 	return (
 		<ToggleGroupBase
@@ -145,6 +155,7 @@ export const CheckboxGroup = ({
 			orientation={orientation}
 			readOnly={readOnly}
 			disabled={disabled}
+			error={error}
 			{...rest}
 			onChange={handleChange}
 		>
@@ -157,6 +168,7 @@ export const CheckboxGroup = ({
 					disabled={disabled || option.disabled}
 					readOnly={readOnly}
 					size={size}
+					error={Boolean(error) || undefined}
 					labelSide={labelSide}
 				/>
 			))}

@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import {expect, type Page} from '@playwright/test';
 
 export interface OpenStateScenario {
 	/** Имя файла снапшота (без пути) */
@@ -8,6 +8,14 @@ export interface OpenStateScenario {
 	/** Открыть overlay / popup перед скриншотом */
 	prepare?: (page: Page) => Promise<void>;
 }
+
+/** Story-id новых публичных контрактов 0.1.0 вне overlay-карты. */
+export const KEY_STORY_IDS = [
+	'altum-components-flex--playground',
+	'altum-components-container--vertical-padding',
+	'altum-components-link--polymorphic',
+	'altum-components-wheeltimepicker--compact-loop',
+] as const;
 
 /** Стори с заранее открытым состоянием (портальные оверлеи) */
 export const STATIC_OPEN_STATE_SCENARIOS: OpenStateScenario[] = [
@@ -34,6 +42,20 @@ export const STATIC_OPEN_STATE_SCENARIOS: OpenStateScenario[] = [
 	{
 		storyId: 'altum-test-visualopenstates--dropdown-open',
 		snapshot: 'open-dropdown.png',
+	},
+	{
+		storyId: 'altum-test-visualopenstates--popup-switch-open',
+		snapshot: 'open-popupswitch-open.png',
+		prepare: async (page) => {
+			await page.getByRole('listbox', {
+				name: 'Период',
+				exact: true,
+			}).waitFor({state: 'visible'});
+		},
+	},
+	{
+		storyId: 'altum-examples-variants--open-states',
+		snapshot: 'open-select-listbox.png',
 	},
 	{
 		storyId: 'altum-test-visualopenstates--tooltip-visible',
@@ -106,6 +128,14 @@ export const INTERACTIVE_OPEN_STATE_SCENARIOS: OpenStateScenario[] = [
 		},
 	},
 	{
+		storyId: 'altum-components-popupswitch--playground',
+		snapshot: 'open-popupswitch-playground.png',
+		prepare: async (page) => {
+			await page.getByRole('button', {name: /Неделя/i}).click();
+			await page.getByRole('listbox').waitFor({state: 'visible'});
+		},
+	},
+	{
 		storyId: 'altum-components-formfield-timefield--custom-minute',
 		snapshot: 'open-timefield-custom-minute.png',
 		prepare: async (page) => {
@@ -163,8 +193,19 @@ export const INTERACTIVE_OPEN_STATE_SCENARIOS: OpenStateScenario[] = [
 		storyId: 'altum-components-accordion--playground',
 		snapshot: 'open-accordion-playground.png',
 		prepare: async (page) => {
-			await page.getByRole('heading', {name: /тарифный план/i}).click();
-			await page.getByRole('region', {name: 'Как изменить тарифный план?'}).waitFor({state: 'visible'});
+			const trigger = page.locator('summary', {hasText: /тарифный план/i});
+			await trigger.click();
+			await expect(trigger.locator('..')).toHaveAttribute('open', '');
+		},
+	},
+	{
+		storyId: 'altum-components-accordion--playground',
+		snapshot: 'accordion-focus-visible.png',
+		prepare: async (page) => {
+			const trigger = page.locator('summary', {hasText: /тарифный план/i});
+			await page.keyboard.press('Tab');
+			await expect(trigger).toBeFocused();
+			expect(await trigger.evaluate((node) => node.matches(':focus-visible'))).toBe(true);
 		},
 	},
 	{

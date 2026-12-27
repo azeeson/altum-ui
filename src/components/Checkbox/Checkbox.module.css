@@ -16,6 +16,7 @@
   &[data-size='lg'] {
     --altum-toggle-check-w: var(--altum-toggle-check-width-lg);
     --altum-toggle-check-h: var(--altum-toggle-check-height-lg);
+    --altum-toggle-check-s: var(--altum-toggle-check-stroke-lg);
     --altum-toggle-dash-w: var(--altum-toggle-dash-width-lg);
   }
 
@@ -25,15 +26,11 @@
     & .box {
       border-width: 2px;
       border-radius: 50%;
-
-      &::after {
-        height: var(--altum-toggle-task-check-height);
-      }
     }
 
-    &[data-size='sm'] .box::after,
-    &[data-size='lg'] .box::after {
-      height: var(--altum-toggle-check-h);
+    & .mark {
+      width: auto;
+      height: var(--altum-toggle-task-check-height);
     }
   }
 
@@ -43,41 +40,65 @@
 
   & .box {
     border-radius: var(--altum-g-radius-sm);
-
-    &::after {
-      width: var(--altum-toggle-check-w);
-      height: var(--altum-toggle-check-h);
-
-      border: solid var(--altum-color-control-mark-color);
-      border-width: 0 var(--altum-toggle-check-s) var(--altum-toggle-check-s) 0;
-
-      transform: translate(-50%, -70%) rotate(45deg) scale(0.5);
-    }
   }
 
-  & .input:checked ~ .box::after {
-    transform: translate(-50%, -70%) rotate(45deg) scale(1);
-  }
+  & .mark {
+    flex-shrink: 0;
 
-  &[data-indeterminate] .box {
-    border-color: var(--altum-color-control-border-checked);
+    width: var(--altum-toggle-check-w);
+    height: var(--altum-toggle-check-h);
 
-    background-color: var(--altum-color-control-bg-checked);
+    color: var(--local-control-mark);
+    opacity: 0;
 
-    &::after {
-      top: 50%;
-      left: 50%;
+    transform: scale(0.5);
+    transform-origin: center;
 
+    transition: var(--altum-transition-smooth), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &[data-variant='dash'] {
       width: var(--altum-toggle-dash-w);
       height: var(--altum-toggle-dash-h);
-
-      border: none;
-      border-radius: 1px;
-
-      opacity: 1;
-      background-color: var(--altum-color-control-mark-color);
-
-      transform: translate(-50%, -50%);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  & .input:checked ~ .box .mark {
+    opacity: 1;
+
+    transform: scale(1);
+  }
+
+  &[data-indeterminate]:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .box {
+    border-color: var(--altum-color-brand);
+
+    background-color: var(--altum-color-brand);
+  }
+
+  &[data-error][data-indeterminate]:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .box {
+    border-color: var(--altum-color-status-error);
+
+    background-color: var(--altum-color-status-error);
+  }
+
+  &[data-indeterminate] .box .mark {
+    opacity: 1;
+
+    transform: scale(1);
+  }
+
+  &[data-indeterminate]:has(.input[aria-readonly='true']) .box {
+    border-color: var(--altum-color-readonly-border);
+
+    background-color: var(--altum-color-readonly-bg);
+  }
+
+  &[data-indeterminate]:has(.input:disabled) .box {
+    border: 0;
+
+    background-color: var(--altum-color-disabled-bg);
   }
 }

@@ -1,11 +1,11 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {ColorSwatchGroup, ColorSwatchGroupProps} from './ColorSwatchGroup';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const LIST_COLORS = [
 	'#ef4444',
@@ -20,8 +20,12 @@ const LIST_COLORS = [
 const CHECKMARK_COLORS = [
 	'#fff',
 	'#0f172a',
-	'rgb(34, 197, 94)',
-	'rgba(239, 68, 68, 0.85)'
+	'rgb(34 197 94)',
+	'rgba(0 0 0 / 0.5)',
+	'hsl(210 40% 96%)',
+	'rebeccapurple',
+	'var(--altum-color-status-info)',
+	'color-mix(in oklch, var(--altum-color-status-success) 70%, var(--altum-color-surface))'
 ];
 
 export default {
@@ -51,13 +55,14 @@ export default {
 		readOnly: {
 			control: 'boolean',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 		},
 	},
 } satisfies Meta<typeof ColorSwatchGroup>;
 
 export const Playground: Story<ColorSwatchGroupProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [color, setColor] = useState(LIST_COLORS[4]);
 		return (
@@ -65,9 +70,9 @@ export const Playground: Story<ColorSwatchGroupProps> = {
 				{...args}
 				colors={LIST_COLORS}
 				value={color}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					setColor(next);
-					args.onChange?.(next);
+					args.onChangeValue?.(next);
 				}}
 			/>
 		);
@@ -75,7 +80,7 @@ export const Playground: Story<ColorSwatchGroupProps> = {
 	args: {
 		label: 'Цвет списка',
 		size: 'md',
-		showCheckmark: false,
+		showCheckmark: true,
 		disabled: false,
 		readOnly: false,
 	},
@@ -83,141 +88,191 @@ export const Playground: Story<ColorSwatchGroupProps> = {
 };
 
 export const Sizes: Story<ColorSwatchGroupProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [smColor, setSmColor] = useState(LIST_COLORS[2]);
 		const [mdColor, setMdColor] = useState(LIST_COLORS[4]);
 		const [lgColor, setLgColor] = useState(LIST_COLORS[5]);
 
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<ColorSwatchGroup
 					label='sm'
 					colors={LIST_COLORS}
 					value={smColor}
-					onChange={setSmColor}
+					onChangeValue={setSmColor}
 					size='sm'
 				/>
 				<ColorSwatchGroup
 					label='md (по умолчанию)'
 					colors={LIST_COLORS}
 					value={mdColor}
-					onChange={setMdColor}
+					onChangeValue={setMdColor}
 					size='md'
 				/>
 				<ColorSwatchGroup
 					label='lg'
 					colors={LIST_COLORS}
 					value={lgColor}
-					onChange={setLgColor}
+					onChangeValue={setLgColor}
 					size='lg'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
-	parameters: story('Сравнение размеров `sm`, `md` и `lg`; touch-зона кнопок — 44×44px.'),
+	parameters: story('Диаметры `sm`, `md` и `lg` — 24, 32 и 40px. Независимая hit-зона каждой кнопки — 44×44px; зазор 8px исключает пересечение соседних зон.'),
 };
 
 export const Checkmarks: Story<ColorSwatchGroupProps> = {
+	name: 'Variants: Checkmarks',
 	render: function CheckmarksRender() {
-		const [color, setColor] = useState(CHECKMARK_COLORS[2]);
+		const [lightColor, setLightColor] = useState(CHECKMARK_COLORS[0]);
+		const [darkColor, setDarkColor] = useState(CHECKMARK_COLORS[1]);
+		return (
+			<Flex direction='column' gap='md'>
+				<ColorSwatchGroup
+					label='Тёмная галочка на светлом образце'
+					colors={CHECKMARK_COLORS}
+					value={lightColor}
+					onChangeValue={setLightColor}
+				/>
+				<ColorSwatchGroup
+					label='Светлая галочка на тёмном образце'
+					colors={CHECKMARK_COLORS}
+					value={darkColor}
+					onChangeValue={setDarkColor}
+				/>
+			</Flex>
+		);
+	},
+	parameters: story('Две группы показывают автоматический контраст для hex/rgb/rgba, named/hsl, CSS variables и color-mix. Alpha композитится с фактическим фоном светлой или тёмной темы, а не всегда с белым.'),
+};
+
+export const CheckmarkHidden: Story<ColorSwatchGroupProps> = {
+	name: 'Variants: Checkmark hidden',
+	render: function CheckmarkHiddenRender() {
+		const [color, setColor] = useState(LIST_COLORS[4]);
 		return (
 			<ColorSwatchGroup
-				label='Контрастные галочки'
-				colors={CHECKMARK_COLORS}
+				label='Выбор без галочки'
+				colors={LIST_COLORS}
 				value={color}
-				onChange={setColor}
-				showCheckmark
+				onChangeValue={setColor}
+				showCheckmark={false}
 			/>
 		);
 	},
-	parameters: story('Цвет галочки вычисляется для hex, rgb и rgba, включая светлые и тёмные образцы.'),
+	parameters: story('`showCheckmark={false}` отключает встроенный cue; выбранный swatch остаётся различим по внешнему кольцу и `aria-checked`.'),
 };
 
 export const States: Story<ColorSwatchGroupProps> = {
+	name: 'Variants: States',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<ColorSwatchGroup
 				label='disabled'
 				colors={LIST_COLORS}
 				value={LIST_COLORS[4]}
-				onChange={() => {}}
+				onChangeValue={() => {}}
 				disabled
 			/>
 			<ColorSwatchGroup
 				label='readOnly'
 				colors={LIST_COLORS}
 				value={LIST_COLORS[1]}
-				onChange={() => {}}
+				onChangeValue={() => {}}
 				readOnly
 			/>
-		</Stack>
+		</Flex>
 	),
-	parameters: story('`disabled` и `readOnly`.'),
+	parameters: story('Выбранные `disabled` и `readOnly` swatches сохраняют галочку и кольцо; обычное взаимодействие и roving focus заблокированы.'),
 };
 
 export const Empty: Story<ColorSwatchGroupProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<ColorSwatchGroup
 			label='Пустая палитра'
 			colors={[]}
-			onChange={() => {}}
+			onChangeValue={() => {}}
 		/>
 	),
 	parameters: story('Пустой массив `colors`.'),
 };
 
+export const Unselected: Story<ColorSwatchGroupProps> = {
+	name: 'Variants: Unselected',
+	render: function UnselectedRender() {
+		const [color, setColor] = useState<string>();
+		return (
+			<ColorSwatchGroup
+				label='Палитра без начального выбора'
+				colors={LIST_COLORS}
+				value={color}
+				onChangeValue={setColor}
+			/>
+		);
+	},
+	parameters: story('До выбора ни один swatch не получает selected, но первый enabled swatch остаётся Tab-входом в группу. После выбора roving tabindex переходит к selected.'),
+};
+
 export const Interaction: Story<ColorSwatchGroupProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [color, setColor] = useState(LIST_COLORS[0]);
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<ColorSwatchGroup
 					label='Палитра'
 					colors={LIST_COLORS}
 					value={color}
-					onChange={setColor}
+					onChangeValue={setColor}
 				/>
 				<Text size='sm' color='muted'>
 					{color}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
 		const swatch = canvasElement.querySelector(`[aria-label="${LIST_COLORS[4]}"]`) as HTMLButtonElement | null;
-		swatch?.click();
 		swatch?.focus();
+		swatch?.click();
 	},
 	parameters: story('Play выбирает синий образец.'),
 };
 
 export const UsageExample: Story<ColorSwatchGroupProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [color, setColor] = useState(LIST_COLORS[4]);
 		return (
 			<Card
 				style={{maxWidth: 360}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Цвет метки
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<ColorSwatchGroup
-						colors={LIST_COLORS}
-						value={color}
-						onChange={setColor}
-						size='sm'
-					/>
-					<Button
-						size='sm'
-						variant='secondary'
-						onClick={() => setColor(LIST_COLORS[4])}
-					>
-						Сбросить
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<ColorSwatchGroup
+							colors={LIST_COLORS}
+							value={color}
+							onChangeValue={setColor}
+							size='sm'
+						/>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='outline'
+							onClick={() => setColor(LIST_COLORS[4])}
+						>
+							Сбросить
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

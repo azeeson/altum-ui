@@ -36,14 +36,16 @@ export const HeaderRoot = ({
 	/>
 );
 
-/** Заголовок шапки. По умолчанию `level={3}`, кегль плотнее отдельного `Title`. */
+/** Заголовок страницы. По умолчанию `level={3}`, кегль `lg` — 26px. */
 export const HeaderTitle = ({
 	className,
 	level = 3,
+	size = 'lg',
 	...rest
 }: TitleProps) => (
 	<Title
 		level={level}
+		size={size}
 		className={className}
 		{...rest}
 	/>
@@ -52,8 +54,8 @@ export const HeaderTitle = ({
 /** Подзаголовок под `Header.Title`. */
 export const HeaderSubtitle = ({
 	className,
-	size = 'sm',
-	color = 'secondary',
+	size = 'md',
+	color = 'muted',
 	...rest
 }: TextProps) => (
 	<Text

@@ -2,10 +2,10 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {Skeleton, SkeletonProps} from './Skeleton';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Skeleton',
@@ -39,6 +39,7 @@ export default {
 } satisfies Meta<typeof Skeleton>;
 
 export const Playground: Story<SkeletonProps> = {
+	name: 'Playground',
 	args: {
 		variant: 'block',
 		width: 200,
@@ -49,31 +50,42 @@ export const Playground: Story<SkeletonProps> = {
 };
 
 export const Presets: Story<SkeletonProps> = {
+	name: 'Variants: Presets',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 480}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 480}}
+		>
 			<Skeleton variant='text' lines={3} />
-			<Inline gap='sm' align='center'>
+			<Flex
+				width='auto'
+				gap='sm'
+				align='center'
+			>
 				<Skeleton variant='avatar' />
 				<Skeleton
 					variant='text'
 					lines={2}
 					width='70%'
 				/>
-			</Inline>
+			</Flex>
 			<Skeleton variant='card' />
 			<Skeleton
 				variant='table'
 				rows={4}
 				columns={3}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Пресеты `variant`.'),
 };
 
 export const Shapes: Story<SkeletonProps> = {
+	name: 'Variants: Shapes',
 	render: () => (
-		<Inline
+		<Flex
+			width='auto'
 			gap='md'
 			align='center'
 			wrap
@@ -85,14 +97,19 @@ export const Shapes: Story<SkeletonProps> = {
 			/>
 			<Skeleton width={120} height={16} />
 			<Skeleton width={80} height={80} />
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Круг (`circle`), строка и блок произвольного размера.'),
 };
 
 export const TextLines: Story<SkeletonProps> = {
+	name: 'Variants: Text lines',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 360}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 360}}
+		>
 			<Skeleton variant='text' lines={1} />
 			<Skeleton variant='text' lines={3} />
 			<Skeleton
@@ -100,12 +117,13 @@ export const TextLines: Story<SkeletonProps> = {
 				lines={5}
 				lastWidth='40%'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Разное число строк и `lastWidth` у последней.'),
 };
 
 export const CardWithoutAvatar: Story<SkeletonProps> = {
+	name: 'Compositions: Card without avatar',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<Skeleton
@@ -119,36 +137,66 @@ export const CardWithoutAvatar: Story<SkeletonProps> = {
 };
 
 export const UsageExample: Story<SkeletonProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 400}}>
-			<Card
-				header={(
+			<Card>
+				<Card.Header>
 					<Title level={4}>
 						Команда
 					</Title>
-				)}
-			>
-				<Stack gap='md'>
-					<Text size='xs' color='muted'>
-						Загрузка списка участников
-					</Text>
-					{Array.from({length: 3}, (_, index) => (
-						<Inline
-							key={index}
-							gap='sm'
-							align='center'
-						>
-							<Skeleton variant='avatar' size={40} />
-							<Skeleton
-								variant='text'
-								lines={2}
-								width='70%'
-							/>
-						</Inline>
-					))}
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<Text size='xs' color='muted'>
+							Загрузка списка участников
+						</Text>
+						{Array.from({length: 3}, (_, index) => (
+							<Flex
+								width='auto'
+								key={index}
+								gap='sm'
+								align='center'
+							>
+								<Skeleton variant='avatar' size={40} />
+								<Skeleton
+									variant='text'
+									lines={2}
+									width='70%'
+								/>
+							</Flex>
+						))}
+					</Flex>
+				</Card.Body>
 			</Card>
 		</div>
 	),
 	parameters: story('Карточка списка: аватар + две строки текста на время загрузки.'),
+};
+
+export const EdgeCases: Story<SkeletonProps> = {
+	name: 'Edge cases: Zero lines and narrow table',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 220}}
+		>
+			<Skeleton
+				variant='text'
+				lines={0}
+			/>
+			<Skeleton
+				variant='card'
+				avatar={false}
+				lines={0}
+			/>
+			<Skeleton
+				variant='table'
+				rows={1}
+				columns={1}
+			/>
+		</Flex>
+	),
+	parameters: story('`lines={0}` даёт минимум одну строку; узкая таблица 1×1 остаётся читаемой.'),
 };

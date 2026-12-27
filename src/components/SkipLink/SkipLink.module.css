@@ -1,26 +1,32 @@
 .skipLink {
   position: absolute;
+  inset-inline-start: var(--altum-g-space-4);
   top: var(--altum-g-space-4);
-  left: var(--altum-g-space-4);
   z-index: var(--altum-g-z-skip);
+
+  isolation: isolate;
 
   padding: var(--altum-g-space-2) var(--altum-g-space-4);
 
-  border: 1px solid var(--altum-color-border);
-  border-radius: var(--altum-g-radius-md);
+  border: 0;
+  border-radius: var(--altum-radius-control);
 
   font-size: var(--altum-g-font-size-base);
-  font-weight: var(--altum-g-font-weight-semibold);
+  font-weight: var(--altum-g-font-weight-medium);
   text-decoration: none;
 
-  color: var(--altum-color-input-text);
-  background-color: var(--altum-color-surface);
-  box-shadow: var(--altum-shadow-surface);
+  color: var(--altum-color-brand-text);
+  background-color: var(--altum-color-brand);
+  box-shadow: var(--altum-shadow-dropdown);
 
   transform: translateY(-200%);
 
   transition: transform 0.2s ease;
-  &:focus,
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
   &:focus-visible {
     outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
     outline-offset: var(--altum-focus-ring-offset);

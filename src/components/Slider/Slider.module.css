@@ -1,6 +1,8 @@
 .wrapper {
   position: relative;
 
+  isolation: isolate;
+
   width: 100%;
   max-width: 100%;
 
@@ -9,7 +11,7 @@
   font-family: var(--altum-g-font-family-ui);
   user-select: none;
 
-  touch-action: none;
+  touch-action: pan-y;
 
   & .track {
     --local-ratio: 0;
@@ -23,15 +25,15 @@
 
     border-radius: var(--altum-g-radius-pill);
 
-    background-color: var(--altum-slider-track);
+    background-color: var(--altum-color-surface-hover);
 
     cursor: pointer;
   }
 
   & .bar {
     position: absolute;
+    inset-inline-start: 0;
     top: 0;
-    left: 0;
 
     width: calc(var(--local-ratio) * 100%);
     height: 100%;
@@ -39,10 +41,23 @@
     border-radius: var(--altum-g-radius-pill);
 
     background-color: var(--altum-color-brand);
+
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+
+    & .track:hover .bar {
+      background-color: var(--altum-color-brand-hover);
+    }
+  }
+
+  & .track:active .bar {
+    background-color: var(--altum-color-brand-active);
   }
 
   & .track[data-range] .bar {
-    left: calc(min(var(--local-ratio-0), var(--local-ratio-1)) * 100%);
+    inset-inline-start: calc(min(var(--local-ratio-0), var(--local-ratio-1)) * 100%);
 
     width: calc(
       (max(var(--local-ratio-0), var(--local-ratio-1)) - min(var(--local-ratio-0), var(--local-ratio-1)))
@@ -50,65 +65,139 @@
     );
   }
 
-  & .handle {
+  /* native thumb: сам input прозрачен и не ловит указатель — клик по треку обрабатывает `.track` */
+  & .rangeInput {
     position: absolute;
-    top: 50%;
-    left: calc(var(--local-ratio) * 100%);
+    inset: 0;
     z-index: var(--altum-g-z-control);
 
-    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
 
-    width: var(--altum-slider-thumb-size);
-    height: var(--altum-slider-thumb-size);
+    margin: 0;
 
-    border: 1px solid var(--altum-color-input-border);
-    border-radius: 50%;
+    border: none;
 
-    background-color: var(--altum-switch-thumb);
-    box-shadow: var(--altum-shadow-brand);
+    background: transparent;
 
     cursor: grab;
+    pointer-events: none;
+    -webkit-appearance: none;
+    appearance: none;
 
-    transform: translate(-50%, -50%);
+    &::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 100%;
 
-    &[data-thumb='0'] {
-      left: calc(var(--local-ratio-0, var(--local-ratio)) * 100%);
+      background: transparent;
     }
 
-    &[data-thumb='1'] {
-      left: calc(var(--local-ratio-1) * 100%);
+    &::-moz-range-track {
+      width: 100%;
+      height: 100%;
+
+      background: transparent;
     }
 
-    transition: var(--altum-transition-smooth);
-
-    &::before {
-      position: absolute;
-      inset: calc(var(--altum-g-font-size-3xs) * -1);
-
-      content: '';
+    &::-moz-range-progress {
+      background: transparent;
     }
 
-    &:active {
+    &::-webkit-slider-thumb {
+      box-sizing: border-box;
+
+      width: var(--altum-slider-thumb-size);
+      height: var(--altum-slider-thumb-size);
+
+      margin-top: calc((var(--altum-slider-track-height) - var(--altum-slider-thumb-size)) * 0.5);
+
+      border: 1px solid var(--altum-color-input-border);
+      border-radius: 50%;
+
+      background-color: var(--altum-color-brand-text);
+
+      cursor: grab;
+      pointer-events: auto;
+      -webkit-appearance: none;
+      appearance: none;
+
+      transition: var(--altum-transition-smooth);
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+
+      width: var(--altum-slider-thumb-size);
+      height: var(--altum-slider-thumb-size);
+
+      border: 1px solid var(--altum-color-input-border);
+      border-radius: 50%;
+
+      background-color: var(--altum-color-brand-text);
+
+      cursor: grab;
+      pointer-events: auto;
+
+      transition: var(--altum-transition-smooth);
+    }
+
+    &:active::-webkit-slider-thumb {
       cursor: grabbing;
     }
 
-    &:hover .tooltip,
-    &:focus-visible .tooltip {
-      opacity: 1;
+    &:active::-moz-range-thumb {
+      cursor: grabbing;
     }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
+      outline-offset: var(--altum-focus-ring-offset);
+    }
+
+    &:focus-visible::-moz-range-thumb {
+      outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
+      outline-offset: var(--altum-focus-ring-offset);
+    }
+
+    @media (forced-colors: active) {
+      &:focus-visible::-webkit-slider-thumb {
+        outline: var(--altum-focus-ring-width) solid Highlight;
+        outline-offset: var(--altum-focus-ring-offset);
+      }
+
+      &:focus-visible::-moz-range-thumb {
+        outline: var(--altum-focus-ring-width) solid Highlight;
+        outline-offset: var(--altum-focus-ring-offset);
+      }
+    }
+  }
+
+  & .rangeInput[data-thumb='0']:is(:hover, :active, :focus-visible) ~ .tooltip[data-thumb='0'],
+  & .rangeInput[data-thumb='1']:is(:hover, :active, :focus-visible) ~ .tooltip[data-thumb='1'],
+  & .rangeInput:not([data-thumb]):is(:hover, :active, :focus-visible) ~ .tooltip:not([data-thumb]) {
+    opacity: 1;
   }
 
   & .tooltip {
     position: absolute;
-    bottom: calc(100% + var(--altum-g-space-2));
-    left: 50%;
+    inset-inline-start: calc(var(--local-ratio) * 100%);
+    bottom: calc(
+      var(--altum-slider-thumb-size) * 0.5
+      + var(--altum-g-space-2)
+      + var(--altum-slider-track-height) * 0.5
+    );
+    z-index: var(--altum-g-z-control);
 
     padding: var(--altum-control-inset) calc(var(--altum-g-space-1) + var(--altum-control-inset));
 
     border-radius: var(--altum-g-radius-sm);
 
     font-size: var(--altum-g-font-size-xs);
-    font-weight: var(--altum-g-font-weight-semibold);
+    font-weight: var(--altum-g-font-weight-medium);
     white-space: nowrap;
 
     color: var(--altum-color-tooltip-fg);
@@ -118,18 +207,26 @@
 
     pointer-events: none;
 
-    transform: translateX(-50%);
+    translate: -50% 0;
 
     transition: var(--altum-transition-smooth);
+
+    &[data-thumb='0'] {
+      inset-inline-start: calc(var(--local-ratio-0) * 100%);
+    }
+
+    &[data-thumb='1'] {
+      inset-inline-start: calc(var(--local-ratio-1) * 100%);
+    }
   }
 
   &[data-readonly] {
     padding: var(--altum-g-space-2) var(--altum-g-space-3);
 
-    border: 1px dashed var(--altum-field-border-readonly);
+    border: 0;
     border-radius: var(--altum-g-radius);
 
-    background-color: var(--altum-field-bg-readonly);
+    background-color: var(--altum-color-readonly-bg);
   }
 
   &[data-readonly],
@@ -137,26 +234,94 @@
     cursor: default;
 
     & .track,
-    & .handle {
+    & .rangeInput {
       cursor: default;
     }
 
-    & .handle:active {
+    & .rangeInput::-webkit-slider-thumb {
+      cursor: default;
+    }
+
+    & .rangeInput::-moz-range-thumb {
+      cursor: default;
+    }
+
+    & .rangeInput:active::-webkit-slider-thumb {
+      cursor: default;
+    }
+
+    & .rangeInput:active::-moz-range-thumb {
       cursor: default;
     }
   }
 
+  /* readonly: thumb не перетаскивается и не коммитит, фокус остаётся клавиатурным */
+  &[data-readonly] .rangeInput::-webkit-slider-thumb {
+    pointer-events: none;
+  }
+
+  &[data-readonly] .rangeInput::-moz-range-thumb {
+    pointer-events: none;
+  }
+
+  &[data-disabled] {
+    border-radius: var(--altum-g-radius);
+
+    color: var(--altum-color-disabled-fg);
+    background-color: var(--altum-color-disabled-bg);
+  }
+
   &[data-disabled] .track,
-  &[data-disabled] .handle,
+  &[data-disabled] .rangeInput,
   &[data-disabled] .bar {
-    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &[data-disabled] .track {
+    background-color: color-mix(in oklch, var(--altum-color-disabled-fg) 18%, transparent);
+  }
+
+  @media (hover: hover) {
+
+  
+    &[data-disabled] .track:hover .bar {
+      background-color: var(--altum-color-disabled-fg);
+    }
+  }
+
+  &[data-disabled] .bar, 
+  &[data-disabled] .track:active .bar {
+    background-color: var(--altum-color-disabled-fg);
+  }
+
+  &[data-disabled] .rangeInput::-webkit-slider-thumb {
+    border: 0;
+
+    background-color: var(--altum-color-disabled-fg);
+    box-shadow: none;
+
+    cursor: not-allowed;
+  }
+
+  &[data-disabled] .rangeInput::-moz-range-thumb {
+    border: 0;
+
+    background-color: var(--altum-color-disabled-fg);
+    box-shadow: none;
 
     cursor: not-allowed;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wrapper .handle,
+  .wrapper .rangeInput::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .wrapper .rangeInput::-moz-range-thumb {
+    transition: none;
+  }
+
   .wrapper .tooltip {
     transition: none;
   }

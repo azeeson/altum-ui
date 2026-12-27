@@ -1,6 +1,5 @@
 import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
-import {type ButtonVariant} from '../Button/Button.types';
-import type {ControlSize} from '../../types';
+import type {AltumAppearance, AltumTone, ControlSize} from '../../types';
 
 /**
  * Ось группы: `horizontal` — ряд, `vertical` — колонка.
@@ -14,28 +13,31 @@ export type ButtonGroupOrientation = 'horizontal' | 'vertical';
  */
 export type ButtonGroupItemFit = 'equal' | 'content';
 
-/** Заливка трека: те же варианты, что у `Button`, кроме `link`. */
-export type ButtonGroupVariant = Exclude<ButtonVariant, 'link'>;
+/** Семантический тон группы. */
+export type ButtonGroupTone = AltumTone;
+
+/** Поверхность группы. */
+export type ButtonGroupAppearance = AltumAppearance;
 
 /**
  * Свойства корня `ButtonGroup`.
- * Группа только склеивает независимые кнопки: выбор — у `SelectionGroup`.
+ * Группа только склеивает независимые кнопки: выбор — у `SegmentedControl` или `RadioGroup`.
  */
 export interface ButtonGroupRootProps extends Omit<
 	ComponentPropsWithoutRef<'div'>,
 	'children'
 > {
 	children: ReactNode;
-	/** @default 'secondary' */
-	variant?: ButtonGroupVariant;
-	'data-variant'?: string;
+	/** Семантический тон плашки. @default 'neutral' */
+	tone?: ButtonGroupTone;
+	/** Поверхность плашки. @default 'outline' */
+	appearance?: ButtonGroupAppearance;
 	/** @default 'md' */
 	size?: ControlSize;
 	disabled?: boolean;
-	readOnly?: boolean;
 	/**
 	 * Roving tabindex внутри группы (по умолчанию true).
-	 * `false` — кнопки не в tab-порядке; так делает `SegmentedControl`, у него свой roving.
+	 * `false` отключает стрелки и roving tabindex; нативный Tab-порядок детей сохраняется.
 	 */
 	focusable?: boolean;
 	/**

@@ -6,7 +6,11 @@ import type {
 
 import type {ControlSize} from '../../types';
 
+/** @deprecated Используйте `tone`. */
 export type ProgressVariant = 'auto' | 'primary' | 'success' | 'warning' | 'error' | 'info';
+
+/** Семантический тон прогресса. */
+export type ProgressTone = 'auto' | 'brand' | 'success' | 'warning' | 'danger' | 'info';
 
 /**
  * Свойства линейного `Progress`.
@@ -21,8 +25,10 @@ export interface ProgressProps extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	showValueText?: boolean;
 	/** @default 'md' */
 	size?: ControlSize;
-	/** @default 'auto' */
+	/** @deprecated Используйте `tone`. @default 'auto' */
 	variant?: ProgressVariant;
+	/** Семантический тон; `auto` становится `brand`, а на 100% — `success`. @default 'auto' */
+	tone?: ProgressTone;
 	/** Корень индикатора. */
 	rootRef?: Ref<HTMLDivElement>;
 }

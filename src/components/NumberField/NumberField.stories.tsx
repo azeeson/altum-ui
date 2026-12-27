@@ -5,7 +5,6 @@ import {TextField} from '../TextField/TextField';
 import {FieldLabel} from '../FieldLabel/FieldLabel';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -14,6 +13,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playClick, playFocus} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/NumberField',
@@ -48,14 +48,15 @@ export default {
 } satisfies Meta<typeof NumberField>;
 
 export const Playground: Story<NumberFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState<number | undefined>(10);
 		return (
 			<NumberField
 				{...args}
 				value={val}
-				onChange={(next) => {
-					args.onChange?.(next);
+				onChangeValue={(next) => {
+					args.onChangeValue?.(next);
 					setVal(next);
 				}}
 				id='story-num'
@@ -71,29 +72,35 @@ export const Playground: Story<NumberFieldProps> = {
 };
 
 export const Sizes: Story<NumberFieldProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [val, setVal] = useState<number | undefined>(8);
 		return (
-			<Stack gap='md' style={{maxWidth: 280}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 280}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<NumberField
 						key={size}
 						label={`Количество (${size})`}
 						size={size}
 						value={val}
-						onChange={setVal}
+						onChangeValue={setVal}
 						min={0}
 						max={100}
 						width='full'
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры `sm`–`lg`.'),
 };
 
 export const WithClear: Story<NumberFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [val, setVal] = useState<number | undefined>(10);
 		return (
@@ -101,7 +108,7 @@ export const WithClear: Story<NumberFieldProps> = {
 				<NumberField
 					label='Количество'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					onClear={() => setVal(undefined)}
 					min={0}
 					max={100}
@@ -115,12 +122,13 @@ export const WithClear: Story<NumberFieldProps> = {
 };
 
 export const Disabled: Story<NumberFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<NumberField
 				label='Количество'
 				value={42}
-				onChange={() => {}}
+				onChangeValue={() => {}}
 				min={0}
 				max={100}
 				disabled
@@ -133,12 +141,13 @@ export const Disabled: Story<NumberFieldProps> = {
 };
 
 export const Error: Story<NumberFieldProps> = {
+	name: 'Edge cases: Error',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<NumberField
 				label='Количество'
 				value={0}
-				onChange={() => {}}
+				onChangeValue={() => {}}
 				min={1}
 				max={100}
 				error='Минимум 1'
@@ -150,6 +159,7 @@ export const Error: Story<NumberFieldProps> = {
 };
 
 export const Empty: Story<NumberFieldProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [val, setVal] = useState<number | undefined>(undefined);
 		return (
@@ -157,7 +167,7 @@ export const Empty: Story<NumberFieldProps> = {
 				<NumberField
 					label='Количество'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					min={0}
 					max={100}
 					description='Не задано — пустое поле'
@@ -170,6 +180,7 @@ export const Empty: Story<NumberFieldProps> = {
 };
 
 export const OverflowText: Story<NumberFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [val, setVal] = useState<number | undefined>(42);
 		return (
@@ -177,7 +188,7 @@ export const OverflowText: Story<NumberFieldProps> = {
 				<NumberField
 					label={STORY_OVERFLOW_LABEL}
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					min={0}
 					max={100}
 					width='full'
@@ -190,6 +201,7 @@ export const OverflowText: Story<NumberFieldProps> = {
 
 /** Степперы / нативные стрелки никогда не должны уходить ниже min. */
 export const BoundedMin: Story<NumberFieldProps> = {
+	name: 'Edge cases: Bounded min',
 	render: function BoundedMinRender() {
 		const [val, setVal] = useState<number | undefined>(1);
 		return (
@@ -197,7 +209,7 @@ export const BoundedMin: Story<NumberFieldProps> = {
 				<NumberField
 					label='Минимум 1'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					min={1}
 					max={100}
 					id='story-num-bounded'
@@ -212,12 +224,17 @@ export const BoundedMin: Story<NumberFieldProps> = {
 
 /** NumberField в строке настроек с горизонтальным FieldLabel vs TextField с верхним лейблом. */
 export const SettingsRow: Story<NumberFieldProps> = {
+	name: 'Compositions: Settings row',
 	render: function SettingsRowRender() {
 		const [name, setName] = useState('Project');
 		const [cols, setCols] = useState<number | undefined>(3);
 		const [rows, setRows] = useState<number | undefined>(2);
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				<TextField
 					label='Название'
 					value={name}
@@ -234,7 +251,7 @@ export const SettingsRow: Story<NumberFieldProps> = {
 				>
 					<NumberField
 						value={cols}
-						onChange={setCols}
+						onChangeValue={setCols}
 						size='sm'
 						min={1}
 						max={12}
@@ -250,7 +267,7 @@ export const SettingsRow: Story<NumberFieldProps> = {
 				>
 					<NumberField
 						value={rows}
-						onChange={setRows}
+						onChangeValue={setRows}
 						size='sm'
 						min={1}
 						max={12}
@@ -258,7 +275,7 @@ export const SettingsRow: Story<NumberFieldProps> = {
 						id='story-nf-rows'
 					/>
 				</FieldLabel>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story(
@@ -267,6 +284,7 @@ export const SettingsRow: Story<NumberFieldProps> = {
 };
 
 export const Focused: Story<NumberFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: function FocusedRender() {
 		const [val, setVal] = useState<number | undefined>(10);
 		return (
@@ -274,7 +292,7 @@ export const Focused: Story<NumberFieldProps> = {
 				<NumberField
 					label='Количество'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					min={0}
 					max={100}
 					width='full'
@@ -289,6 +307,7 @@ export const Focused: Story<NumberFieldProps> = {
 };
 
 export const Interaction: Story<NumberFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [val, setVal] = useState<number | undefined>(10);
 		return (
@@ -296,7 +315,7 @@ export const Interaction: Story<NumberFieldProps> = {
 				<NumberField
 					label='Количество'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					min={0}
 					max={100}
 					width='full'
@@ -311,6 +330,7 @@ export const Interaction: Story<NumberFieldProps> = {
 };
 
 export const UsageExample: Story<NumberFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [qty, setQty] = useState<number | undefined>(2);
 		return (
@@ -318,11 +338,16 @@ export const UsageExample: Story<NumberFieldProps> = {
 				<Fieldset
 					legend='Позиция заказа'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button >
 								В корзину
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<TextField
@@ -333,7 +358,7 @@ export const UsageExample: Story<NumberFieldProps> = {
 					<NumberField
 						label='Количество'
 						value={qty}
-						onChange={setQty}
+						onChangeValue={setQty}
 						min={1}
 						max={99}
 						width='full'

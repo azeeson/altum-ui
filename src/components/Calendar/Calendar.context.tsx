@@ -1,9 +1,10 @@
-import {createContext, useCallback, useMemo, useState} from 'react';
+import {createContext, useMemo, useState} from 'react';
 import {getCtx} from '../../core/utils/bundle';
+import {useControlledStateWithCallback} from '../../hooks/useControlledState';
 import {useLocale} from '../../locales/localeContext';
 import type {TranslateFn} from '../../locales/translate';
 import type {Messages} from '../../locales/types';
-import {ruSlice as ru_calendar} from '../../locales/slices/calendar.ru';
+import {calendarRu as ru_calendar} from '../../locales/domains/dates';
 import {
 	type CalendarProviderProps,
 	type CalendarViewMode,
@@ -50,10 +51,11 @@ function isDateRangeValue(value: Date | DateRangeValue | undefined): value is Da
 export const CalendarProvider = ({
 	selectionMode = 'single',
 	value,
-	onChange,
+	onChangeValue,
 	viewDate: controlledViewDate,
 	onViewDateChange,
 	renderDayCell,
+	loading = false,
 	children,
 }: CalendarProviderProps) => {
 	const {messages, t} = useLocale(localeFallback);
@@ -64,81 +66,75 @@ export const CalendarProvider = ({
 		?? rangeValue.end
 		?? rangeValue.start
 		?? new Date();
-	const [internalViewDate, setInternalViewDate] = useState(initialView);
+	const [viewDate, setViewDate] = useControlledStateWithCallback(
+		controlledViewDate,
+		initialView,
+		onViewDateChange,
+	);
 	const [view, setViewMode] = useState<CalendarViewMode>('days');
 	const [yearPageStart, setYearPageStart] = useState(() =>
 		getYearPageStart(initialView.getFullYear()));
 
-	const viewDate = controlledViewDate ?? internalViewDate;
 	const year = viewDate.getFullYear();
 	const month = viewDate.getMonth();
-
-	const isViewDateControlled = controlledViewDate !== undefined;
-	const setViewDate = useCallback((date: Date) => {
-		if (!isViewDateControlled) setInternalViewDate(date);
-		onViewDateChange?.(date);
-	}, [isViewDateControlled, onViewDateChange]);
-	const handleChange = useCallback((date: Date) => onChange?.(date), [onChange]);
-	const handleRangeChange = useCallback((range: DateRangeValue) => onChange?.(range), [onChange]);
-	const shiftView = useCallback((delta: number) => {
-		if (view === 'days') {
-			setViewDate(new Date(year, month + delta, 1));
-			return;
-		}
-		if (view === 'months') {
-			const next = new Date(year + delta, month, 1);
-			setViewDate(next);
-			setYearPageStart(getYearPageStart(next.getFullYear()));
-			return;
-		}
-		setYearPageStart((current) => current + delta * YEARS_PER_PAGE);
-	}, [
-		month,
-		setViewDate,
-		view,
-		year,
-	]);
-	const setView = useCallback((mode: CalendarViewMode) => {
-		if (mode === 'years') setYearPageStart(getYearPageStart(year));
-		setViewMode(mode);
-	}, [year]);
-	const selectMonth = useCallback((monthIndex: number) => {
-		setViewDate(new Date(year, monthIndex, 1));
-		setViewMode('days');
-	}, [setViewDate, year]);
-	const selectYear = useCallback((nextYear: number) => {
-		setViewDate(new Date(nextYear, month, 1));
-		setYearPageStart(getYearPageStart(nextYear));
-		setViewMode('months');
-	}, [month, setViewDate]);
-
 	const singleTime = singleValue?.getTime() ?? null;
 	const viewTime = viewDate.getTime();
 	const rangeStartTime = rangeValue.start?.getTime() ?? null;
 	const rangeEndTime = rangeValue.end?.getTime() ?? null;
 
-	const store = useMemo<CalendarStore>(() => ({
-		selectionMode,
-		value: singleValue,
-		onChange: handleChange,
-		rangeValue,
-		onRangeChange: handleRangeChange,
-		viewDate,
-		year,
-		month,
-		view,
-		setView,
-		yearPageStart,
-		setViewDate,
-		shiftView,
-		selectMonth,
-		selectYear,
-		renderDayCell,
-		calendar: messages.calendar,
-		t,
+	const store = useMemo<CalendarStore>(() => {
+		const handleChange = (date: Date) => onChangeValue?.(date);
+		const handleRangeChange = (range: DateRangeValue) => onChangeValue?.(range);
+		const shiftView = (delta: number) => {
+			if (view === 'days') {
+				setViewDate(new Date(year, month + delta, 1));
+				return;
+			}
+			if (view === 'months') {
+				const next = new Date(year + delta, month, 1);
+				setViewDate(next);
+				setYearPageStart(getYearPageStart(next.getFullYear()));
+				return;
+			}
+			setYearPageStart((current) => current + delta * YEARS_PER_PAGE);
+		};
+		const setView = (mode: CalendarViewMode) => {
+			if (mode === 'years') setYearPageStart(getYearPageStart(year));
+			setViewMode(mode);
+		};
+		const selectMonth = (monthIndex: number) => {
+			setViewDate(new Date(year, monthIndex, 1));
+			setViewMode('days');
+		};
+		const selectYear = (nextYear: number) => {
+			setViewDate(new Date(nextYear, month, 1));
+			setYearPageStart(getYearPageStart(nextYear));
+			setViewMode('months');
+		};
+		return {
+			selectionMode,
+			value: singleValue,
+			onChange: handleChange,
+			rangeValue,
+			onRangeChange: handleRangeChange,
+			viewDate,
+			year,
+			month,
+			view,
+			setView,
+			yearPageStart,
+			setViewDate,
+			shiftView,
+			selectMonth,
+			selectYear,
+			renderDayCell,
+			loading,
+			calendar: messages.calendar,
+			t,
+		};
 	// singleTime / viewTime / range*Time заменяют Date: тот же момент не пересобирает store.
 	// eslint-disable-next-line react-hooks/exhaustive-deps
-	}), [
+	}, [
 		selectionMode,
 		singleTime,
 		viewTime,
@@ -149,15 +145,11 @@ export const CalendarProvider = ({
 		view,
 		yearPageStart,
 		renderDayCell,
+		loading,
 		messages,
 		t,
-		handleChange,
-		handleRangeChange,
-		selectMonth,
-		selectYear,
-		setView,
+		onChangeValue,
 		setViewDate,
-		shiftView,
 	]);
 
 	return (

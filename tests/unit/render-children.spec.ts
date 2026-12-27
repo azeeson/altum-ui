@@ -1,84 +1,91 @@
-import {createElement, isValidElement, type ReactElement} from 'react';
+import {createElement, isValidElement, type ReactElement, type RefObject} from 'react';
 import {test, expect} from '@playwright/test';
-import {mergeSlotProps} from '../../src/core/utils/slot';
-import {renderChildren} from '../../src/core/utils/renderChildren';
+import {
+	renderChildren,
+	type RenderChildrenFn,
+} from '../../src/core/utils/renderChildren';
 
-test.describe('mergeSlotProps', () => {
-	test('склеивает className и перекрывает style слотом', () => {
-		const child = createElement('button', {
-			className: 'child',
-			style: {
-				color: 'red',
-				opacity: 1,
-			},
-			type: 'button',
-		});
-		const merged = mergeSlotProps(
-			{
-				className: 'slot',
-				style: {color: 'blue'},
-				'aria-expanded': true,
-			},
-			child,
-		);
-		expect(merged.className).toContain('slot');
-		expect(merged.className).toContain('child');
-		expect(merged.style).toEqual({
-			color: 'blue',
-			opacity: 1,
-		});
-		expect(merged['aria-expanded']).toBe(true);
-		expect(merged.type).toBe('button');
-	});
-
-	test('склеивает onClick: child, затем slot', () => {
-		const order: string[] = [];
-		const child = createElement('button', {
-			type: 'button',
-			onClick: () => {
-				order.push('child');
-			},
-		});
-		const merged = mergeSlotProps(
-			{
-				onClick: () => {
-					order.push('slot');
-				},
-			},
-			child,
-		);
-		const event = {defaultPrevented: false};
-		(merged.onClick as (e: typeof event) => void)(event);
-		expect(order).toEqual(['child', 'slot']);
-	});
-});
+type SlotProps = {
+	id: string;
+	'aria-describedby'?: string;
+};
 
 test.describe('renderChildren', () => {
-	test('вызывает render-prop', () => {
-		const node = renderChildren({
-			children: (props, ref) => createElement('div', {
+	test('вызывает RenderChildrenFn с props и ref', () => {
+		let seenProps: SlotProps | undefined;
+		let seenRef: ((node: HTMLElement | null) => void) | undefined;
+		const children: RenderChildrenFn<SlotProps> = (props, ref) => {
+			seenProps = props;
+			seenRef = ref;
+			return createElement('div', {
 				...props,
 				ref,
-			}, 'ok'),
-			props: {id: 'host'},
+			}, 'ok');
+		};
+
+		const node = renderChildren({
+			children,
+			props: {
+				id: 'host',
+				'aria-describedby': 'tip',
+			},
 			contentRef: null,
 		});
+
 		expect(isValidElement(node)).toBe(true);
-		expect((node as ReactElement<{id: string}>).props.id).toBe('host');
+		expect((node as ReactElement<SlotProps>).props.id).toBe('host');
+		expect(seenProps).toEqual({
+			id: 'host',
+			'aria-describedby': 'tip',
+		});
+		expect(typeof seenRef).toBe('function');
 	});
 
-	test('клонирует элемент-child', () => {
-		const child = createElement('button', {
-			className: 'child',
-			type: 'button',
-		}, 'Go');
+	test('передаёт callback-ref как есть', () => {
+		let seenRef: ((node: HTMLElement | null) => void) | undefined;
+		const callback = () => {};
 		const node = renderChildren({
-			children: child,
-			props: {className: 'slot'},
-			contentRef: null,
+			children: (_props, ref) => {
+				seenRef = ref;
+				return createElement('div', {ref});
+			},
+			props: {id: 'host'},
+			contentRef: callback,
 		});
+
 		expect(isValidElement(node)).toBe(true);
-		expect((node as ReactElement<{className: string}>).props.className).toContain('slot');
-		expect((node as ReactElement<{className: string}>).props.className).toContain('child');
+		expect(seenRef).toBe(callback);
+	});
+
+	test('нормализует RefObject в callback', () => {
+		const contentRef = {current: null} as RefObject<HTMLElement | null>;
+		let seenRef: ((node: HTMLElement | null) => void) | undefined;
+		renderChildren({
+			children: (_props, ref) => {
+				seenRef = ref;
+				return null;
+			},
+			props: {id: 'host'},
+			contentRef,
+		});
+
+		expect(typeof seenRef).toBe('function');
+		const node = {} as HTMLElement;
+		seenRef?.(node);
+		expect(contentRef.current).toBe(node);
+	});
+
+	test('без contentRef даёт безопасный noop', () => {
+		let seenRef: ((node: HTMLElement | null) => void) | undefined;
+		renderChildren({
+			children: (_props, ref) => {
+				seenRef = ref;
+				return null;
+			},
+			props: {id: 'host'},
+		});
+
+		expect(typeof seenRef).toBe('function');
+		expect(() => seenRef?.(null)).not.toThrow();
 	});
 });

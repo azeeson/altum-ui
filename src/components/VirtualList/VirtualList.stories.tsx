@@ -9,12 +9,12 @@ import {Button} from '../Button/Button';
 import {ButtonGroup} from '../ButtonGroup/ButtonGroup';
 import {Card} from '../Card/Card';
 import {EmptyState} from '../EmptyState/EmptyState';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
 import styles from './VirtualList.stories.module.css';
+import {Flex} from '../Flex';
 
 type Row = {
 	id: string;
@@ -99,6 +99,7 @@ export default {
 } satisfies Meta;
 
 export const VariableHeight: Story<VirtualListProps<Row>> = {
+	name: 'Variants: Variable height',
 	render: function VariableHeightRender() {
 		const items = useMemo(() => createRows(5_000), []);
 		const listRef = useRef<VirtualListHandle>(null);
@@ -155,6 +156,7 @@ export const VariableHeight: Story<VirtualListProps<Row>> = {
 };
 
 export const CompactRows: Story<VirtualListProps<Row>> = {
+	name: 'Variants: Compact rows',
 	render: function CompactRowsRender() {
 		const items = useMemo(() => createRows(10_000).map((row) => ({
 			...row,
@@ -185,6 +187,7 @@ export const CompactRows: Story<VirtualListProps<Row>> = {
 };
 
 export const Playground: Story<VirtualListProps<Row>> = {
+	name: 'Playground',
 	render: function PlaygroundRender({height, estimateSize, overscan, gap}) {
 		const items = useMemo(() => createRows(1_000), []);
 		const listRef = useRef<VirtualListHandle>(null);
@@ -224,10 +227,6 @@ export const Playground: Story<VirtualListProps<Row>> = {
 						}
 						setRangeLabel(`Показано ${start + 1}–${end + 1} из ${count}`);
 					}}
-					onRangeChangeOptions={{
-						mode: 'visible',
-						flush: 'idle'
-					}}
 					renderItem={({item}) => (
 						<div className={styles.row}>
 							<strong className={styles.rowTitle}>
@@ -249,11 +248,12 @@ export const Playground: Story<VirtualListProps<Row>> = {
 		gap: 8,
 	},
 	parameters: story(
-		'`onRangeChange` → a11y-summary «показано N–M из total». `onRangeChangeOptions.flush: idle` — не на каждый кадр.',
+		'`onRangeChange` → a11y-summary «показано N–M из total». Колбэк вызывается при смене видимого диапазона, не на каждый кадр.',
 	),
 };
 
 export const ExternalScrollParent: Story<VirtualListProps<Row>> = {
+	name: 'Compositions: External scroll parent',
 	render: function ExternalScrollParentRender() {
 		const items = useMemo(() => createRows(800), []);
 		const scrollRef = useRef<HTMLDivElement>(null);
@@ -305,8 +305,13 @@ export const ExternalScrollParent: Story<VirtualListProps<Row>> = {
 };
 
 export const Empty: Story<VirtualListProps<Row>> = {
+	name: 'Edge cases: Empty',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 480}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 480}}
+		>
 			<VirtualList
 				items={[]}
 				height={200}
@@ -318,12 +323,13 @@ export const Empty: Story<VirtualListProps<Row>> = {
 				title='Список пуст'
 				description='Нет элементов для виртуализации.'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Пустой набор: вьюпорт без строк.'),
 };
 
 export const OverflowText: Story<VirtualListProps<Row>> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowTextRender() {
 		const items = useMemo(() => [
 			{
@@ -362,6 +368,7 @@ export const OverflowText: Story<VirtualListProps<Row>> = {
 };
 
 export const Interaction: Story<VirtualListProps<Row>> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const items = useMemo(() => createRows(200), []);
 		const listRef = useRef<VirtualListHandle>(null);
@@ -404,6 +411,7 @@ export const Interaction: Story<VirtualListProps<Row>> = {
 };
 
 export const UsageExample: Story<VirtualListProps<Row>> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const allItems = useMemo(() => createRows(400).map((row) => ({
 			...row,
@@ -419,54 +427,60 @@ export const UsageExample: Story<VirtualListProps<Row>> = {
 		return (
 			<Card
 				style={{maxWidth: 480}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Журнал событий
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<TextField
-						aria-label='Поиск'
-						placeholder='Фильтр по названию'
-						value={query}
-						onChange={(event) => setQuery(event.target.value)}
-					/>
-					{filtered.length === 0 ? (
-						<EmptyState
-							size='sm'
-							title='Ничего не найдено'
-							description='Измените запрос'
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<TextField
+							aria-label='Поиск'
+							placeholder='Фильтр по названию'
+							value={query}
+							onChange={(event) => setQuery(event.target.value)}
 						/>
-					) : (
-						<VirtualList
-							items={filtered}
-							height={280}
-							estimateSize={44}
-							gap={4}
-							getItemKey={(item) => item.id}
-							renderItem={({item, index}) => (
-								<div className={styles.compactRow}>
-									<span className={styles.index}>
-										{index + 1}
-									</span>
-									<span>
-										{item.title}
-									</span>
-								</div>
-							)}
-						/>
-					)}
-					<Inline gap='sm'>
-						<Text size='sm' color='muted'>
-							{filtered.length}
-							{' '}
-							из
-							{' '}
-							{allItems.length}
-						</Text>
-					</Inline>
-				</Stack>
+						{filtered.length === 0 ? (
+							<EmptyState
+								size='sm'
+								title='Ничего не найдено'
+								description='Измените запрос'
+							/>
+						) : (
+							<VirtualList
+								items={filtered}
+								height={280}
+								estimateSize={44}
+								gap={4}
+								getItemKey={(item) => item.id}
+								renderItem={({item, index}) => (
+									<div className={styles.compactRow}>
+										<span className={styles.index}>
+											{index + 1}
+										</span>
+										<span>
+											{item.title}
+										</span>
+									</div>
+								)}
+							/>
+						)}
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
+							<Text size='sm' color='muted'>
+								{filtered.length}
+								{' '}
+								из
+								{' '}
+								{allItems.length}
+							</Text>
+						</Flex>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

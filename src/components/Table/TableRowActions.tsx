@@ -1,9 +1,9 @@
 import {Menu} from '../Menu/Menu';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
-import {IconMenu} from '../../icons/icons/IconMenu';
+import {IconDots3} from '../../icons/icons/IconDots3';
 import {useLocale} from '../../locales/localeContext';
 import type {TableRowActionsProps} from './Table.types';
-import {ruSlice as ru_table} from '../../locales/slices/table.ru';
+import {tableRu as ru_table} from '../../locales/domains/data';
 
 const localeFallback = {
 	table: ru_table,
@@ -27,12 +27,15 @@ export const TableRowActions = ({
 			aria-label={label}
 			{...rest}
 			items={items}
-			trigger={(
+			trigger={(props, ref) => (
 				<ButtonIcon
-					variant='ghost'
+					{...props}
+					rootRef={ref}
+					tone='neutral'
+					appearance='ghost'
 					size='sm'
 					aria-label={label}
-					icon={<IconMenu size={16} />}
+					icon={<IconDots3 size={16} />}
 				/>
 			)}
 		/>

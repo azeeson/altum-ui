@@ -25,8 +25,13 @@
     stroke-width: var(--altum-donut-thickness);
   }
 
+  & .svg {
+    display: block;
+    overflow: visible;
+  }
+
   & .track {
-    stroke: var(--altum-color-border);
+    stroke: var(--altum-donut-gap-color, var(--altum-color-surface-subtle));
 
     pointer-events: none;
   }
@@ -73,18 +78,24 @@
   }
 
   & .centerValue {
-    font-size: var(--altum-control-icon-size-lg);
-    font-weight: var(--altum-g-font-weight-bold);
+    font-size: var(--altum-g-font-size-4xl);
+    font-weight: var(--altum-g-font-weight-semibold);
     font-variant-numeric: tabular-nums;
     line-height: 1.1;
 
-    color: var(--altum-color-input-text);
+    color: var(--altum-color-text);
   }
 
   & .centerLabel {
+    overflow: hidden;
+
+    max-width: calc(var(--altum-donut-size) - 2 * var(--altum-donut-thickness) - 16px);
+
     margin-top: var(--altum-g-space-1);
 
     font-size: var(--altum-g-font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 
     color: var(--altum-color-muted);
   }
@@ -92,8 +103,8 @@
   & .centerPercent {
     margin-top: var(--altum-g-space-1);
 
-    font-size: var(--altum-g-font-size-3xs);
-    font-weight: var(--altum-g-font-weight-semibold);
+    font-size: var(--altum-g-font-size-xs);
+    font-weight: var(--altum-g-font-weight-medium);
     font-variant-numeric: tabular-nums;
 
     color: var(--altum-color-muted);

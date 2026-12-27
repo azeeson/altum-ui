@@ -1,11 +1,14 @@
 export const NON_DIGITS = /\D/g;
+export const NON_ALNUM = /[^0-9A-Za-z]/g;
 
 /**
  * Слоты `9`, литералы между ними и гид `_`.
  */
 export type MaskPlan = {
-	/** Число слотов `9`. */
+	/** Число слотов `9` / `A`. */
 	slots: number;
+	/** В маске есть буквенно-цифровой слот `A`. */
+	alnum: boolean;
 	/** Цифры литералов до первого слота. */
 	prefix: string;
 	/** Литерал перед слотом `i`; последний элемент — хвост после последнего слота. */
@@ -20,15 +23,20 @@ export type MaskPlan = {
  */
 export const compileMask = (mask: string): MaskPlan => {
 	const gaps = [''];
+	let alnum = false;
 	for (let i = 0; i < mask.length; i += 1) {
-		if (mask[i] === '9') gaps.push('');
+		if (mask[i] === '9' || mask[i] === 'A') {
+			if (mask[i] === 'A') alnum = true;
+			gaps.push('');
+		}
 		else gaps[gaps.length - 1] += mask[i];
 	}
 	return {
 		slots: gaps.length - 1,
+		alnum,
 		prefix: gaps[0].replace(NON_DIGITS, ''),
 		gaps,
-		guide: mask.replace(/9/g, '_'),
+		guide: mask.replace(/[9A]/g, '_'),
 	};
 };
 
@@ -52,7 +60,10 @@ export const getStaticDigitsPrefix = (mask: string): string => compileMask(mask)
  * Форматирует чистые цифры пользователя по маске (слот `9` = цифра).
  */
 export const getFormattedValue = (inputValue: string, mask: string): string => (
-	formatMask(inputValue.replace(NON_DIGITS, ''), compileMask(mask))
+	(() => {
+		const plan = compileMask(mask);
+		return formatMask(inputValue.replace(plan.alnum ? NON_ALNUM : NON_DIGITS, ''), plan);
+	})()
 );
 
 /**

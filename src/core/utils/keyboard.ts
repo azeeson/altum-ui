@@ -1,5 +1,5 @@
 import type React from 'react';
-import {type ArrowOrientation, focusElement, getGridIndex, getNextIndex} from './a11y';
+import {focusElement, getGridIndex} from './a11y';
 
 export function isKey(
 	event: React.KeyboardEvent | KeyboardEvent,
@@ -22,7 +22,7 @@ export function handleEnterKeyDown(
 
 /**
  * Стрелки, Home и End по `[role="gridcell"]` внутри контейнера.
- * Фокус двигается в DOM, индекс зажимается у краёв сетки.
+ * Фокус и единственный `tabIndex=0` двигаются в DOM, индекс зажимается у краёв сетки.
  *
  * @param event - Клавиатурное событие на контейнере сетки.
  * @param columns - Число колонок (шаг ArrowUp / ArrowDown).
@@ -42,37 +42,14 @@ export function handleGridFocusKeyDown(
 		columns,
 	);
 	if (next === null) return false;
+	const nextCell = cells[next];
+	if (!nextCell) return false;
 	event.preventDefault();
-	focusElement(cells[next]);
+	cells.forEach((cell) => {
+		cell.tabIndex = cell === nextCell ? 0 : -1;
+	});
+	focusElement(nextCell);
 	return true;
-}
-
-export function handleRovingFocusKeyDown(
-	event: React.KeyboardEvent,
-	params: {
-		currentIndex: number;
-		length: number;
-		orientation?: ArrowOrientation;
-		onMove: (nextIndex: number) => void;
-	},
-): void {
-	if (params.length === 0 || params.currentIndex === -1) {
-		return;
-	}
-
-	const nextIndex = getNextIndex(
-		params.currentIndex,
-		params.length,
-		event.key,
-		params.orientation ?? 'horizontal',
-	);
-
-	if (nextIndex === null) {
-		return;
-	}
-
-	event.preventDefault();
-	params.onMove(nextIndex);
 }
 
 export function handleArrowPairKeyDown(

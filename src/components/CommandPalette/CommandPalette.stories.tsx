@@ -4,9 +4,9 @@ import {CommandPalette, type CommandPaletteProps} from './CommandPalette';
 import type {ActionListGroup, ActionListItem} from '../ActionList/ActionList.types';
 import {Button} from '../Button/Button';
 import {Kbd, KbdGroup} from '../Kbd/Kbd';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const GROUPS: ActionListGroup[] = [
 	{
@@ -99,9 +99,9 @@ function PaletteDemo({
 	], [disabledFind]);
 
 	return (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<Button
-				variant='primary'
+				
 				size='sm'
 				onClick={() => setOpen(true)}
 			>
@@ -123,11 +123,12 @@ function PaletteDemo({
 				footer={footer}
 				onAction={(item) => setLast(String(item.label))}
 			/>
-		</Stack>
+		</Flex>
 	);
 }
 
 export const Playground: Story<CommandPaletteProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		return (
 			<PaletteDemo
@@ -148,6 +149,7 @@ export const Playground: Story<CommandPaletteProps> = {
 };
 
 export const WithCustomPlaceholder: Story<CommandPaletteProps> = {
+	name: 'Variants: With custom placeholder',
 	render: function CustomPlaceholderRender() {
 		const [open, setOpen] = useState(true);
 		const groups: ActionListGroup[] = useMemo(() => [
@@ -186,6 +188,7 @@ export const WithCustomPlaceholder: Story<CommandPaletteProps> = {
 };
 
 export const Empty: Story<CommandPaletteProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [open, setOpen] = useState(true);
 		return (
@@ -201,11 +204,13 @@ export const Empty: Story<CommandPaletteProps> = {
 };
 
 export const DisabledItem: Story<CommandPaletteProps> = {
+	name: 'Edge cases: Disabled item',
 	render: () => <PaletteDemo disabledFind />,
 	parameters: story('Пункт «Найти…» заблокирован.'),
 };
 
 export const OverflowLabels: Story<CommandPaletteProps> = {
+	name: 'Edge cases: Overflow labels',
 	render: function OverflowRender() {
 		const [open, setOpen] = useState(true);
 		return (
@@ -234,6 +239,7 @@ export const OverflowLabels: Story<CommandPaletteProps> = {
 };
 
 export const Interaction: Story<CommandPaletteProps> = {
+	name: 'Interaction',
 	render: () => <PaletteDemo />,
 	play: async ({canvasElement}) => {
 		const button = canvasElement.querySelector('button');
@@ -246,10 +252,15 @@ export const Interaction: Story<CommandPaletteProps> = {
 };
 
 export const UsageExample: Story<CommandPaletteProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		return (
-			<Stack gap='md'>
-				<Inline gap='sm' align='center'>
+			<Flex direction='column' gap='md'>
+				<Flex
+					width='auto'
+					gap='sm'
+					align='center'
+				>
 					<Text size='sm'>
 						Быстрые действия
 					</Text>
@@ -261,7 +272,7 @@ export const UsageExample: Story<CommandPaletteProps> = {
 							K
 						</Kbd>
 					</KbdGroup>
-				</Inline>
+				</Flex>
 				<PaletteDemo
 					footer={(
 						<Text
@@ -275,7 +286,7 @@ export const UsageExample: Story<CommandPaletteProps> = {
 						</Text>
 					)}
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Палитра рядом с подсказкой горячих клавиш и футером.'),

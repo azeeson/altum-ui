@@ -1,7 +1,6 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {MaskedField, MaskedFieldProps} from './MaskedField';
-import {Stack, Inline} from '../Layout';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
 import {TextField} from '../TextField/TextField';
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playFocus, playType} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/MaskedField',
@@ -40,6 +40,7 @@ export default {
 } satisfies Meta<typeof MaskedField>;
 
 export const Playground: Story<MaskedFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState('');
 		return (
@@ -47,8 +48,8 @@ export const Playground: Story<MaskedFieldProps> = {
 				<MaskedField
 					{...args}
 					value={val}
-					onChange={(next) => {
-						args.onChange?.(next);
+					onChangeValue={(next) => {
+						args.onChangeValue?.(next);
 						setVal(next);
 					}}
 					id='story-mask-playground'
@@ -65,6 +66,7 @@ export const Playground: Story<MaskedFieldProps> = {
 };
 
 export const PhoneMask: Story<MaskedFieldProps> = {
+	name: 'Variants: Phone mask',
 	render: function PhoneMaskRender() {
 		const [val, setVal] = useState('');
 		return (
@@ -73,7 +75,7 @@ export const PhoneMask: Story<MaskedFieldProps> = {
 					label='Номер телефона (+7 (999) 999-99-99)'
 					mask='+7 (999) 999-99-99'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					id='story-mask-phone'
 				/>
 			</div>
@@ -83,6 +85,7 @@ export const PhoneMask: Story<MaskedFieldProps> = {
 };
 
 export const TimeMask: Story<MaskedFieldProps> = {
+	name: 'Variants: Time mask',
 	render: function TimeMaskRender() {
 		const [val, setVal] = useState('');
 		return (
@@ -91,7 +94,7 @@ export const TimeMask: Story<MaskedFieldProps> = {
 					label='Время (ЧЧ:ММ)'
 					mask='99:99'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					id='story-mask-time'
 				/>
 			</div>
@@ -101,11 +104,16 @@ export const TimeMask: Story<MaskedFieldProps> = {
 };
 
 export const SizesAndPlacement: Story<MaskedFieldProps> = {
+	name: 'Variants: Sizes and placement',
 	render: function SizesAndPlacementRender() {
 		const [phone, setPhone] = useState('900');
 		const [date, setDate] = useState('1507');
 		return (
-			<Stack gap='lg' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='lg'
+				style={{maxWidth: 360}}
+			>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<MaskedField
 						key={size}
@@ -113,13 +121,14 @@ export const SizesAndPlacement: Story<MaskedFieldProps> = {
 						mask='+7 (999) 999-99-99'
 						size={size}
 						value={phone}
-						onChange={setPhone}
+						onChangeValue={setPhone}
 						id={`story-mask-size-${size}`}
 						width='full'
 					/>
 				))}
 				{(['sm', 'md', 'lg'] as const).map((size) => (
-					<Inline
+					<Flex
+						width='auto'
 						key={`c-${size}`}
 						gap='sm'
 						align='center'
@@ -130,32 +139,37 @@ export const SizesAndPlacement: Story<MaskedFieldProps> = {
 							size={size}
 							maskAsPlaceholder
 							value={date}
-							onChange={setDate}
+							onChangeValue={setDate}
 							id={`story-mask-none-${size}`}
 							width='full'
 						/>
 						<Button size={size}>
 							OK
 						</Button>
-					</Inline>
+					</Flex>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`size` `sm`–`lg` и поле без `label` — `maskOverlay` совпадает с текстом инпута.'),
 };
 
 export const LabelPlacement: Story<MaskedFieldProps> = {
+	name: 'Variants: Label placement',
 	render: function LabelPlacementRender() {
 		const [withLabel, setWithLabel] = useState('');
 		const [withoutLabel, setWithoutLabel] = useState('');
 		return (
-			<Stack gap='lg' style={{maxWidth: 320}}>
+			<Flex
+				direction='column'
+				gap='lg'
+				style={{maxWidth: 320}}
+			>
 				<MaskedField
 					label='Дата'
 					mask='99.99.9999'
 					value={withLabel}
-					onChange={setWithLabel}
+					onChangeValue={setWithLabel}
 					width='full'
 					id='story-mask-lp-inline'
 				/>
@@ -163,25 +177,30 @@ export const LabelPlacement: Story<MaskedFieldProps> = {
 					aria-label='Дата'
 					mask='99.99.9999'
 					value={withoutLabel}
-					onChange={setWithoutLabel}
+					onChangeValue={setWithoutLabel}
 					maskAsPlaceholder
 					width='full'
 					id='story-mask-lp-none'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('С `label` — floating-лейбл; без `label` маска видна как placeholder.'),
 };
 
 export const Disabled: Story<MaskedFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 300}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 300}}
+		>
 			<MaskedField
 				label='Телефон'
 				mask='+7 (999) 999-99-99'
 				value='9123456789'
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				disabled
 				width='full'
 			/>
@@ -189,23 +208,24 @@ export const Disabled: Story<MaskedFieldProps> = {
 				label='Телефон'
 				mask='+7 (999) 999-99-99'
 				value='912'
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				error='Неполный номер'
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled` и ошибка незавершённой маски.'),
 };
 
 export const Empty: Story<MaskedFieldProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 300}}>
 			<MaskedField
 				label='Дата'
 				mask='99.99.9999'
 				value=''
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 				description='Формат ДД.ММ.ГГГГ'
 				width='full'
 			/>
@@ -215,6 +235,7 @@ export const Empty: Story<MaskedFieldProps> = {
 };
 
 export const OverflowText: Story<MaskedFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [val, setVal] = useState('15071990');
 		return (
@@ -223,7 +244,7 @@ export const OverflowText: Story<MaskedFieldProps> = {
 					label={STORY_OVERFLOW_LABEL}
 					mask='99.99.9999'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					width='full'
 				/>
 			</div>
@@ -233,6 +254,7 @@ export const OverflowText: Story<MaskedFieldProps> = {
 };
 
 export const WithClear: Story<MaskedFieldProps> = {
+	name: 'Variants: With clear',
 	render: function WithClearRender() {
 		const [val, setVal] = useState('9123456789');
 		return (
@@ -241,7 +263,7 @@ export const WithClear: Story<MaskedFieldProps> = {
 					label='Номер телефона'
 					mask='+7 (999) 999-99-99'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					onClear={() => setVal('')}
 					id='story-mask-clear'
 					width='full'
@@ -253,6 +275,7 @@ export const WithClear: Story<MaskedFieldProps> = {
 };
 
 export const Focused: Story<MaskedFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: function FocusedRender() {
 		const [val, setVal] = useState('1507');
 		return (
@@ -261,7 +284,7 @@ export const Focused: Story<MaskedFieldProps> = {
 					label='Дата'
 					mask='99.99.9999'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					width='full'
 				/>
 			</div>
@@ -274,6 +297,7 @@ export const Focused: Story<MaskedFieldProps> = {
 };
 
 export const Interaction: Story<MaskedFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [val, setVal] = useState('');
 		return (
@@ -282,7 +306,7 @@ export const Interaction: Story<MaskedFieldProps> = {
 					label='Телефон'
 					mask='+7 (999) 999-99-99'
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					width='full'
 				/>
 			</div>
@@ -295,6 +319,7 @@ export const Interaction: Story<MaskedFieldProps> = {
 };
 
 export const UsageExample: Story<MaskedFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [name, setName] = useState('');
 		const [phone, setPhone] = useState('');
@@ -305,11 +330,16 @@ export const UsageExample: Story<MaskedFieldProps> = {
 					legend='Контакты'
 					description='Телефон и дата рождения по маске.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button >
 								Продолжить
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<TextField
@@ -322,14 +352,14 @@ export const UsageExample: Story<MaskedFieldProps> = {
 						label='Телефон'
 						mask='+7 (999) 999-99-99'
 						value={phone}
-						onChange={setPhone}
+						onChangeValue={setPhone}
 						width='full'
 					/>
 					<MaskedField
 						label='Дата рождения'
 						mask='99.99.9999'
 						value={birth}
-						onChange={setBirth}
+						onChangeValue={setBirth}
 						width='full'
 					/>
 				</Fieldset>

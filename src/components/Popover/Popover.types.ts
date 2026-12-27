@@ -3,7 +3,6 @@ import type {
 	CSSProperties,
 	HTMLAttributes,
 	MouseEvent,
-	ReactElement,
 	ReactNode,
 	Ref,
 } from 'react';
@@ -20,7 +19,7 @@ export type PopoverContentVariant = 'panel' | 'plain';
 /** Как клик по инвокеру действует на панель. Комбобокс — `show`. */
 export type PopoverTargetAction = 'toggle' | 'show' | 'hide';
 
-/** Slot-пропсы, которые `renderChildren` вешает на `trigger`. */
+/** Slot-пропсы, которые `Popover` передаёт в render-prop `trigger`. */
 export type PopoverTriggerSlotProps = {
 	/** HTML `popovertarget`. Нижний регистр — иначе React 18 не ставит атрибут на DOM. */
 	popovertarget?: string;
@@ -38,12 +37,16 @@ export interface PopoverProps {
 	/** Содержимое панели. */
 	children?: ReactNode;
 	/**
-	 * Якорь: элемент или `(props, ref) => …`. Слот навешивает `renderChildren`.
-	 * На кнопку слот ставит `popovertarget`. Ref получает `anchor-name`.
+	 * Якорь: render-prop `(props, ref) => …`. `props` содержит `popovertarget`
+	 * и нативные обработчики, `ref` получает `anchor-name`.
 	 * @example
-	 * <Popover trigger={<Button>Открыть</Button>}>Панель</Popover>
+	 * <Popover
+	 *   trigger={(props, ref) => <Button {...props} rootRef={ref}>Открыть</Button>}
+	 * >
+	 *   Панель
+	 * </Popover>
 	 */
-	trigger: ReactElement | RenderChildrenFn<PopoverTriggerSlotProps>;
+	trigger: RenderChildrenFn<PopoverTriggerSlotProps>;
 	/** Дополнительные атрибуты триггера, объединяемые с нативными slot-пропсами Popover. */
 	triggerProps?: HTMLAttributes<HTMLElement> & {type?: 'button'};
 	/** id панели. Без пропа — стабильный id из `useId`. */
@@ -58,6 +61,10 @@ export interface PopoverProps {
 	className?: string;
 	/** ARIA role. @default `'dialog'` */
 	role?: AriaRole;
+	/** Доступное имя панели. */
+	'aria-label'?: string;
+	/** Доступное имя панели через связанный элемент. */
+	'aria-labelledby'?: string;
 	/** Предпочтительная сторона панели относительно триггера; при нехватке места — flip. @default 'bottom' */
 	side?: AnchorSide;
 	/** Выравнивание вдоль стороны. @default 'center' */
@@ -73,12 +80,14 @@ export interface PopoverProps {
 	 * @default 'toggle'
 	 */
 	popoverTargetAction?: PopoverTargetAction;
-	/** Показать панель после монтирования через `showPopover()`. */
+	/** Управляемая видимость панели. Без пропа панель управляется нативным Popover API. */
+	open?: boolean;
+	/** Показать панель после монтирования через `showPopover()` в неконтролируемом режиме. */
 	defaultOpen?: boolean;
-	/**
-	 * Нативное событие `toggle`. Не зеркало видимости: панель не читает React-стейт.
-	 */
-	onToggle?: (open: boolean) => void;
+	/** Изменение видимости через `popovertarget`, light dismiss или управляющий проп `open`. */
+	onOpenChange?: (open: boolean) => void;
 	/** Узел панели (`showPopover` / `hidePopover`). */
 	panelRef?: Ref<HTMLElement | null>;
+	/** Корень панели: тот же узел, что у `Overlay` (для замеров и сторонних эффектов). */
+	rootRef?: Ref<HTMLElement>;
 }

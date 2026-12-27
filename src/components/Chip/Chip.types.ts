@@ -3,49 +3,47 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
-import type {ControlSize, GroupGap} from '../../types';
+import type {AltumAppearance, AltumTone, ControlSize, GroupGap} from '../../types';
 
-/**
- * Вариант оформления (`ChipVariant`).
- */
-export type ChipVariant =
-	| 'primary'
-	| 'tinted'
-	| 'secondary'
-	| 'success'
-	| 'info'
-	| 'warning'
-	| 'error';
+/** Семантический тон чипа Altum v3.0. */
+export type ChipTone = AltumTone;
 
-/**
- * Роль чипа: метка, тег или toggle-фильтр.
- */
-export type ChipMode = 'chip' | 'tag' | 'toggle';
+/** Поверхность чипа Altum v3.0. */
+export type ChipAppearance = AltumAppearance;
+
+/** Форма чипа: обычная или pill. Поведение `selected` задаётся отдельно. */
+export type ChipMode = 'chip' | 'tag';
 
 /**
  * Свойства `Chip`.
  */
 export interface ChipProps extends Omit<ComponentPropsWithoutRef<'span'>, 'onClick'> {
-	/** @default 'secondary' */
-	variant?: ChipVariant;
+	/** Семантический тон. @default 'neutral' */
+	tone?: ChipTone;
+	/** Поверхность. @default 'soft' */
+	appearance?: ChipAppearance;
+	/** Форма: `chip` — обычная, `tag` — pill. @default 'chip' */
+	mode?: ChipMode;
 	/** Размер. @default 'md' */
 	size?: ControlSize;
-	/**
-	 * `chip` — небольшое скругление.
-	 * `tag` — pill-метка.
-	 * `toggle` — выбранный фильтр (`aria-pressed`).
-	 * @default 'chip'
-	 */
-	mode?: ChipMode;
+	/** Управляемое toggle-состояние; задаёт `aria-pressed`, если атрибут не передан явно. */
+	selected?: boolean;
 	children: React.ReactNode;
 	onRemove?: (value?: string) => void;
 	onClick?: React.MouseEventHandler<HTMLButtonElement | HTMLSpanElement>;
+	/** `mousedown` не забирает фокус у активного поля (`preventDefault`). */
+	preventBlur?: boolean;
 	/** Неактивное состояние: без клика/remove. */
 	disabled?: boolean;
 	icon?: React.ReactNode;
+	/**
+	 * Показывать галочку выбранного чипа. Без флага `icon` остаётся на месте,
+	 * а `selected` меняет только фон и рамку. @default false
+	 */
+	showCheck?: boolean;
 	className?: string;
 	removeLabel?: string;
-	/** Корень: `<button>`, если чип только кликабельный, иначе `<span>`. */
+	/** Корень: `<button>` для интерактивного чипа без удаления, иначе `<span>`. */
 	rootRef?: Ref<HTMLButtonElement | HTMLSpanElement>;
 	/** Значение для делегирования клика с группы (`data-value`). */
 	value?: string;
@@ -64,11 +62,6 @@ export interface ChipGroupProps extends Omit<ComponentPropsWithoutRef<'div'>, 'c
 	 * @default 'md'
 	 */
 	gap?: GroupGap;
-	/**
-	 * `tag` — группа статичных меток (дефолтный `aria-label` «Теги»).
-	 * @default 'chip'
-	 */
-	mode?: Exclude<ChipMode, 'toggle'>;
 	/**
 	 * Делегированный выбор: клик по чипу с `value` / `data-value`.
 	 * Per-chip `onClick` по-прежнему работает.

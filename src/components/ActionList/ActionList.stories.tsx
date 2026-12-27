@@ -3,7 +3,6 @@ import React, {useMemo, useState} from 'react';
 import {ActionList} from './ActionList';
 import type {ActionListGroup, ActionListItem, ActionListProps} from './ActionList.types';
 import {Box} from '../Box/Box';
-import {Inline, Stack} from '../Layout';
 import {Kbd} from '../Kbd/Kbd';
 import {Text} from '../Text/Text';
 import {IconInbox} from '../../icons/icons/IconInbox';
@@ -12,6 +11,7 @@ import {IconSearch} from '../../icons/icons/IconSearch';
 import {IconCalendar} from '../../icons/icons/IconCalendar';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick, playType} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 const GROUPS: ActionListGroup[] = [
 	{
@@ -119,6 +119,7 @@ export default {
 } satisfies Meta<typeof ActionList>;
 
 export const Playground: Story<ActionListProps> = {
+	name: 'Playground',
 	args: {
 		filterable: true,
 		filterPlaceholder: 'Фильтр команд',
@@ -132,7 +133,7 @@ export const Playground: Story<ActionListProps> = {
 		})), []);
 
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<ListFrame
 					footer={(
 						<Box
@@ -156,13 +157,14 @@ export const Playground: Story<ActionListProps> = {
 						onAction={(item) => setLast(String(item.label))}
 					/>
 				</ListFrame>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Фильтр; Listbox groups; стрелки / Home / End / Enter. Controls: filterable, placeholder, emptyText.'),
 };
 
 export const WithStaticList: Story<ActionListProps> = {
+	name: 'Variants: With static list',
 	render: function WithoutFilterRender() {
 		const [last, setLast] = useState('—');
 		const items = useMemo(() => ITEMS.map((item) => ({
@@ -199,6 +201,7 @@ export const WithStaticList: Story<ActionListProps> = {
 };
 
 export const Empty: Story<ActionListProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<ListFrame>
 			<ActionList
@@ -212,6 +215,7 @@ export const Empty: Story<ActionListProps> = {
 };
 
 export const OverflowText: Story<ActionListProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<ListFrame>
 			<ActionList
@@ -235,10 +239,11 @@ export const OverflowText: Story<ActionListProps> = {
 };
 
 export const Interaction: Story<ActionListProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [last, setLast] = useState('—');
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<ListFrame>
 					<ActionList
 						items={ITEMS}
@@ -257,7 +262,7 @@ export const Interaction: Story<ActionListProps> = {
 					{' '}
 					{last}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -268,18 +273,27 @@ export const Interaction: Story<ActionListProps> = {
 };
 
 export const UsageExample: Story<ActionListProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [last, setLast] = useState('—');
 		return (
-			<Stack gap='md' style={{maxWidth: 420}}>
-				<Inline gap='sm' align='center'>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 420}}
+			>
+				<Flex
+					width='auto'
+					gap='sm'
+					align='center'
+				>
 					<Text size='sm' weight='medium'>
 						Командная палитра
 					</Text>
 					<Kbd>
 						⌘K
 					</Kbd>
-				</Inline>
+				</Flex>
 				<ListFrame>
 					<ActionList
 						items={ITEMS}
@@ -294,7 +308,7 @@ export const UsageExample: Story<ActionListProps> = {
 					{' '}
 					{last}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Список в оболочке панели — как внутри CommandPalette / Dropdown.'),

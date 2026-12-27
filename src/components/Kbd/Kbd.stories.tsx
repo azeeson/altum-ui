@@ -2,9 +2,9 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {Kbd, KbdGroup, KbdProps} from './Kbd';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Kbd',
@@ -26,13 +26,14 @@ export default {
 } satisfies Meta<typeof Kbd>;
 
 export const Playground: Story<KbdProps> = {
+	name: 'Playground',
 	args: {
 		children: '⌘',
 		symbol: false,
 	},
 	render: function PlaygroundRender(args) {
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<Kbd {...args} />
 				<div
 					style={{
@@ -67,15 +68,16 @@ export const Playground: Story<KbdProps> = {
 						</Kbd>
 					</KbdGroup>
 				</div>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Controls для одной клавиши; ниже — модификаторы и Ctrl + B.'),
 };
 
 export const WithCommonShortcuts: Story<KbdProps> = {
+	name: 'Variants: With common shortcuts',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<KbdGroup>
 				<Kbd>
 					⌘
@@ -104,15 +106,16 @@ export const WithCommonShortcuts: Story<KbdProps> = {
 			<Kbd>
 				Esc
 			</Kbd>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Типичные сочетания в подсказках интерфейса.'),
 };
 
 /** Стрелки делят базовую линию с буквенными клавишами. */
 export const ArrowKeys: Story<KbdProps> = {
+	name: 'Variants: Arrow keys',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<KbdGroup>
 				<Kbd symbol>
 					↑
@@ -150,12 +153,13 @@ export const ArrowKeys: Story<KbdProps> = {
 					↓
 				</Kbd>
 			</KbdGroup>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Стрелки с `.kbdSymbol` рядом с буквенными клавишами.'),
 };
 
 export const OverflowText: Story<KbdProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<Kbd>
 			PageDown
@@ -165,47 +169,52 @@ export const OverflowText: Story<KbdProps> = {
 };
 
 export const UsageExample: Story<KbdProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			variant='outlined'
-			header={(
+			style={{maxWidth: 360}}
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Навигация
 				</Text>
-			)}
-			style={{maxWidth: 360}}
-		>
-			<Stack gap='sm'>
-				<Inline
-					gap='sm'
-					align='center'
-					justify='between'
-				>
-					<Text size='sm'>
-						Палитра команд
-					</Text>
-					<KbdGroup>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='sm'>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='center'
+						justify='between'
+					>
+						<Text size='sm'>
+							Палитра команд
+						</Text>
+						<KbdGroup>
+							<Kbd>
+								⌘
+							</Kbd>
+							<Kbd>
+								K
+							</Kbd>
+						</KbdGroup>
+					</Flex>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='center'
+						justify='between'
+					>
+						<Text size='sm'>
+							Закрыть
+						</Text>
 						<Kbd>
-							⌘
+							Esc
 						</Kbd>
-						<Kbd>
-							K
-						</Kbd>
-					</KbdGroup>
-				</Inline>
-				<Inline
-					gap='sm'
-					align='center'
-					justify='between'
-				>
-					<Text size='sm'>
-						Закрыть
-					</Text>
-					<Kbd>
-						Esc
-					</Kbd>
-				</Inline>
-			</Stack>
+					</Flex>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Kbd в карточке горячих клавиш.'),

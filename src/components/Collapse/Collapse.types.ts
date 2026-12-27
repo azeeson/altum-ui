@@ -1,6 +1,6 @@
-import type React from 'react';
 import type {
 	ComponentPropsWithoutRef,
+	ReactNode,
 	Ref,
 } from 'react';
 
@@ -8,8 +8,9 @@ import type {
  * Свойства `Collapse`.
  */
 export interface CollapseProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
+	/** Управляемое состояние: `true` раскрывает содержимое, `false` сворачивает. */
 	open: boolean;
-	children: React.ReactNode;
+	children: ReactNode;
 	/** DOM-узел корня. */
 	rootRef?: Ref<HTMLDivElement>;
 }

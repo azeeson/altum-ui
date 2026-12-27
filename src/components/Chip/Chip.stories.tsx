@@ -7,39 +7,77 @@ import {IconQuestion} from '../../icons/icons/IconQuestion';
 import {IconFlag} from '../../icons/icons/IconFlag';
 import {IconBell} from '../../icons/icons/IconBell';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
+import {Badge} from '../Badge/Badge';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {
+	STORY_TONE_CASES,
+	StorySection,
+	ToneAppearanceCases,
+	ToneCases,
+	ValueCases,
+} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Chip',
 	component: Chip,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Компактный чип, тег или toggle (`mode`): статусы, размеры, иконка, удаление. Группировка — ChipGroup.',
+		'Контентная или интерактивная метка: статусы, размеры, иконка, удаление и toggle-состояние `selected`. Группировка — ChipGroup.',
 	),
 	argTypes: {
-		mode: {
+		selected: {
+			control: 'boolean',
+			description: 'Управляемое выбранное состояние фильтра',
+		},
+		showCheck: {
+			control: 'boolean',
+			description: 'Показывать галочку выбранного чипа вместо icon',
+		},
+		icon: {
 			control: {
 				type: 'select',
-				options: ['chip', 'tag', 'toggle']
+				options: ['none', 'user']
 			},
-			description: 'chip — скругление radius-sm; tag — pill; toggle — выбранный фильтр',
+			mapping: {
+				none: undefined,
+				user: <IconUserId size={14} />,
+			},
+			description: 'Иконка слева (в Playground — демонстрационная)',
 		},
-		variant: {
+		tone: {
 			control: {
 				type: 'select',
 				options: [
-					'primary',
-					'tinted',
-					'secondary',
+					'neutral',
+					'brand',
 					'success',
 					'info',
 					'warning',
-					'error',
+					'danger'
 				],
 			},
-			description: 'Вариант оформления',
+			description: 'Семантический тон',
+		},
+		appearance: {
+			control: {
+				type: 'select',
+				options: [
+					'solid',
+					'soft',
+					'outline',
+					'ghost'
+				],
+			},
+			description: 'Поверхность',
+		},
+		mode: {
+			control: {
+				type: 'select',
+				options: ['chip', 'tag'],
+			},
+			description: 'Форма: обычная или pill; не влияет на selected',
 		},
 		size: {
 			control: {
@@ -64,72 +102,181 @@ export default {
 } satisfies Meta<typeof Chip>;
 
 export const Playground: Story<ChipProps> = {
+	name: 'Playground',
 	args: {
 		children: 'alex@example.com',
 		size: 'md',
 		onRemove: () => {},
 	},
-	parameters: story('Панель Controls: variant, size, mode, onRemove.'),
+	parameters: story('Панель Controls: tone, appearance, mode, size, selected, onRemove.'),
 };
 
 export const Variants: Story<ChipProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<ChipGroup aria-label='Варианты чипов'>
-			<Chip variant='primary'>
-				Primary
-			</Chip>
-			<Chip variant='tinted'>
-				Tinted
-			</Chip>
-			<Chip variant='secondary'>
-				Secondary
-			</Chip>
-			<Chip variant='success'>
-				Success
-			</Chip>
-			<Chip variant='info'>
-				Info
-			</Chip>
-			<Chip variant='warning'>
-				Warning
-			</Chip>
-			<Chip variant='error'>
-				Danger
-			</Chip>
-		</ChipGroup>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 860}}
+		>
+			<StorySection
+				title='Тон'
+				description='Тон задаёт семантику метки; по умолчанию используется мягкая поверхность soft.'
+			>
+				<ToneCases
+					tones={STORY_TONE_CASES}
+					render={(tone) => (
+						<Chip tone={tone}>
+							{tone}
+						</Chip>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Тон × поверхность'
+				description='Тон задаёт семантику метки, поверхность — её визуальный вес.'
+			>
+				<ToneAppearanceCases
+					render={({tone, appearance}) => (
+						<Chip
+							tone={tone}
+							appearance={appearance}
+						>
+							{tone}
+						</Chip>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Форма'
+				description='`mode` меняет только силуэт: обычный chip или pill-тег.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'chip',
+							description: 'Обычная форма с контролируемым скруглением.',
+						},
+						{
+							value: 'tag',
+							description: 'Pill-форма для текстовых меток и категорий.',
+						},
+					]}
+					render={(mode) => (
+						<Chip mode={mode}>
+							{mode}
+						</Chip>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер меняет высоту чипа и иконок, не меняя форму и состояние выбора.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Компактный чип для плотных фильтров.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупный чип для акцентных фильтров.',
+						},
+					]}
+					render={(size) => (
+						<Chip
+							size={size}
+							tone='brand'
+							appearance='soft'
+						>
+							Размер 
+							{' '}
+							{size}
+						</Chip>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Состояния'
+				description='Выбор, галочка, удаление и disabled — разные визуальные состояния Chip.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'default',
+							description: 'Обычный чип без выбора и действия.',
+						},
+						{
+							value: 'selected',
+							description: 'Выбранный чип: фон и рамка меняются, `aria-pressed` выставлен.',
+						},
+						{
+							value: 'selectedCheck',
+							description: 'Выбранный чип с галочкой через `showCheck`.',
+						},
+						{
+							value: 'removable',
+							description: 'Чип с кнопкой удаления и собственным `onRemove`.',
+						},
+						{
+							value: 'disabled',
+							description: 'Недоступный чип: клики и удаление отключены.',
+						},
+					]}
+					render={(state) => (
+						<Chip
+							selected={state === 'selected' || state === 'selectedCheck' ? true : undefined}
+							showCheck={state === 'selectedCheck'}
+							onRemove={state === 'removable' ? () => {} : undefined}
+							disabled={state === 'disabled'}
+						>
+							{state}
+						</Chip>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Статусные и базовые варианты.'),
+	parameters: story(
+		'Все сочетания `tone × appearance`, формы, размеры и состояния Chip с описаниями.',
+	),
 };
 
 export const Sizes: Story<ChipProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
 		<ChipGroup aria-label='Размеры' gap='md'>
-			<Chip size='sm' variant='secondary'>
+			<Chip size='sm' >
 				sm
 			</Chip>
-			<Chip size='md' variant='secondary'>
+			<Chip size='md' >
 				md
 			</Chip>
-			<Chip size='lg' variant='secondary'>
+			<Chip size='lg' >
 				lg
 			</Chip>
 			<Chip
 				size='sm'
-				variant='info'
+				tone='info'
 				onRemove={() => {}}
 			>
 				sm + удаление
 			</Chip>
 			<Chip
 				size='md'
-				variant='info'
+				tone='info'
 				onRemove={() => {}}
 			>
 				md + удаление
 			</Chip>
 			<Chip
 				size='lg'
-				variant='info'
+				tone='info'
 				onRemove={() => {}}
 			>
 				lg + удаление
@@ -140,6 +287,7 @@ export const Sizes: Story<ChipProps> = {
 };
 
 export const Modes: Story<ChipProps> = {
+	name: 'Variants: Modes',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -154,26 +302,24 @@ export const Modes: Story<ChipProps> = {
 					color: 'var(--altum-color-muted)'
 				}}
 				>
-					mode=&quot;chip&quot; — небольшое скругление (`--altum-g-radius-sm`)
+					Chip — рамочная метка, фильтр или удаляемое значение
 				</div>
-				<ChipGroup aria-label='Режим chip'>
+				<ChipGroup aria-label='Чипы'>
 					<Chip
-						mode='toggle'
-						variant='primary'
+						selected
+						tone='brand'
 						onClick={() => {}}
 					>
 						Фильтр
 					</Chip>
 					<Chip
-						mode='chip'
-						variant='tinted'
+						tone='brand'
 						onClick={() => {}}
 					>
 						Тонированный
 					</Chip>
 					<Chip
-						mode='chip'
-						variant='success'
+						tone='success'
 						onRemove={() => {}}
 					>
 						Удаляемый
@@ -187,37 +333,44 @@ export const Modes: Story<ChipProps> = {
 					color: 'var(--altum-color-muted)'
 				}}
 				>
-					mode=&quot;tag&quot; — pill (скруглённые края)
+					Badge — неинтерактивный статусный pill
 				</div>
-				<ChipGroup aria-label='Режим tag'>
-					<Chip mode='tag' variant='primary'>
-						Статус
-					</Chip>
-					<Chip mode='tag' variant='success'>
-						Готово
-					</Chip>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
+					<Badge
+						position='standalone'
+						tone='brand'
+						label='Статус'
+					/>
+					<Badge
+						position='standalone'
+						tone='success'
+						label='Готово'
+					/>
 					<Chip
-						mode='tag'
-						variant='warning'
+						tone='warning'
 						onRemove={() => {}}
 					>
 						С удалением
 					</Chip>
 					<Chip
-						mode='tag'
-						variant='info'
+						tone='info'
 						onClick={() => {}}
 					>
 						Кликабельный
 					</Chip>
-				</ChipGroup>
+				</Flex>
 			</div>
 		</div>
 	),
-	parameters: story('Сравнение скругления: `chip` — углы radius-sm, `tag` — pill. Tag с `onClick` — hover как у chip.'),
+	parameters: story('Chip сохраняет рамку и интерактивность; простые статусные метки используют Badge.'),
 };
 
 export const Active: Story<ChipProps> = {
+	name: 'Variants: Active',
 	render: function ActiveRender() {
 		const [selected, setSelected] = useState<string[]>(['inbox']);
 
@@ -233,22 +386,22 @@ export const Active: Story<ChipProps> = {
 			{
 				id: 'inbox',
 				label: 'Входящие',
-				variant: 'primary' as const,
+				tone: 'brand' as const,
 			},
 			{
 				id: 'starred',
 				label: 'Избранное',
-				variant: 'warning' as const,
+				tone: 'warning' as const,
 			},
 			{
 				id: 'done',
 				label: 'Готово',
-				variant: 'success' as const,
+				tone: 'success' as const,
 			},
 			{
 				id: 'alerts',
 				label: 'Алерты',
-				variant: 'error' as const,
+				tone: 'danger' as const,
 			},
 		];
 
@@ -257,8 +410,8 @@ export const Active: Story<ChipProps> = {
 				{filters.map((filter) => (
 					<Chip
 						key={filter.id}
-						variant={filter.variant}
-						mode={selected.includes(filter.id) ? 'toggle' : 'chip'}
+						tone={filter.tone}
+						selected={selected.includes(filter.id)}
 						onClick={() => toggle(filter.id)}
 					>
 						{filter.label}
@@ -267,27 +420,28 @@ export const Active: Story<ChipProps> = {
 			</ChipGroup>
 		);
 	},
-	parameters: story('`mode="toggle"` + onClick — фильтры с aria-pressed.'),
+	parameters: story('`selected` + onClick — фильтры с aria-pressed.'),
 };
 
 export const WithIcon: Story<ChipProps> = {
+	name: 'Variants: With icon',
 	render: () => (
 		<ChipGroup aria-label='Чипы с иконками'>
 			<Chip
-				variant='success'
+				tone='success'
 				icon={<IconCheckmark size={14} />}
 				onRemove={() => {}}
 			>
 				Готово
 			</Chip>
-			<Chip variant='info' icon={<IconQuestion size={14} />}>
+			<Chip tone='info' icon={<IconQuestion size={14} />}>
 				Подсказка
 			</Chip>
-			<Chip variant='warning' icon={<IconFlag size={14} />}>
+			<Chip tone='warning' icon={<IconFlag size={14} />}>
 				Внимание
 			</Chip>
 			<Chip
-				variant='error'
+				tone='danger'
 				icon={<IconBell size={14} />}
 				onRemove={() => {}}
 			>
@@ -302,6 +456,7 @@ export const WithIcon: Story<ChipProps> = {
 };
 
 export const Removable: Story<ChipProps> = {
+	name: 'Variants: Removable',
 	render: function RemovableRender() {
 		const [chips, setChips] = useState(['React', 'TypeScript', 'CSS Modules']);
 
@@ -310,29 +465,37 @@ export const Removable: Story<ChipProps> = {
 				{chips.map((chip) => (
 					<Chip
 						key={chip}
-						variant='secondary'
+						
 						onRemove={() => setChips((current) => current.filter((item) => item !== chip))}
 						removeLabel={`Удалить ${chip}`}
 					>
 						{chip}
 					</Chip>
 				))}
+				<Chip
+					mode='tag'
+					onRemove={() => {}}
+					removeLabel='Удалить Tag'
+				>
+					Tag
+				</Chip>
 			</ChipGroup>
 		);
 	},
-	parameters: story('Крестик вызывает onRemove.'),
+	parameters: story('Прямоугольный крестик вызывает onRemove, включая mode="tag".'),
 };
 
 export const Clickable: Story<ChipProps> = {
+	name: 'Variants: Clickable',
 	render: function ClickableRender() {
 		const [log, setLog] = useState('—');
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<ChipGroup aria-label='Кликабельные чипы'>
-					<Chip variant='primary' onClick={() => setLog('Активные')}>
+					<Chip tone='brand' onClick={() => setLog('Активные')}>
 						Фильтр: Активные
 					</Chip>
-					<Chip variant='info' onClick={() => setLog('Инфо')}>
+					<Chip tone='info' onClick={() => setLog('Инфо')}>
 						Инфо-фильтр
 					</Chip>
 				</ChipGroup>
@@ -341,28 +504,28 @@ export const Clickable: Story<ChipProps> = {
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Кликабельный чип-фильтр.'),
 };
 
 export const Disabled: Story<ChipProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<ChipGroup aria-label='Заблокированные'>
 			<Chip disabled>
 				Chip
 			</Chip>
 			<Chip
-				mode='tag'
-				variant='info'
+				tone='info'
 				disabled
 				onRemove={() => {}}
 			>
 				Tag
 			</Chip>
 			<Chip
-				mode='toggle'
+				selected
 				disabled
 				onClick={() => {}}
 			>
@@ -374,10 +537,11 @@ export const Disabled: Story<ChipProps> = {
 };
 
 export const OverflowText: Story<ChipProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 200}}>
 			<Chip
-				variant='secondary'
+				
 				onRemove={() => {}}
 			>
 				Очень длинная метка фильтра, которая не помещается в одну строку
@@ -388,6 +552,7 @@ export const OverflowText: Story<ChipProps> = {
 };
 
 export const Interaction: Story<ChipProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [chips, setChips] = useState(['React', 'TypeScript']);
 		return (
@@ -395,7 +560,7 @@ export const Interaction: Story<ChipProps> = {
 				{chips.map((chip) => (
 					<Chip
 						key={chip}
-						variant='secondary'
+						
 						onRemove={() => setChips((current) => current.filter((item) => item !== chip))}
 						removeLabel={`Удалить ${chip}`}
 					>
@@ -413,6 +578,7 @@ export const Interaction: Story<ChipProps> = {
 };
 
 export const UsageExample: Story<ChipProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [selected, setSelected] = useState<string[]>(['inbox']);
 		const toggle = (id: string) => {
@@ -425,44 +591,46 @@ export const UsageExample: Story<ChipProps> = {
 		return (
 			<Card
 				style={{maxWidth: 400}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Фильтры почты
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<ChipGroup aria-label='Фильтры'>
-						{[
-							{
-								id: 'inbox',
-								label: 'Входящие'
-							},
-							{
-								id: 'starred',
-								label: 'Избранное'
-							},
-							{
-								id: 'done',
-								label: 'Готово'
-							},
-						].map((filter) => (
-							<Chip
-								key={filter.id}
-								mode={selected.includes(filter.id) ? 'toggle' : 'chip'}
-								variant='secondary'
-								onClick={() => toggle(filter.id)}
-							>
-								{filter.label}
-							</Chip>
-						))}
-					</ChipGroup>
-					<Text size='sm' color='muted'>
-						Выбрано:
-						{' '}
-						{selected.join(', ') || 'нет'}
-					</Text>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<ChipGroup aria-label='Фильтры'>
+							{[
+								{
+									id: 'inbox',
+									label: 'Входящие'
+								},
+								{
+									id: 'starred',
+									label: 'Избранное'
+								},
+								{
+									id: 'done',
+									label: 'Готово'
+								},
+							].map((filter) => (
+								<Chip
+									key={filter.id}
+									selected={selected.includes(filter.id)}
+									
+									onClick={() => toggle(filter.id)}
+								>
+									{filter.label}
+								</Chip>
+							))}
+						</ChipGroup>
+						<Text size='sm' color='muted'>
+							Выбрано:
+							{' '}
+							{selected.join(', ') || 'нет'}
+						</Text>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -470,6 +638,7 @@ export const UsageExample: Story<ChipProps> = {
 };
 
 export const Group: Story<ChipProps> = {
+	name: 'Compositions: Group',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -478,26 +647,26 @@ export const Group: Story<ChipProps> = {
 		}}
 		>
 			<ChipGroup gap='sm' aria-label='Плотно'>
-				<Chip variant='info' size='sm'>
+				<Chip tone='info' size='sm'>
 					sm
 				</Chip>
-				<Chip variant='info' size='sm'>
+				<Chip tone='info' size='sm'>
 					gap
 				</Chip>
 			</ChipGroup>
 			<ChipGroup gap='md' aria-label='Обычно'>
-				<Chip variant='success'>
+				<Chip tone='success'>
 					md
 				</Chip>
-				<Chip variant='success'>
+				<Chip tone='success'>
 					gap
 				</Chip>
 			</ChipGroup>
 			<ChipGroup gap='lg' aria-label='Широко'>
-				<Chip variant='warning' size='lg'>
+				<Chip tone='warning' size='lg'>
 					lg
 				</Chip>
-				<Chip variant='warning' size='lg'>
+				<Chip tone='warning' size='lg'>
 					gap
 				</Chip>
 			</ChipGroup>
@@ -508,6 +677,7 @@ export const Group: Story<ChipProps> = {
 
 /** Wrap держит равный gap; последний ряд упакован влево (без растяжения space-between). */
 export const WrapUnevenLabels: Story<ChipProps> = {
+	name: 'Edge cases: Wrap uneven labels',
 	render: () => (
 		<div style={{
 			width: 360,
@@ -529,7 +699,7 @@ export const WrapUnevenLabels: Story<ChipProps> = {
 				].map((label) => (
 					<Chip
 						key={label}
-						variant='secondary'
+						
 						size='sm'
 					>
 						{label}
@@ -542,4 +712,3 @@ export const WrapUnevenLabels: Story<ChipProps> = {
 		'~360px контейнер, unequal chips — gap ровный, хвост последней строки left-packed.',
 	),
 };
-

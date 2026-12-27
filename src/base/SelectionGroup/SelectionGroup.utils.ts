@@ -1,6 +1,5 @@
 import type {KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent} from 'react';
-import {focusElement, type ArrowOrientation} from '../../core/utils/a11y';
-import {handleRovingFocusKeyDown} from '../../core/utils/keyboard';
+import {handleRovingFocus} from '../../core/utils/roving';
 
 export type SelectionType = 'radio' | 'checkbox';
 
@@ -10,7 +9,7 @@ export const SELECTION_ROOT_ATTR = 'data-selection-root';
 /** Значение пункта. По нему клик и стрелки находят кнопку. */
 export const SELECTION_VALUE_ATTR = 'data-selection-value';
 
-/** Стабильный типосохраняющий идентификатор пункта. */
+/** Индекс пункта в `options`; по нему события восстанавливают типизированное значение. */
 export const SELECTION_TOKEN_ATTR = 'data-selection-token';
 
 /** Список, который ловит клик. Вложенный список не отдаёт событие внешнему. */
@@ -64,8 +63,33 @@ export function nextSelectionValue(
 	return [...list, itemValue];
 }
 
-function itemEnabled(el: HTMLElement): boolean {
-	return !el.hasAttribute('disabled') && el.getAttribute('aria-disabled') !== 'true';
+export function resolveSelectionNext<T extends string | number | readonly (string | number)[]>(
+	event: ReactMouseEvent<HTMLElement> | ReactKeyboardEvent<HTMLElement>,
+	{
+		type,
+		value,
+		interactive,
+		resolveValue,
+	}: {
+		type: SelectionType;
+		value: T;
+		interactive: boolean;
+		resolveValue?: (itemValue: string, itemToken: string | null) => string | number | undefined;
+	},
+): T | undefined {
+	let next: T | undefined;
+	const trigger = (itemValue: string, itemToken: string | null) => {
+		if (!interactive) return;
+		const resolved = resolveValue ? resolveValue(itemValue, itemToken) : itemValue;
+		if (resolved === undefined) return;
+		next = nextSelectionValue(type, value, resolved) as T;
+	};
+	if ('key' in event) {
+		handleSelectionKeyDown(event, trigger);
+	} else {
+		handleSelectionClick(event, trigger);
+	}
+	return next;
 }
 
 /**
@@ -102,30 +126,23 @@ export function handleSelectionKeyDown(
 	const root = event.currentTarget.closest<HTMLElement>(`[${SELECTION_ROOT_ATTR}]`);
 	if (root == null || root.hasAttribute('data-disabled') || root.hasAttribute('data-readonly')) return;
 
-	const orientation: ArrowOrientation = root.getAttribute('data-orientation') === 'vertical'
-		? 'vertical'
-		: 'horizontal';
+	const orientation = root.getAttribute('data-orientation') === 'vertical'
+		? 'vertical' as const
+		: 'horizontal' as const;
 	const activate = root.getAttribute('data-activate-on-focus') !== 'false';
 	const list = event.currentTarget;
-	const items = Array.from(
-		list.querySelectorAll<HTMLElement>(`[${SELECTION_VALUE_ATTR}]`),
-	).filter((el) => itemEnabled(el) && el.closest(`[${SELECTION_LIST_ATTR}]`) === list);
-	if (items.length === 0) return;
-
-	const currentIndex = items.findIndex(
-		(el) => el === event.target || el.contains(event.target as Node),
-	);
-
-	handleRovingFocusKeyDown(event, {
-		currentIndex,
-		length: items.length,
-		orientation,
-		onMove: (nextIndex) => {
-			const next = items[nextIndex];
-			focusElement(next);
+	handleRovingFocus(
+		event,
+		list,
+		`[${SELECTION_VALUE_ATTR}]`,
+		(_nextIndex, next) => {
 			if (!activate) return;
 			const itemValue = next.getAttribute(SELECTION_VALUE_ATTR);
 			if (itemValue) trigger(itemValue, next.getAttribute(SELECTION_TOKEN_ATTR));
 		},
-	});
+		{
+			orientation,
+			itemFilter: (item) => item.closest(`[${SELECTION_LIST_ATTR}]`) === list,
+		},
+	);
 }

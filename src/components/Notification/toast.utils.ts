@@ -46,10 +46,12 @@ export function createToastStore(): ToastStore {
 			? {title: input}
 			: input;
 		const id = payload.id ?? `toast-${Date.now()}-${sequence += 1}`;
+		const resolvedTone = payload.tone
+			?? (payload.variant === 'error' ? 'danger' : payload.variant);
 		const item: NotificationItem = {
-			duration: 10000,
-			variant: 'info',
 			...payload,
+			variant: payload.variant ?? (payload.tone === undefined ? 'info' : undefined),
+			duration: payload.duration ?? (payload.actions?.length || resolvedTone === 'danger' ? 0 : 10000),
 			id,
 		};
 		items = [...items, item];

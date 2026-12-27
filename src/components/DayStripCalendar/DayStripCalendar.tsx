@@ -5,17 +5,12 @@ export type {
 } from './DayStripCalendar.types';
 
 import {
-	useCallback,
 	useId,
 	type KeyboardEvent,
 	type MouseEvent,
 } from 'react';
-import {
-	addDays,
-	formatMonthYear,
-	startOfDay,
-	getWeekStart,
-} from '../Calendar/Calendar.utils';
+import {formatMonthYear} from '../Calendar/Calendar.utils';
+import {addDays, getWeekStart, startOfDay} from '../../core/utils/date';
 import {
 	buildCalendarGrid,
 	handleCalendarGridKeyDown,
@@ -23,12 +18,14 @@ import {
 } from '../internal/CalendarGrid/CalendarGrid';
 import {PeriodHeader} from '../../base/PeriodHeader';
 import unstyled from '../../styles/unstyledControl.module.css';
+import focusRing from '../../styles/focusRing.module.css';
+import chrome from '../../styles/calendarChrome.module.css';
 import styles from './DayStripCalendar.module.css';
 import {cn} from '../../core/utils/cn';
 import {useControlledStateWithCallback} from '../../hooks/useControlledState';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_calendar} from '../../locales/slices/calendar.ru';
-import {ruSlice as ru_dayStrip} from '../../locales/slices/dayStrip.ru';
+import {calendarRu as ru_calendar} from '../../locales/domains/dates';
+import {dayStripRu as ru_dayStrip} from '../../locales/domains/dates';
 
 const localeFallback = {
 	calendar: ru_calendar,
@@ -41,11 +38,11 @@ const localeFallback = {
  *
  * @component
  * @example
- * <DayStripCalendar value={date} onChange={setDate} daysCount={7} />
+ * <DayStripCalendar value={date} onChangeValue={setDate} daysCount={7} />
  */
 export function DayStripCalendar({
 	value,
-	onChange,
+	onChangeValue,
 	viewDate: controlledViewDate,
 	onViewDateChange,
 	daysCount = 7,
@@ -74,21 +71,21 @@ export function DayStripCalendar({
 		selected,
 		roving: true,
 	})[0] ?? [];
-	const shiftView = useCallback((direction: -1 | 1) => {
+	const shiftView = (direction: -1 | 1) => {
 		setViewDate(startOfDay(addDays(viewDate, direction * daysCount)));
-	}, [daysCount, setViewDate, viewDate]);
-	const handlePrev = useCallback(() => shiftView(-1), [shiftView]);
-	const handleNext = useCallback(() => shiftView(1), [shiftView]);
-	const handleDayClick = useCallback((event: MouseEvent<HTMLDivElement>) => {
+	};
+	const handlePrev = () => shiftView(-1);
+	const handleNext = () => shiftView(1);
+	const handleDayClick = (event: MouseEvent<HTMLDivElement>) => {
 		const option = (event.target as Element).closest('[role="option"]');
 		if (!(option instanceof HTMLElement) || !event.currentTarget.contains(option)) return;
 		const time = Number(option.dataset.time);
 		if (!Number.isFinite(time)) return;
-		onChange(startOfDay(new Date(time)));
-	}, [onChange]);
-	const handleDayKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
+		onChangeValue(startOfDay(new Date(time)));
+	};
+	const handleDayKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
 		handleCalendarGridKeyDown(event, 'strip');
-	}, []);
+	};
 
 	return (
 		<div
@@ -138,7 +135,7 @@ export function DayStripCalendar({
 							data-today={cell.isToday ? '' : undefined}
 							data-time={date.getTime()}
 							tabIndex={cell.tabIndex}
-							className={cn(unstyled.control, styles.day)}
+							className={cn(unstyled.control, focusRing.inset, chrome.cell, styles.day)}
 						>
 							{renderDay
 								? renderDay({

@@ -3,62 +3,63 @@ export type {TimeFieldProps} from './TimeField.types';
 
 import {IconClock} from '../../icons/icons/IconClock';
 import {MaskedPickerField} from '../internal/MaskedPickerField/MaskedPickerField';
-import {WheelTimePicker, type TimeValue} from '../WheelTimePicker';
+import {WheelTimePicker} from '../WheelTimePicker';
 import {formatHHmm} from '../../core/utils/date';
-import styles from './TimeField.module.css';
+import {formatTimeDigits, parseTimeDigits, parseTimeValue} from '../../core/utils/time';
+import {useLocale} from '../../locales/localeContext';
+import {timeFieldRu as ru_timeField} from '../../locales/domains/dates';
 
-const isClock = (hours: number, minutes: number) => (
-	Number.isInteger(hours)
-	&& Number.isInteger(minutes)
-	&& hours >= 0 && hours <= 23
-	&& minutes >= 0 && minutes <= 59
-);
+const localeFallback = {
+	timeField: ru_timeField,
+};
 
 const parseDigitsToTime = (digits: string) => {
-	if (digits.length !== 4) return;
-	const hours = +digits.slice(0, 2);
-	const minutes = +digits.slice(2);
-	return isClock(hours, minutes) ? formatHHmm(hours, minutes) : undefined;
+	const parsed = parseTimeDigits(digits);
+	return parsed ? formatHHmm(parsed.hours, parsed.minutes) : undefined;
 };
-
-const parseTime = (value: string): TimeValue | null => {
-	const [hours, minutes] = value.split(':').map(Number);
-	if (!isClock(hours, minutes)) return null;
-	return {
-		hours,
-		minutes,
-	};
-};
-
-const formatTimeDigits = (value: string) => value.replace(/\D/g, '');
 
 /**
  * Поле времени (маска HH:MM) с барабанами в нативном `Popover`.
  * Значение — строка вида `09:30`. На узком экране панель — нижняя шторка (CSS).
+ * Полный ввод вне 00:00–23:59 остаётся в поле и показывается ошибкой, не подменяя `value`.
  *
  * @component
  * @example
- * <TimeField label="Начало" value={time} onChange={setTime} />
+ * <TimeField label="Начало" value={time} onChangeValue={setTime} />
  */
-export function TimeField({value, onChange, ...props}: TimeFieldProps) {
+export function TimeField({
+	value,
+	onChange,
+	onChangeValue,
+	loop,
+	compact,
+	minuteStep,
+	...props
+}: TimeFieldProps) {
+	const {t} = useLocale(localeFallback);
 	return (
 		<MaskedPickerField
 			{...props}
 			value={value}
 			onChange={onChange}
+			onChangeValue={onChangeValue}
 			mask='99:99'
 			icon={<IconClock />}
-			align='end'
-			hostClassName={styles.host}
+			iconLabel={t('timeField.openPicker')}
+			align='start'
 			format={formatTimeDigits}
 			parse={parseDigitsToTime}
 			emptyValue=''
+			rejectedError={t('timeField.rangeError')}
 			trackOpen
 			renderPicker={({open, commit}) => (
 				<WheelTimePicker
 					active={open}
-					value={parseTime(value)}
-					onChange={(next) => commit(formatHHmm(next.hours, next.minutes))}
+					loop={loop}
+					compact={compact}
+					minuteStep={minuteStep}
+					value={parseTimeValue(value)}
+					onChangeValue={(next) => commit(formatHHmm(next.hours, next.minutes))}
 				/>
 			)}
 		/>

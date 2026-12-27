@@ -2,9 +2,9 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {LineChart, LineChartProps} from './LineChart';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const WEEK = [
 	'Пн',
@@ -71,6 +71,7 @@ export default {
 } satisfies Meta<typeof LineChart>;
 
 export const Playground: Story<LineChartProps> = {
+	name: 'Playground',
 	args: {
 		height: 300,
 	},
@@ -87,6 +88,7 @@ export const Playground: Story<LineChartProps> = {
 };
 
 export const DualDataset: Story<LineChartProps> = {
+	name: 'Variants: Dual dataset',
 	render: () => (
 		<div style={{maxWidth: 600}}>
 			<LineChart
@@ -99,6 +101,7 @@ export const DualDataset: Story<LineChartProps> = {
 };
 
 export const SingleDataset: Story<LineChartProps> = {
+	name: 'Variants: Single dataset',
 	render: () => (
 		<div style={{maxWidth: 600}}>
 			<LineChart
@@ -124,8 +127,13 @@ export const SingleDataset: Story<LineChartProps> = {
 };
 
 export const Sizes: Story<LineChartProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 600}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 600}}
+		>
 			<LineChart
 				categories={WEEK}
 				datasets={[HOME_SERIES]}
@@ -136,12 +144,13 @@ export const Sizes: Story<LineChartProps> = {
 				datasets={[HOME_SERIES]}
 				height={320}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Компактная и высокая высота графика.'),
 };
 
 export const Empty: Story<LineChartProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 600}}>
 			<LineChart categories={[]} datasets={[]} />
@@ -151,6 +160,7 @@ export const Empty: Story<LineChartProps> = {
 };
 
 export const OverflowText: Story<LineChartProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<LineChart
@@ -180,6 +190,7 @@ export const OverflowText: Story<LineChartProps> = {
 };
 
 export const Interaction: Story<LineChartProps> = {
+	name: 'Interaction',
 	render: () => (
 		<div style={{maxWidth: 600}}>
 			<LineChart categories={WEEK} datasets={[HOME_SERIES]} />
@@ -193,25 +204,28 @@ export const Interaction: Story<LineChartProps> = {
 };
 
 export const UsageExample: Story<LineChartProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			style={{maxWidth: 600}}
-			header={(
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Потребление воды
 				</Text>
-			)}
-		>
-			<Stack gap='sm'>
-				<Text size='sm' color='muted'>
-					Дом и офис за неделю.
-				</Text>
-				<LineChart
-					categories={WEEK}
-					datasets={[HOME_SERIES, OFFICE_SERIES,]}
-					height={240}
-				/>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='sm'>
+					<Text size='sm' color='muted'>
+						Дом и офис за неделю.
+					</Text>
+					<LineChart
+						categories={WEEK}
+						datasets={[HOME_SERIES, OFFICE_SERIES,]}
+						height={240}
+					/>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('График внутри карточки дашборда.'),

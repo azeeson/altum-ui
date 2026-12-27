@@ -21,6 +21,8 @@
     gap: var(--altum-g-space-2);
 
     & .cell {
+
+      --altum-field-size-height: 42px;
       flex: none;
 
       width: var(--altum-field-size-height);
@@ -28,10 +30,18 @@
       max-width: var(--altum-field-size-height);
     }
 
+    & .cell[data-size='sm'] {
+      --altum-field-size-height: 40px;
+    }
+
+    & .cell[data-size='lg'] {
+      --altum-field-size-height: 44px;
+    }
+
     & .cellInput {
       padding: 0;
 
-      font-weight: var(--altum-g-font-weight-semibold);
+      font-weight: var(--altum-g-font-weight-medium);
       font-variant-numeric: tabular-nums;
       text-align: center;
 
@@ -40,26 +50,6 @@
       }
     }
 
-    &:focus-within .cell {
-      --altum-field-control-border: var(--altum-color-border-hover);
-      --altum-field-control-shadow: 0 0 0 1px var(--altum-color-border-hover);
-    }
-
-    &:hover:not(:has(:disabled)) .cell {
-      --altum-field-control-border: var(--altum-color-border-hover);
-    }
   }
 
-  &[data-error] .cell {
-    --altum-field-control-border: var(--altum-color-status-error);
-  }
-
-  &[data-error] .group:hover:not(:has(:disabled)) .cell {
-    --altum-field-control-border: var(--altum-color-status-error);
-  }
-
-  &[data-error] .group:focus-within .cell {
-    --altum-field-control-border: var(--altum-color-status-error);
-    --altum-field-control-shadow: 0 0 0 1px var(--altum-color-status-error);
-  }
 }

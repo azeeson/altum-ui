@@ -2,7 +2,6 @@ export {
 	TextField,
 	FieldBaseButton,
 	FieldBaseIcon,
-	fieldOverlayClassName,
 } from './TextField';
 export type {
 	ControlSize,

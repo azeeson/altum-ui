@@ -3,7 +3,6 @@ import React, {useState} from 'react';
 import {PinInput, PinInputProps} from './PinInput';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Stack, Inline} from '../Layout';
 import {Text} from '../Text/Text';
 import {
 	componentParameters,
@@ -12,6 +11,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playFocus, playType} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/PinInput',
@@ -56,14 +56,15 @@ export default {
 } satisfies Meta<typeof PinInput>;
 
 export const Playground: Story<PinInputProps> = {
+	name: 'Playground',
 	render: function Render(args) {
 		const [value, setValue] = useState('');
 		return (
 			<PinInput
 				{...args}
 				value={value}
-				onChange={(next) => {
-					args.onChange?.(next);
+				onChangeValue={(next) => {
+					args.onChangeValue?.(next);
 					setValue(next);
 				}}
 			/>
@@ -78,13 +79,14 @@ export const Playground: Story<PinInputProps> = {
 };
 
 export const FourDigits: Story<PinInputProps> = {
+	name: 'Variants: Four digits',
 	render: function Render() {
 		const [value, setValue] = useState('');
 		return (
 			<PinInput
 				length={4}
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 			/>
 		);
 	},
@@ -92,10 +94,11 @@ export const FourDigits: Story<PinInputProps> = {
 };
 
 export const Sizes: Story<PinInputProps> = {
+	name: 'Variants: Sizes',
 	render: function SizesRender() {
 		const [value, setValue] = useState('12');
 		return (
-			<Stack gap='lg'>
+			<Flex direction='column' gap='lg'>
 				{(['sm', 'md', 'lg'] as const).map((size) => (
 					<PinInput
 						key={size}
@@ -103,65 +106,68 @@ export const Sizes: Story<PinInputProps> = {
 						length={4}
 						size={size}
 						value={value}
-						onChange={setValue}
+						onChangeValue={setValue}
 					/>
 				))}
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Размеры ячеек `sm`–`lg`.'),
 };
 
 export const States: Story<PinInputProps> = {
+	name: 'Variants: States',
 	render: function StatesRender() {
 		const [value, setValue] = useState('12');
 		return (
-			<Stack gap='md'>
+			<Flex direction='column' gap='md'>
 				<PinInput
 					length={4}
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 					error='Неверный код'
 				/>
 				<PinInput
 					length={4}
 					value='1234'
-					onChange={() => {}}
+					onChangeValue={() => {}}
 					disabled
 				/>
 				<PinInput
 					length={4}
 					value='1234'
-					onChange={() => {}}
+					onChangeValue={() => {}}
 					masked
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('error, disabled и masked.'),
 };
 
 export const Empty: Story<PinInputProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<PinInput
 			label='Код из SMS'
 			length={6}
 			description='Придёт в течение минуты'
 			value=''
-			onChange={() => undefined}
+			onChangeValue={() => undefined}
 		/>
 	),
 	parameters: story('Пустые ячейки с подсказкой.'),
 };
 
 export const OverflowText: Story<PinInputProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<PinInput
 				label='Код подтверждения из письма, которое мы отправили на почту'
 				length={6}
 				value='12'
-				onChange={() => undefined}
+				onChangeValue={() => undefined}
 			/>
 		</div>
 	),
@@ -169,13 +175,14 @@ export const OverflowText: Story<PinInputProps> = {
 };
 
 export const Focused: Story<PinInputProps> = {
+	name: 'Edge cases: Focused',
 	render: function FocusedRender() {
 		const [value, setValue] = useState('');
 		return (
 			<PinInput
 				length={4}
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 			/>
 		);
 	},
@@ -186,13 +193,14 @@ export const Focused: Story<PinInputProps> = {
 };
 
 export const Interaction: Story<PinInputProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState('');
 		return (
 			<PinInput
 				length={4}
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 			/>
 		);
 	},
@@ -203,34 +211,44 @@ export const Interaction: Story<PinInputProps> = {
 };
 
 export const UsageExample: Story<PinInputProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [code, setCode] = useState('');
 		const complete = code.length === 6;
 		return (
 			<Card
-				header='Подтверждение'
 				style={{maxWidth: 400}}
-				actions={(
-					<Inline gap='sm' justify='end'>
+			>
+				<Card.Header>
+					Подтверждение
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<Text size='sm' color='secondary'>
+							Введите код из SMS, отправленный на +7 ••• ••• 12-34
+						</Text>
+						<PinInput
+							length={6}
+							value={code}
+							onChangeValue={setCode}
+						/>
+					</Flex>
+				</Card.Body>
+				<Card.Footer>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+						justify='end'
+					>
 						<Button
-							variant='primary'
+							
 							disabled={!complete}
 						>
 							Продолжить
 						</Button>
-					</Inline>
-				)}
-			>
-				<Stack gap='md'>
-					<Text size='sm' color='secondary'>
-						Введите код из SMS, отправленный на +7 ••• ••• 12-34
-					</Text>
-					<PinInput
-						length={6}
-						value={code}
-						onChange={setCode}
-					/>
-				</Stack>
+					</Flex>
+				</Card.Footer>
 			</Card>
 		);
 	},

@@ -6,56 +6,16 @@
   min-height: 0;
   max-height: 100%;
 
-  & .filter {
-    flex-shrink: 0;
-
-    padding: var(--altum-g-space-2) var(--altum-g-space-3);
-
-    border-bottom: 1px solid var(--altum-color-dropdown-border);
-  }
-
-  /*
-   * Combobox: DOM-фокус в фильтре, visual chrome гасим пока есть подсветка пункта
-   * (`data-list-focus` на корне). :is(...) должен перебить TextField
-   * `:focus-within` / `[data-active]` / `:has([aria-expanded])` на том же узле.
-   */
-  &[data-list-focus] .filter:is(
-    :focus-within,
-    [data-active],
-    :has([aria-expanded='true'])
-  ):not([data-disabled]):not([data-error]):not([data-readonly]) {
-    --altum-field-control-border: var(--altum-color-field-border);
-    --altum-field-control-shadow: none;
-    --altum-field-label-color: var(--altum-field-label);
-  }
-
-  &[data-list-focus] .filter:hover:not([data-disabled]):not([data-readonly]) {
-    --altum-field-control-border: var(--altum-color-border-hover);
-  }
-
   & .list {
+    overflow-x: hidden;
+    overscroll-behavior: auto;
+
     flex: 1 1 auto;
 
+    height: auto;
     min-height: 0;
+
+    line-height: normal;
   }
 
-  /* Класс пункта задаёт display и перебивает UA-правило [hidden]. */
-  & [hidden] {
-    display: none !important;
-  }
-
-  & .empty {
-    display: none;
-
-    padding: var(--altum-g-space-3) var(--altum-g-space-4);
-
-    font-size: var(--altum-g-font-size-base);
-    text-align: center;
-
-    color: var(--altum-field-label);
-
-    &[data-visible] {
-      display: block;
-    }
-  }
 }

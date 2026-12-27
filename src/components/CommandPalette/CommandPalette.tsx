@@ -5,16 +5,16 @@ export type {
 	CommandPaletteProps,
 } from './CommandPalette.types';
 
-import {useCallback, useRef} from 'react';
+import {useRef} from 'react';
 import type {ActionListItem} from '../ActionList/ActionList.types';
 import {ActionList} from '../ActionList/ActionList';
+import {VisuallyHidden} from '../VisuallyHidden/VisuallyHidden';
 import {DialogLayout} from '../internal/DialogLayout/DialogLayout';
-import {Text} from '../Text/Text';
 import {cn} from '../../core/utils/cn';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {useLocale} from '../../locales/localeContext';
 import styles from './CommandPalette.module.css';
-import {ruSlice as ru_commandPalette} from '../../locales/slices/commandPalette.ru';
+import {commandPaletteRu as ru_commandPalette} from '../../locales/domains/actions';
 
 const localeFallback = {
 	commandPalette: ru_commandPalette,
@@ -22,7 +22,7 @@ const localeFallback = {
 
 /**
  * Модальная палитра команд. Слой — `Overlay` (`variant="modal"`) внутри `DialogLayout`.
- * Поверхность — `DialogLayout`. Подпись — `Text`, ей же назван диалог.
+ * Поверхность — `DialogLayout`. Нативный абзац с `id` задаёт доступное имя диалога.
  * Фильтр и список — `ActionList`.
  *
  * @component
@@ -42,6 +42,8 @@ export function CommandPalette({
 	title: titleProp,
 	placeholder,
 	emptyText,
+	empty,
+	loading = false,
 	footer,
 	onAction,
 	className,
@@ -59,10 +61,10 @@ export function CommandPalette({
 	const resolvedEmpty = emptyText ?? t('commandPalette.empty');
 	const searchInputRef = useRef<HTMLInputElement>(null);
 
-	const handleAction = useCallback((item: ActionListItem) => {
+	const handleAction = (item: ActionListItem) => {
 		onAction?.(item);
 		onOpenChange(false);
-	}, [onAction, onOpenChange]);
+	};
 
 	return (
 		<DialogLayout
@@ -81,16 +83,9 @@ export function CommandPalette({
 				'aria-labelledby': titleId,
 			}}
 		>
-			<Text
-				as='p'
-				id={titleId}
-				size='xs'
-				weight='medium'
-				color='muted'
-				className={styles.title}
-			>
+			<VisuallyHidden as='div' id={titleId}>
 				{title}
-			</Text>
+			</VisuallyHidden>
 			<div className={styles.body}>
 				<ActionList
 					filterable
@@ -100,6 +95,8 @@ export function CommandPalette({
 					onAction={handleAction}
 					filterPlaceholder={filterLabel}
 					emptyText={resolvedEmpty}
+					empty={empty}
+					loading={loading}
 					aria-label={title}
 				/>
 			</div>

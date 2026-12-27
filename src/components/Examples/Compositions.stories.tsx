@@ -1,9 +1,8 @@
 import type {Meta} from '@storybook/react';
-import React, {useCallback, useMemo, useRef, useState} from 'react';
+import {useCallback, useMemo, useState} from 'react';
 import {VirtualList} from '../VirtualList/VirtualList';
 import {SwipeToAction} from '../SwipeToAction/SwipeToAction';
 import type {SwipeAction} from '../SwipeToAction/SwipeToAction.types';
-import {ControlRow, Inline, Split, Stack} from '../Layout';
 import {SearchField} from '../SearchField/SearchField';
 import {Chip} from '../Chip/Chip';
 import {Checkbox} from '../Checkbox/Checkbox';
@@ -14,8 +13,6 @@ import {Title} from '../Title/Title';
 import {EmptyState} from '../EmptyState/EmptyState';
 import {NotificationContainer} from '../Notification/Notification';
 import type {NotificationItem} from '../Notification/Notification';
-import {CalendarBoard} from '../CalendarBoard/CalendarBoard';
-import type {CalendarBoardTask} from '../CalendarBoard/CalendarBoard.types';
 import {Fieldset} from '../Fieldset/Fieldset';
 import {FieldLabel} from '../FieldLabel/FieldLabel';
 import {Switch} from '../Switch/Switch';
@@ -23,15 +20,13 @@ import {Select} from '../Select/Select';
 import {MultiSelect} from '../MultiSelect/MultiSelect';
 import {SegmentedControl} from '../SegmentedControl/SegmentedControl';
 import {TextField} from '../TextField/TextField';
-import {SuggestField} from '../SuggestField/SuggestField';
+import {AutocompleteField} from '../AutocompleteField/AutocompleteField';
 import {Modal} from '../Modal/Modal';
-import {Sheet} from '../Sheet/Sheet';
 import {CommandPalette} from '../CommandPalette/CommandPalette';
 import type {ActionListGroup, ActionListItem} from '../ActionList/ActionList.types';
 import {Tabs} from '../Tabs/Tabs';
 import {Avatar} from '../Avatar/Avatar';
 import {Badge} from '../Badge/Badge';
-import {addDays, getWeekStart, startOfDay} from '../Calendar/Calendar.utils';
 import {IconTrash} from '../../icons/icons/IconTrash';
 import {IconCheckmark} from '../../icons/icons/IconCheckmark';
 import {IconToDo} from '../../icons/icons/IconToDo';
@@ -40,6 +35,7 @@ import {IconPlus} from '../../icons/icons/IconPlus';
 import {IconBell} from '../../icons/icons/IconBell';
 import {Story} from '../../storybook/meta';
 import styles from './Compositions.stories.module.css';
+import {Flex} from '../Flex';
 
 const storyNote = (description: string) => ({
 	docs: {
@@ -62,7 +58,7 @@ export default {
 			disable: true,
 			description: {
 				component:
-					'Сценарии взаимодействия нескольких компонентов: VirtualList + SwipeToAction, CalendarBoard, layout, forms, overlays.',
+					'Сценарии взаимодействия нескольких компонентов: VirtualList + SwipeToAction, layout, forms, overlays.',
 			},
 		},
 	},
@@ -109,34 +105,6 @@ function buildMail(count: number): MailItem[] {
 		unread: index % 3 !== 0,
 		starred: index % 5 === 0,
 	}));
-}
-
-function demoCalendarTasks(anchor = new Date()): CalendarBoardTask[] {
-	const weekStart = getWeekStart(anchor, 1);
-	return [
-		{
-			id: 'vacation',
-			title: 'Отпуск',
-			start: startOfDay(addDays(weekStart, 2)),
-			end: startOfDay(addDays(weekStart, 9)),
-			allDay: true,
-			color: 'var(--altum-color-status-info)',
-		},
-		{
-			id: 'standup',
-			title: 'Стендап',
-			start: new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 1, 9, 0),
-			end: new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 1, 9, 30),
-			color: 'var(--altum-color-status-success)',
-		},
-		{
-			id: 'design',
-			title: 'Дизайн-ревью',
-			start: new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 3, 14, 0),
-			end: new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 3, 16, 0),
-			color: 'var(--altum-color-status-warning)',
-		},
-	];
 }
 
 /* ---------- 1. VirtualList + SwipeToAction ---------- */
@@ -200,7 +168,7 @@ export const InboxVirtualSwipe: Story<Record<string, never>> = {
 		return (
 			<div className={styles.shell}>
 				<header className={styles.header}>
-					<Split>
+					<Flex justify='between' align='center'>
 						<div>
 							<Title level={3}>
 								Входящие
@@ -210,48 +178,49 @@ export const InboxVirtualSwipe: Story<Record<string, never>> = {
 								поиск — SearchField, обратная связь — Notification.
 							</p>
 						</div>
-						<Chip
-							mode='tag'
-							variant='tinted'
+						<Badge
+							position='standalone'
+							tone='brand'
 							size='sm'
-						>
-							{filtered.length}
-							{' '}
-							шт.
-						</Chip>
-					</Split>
+							label={`${filtered.length} шт.`}
+						/>
+					</Flex>
 
-					<ControlRow gap='sm'>
+					<Flex
+						align='center'
+						role='group'
+						gap='sm'
+					>
 						<Chip
-							variant={filter === 'all' ? 'tinted' : 'secondary'}
-							mode={filter === 'all' ? 'toggle' : 'chip'}
+							tone={filter === 'all' ? 'brand' : 'neutral'}
+							selected={filter === 'all'}
 							onClick={() => setFilter('all')}
 						>
 							Все
 						</Chip>
 						<Chip
-							variant={filter === 'unread' ? 'tinted' : 'secondary'}
-							mode={filter === 'unread' ? 'toggle' : 'chip'}
+							tone={filter === 'unread' ? 'brand' : 'neutral'}
+							selected={filter === 'unread'}
 							onClick={() => setFilter('unread')}
 						>
 							Непрочитанные
 						</Chip>
 						<Chip
-							variant={filter === 'starred' ? 'tinted' : 'secondary'}
-							mode={filter === 'starred' ? 'toggle' : 'chip'}
+							tone={filter === 'starred' ? 'brand' : 'neutral'}
+							selected={filter === 'starred'}
 							onClick={() => setFilter('starred')}
 						>
 							Избранные
 						</Chip>
-						<ControlRow.Item grow>
+						<Flex.Item grow>
 							<SearchField
 								label='Поиск писем'
 								value={query}
 								onChange={(event) => setQuery(event.target.value)}
 								width='full'
 							/>
-						</ControlRow.Item>
-					</ControlRow>
+						</Flex.Item>
+					</Flex>
 				</header>
 
 				{filtered.length === 0 ? (
@@ -260,7 +229,8 @@ export const InboxVirtualSwipe: Story<Record<string, never>> = {
 						description='Смените фильтр или очистите поиск — список виртуализирован, но пустое состояние то же.'
 						action={(
 							<Button
-								variant='tinted'
+								tone='brand'
+								appearance='soft'
 								onClick={() => {
 									setQuery('');
 									setFilter('all');
@@ -374,130 +344,8 @@ export const InboxVirtualSwipe: Story<Record<string, never>> = {
 		);
 	},
 	parameters: storyNote(
-		'Главный пример: VirtualList + SwipeToAction + ControlRow/Chip/SearchField + EmptyState + Notification.',
+		'Главный пример: VirtualList + SwipeToAction + Flex/Chip/SearchField + EmptyState + Notification.',
 	),
-};
-
-/* ---------- 2. CalendarBoard + Sheet + раскладка ---------- */
-
-export const CalendarPlanning: Story<Record<string, never>> = {
-	name: 'Планирование в CalendarBoard',
-	render: function CalendarPlanningRender() {
-		const [viewDate, setViewDate] = useState(() => startOfDay(new Date()));
-		const [tasks] = useState(() => demoCalendarTasks());
-		const [selectedId, setSelectedId] = useState<string | null>(null);
-		const [drawerOpen, setDrawerOpen] = useState(false);
-
-		const selected = tasks.find((task) => task.id === selectedId) ?? null;
-
-		return (
-			<div className={styles.shell}>
-				<header className={styles.header}>
-					<Title level={3}>
-						Планирование
-					</Title>
-					<p className={styles.subtitle}>
-						CalendarBoard + ControlRow фильтры + Sheet с деталями задачи. Клик по событию открывает панель.
-					</p>
-					<ControlRow gap='sm'>
-						<Chip variant='tinted' mode='toggle'>
-							Моя команда
-						</Chip>
-						<Chip variant='secondary'>
-							Отсутствия
-						</Chip>
-						<Button
-							variant='tinted'
-							size='sm'
-							prefix={<IconPlus size={16} />}
-						>
-							Событие
-						</Button>
-					</ControlRow>
-				</header>
-
-				<div className={styles.splitScreen}>
-					<CalendarBoard.Provider
-						tasks={tasks}
-						viewDate={viewDate}
-						onViewDateChange={setViewDate}
-						defaultView='week'
-						onTaskClick={(task) => {
-							setSelectedId(task.id);
-							setDrawerOpen(true);
-						}}
-					>
-						<CalendarBoard.Root>
-							<CalendarBoard.Header>
-								<CalendarBoard.Nav />
-								<CalendarBoard.Title />
-								<CalendarBoard.ViewSwitch />
-							</CalendarBoard.Header>
-							<CalendarBoard.Body />
-						</CalendarBoard.Root>
-					</CalendarBoard.Provider>
-
-					<aside className={styles.panel}>
-						<Text size='sm'>
-							Ближайшие
-						</Text>
-						<Stack gap='sm'>
-							{tasks.map((task) => (
-								<Button
-									key={task.id}
-									variant={selectedId === task.id ? 'tinted' : 'secondary'}
-									fullWidth
-									onClick={() => {
-										setSelectedId(task.id);
-										setDrawerOpen(true);
-									}}
-								>
-									{task.title}
-								</Button>
-							))}
-						</Stack>
-					</aside>
-				</div>
-
-				<Sheet
-					open={drawerOpen}
-					onOpenChange={setDrawerOpen}
-					mode='sidebar'
-					direction='end'
-				>
-					<Sheet.Header showClose>
-						<Title level={3}>
-							{selected?.title ?? 'Задача'}
-						</Title>
-					</Sheet.Header>
-					<Sheet.Body>
-						{selected ? (
-							<Stack gap='md'>
-								<Chip mode='tag' variant='tinted'>
-									{selected.allDay ? 'Весь день' : 'По времени'}
-								</Chip>
-								<Text size='sm'>
-									id:
-									{' '}
-									{selected.id}
-								</Text>
-							</Stack>
-						) : (
-							<EmptyState title='Нет выбора' description='Кликните событие на доске.' />
-						)}
-					</Sheet.Body>
-					{selected ? (
-						<Sheet.Footer>
-							<Button variant='primary' onClick={() => setDrawerOpen(false)}>
-								Закрыть
-							</Button>
-						</Sheet.Footer>
-					) : null}
-				</Sheet>
-			</div>
-		);
-	},
-	parameters: storyNote('CalendarBoard + Sheet + ControlRow/Chip + боковая панель Stack.'),
 };
 
 /* ---------- 3. Настройки + формы раскладки ---------- */
@@ -514,13 +362,13 @@ export const SettingsStudio: Story<Record<string, never>> = {
 		return (
 			<div className={styles.shell}>
 				<header className={styles.header}>
-					<Split>
+					<Flex justify='between' align='center'>
 						<div>
 							<Title level={3}>
 								Студия настроек
 							</Title>
 							<p className={styles.subtitle}>
-								Fieldset + FieldLabel + SegmentedControl tinted + Switch + Select + ControlRow.
+								Fieldset + FieldLabel + SegmentedControl tinted + Switch + Select + Flex.
 							</p>
 						</div>
 						<SegmentedControl
@@ -528,7 +376,7 @@ export const SettingsStudio: Story<Record<string, never>> = {
 							size='sm'
 							variant='tinted'
 							value={density}
-							onChange={setDensity}
+							onChangeValue={setDensity}
 							options={[
 								{
 									label: 'Обычная',
@@ -540,10 +388,10 @@ export const SettingsStudio: Story<Record<string, never>> = {
 								},
 							]}
 						/>
-					</Split>
+					</Flex>
 				</header>
 
-				<Stack gap='lg'>
+				<Flex direction='column' gap='lg'>
 					<Fieldset
 						variant='card'
 						legend='Внешний вид'
@@ -573,7 +421,7 @@ export const SettingsStudio: Story<Record<string, never>> = {
 									},
 								]}
 								value={theme}
-								onChange={(value) => { if (!Array.isArray(value)) setTheme(value); }}
+								onChangeValue={(value) => { if (!Array.isArray(value)) setTheme(value); }}
 								label='Тема'
 							/>
 						</FieldLabel>
@@ -587,7 +435,7 @@ export const SettingsStudio: Story<Record<string, never>> = {
 								size='sm'
 								variant='secondary'
 								value={accent}
-								onChange={setAccent}
+								onChangeValue={setAccent}
 								options={[
 									{
 										label: 'Сланец',
@@ -610,7 +458,7 @@ export const SettingsStudio: Story<Record<string, never>> = {
 							justify='between'
 							align='center'
 						>
-							<Switch checked={preview} onCheckedChange={setPreview} />
+							<Switch checked={preview} onChangeValue={setPreview} />
 						</FieldLabel>
 					</Fieldset>
 
@@ -620,14 +468,19 @@ export const SettingsStudio: Story<Record<string, never>> = {
 						description='Дайджест и каналы'
 						gap={density === 'compact' ? 'var(--altum-g-space-3)' : 'var(--altum-g-space-4)'}
 						footer={(
-							<ControlRow justify='end'>
-								<Button variant='secondary'>
+							<Flex
+								gap='sm'
+								align='center'
+								role='group'
+								justify='end'
+							>
+								<Button tone='neutral' appearance='outline'>
 									Отмена
 								</Button>
-								<Button variant='tinted'>
+								<Button tone='brand' appearance='soft'>
 									Сохранить
 								</Button>
-							</ControlRow>
+							</Flex>
 						)}
 					>
 						<FieldLabel
@@ -636,29 +489,32 @@ export const SettingsStudio: Story<Record<string, never>> = {
 							justify='between'
 							align='center'
 						>
-							<Switch checked={digest} onCheckedChange={setDigest} />
+							<Switch checked={digest} onChangeValue={setDigest} />
 						</FieldLabel>
-						<Inline gap='sm'>
-							<Chip variant='info' size='sm'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
+							<Chip tone='info' size='sm'>
 								Эл. почта
 							</Chip>
-							<Chip variant='success' size='sm'>
+							<Chip tone='success' size='sm'>
 								Пуш
 							</Chip>
-							<Chip
-								mode='tag'
-								variant='secondary'
+							<Badge
+								position='standalone'
+								tone='neutral'
 								size='sm'
-							>
-								Slack позже
-							</Chip>
-						</Inline>
+								label='Slack позже'
+							/>
+						</Flex>
 					</Fieldset>
-				</Stack>
+				</Flex>
 			</div>
 		);
 	},
-	parameters: storyNote('Fieldset + FieldLabel + Switch/Select/SegmentedControl + подвал ControlRow.'),
+	parameters: storyNote('Fieldset + FieldLabel + Switch/Select/SegmentedControl + подвал Flex.'),
 };
 
 /* ---------- 4. Форма в Modal + поля выбора ---------- */
@@ -676,9 +532,9 @@ export const FormComposerModal: Story<Record<string, never>> = {
 			<div className={styles.shell}>
 				<p className={styles.subtitle}>
 					Канон: actions в Modal.Footer снаружи Body (sticky, не скроллятся с контентом).
-					Stack/ControlRow + TextField + SuggestField + Select.
+					Flex + TextField + AutocompleteField + Select.
 				</p>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Открыть форму
 				</Button>
 
@@ -689,16 +545,21 @@ export const FormComposerModal: Story<Record<string, never>> = {
 						</Title>
 					</Modal.Header>
 					<Modal.Body>
-						<Stack gap='md'>
+						<Flex direction='column' gap='md'>
 							<TextField
 								label='Название'
 								value={title}
 								onChange={(event) => setTitle(event.target.value)}
 								width='full'
 							/>
-							<ControlRow gap='sm' align='end'>
-								<ControlRow.Item grow>
-									<SuggestField
+							<Flex
+								role='group'
+								gap='sm'
+								align='end'
+							>
+								<Flex.Item grow>
+									<AutocompleteField
+										allowCustom={false}
 										label='Исполнитель'
 										options={[
 											{
@@ -715,14 +576,14 @@ export const FormComposerModal: Story<Record<string, never>> = {
 											},
 										]}
 										value={assignee}
-										onChange={setAssignee}
+										onChangeValue={setAssignee}
 										width='full'
 									/>
-								</ControlRow.Item>
+								</Flex.Item>
 								<Badge label={assignee ? 1 : undefined}>
 									<Avatar name={assignee || '?'} size='md' />
 								</Badge>
-							</ControlRow>
+							</Flex>
 							<Select
 								options={[
 									{
@@ -739,7 +600,7 @@ export const FormComposerModal: Story<Record<string, never>> = {
 									},
 								]}
 								value={city}
-								onChange={(value) => { if (!Array.isArray(value)) setCity(value); }}
+								onChangeValue={(value) => { if (!Array.isArray(value)) setCity(value); }}
 								label='Город офиса'
 								width='full'
 								filterable
@@ -764,14 +625,19 @@ export const FormComposerModal: Story<Record<string, never>> = {
 									},
 								]}
 								value={labels}
-								onChange={setLabels}
+								onChangeValue={setLabels}
 								label='Метки'
 								width='full'
 							/>
-						</Stack>
+						</Flex>
 					</Modal.Body>
 					<Modal.Footer>
-						<ControlRow justify={title ? 'end' : 'between'}>
+						<Flex
+							gap='sm'
+							align='center'
+							role='group'
+							justify={title ? 'end' : 'between'}
+						>
 							{title ? null : (
 								<Text
 									size='sm'
@@ -781,10 +647,15 @@ export const FormComposerModal: Story<Record<string, never>> = {
 									Заполните название
 								</Text>
 							)}
-							<ControlRow>
+							<Flex
+								gap='sm'
+								align='center'
+								role='group'
+							>
 								<Button
 									type='button'
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									size='sm'
 									onClick={() => setOpen(false)}
 								>
@@ -792,20 +663,20 @@ export const FormComposerModal: Story<Record<string, never>> = {
 								</Button>
 								<Button
 									type='button'
-									variant='primary'
+									
 									size='sm'
 									onClick={() => setOpen(false)}
 								>
 									Создать
 								</Button>
-							</ControlRow>
-						</ControlRow>
+							</Flex>
+						</Flex>
 					</Modal.Footer>
 				</Modal>
 			</div>
 		);
 	},
-	parameters: storyNote('Составная форма в Modal: SuggestField, Select, Avatar/Badge.'),
+	parameters: storyNote('Составная форма в Modal: AutocompleteField, Select, Avatar/Badge.'),
 };
 
 /* ---------- 5. Палитра команд + рабочее пространство вкладок ---------- */
@@ -815,7 +686,6 @@ export const CommandWorkspace: Story<Record<string, never>> = {
 	render: function CommandWorkspaceRender() {
 		const [paletteOpen, setPaletteOpen] = useState(false);
 		const [tab, setTab] = useState('inbox');
-		const tabsRef = useRef<HTMLDivElement>(null);
 		const [todos, setTodos] = useState([
 			{
 				id: '1',
@@ -824,7 +694,7 @@ export const CommandWorkspace: Story<Record<string, never>> = {
 			},
 			{
 				id: '2',
-				title: 'Свести CalendarBoard с Sheet',
+				title: 'Свести календарь с Sheet',
 				done: true
 			},
 			{
@@ -888,7 +758,7 @@ export const CommandWorkspace: Story<Record<string, never>> = {
 		return (
 			<div className={styles.shell}>
 				<header className={styles.header}>
-					<Split>
+					<Flex justify='between' align='center'>
 						<div>
 							<Title level={3}>
 								Рабочее пространство команд
@@ -897,90 +767,97 @@ export const CommandWorkspace: Story<Record<string, never>> = {
 								Tabs + CommandPalette + Checkbox. Откройте палитру кнопкой или представьте ⌘K.
 							</p>
 						</div>
-						<Inline gap='sm'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
 							<Badge label={2}>
 								<ButtonIcon
 									aria-label='Уведомления'
 									icon={<IconBell size={18} />}
 								/>
 							</Badge>
-							<Button variant='tinted' onClick={() => setPaletteOpen(true)}>
+							<Button
+								tone='brand'
+								appearance='soft'
+								onClick={() => setPaletteOpen(true)}
+							>
 								Палитра команд
 							</Button>
-						</Inline>
-					</Split>
-					<Chip
-						mode='tag'
-						variant='secondary'
+						</Flex>
+					</Flex>
+					<Badge
+						position='standalone'
+						tone='neutral'
 						size='sm'
-					>
-						Последняя команда:
-						{' '}
-						{lastCommand}
-					</Chip>
+						label={`Последняя команда: ${lastCommand}`}
+					/>
 				</header>
 
-				<Tabs
-					rootRef={tabsRef}
-					variant='pill'
-					value={tab}
-					onChange={setTab}
-					items={[
-						{
-							value: 'inbox',
-							label: 'Обзор',
-						},
-						{
-							value: 'tasks',
-							label: `Задачи (${todos.filter((item) => !item.done).length})`,
-						},
-					]}
-				/>
-				<Tabs.Panel tabsRef={tabsRef} value='inbox'>
-					<div className={styles.panel}>
-						<Text size='sm'>
-							Здесь мог бы быть InboxVirtualSwipe. Палитра переключает табы
-							и добавляет задачи.
-						</Text>
-						<Button variant='secondary' onClick={() => setPaletteOpen(true)}>
-							Открыть ⌘K
-						</Button>
-					</div>
-				</Tabs.Panel>
-				<Tabs.Panel tabsRef={tabsRef} value='tasks'>
-					<Stack gap='sm'>
-						{todos.map((todo) => (
-							<div key={todo.id} className={`${styles.panel} ${styles.taskItem}`}>
-								<Checkbox
-									mode='task'
-									checked={todo.done}
-									onChange={(event) => {
-										const done = event.target.checked;
-										setTodos((prev) => prev.map((item) => (
-											item.id === todo.id ? {
-												...item,
-												done
-											} : item
-										)));
-									}}
-									aria-label={todo.title}
-								/>
-								<span className={styles.taskTitle}>
-									{todo.title}
-								</span>
-								{todo.done && (
-									<Chip
-										mode='tag'
-										variant='success'
-										size='sm'
-									>
-										done
-									</Chip>
-								)}
-							</div>
-						))}
-					</Stack>
-				</Tabs.Panel>
+				<Tabs.Root value={tab} onChangeValue={setTab}>
+					<Tabs
+						variant='pill'
+						items={[
+							{
+								value: 'inbox',
+								label: 'Обзор',
+							},
+							{
+								value: 'tasks',
+								label: `Задачи (${todos.filter((item) => !item.done).length})`,
+							},
+						]}
+					/>
+					<Tabs.Panel value='inbox'>
+						<div className={styles.panel}>
+							<Text size='sm'>
+								Здесь мог бы быть InboxVirtualSwipe. Палитра переключает табы
+								и добавляет задачи.
+							</Text>
+							<Button
+								tone='neutral'
+								appearance='outline'
+								onClick={() => setPaletteOpen(true)}
+							>
+								Открыть ⌘K
+							</Button>
+						</div>
+					</Tabs.Panel>
+					<Tabs.Panel value='tasks'>
+						<Flex direction='column' gap='sm'>
+							{todos.map((todo) => (
+								<div key={todo.id} className={`${styles.panel} ${styles.taskItem}`}>
+									<Checkbox
+										mode='task'
+										checked={todo.done}
+										onChangeValue={(checked) => {
+											const done = checked;
+											setTodos((prev) => prev.map((item) => (
+												item.id === todo.id ? {
+													...item,
+													done,
+												} : item
+											)));
+										}}
+										aria-label={todo.title}
+									/>
+									<span className={styles.taskTitle}>
+										{todo.title}
+									</span>
+									{todo.done && (
+										<Badge
+											position='standalone'
+											tone='success'
+											size='sm'
+											label='done'
+										/>
+									)}
+								</div>
+							))}
+						</Flex>
+					</Tabs.Panel>
+				</Tabs.Root>
 
 				<CommandPalette
 					open={paletteOpen}
@@ -1027,7 +904,8 @@ export const FormHarmony: Story<Record<string, never>> = {
 					>
 						Тулбар
 					</Text>
-					<ControlRow
+					<Flex
+						role='group'
 						gap='sm'
 						align='end'
 						className={styles.harmonyRow}
@@ -1053,7 +931,7 @@ export const FormHarmony: Story<Record<string, never>> = {
 								},
 							]}
 							value={status}
-							onChange={(value) => { if (!Array.isArray(value)) setStatus(value); }}
+							onChangeValue={(value) => { if (!Array.isArray(value)) setStatus(value); }}
 							aria-label='Статус'
 							placeholder='Статус'
 							width='md'
@@ -1061,7 +939,7 @@ export const FormHarmony: Story<Record<string, never>> = {
 						/>
 						<SegmentedControl
 							value={seg}
-							onChange={setSeg}
+							onChangeValue={setSeg}
 							size='md'
 							options={[
 								{
@@ -1079,11 +957,12 @@ export const FormHarmony: Story<Record<string, never>> = {
 						</Button>
 						<ButtonIcon
 							size='md'
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							aria-label='Добавить'
 							icon={<IconPlus />}
 						/>
-					</ControlRow>
+					</Flex>
 				</section>
 
 				<section className={styles.panel} aria-label='Ряд формы'>
@@ -1094,7 +973,7 @@ export const FormHarmony: Story<Record<string, never>> = {
 					>
 						Ряд формы
 					</Text>
-					<Stack gap='md'>
+					<Flex direction='column' gap='md'>
 						<TextField
 							label='Эл. почта'
 							description='Рабочий адрес для уведомлений'
@@ -1102,7 +981,8 @@ export const FormHarmony: Story<Record<string, never>> = {
 							width='full'
 							size='md'
 						/>
-						<ControlRow
+						<Flex
+							role='group'
 							gap='sm'
 							align='end'
 							className={styles.harmonyRow}
@@ -1124,7 +1004,7 @@ export const FormHarmony: Story<Record<string, never>> = {
 									},
 								]}
 								value={role}
-								onChange={(value) => { if (!Array.isArray(value)) setRole(value); }}
+								onChangeValue={(value) => { if (!Array.isArray(value)) setRole(value); }}
 								label='Роль'
 								width='md'
 								size='md'
@@ -1132,26 +1012,28 @@ export const FormHarmony: Story<Record<string, never>> = {
 							<Button size='md'>
 								Сохранить
 							</Button>
-						</ControlRow>
-						<Inline gap='md'>
+						</Flex>
+						<Flex
+							align='center'
+							width='auto'
+							gap='md'
+						>
+							<Badge
+								position='standalone'
+								size='sm'
+								tone='info'
+								label='sm тег'
+							/>
 							<Chip
 								size='sm'
-								mode='tag'
-								variant='info'
-							>
-								sm тег
-							</Chip>
-							<Chip
-								size='sm'
-								mode='tag'
-								variant='success'
+								tone='success'
 								onRemove={() => undefined}
 							>
 								sm
 							</Chip>
 							<Chip
 								size='md'
-								mode='toggle'
+								selected
 								onClick={() => undefined}
 							>
 								md чип
@@ -1159,8 +1041,8 @@ export const FormHarmony: Story<Record<string, never>> = {
 							<Chip size='lg' disabled>
 								lg отключён
 							</Chip>
-						</Inline>
-					</Stack>
+						</Flex>
+					</Flex>
 				</section>
 
 				<section className={styles.panel}>
@@ -1174,7 +1056,7 @@ export const FormHarmony: Story<Record<string, never>> = {
 							</Title>
 						</Modal.Header>
 						<Modal.Body>
-							<Stack gap='md'>
+							<Flex direction='column' gap='md'>
 								<TextField
 									label='Имя'
 									value={name}
@@ -1198,17 +1080,23 @@ export const FormHarmony: Story<Record<string, never>> = {
 										},
 									]}
 									value={role}
-									onChange={(value) => { if (!Array.isArray(value)) setRole(value); }}
+									onChangeValue={(value) => { if (!Array.isArray(value)) setRole(value); }}
 									label='Роль'
 									width='full'
 								/>
-							</Stack>
+							</Flex>
 						</Modal.Body>
 						<Modal.Footer>
-							<ControlRow justify='end'>
+							<Flex
+								gap='sm'
+								align='center'
+								role='group'
+								justify='end'
+							>
 								<Button
 									type='button'
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									size='md'
 									onClick={() => setModalOpen(false)}
 								>
@@ -1216,13 +1104,13 @@ export const FormHarmony: Story<Record<string, never>> = {
 								</Button>
 								<Button
 									type='button'
-									variant='primary'
+									
 									size='md'
 									onClick={() => setModalOpen(false)}
 								>
 									Добавить
 								</Button>
-							</ControlRow>
+							</Flex>
 						</Modal.Footer>
 					</Modal>
 				</section>

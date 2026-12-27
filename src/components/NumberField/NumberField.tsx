@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useRef, type ChangeEvent, type FocusEvent} from 'react';
+import {type ChangeEvent, type FocusEvent} from 'react';
 import type {NumberFieldProps} from './NumberField.types';
 export type {NumberFieldProps} from './NumberField.types';
 
@@ -7,10 +7,10 @@ import {TextField, FieldBaseButton} from '../TextField/TextField';
 import {IconMinus} from '../../icons/icons/IconMinus';
 import {IconPlus} from '../../icons/icons/IconPlus';
 import {clamp} from '../../core/utils/math';
-import {uRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
 import {cn} from '../../core/utils/cn';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_numberField} from '../../locales/slices/numberField.ru';
+import {numberFieldRu as ru_numberField} from '../../locales/domains/forms';
 
 const localeFallback = {
 	numberField: ru_numberField,
@@ -18,18 +18,20 @@ const localeFallback = {
 
 /**
  * Числовое поле с кнопками ± и clamp по min/max.
- * Отдельного черновика строки нет: в `onChange` уходит только число (`valueAsNumber`).
+ * Отдельного черновика строки нет: в `onChangeValue` уходит только число (`valueAsNumber`).
  *
  * @component
  * @example
- * <NumberField label="Количество" value={qty} min={1} max={99} onChange={setQty} />
+ * <NumberField label="Количество" value={qty} min={1} max={99} onChangeValue={setQty} />
  */
 export function NumberField({
 	value,
+	defaultValue,
 	min,
 	max,
 	step = 1,
 	onChange,
+	onChangeValue,
 	onClear,
 	onBlur,
 	clearLabel,
@@ -41,46 +43,43 @@ export function NumberField({
 	...props
 }: NumberFieldProps) {
 	const {t} = useLocale(localeFallback);
-	const fieldRef = useRef<HTMLInputElement>(null);
-	const composedInputRef = useMemo(() => uRef(inputRef, fieldRef), [inputRef]);
+	const isControlled = value !== undefined || defaultValue === undefined;
+	const [fieldRef, composedInputRef] = useJoinedRef(inputRef);
 	const locked = !!readOnly || !!disabled;
-	const limit = useCallback((n: number) => clamp(n, min ?? -Infinity, max ?? Infinity), [min, max]);
+	const limit = (n: number) => clamp(n, min ?? -Infinity, max ?? Infinity);
 	const currentVal = value ?? min ?? 0;
 	const atMin = value !== undefined && min !== undefined && currentVal <= min;
 	const atMax = value !== undefined && max !== undefined && currentVal >= max;
 
-	const nudge = useCallback((dir: 1 | -1) => {
+	const nudge = (dir: 1 | -1) => {
 		const node = fieldRef.current;
 		if (!node || locked || (dir > 0 ? atMax : atMin)) return;
-		node.stepUp(dir);
+		if (dir < 0) node.stepDown();
+		else node.stepUp();
 		const parsed = node.valueAsNumber;
-		onChange?.(Number.isNaN(parsed) ? undefined : parsed);
-	}, [
-		atMax,
-		atMin,
-		locked,
-		onChange,
-	]);
-	const decrement = useCallback(() => nudge(-1), [nudge]);
-	const increment = useCallback(() => nudge(1), [nudge]);
-	const clearValue = useCallback(() => {
-		onChange?.(undefined);
+		onChangeValue?.(Number.isNaN(parsed) ? undefined : parsed);
+	};
+	const decrement = () => nudge(-1);
+	const increment = () => nudge(1);
+	const clearValue = () => {
+		onChangeValue?.(undefined);
 		onClear?.();
-	}, [onChange, onClear]);
+	};
 
 	const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
 		if (locked) return;
+		onChange?.(event);
 		const raw = event.target.value;
 		if (raw === '') {
-			onChange?.(undefined);
+			onChangeValue?.(undefined);
 			return;
 		}
 		const parsed = event.target.valueAsNumber;
-		if (!Number.isNaN(parsed)) onChange?.(limit(parsed));
+		if (!Number.isNaN(parsed)) onChangeValue?.(limit(parsed));
 	};
 
 	const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-		if (!locked && value !== undefined) onChange?.(limit(value));
+		if (!locked && value !== undefined) onChangeValue?.(limit(value));
 		onBlur?.(event);
 	};
 
@@ -95,26 +94,31 @@ export function NumberField({
 			step={step}
 			disabled={disabled}
 			readOnly={readOnly}
-			value={value}
+			value={isControlled ? value ?? '' : undefined}
+			defaultValue={isControlled ? undefined : defaultValue}
 			onChange={handleChange}
 			onBlur={handleBlur}
 			onClear={onClear ? clearValue : undefined}
 			clearLabel={clearLabel}
-			postfix={locked ? iconEnd : (
+			postfix={readOnly ? iconEnd : (
 				<>
+					{iconEnd != null ? (
+						<span className={styles.unit}>
+							{iconEnd}
+						</span>
+					) : null}
 					<FieldBaseButton
 						aria-label={t('numberField.decrement')}
-						disabled={atMin}
+						disabled={disabled || atMin}
 						onClick={decrement}
 						icon={<IconMinus />}
 					/>
 					<FieldBaseButton
 						aria-label={t('numberField.increment')}
-						disabled={atMax}
+						disabled={disabled || atMax}
 						onClick={increment}
 						icon={<IconPlus />}
 					/>
-					{iconEnd}
 				</>
 			)}
 		/>

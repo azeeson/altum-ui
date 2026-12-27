@@ -7,19 +7,23 @@ export type FormRule<T extends Record<string, unknown> = Record<string, unknown>
 	values: T,
 ) => string | undefined;
 
-function isEmptyFormValue(value: unknown): boolean {
-	return value === undefined || value === null || value === '';
+function isEmptyFormValue(value: unknown, trim = false): boolean {
+	return value === undefined
+		|| value === null
+		|| value === ''
+		|| (trim && typeof value === 'string' && value.trim() === '');
 }
 
 /**
- * Ошибка, если значение пустое (`undefined`, `null`, `''`).
- * `0` и `false` пустыми не считаются.
+ * Ошибка, если значение пустое (`undefined`, `null`, `''` или строка из пробелов).
+ * `0` и `false` пустыми не считаются; `trim: false` сохраняет прежнюю проверку строк.
  *
  * @param message - Текст ошибки.
+ * @param options - `trim` отключает обрезку пробелов при `false`.
  * @returns Правило для `register` / `compose`.
  */
-export function required(message: string): FormRule {
-	return (value) => (isEmptyFormValue(value) ? message : undefined);
+export function required(message: string, options?: {trim?: boolean}): FormRule {
+	return (value) => (isEmptyFormValue(value, options?.trim !== false) ? message : undefined);
 }
 
 /**
@@ -61,7 +65,7 @@ export function compose<T extends Record<string, unknown> = Record<string, unkno
  * Для новых форм удобнее `compose`, `required` и `pattern`.
  */
 export interface ValidationRules {
-	/** Текст ошибки, если значение пустое (`undefined` / `null` / `''`; `0` — не пустое) */
+	/** Текст ошибки, если значение пустое (включая строку из пробелов; `0` и `false` — не пустые) */
 	required?: string;
 	pattern?: {
 		value: RegExp;
@@ -86,7 +90,7 @@ export interface ValidationRules {
  */
 export function fieldRules(rules: ValidationRules): FormRule {
 	return (value) => {
-		if (rules.required && isEmptyFormValue(value)) return rules.required;
+		if (rules.required && isEmptyFormValue(value, true)) return rules.required;
 		if (rules.pattern && !rules.pattern.value.test(String(value ?? ''))) {
 			return rules.pattern.message;
 		}

@@ -10,6 +10,7 @@
   display: flex;
   box-sizing: border-box;
   overflow: hidden auto;
+  isolation: isolate;
 
   flex: 1 1 auto;
   flex-direction: column;
@@ -48,41 +49,67 @@
     gap: calc(var(--altum-layout-gap) / 2);
   }
 
-  &[data-padding] > :is(.header, .content, .footer) {
+  &[data-padding] > :is(.header, .content, .footer),
+  &[data-padding] > form:has(> :is(.header, .content, .footer)) > :is(.header, .content, .footer) {
     box-sizing: border-box;
 
     padding-inline: var(--altum-layout-pad);
   }
 
   /* Снаружи — padding. К контенту — половина gap, чтобы низ шапки и верх подвала были короче. */
-  &[data-padding] > :is(.header, .footer) {
-    padding-block: var(--altum-layout-pad);
+  &[data-padding] > :is(.header, .footer),
+  &[data-padding] > form:has(> :is(.header, .content, .footer)) > :is(.header, .footer) {
+    padding-block: var(--altum-layout-pad-block, var(--altum-layout-pad));
   }
 
-  &[data-gap] > .header {
+  &[data-gap] > .header,
+  &[data-gap] > form:has(> :is(.header, .content, .footer)) > .header {
     padding-bottom: calc(var(--altum-layout-gap) / 2);
   }
 
   /* Вкладки: черта — нижний край шапки. До контента — полный gap, не половина. */
-  &[data-gap] > .header:has([data-page-header]) {
+  &[data-gap] > .header:has([data-page-header]),
+  &[data-gap] > form:has(> :is(.header, .content, .footer)) > .header:has([data-page-header]) {
     margin-bottom: calc(var(--altum-layout-gap) / -2);
     padding-bottom: 0;
   }
 
-  &[data-gap] > .header:has([data-page-header]) + .content {
+  &[data-gap] > .header:has([data-page-header]) + .content,
+  &[data-gap] > .header:has([data-page-header]) + form:has(> :is(.header, .content, .footer)) > .content,
+  &[data-gap] > form:has(> :is(.header, .content, .footer)) > .header:has([data-page-header]) + .content {
     padding-top: var(--altum-layout-gap);
   }
 
-  &[data-gap] > .footer {
+  &[data-gap] > .footer,
+  &[data-gap] > form:has(> :is(.header, .content, .footer)) > .footer {
     padding-top: calc(var(--altum-layout-gap) / 2);
   }
 
-  &[data-padding] > .content:first-child {
-    padding-block-start: var(--altum-layout-pad);
+  &[data-padding] > .content:first-child,
+  &[data-padding] > form:has(> :is(.header, .content, .footer)):first-child > .content:first-child {
+    padding-block-start: var(--altum-layout-pad-block, var(--altum-layout-pad));
   }
 
-  &[data-padding] > .content:last-child {
-    padding-block-end: var(--altum-layout-pad);
+  &[data-padding] > .content:last-child,
+  &[data-padding] > form:has(> :is(.header, .content, .footer)):last-child > .content:last-child {
+    padding-block-end: var(--altum-layout-pad-block, var(--altum-layout-pad));
+  }
+
+  /*
+   * Потребители оборачивают секции в <form>, чтобы отправлять данные кнопкой из футера.
+   * Форма остаётся частью колонки Layout: её секции получают те же отступы и gap,
+   * sticky шапки/футера работает относительно scrollport Layout.
+   */
+  & > form:has(> :is(.header, .content, .footer)) {
+    display: flex;
+
+    flex-direction: column;
+
+    min-width: 0;
+  }
+
+  &[data-gap] > form:has(> :is(.header, .content, .footer)) {
+    gap: calc(var(--altum-layout-gap) / 2);
   }
 
   & .header,
@@ -122,15 +149,19 @@
 
   & .header[data-sticky] {
     top: 0;
+
+    border-block-end: 1px solid transparent;
   }
 
   & .footer[data-sticky] {
     bottom: 0;
+
+    border-block-start: 1px solid transparent;
   }
 
   & :is(.header, .footer)[data-sticky][data-scrolled] {
     &[data-variant='primary'] {
-      background-color: color-mix(in srgb, var(--altum-color-bg) 42%, var(--altum-color-surface));
+      background-color: var(--altum-color-surface-elevated);
     }
 
     &[data-variant='secondary'] {
@@ -138,7 +169,17 @@
     }
 
     &[data-variant='tinted'] {
-      background-color: color-mix(in srgb, var(--altum-color-brand) 10%, var(--altum-color-surface));
+      background-color: var(--altum-color-surface-subtle);
     }
+  }
+
+  & .header[data-sticky][data-scrolled],
+  &[data-scrolled-top] .header[data-sticky] {
+    border-block-end-color: var(--altum-color-border-hairline);
+  }
+
+  & .footer[data-sticky][data-scrolled],
+  &[data-scrolled-bottom] .footer[data-sticky] {
+    border-block-start-color: var(--altum-color-border-hairline);
   }
 }

@@ -1,16 +1,14 @@
 import type {KeyboardEvent} from 'react';
 import {
 	addDays,
-	compareDay,
 	getWeekStart,
+	isDateInRange,
 	isSameDay,
 	startOfDay,
 	type WeekStartsOn,
 } from '../../../core/utils/date';
-import {
-	handleGridFocusKeyDown,
-	handleRovingFocusKeyDown,
-} from '../../../core/utils/keyboard';
+import {handleGridFocusKeyDown} from '../../../core/utils/keyboard';
+import {handleRovingFocus} from '../../../core/utils/roving';
 
 export type CalendarGridOutside = 'hidden' | 'visible' | 'disabled';
 
@@ -88,10 +86,9 @@ export function buildCalendarGrid({
 	const month = viewDate.getMonth();
 	const today = new Date();
 	let monthStarted = false;
-	let firstFocused = false;
 	let emptyIndex = 0;
 
-	return (monthGrid
+	const weeks = (monthGrid
 		? buildMonthWeeks(viewDate, weekStartsOn)
 		: [buildDayStrip(viewDate, daysCount)]
 	).map((week) => week.flatMap<CalendarGridCell>((date) => {
@@ -120,8 +117,6 @@ export function buildCalendarGrid({
 		const selectedCell = range
 			? rangeStart || rangeEnd
 			: !!(selected && isSameDay(selected, date));
-		const focused = roving && (selectedCell || (!focusDate && !firstFocused && inMonth));
-		firstFocused ||= focused;
 
 		return [
 			{
@@ -131,16 +126,22 @@ export function buildCalendarGrid({
 				day: date.getDate(),
 				isToday: isSameDay(date, today),
 				isSelected: selectedCell,
-				inRange: !!(range?.start && range.end
-				&& compareDay(date, range.start) > 0 && compareDay(date, range.end) < 0),
+				inRange: isDateInRange(date, range?.start, range?.end),
 				inMonth,
 				rangeStart,
 				rangeEnd,
 				disabled: !inMonth && outside === 'disabled',
-				tabIndex: roving ? (focused ? 0 : -1) : undefined,
+				tabIndex: roving ? -1 : undefined,
 			}
 		];
 	}));
+	if (!roving) return weeks;
+	const cells = weeks.flat();
+	const focused = cells.find((cell) => (
+		cell.date && !cell.disabled && focusDate && isSameDay(cell.date, focusDate)
+	)) ?? cells.find((cell) => cell.date && cell.inMonth && !cell.disabled);
+	if (focused) focused.tabIndex = 0;
+	return weeks;
 }
 
 export function weekdayLabels(
@@ -173,21 +174,18 @@ export function handleCalendarGridKeyDown(
 		return;
 	}
 
-	const options = Array.from(
-		event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'),
-	);
-	const index = options.indexOf(document.activeElement as HTMLElement);
-	handleRovingFocusKeyDown(event, {
-		currentIndex: index,
-		length: options.length,
-		orientation: 'horizontal',
-		onMove: (nextIndex) => {
-			const current = options[index];
-			const next = options[nextIndex];
-			if (!current || !next) return;
-			current.tabIndex = -1;
-			next.tabIndex = 0;
-			next.focus();
+	handleRovingFocus(
+		event,
+		event.currentTarget,
+		'[role="option"]',
+		(_nextIndex, next) => {
+			const options = Array.from(
+				event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]'),
+			);
+			options.forEach((option) => {
+				option.tabIndex = option === next ? 0 : -1;
+			});
 		},
-	});
+		{orientation: 'horizontal'},
+	);
 }

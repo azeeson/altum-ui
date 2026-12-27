@@ -4,8 +4,8 @@ import {Popover, type PopoverProps} from './Popover';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
-import {Stack, Inline} from '../Layout';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const centerPad: React.CSSProperties = {
 	display: 'flex',
@@ -22,12 +22,7 @@ export default {
 			'Немодальная панель: клик по кнопке через popovertarget, закрытие — браузер. Якорь — trigger.',
 		),
 		controls: {
-			exclude: [
-				'children',
-				'onToggle',
-				'trigger',
-				'panelRef',
-			]
+			exclude: ['children', 'trigger', 'panelRef',]
 		},
 	},
 	argTypes: {
@@ -53,11 +48,11 @@ export default {
 			options: ['panel', 'plain'],
 		},
 		disabled: {control: 'boolean'},
-		onToggle: {action: 'onToggle'},
 	},
 } satisfies Meta<typeof Popover>;
 
 export const Playground: Story<PopoverProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={centerPad}>
 			<Popover
@@ -68,7 +63,8 @@ export const Playground: Story<PopoverProps> = {
 				disabled={args.disabled}
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -93,6 +89,7 @@ export const Playground: Story<PopoverProps> = {
 };
 
 export const Sides: Story<PopoverProps> = {
+	name: 'Variants: Sides',
 	render: () => (
 		<div
 			style={{
@@ -100,7 +97,7 @@ export const Sides: Story<PopoverProps> = {
 				flexWrap: 'wrap',
 				gap: 'var(--altum-g-space-6)',
 				justifyContent: 'center',
-				padding: 'var(--altum-g-space-10)',
+				padding: 'var(--altum-g-space-9)',
 			}}
 		>
 			{([
@@ -115,7 +112,8 @@ export const Sides: Story<PopoverProps> = {
 					align='center'
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -136,6 +134,7 @@ export const Sides: Story<PopoverProps> = {
 };
 
 export const Opened: Story<PopoverProps> = {
+	name: 'Variants: Opened',
 	render: () => (
 		<div style={centerPad}>
 			<Popover
@@ -143,7 +142,8 @@ export const Opened: Story<PopoverProps> = {
 				side='bottom'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -160,14 +160,87 @@ export const Opened: Story<PopoverProps> = {
 	parameters: story('`defaultOpen` для визуальной регрессии chrome.'),
 };
 
+export const Controlled: Story<PopoverProps> = {
+	name: 'Compositions: Controlled',
+	render: function ControlledRender() {
+		const [open, setOpen] = useState(true);
+		return (
+			<Flex
+				direction='column'
+				gap='md'
+				align='start'
+				style={centerPad}
+			>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
+					<Button
+						tone='neutral'
+						appearance='outline'
+						onClick={() => setOpen(true)}
+					>
+						Открыть снаружи
+					</Button>
+					<Button
+						tone='neutral'
+						appearance='ghost'
+						onClick={() => setOpen(false)}
+					>
+						Закрыть снаружи
+					</Button>
+				</Flex>
+				<Popover
+					open={open}
+					onOpenChange={setOpen}
+					side='bottom'
+					trigger={(props, ref) => (
+						<Button
+							tone='neutral'
+							appearance='outline'
+							{...props}
+							rootRef={ref}
+						>
+							Переключить popover
+						</Button>
+					)}
+				>
+					<Flex direction='column' gap='sm'>
+						<Text>
+							Видимость синхронизирована с внешним состоянием.
+						</Text>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='ghost'
+							onClick={() => setOpen(false)}
+						>
+							Закрыть из панели
+						</Button>
+					</Flex>
+				</Popover>
+				<Text size='sm' color='muted'>
+					Состояние:
+					{' '}
+					{open ? 'открыт' : 'закрыт'}
+				</Text>
+			</Flex>
+		);
+	},
+	parameters: story('Controlled `open` / `onOpenChange`: начальное открытие, нативный trigger и внешние команды.'),
+};
+
 export const Disabled: Story<PopoverProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<div style={centerPad}>
 			<Popover
 				disabled
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						disabled
 						{...props}
 						rootRef={ref}
@@ -186,6 +259,7 @@ export const Disabled: Story<PopoverProps> = {
 };
 
 export const OverflowText: Story<PopoverProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={centerPad}>
 			<Popover
@@ -193,7 +267,8 @@ export const OverflowText: Story<PopoverProps> = {
 				side='bottom'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -211,6 +286,7 @@ export const OverflowText: Story<PopoverProps> = {
 };
 
 export const UsageExample: Story<PopoverProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [note, setNote] = useState('');
 		return (
@@ -220,7 +296,8 @@ export const UsageExample: Story<PopoverProps> = {
 					align='start'
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -228,7 +305,11 @@ export const UsageExample: Story<PopoverProps> = {
 						</Button>
 					)}
 				>
-					<Stack gap='sm' style={{minWidth: 240}}>
+					<Flex
+						direction='column'
+						gap='sm'
+						style={{minWidth: 240}}
+					>
 						<Text weight='medium'>
 							Заметка к задаче
 						</Text>
@@ -238,15 +319,23 @@ export const UsageExample: Story<PopoverProps> = {
 							onChange={(event) => setNote(event.target.value)}
 							width='full'
 						/>
-						<Inline gap='sm'>
-							<Button size='sm' variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
+							<Button size='sm' >
 								Сохранить
 							</Button>
-							<Button size='sm' variant='ghost'>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='ghost'
+							>
 								Отмена
 							</Button>
-						</Inline>
-					</Stack>
+						</Flex>
+					</Flex>
 				</Popover>
 			</div>
 		);
@@ -263,6 +352,7 @@ const rowStyle: React.CSSProperties = {
 };
 
 export const Placement: Story<PopoverProps> = {
+	name: 'Variants: Placement',
 	render: () => (
 		<div style={rowStyle}>
 			<Popover
@@ -270,7 +360,8 @@ export const Placement: Story<PopoverProps> = {
 				align='start'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -287,7 +378,8 @@ export const Placement: Story<PopoverProps> = {
 				align='end'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -304,7 +396,8 @@ export const Placement: Story<PopoverProps> = {
 				align='center'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -321,7 +414,8 @@ export const Placement: Story<PopoverProps> = {
 				align='start'
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>
@@ -339,6 +433,7 @@ export const Placement: Story<PopoverProps> = {
 };
 
 export const Width: Story<PopoverProps> = {
+	name: 'Variants: Width',
 	render: () => (
 		<div style={rowStyle}>
 			{(['trigger-fit', 'trigger', 'content'] as const).map((widthMode) => (
@@ -349,7 +444,8 @@ export const Width: Story<PopoverProps> = {
 					side={widthMode === 'content' ? 'top' : 'bottom'}
 					trigger={(props, ref) => (
 						<Button
-							variant='secondary'
+							tone='neutral'
+							appearance='outline'
 							{...props}
 							rootRef={ref}
 						>
@@ -366,16 +462,18 @@ export const Width: Story<PopoverProps> = {
 			))}
 		</div>
 	),
-	parameters: story('`widthMode`: ширина относительно якоря и масштаб от стороны.'),
+	parameters: story('`widthMode`: ширина относительно якоря.'),
 };
 
 export const Interaction: Story<PopoverProps> = {
+	name: 'Interaction',
 	render: () => (
 		<div style={centerPad}>
 			<Popover
 				trigger={(props, ref) => (
 					<Button
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						{...props}
 						rootRef={ref}
 					>

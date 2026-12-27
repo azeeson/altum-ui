@@ -2,7 +2,7 @@ import type {
 	ListboxFilterFn,
 	ListboxOption,
 } from '../../core/utils/listboxOptions';
-import type {ListboxHandle, ListboxNavigation, ListboxProps} from './Listbox.types';
+import type {ListboxHandle, ListboxProps} from './Listbox.types';
 export type {
 	ListboxOption,
 	ListboxGroup,
@@ -21,9 +21,7 @@ import {
 } from '../../core/utils/listboxOptions';
 import {SELECTION_LIST_ATTR, SELECTION_VALUE_ATTR} from '../../base/SelectionGroup';
 import {
-	applyListboxDomFilter,
 	buildListboxView,
-	clearListboxDomFilter,
 	isListboxSeparator,
 	LISTBOX_HIGHLIGHTED_ATTR,
 	matchesListboxOption,
@@ -32,15 +30,18 @@ import {
 } from './Listbox.utils';
 import {ListboxGroup} from './ListboxGroup';
 import {ListboxRow} from './ListboxRow';
+import {Skeleton} from '../Skeleton/Skeleton';
 import {Separator} from '../Separator/Separator';
-import {VirtualList, type VirtualListHandle, type VirtualListRenderItemInfo} from '../VirtualList/VirtualList';
+import {VirtualHost} from '../internal/VirtualHost/VirtualHost';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {mapVirtualRange} from '../../core/utils/virtualRange';
+import {setRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {useLocale} from '../../locales/localeContext';
 import scroll from '../../styles/scrollable.module.css';
 import styles from './Listbox.module.css';
-import {ruSlice as ru_listbox} from '../../locales/slices/listbox.ru';
+import {listboxRu as ru_listbox} from '../../locales/domains/fields';
 
 const localeFallback = {
 	listbox: ru_listbox,
@@ -48,79 +49,18 @@ const localeFallback = {
 
 const EMPTY_VALUES: string[] = [];
 
-/** Авто-включение при `options.length > 100` (только плоский список без групп). */
-const LISTBOX_VIRTUALIZE_THRESHOLD = 100;
 const LISTBOX_OPTION_ESTIMATE = 40;
 const LISTBOX_SEPARATOR_ESTIMATE = 1;
-const VIRTUAL_RANGE_OPTIONS = {flush: 'layout' as const};
+const LISTBOX_VIRTUAL_GAP = 4;
 
 type ListboxState<T extends ListboxOption> = {
 	view: ListboxView<T>;
 	disabled: boolean;
-	filterMode: 'data' | 'dom';
-	filterQuery: string;
-	filterFn: ListboxFilterFn<T>;
+	selected: ReadonlySet<string>;
 	activeDescendantTargetId?: string;
 	onHighlightChange?: (index: number) => void;
 	onSelect?: (optionValue: string, option: T) => void;
 };
-
-type OptionSnapshot = {
-	value: string;
-	matched: boolean;
-	hidden: boolean;
-	rawHidden: boolean | undefined;
-	disabled: boolean;
-};
-
-type HighlightSnapshot = {
-	options: readonly OptionSnapshot[];
-	query: string;
-	filterMode: 'data' | 'dom';
-	navigation: ListboxNavigation;
-	targetId?: string;
-	controlled: boolean;
-	controlledId?: string;
-	listDisabled: boolean;
-};
-
-type DomFilterSnapshot = {
-	structure: string;
-	hasQuery: boolean;
-	options: readonly OptionSnapshot[];
-};
-
-function sameHighlightOptions(a: readonly OptionSnapshot[], b: readonly OptionSnapshot[]): boolean {
-	return a.length === b.length && a.every((option, index) => {
-		const previous = b[index];
-		return option.value === previous?.value
-			&& option.matched === previous.matched
-			&& option.hidden === previous.hidden
-			&& option.disabled === previous.disabled;
-	});
-}
-
-function sameDomFilter(a: DomFilterSnapshot, b: DomFilterSnapshot): boolean {
-	return a.structure === b.structure
-		&& a.hasQuery === b.hasQuery
-		&& a.options.every((option, index) => (
-			option.matched === b.options[index]?.matched
-			&& option.hidden === b.options[index]?.hidden
-			&& option.rawHidden === b.options[index]?.rawHidden
-		));
-}
-
-function slotStructure(slot: ListboxSlot<ListboxOption>) {
-	return slot.type === 'separator'
-		? ['separator', slot.key]
-		: ['option', slot.index, slot.option.value];
-}
-
-function listboxStructure(view: ListboxView<ListboxOption>): string {
-	return JSON.stringify(view.groups
-		? view.groups.map((group) => [group.id, group.slots.map(slotStructure)])
-		: view.slots.map(slotStructure));
-}
 
 function listboxSlotKey(item: ListboxSlot<ListboxOption>): string {
 	return item.type === 'separator' ? item.key : item.option.value;
@@ -136,10 +76,6 @@ function enabledOptionIndices<T extends ListboxOption>(state: ListboxState<T>): 
 	const indices: number[] = [];
 	state.view.options.forEach((option, index) => {
 		if (option.disabled || option.buttonProps?.hidden) return;
-		if (
-			state.filterMode === 'dom'
-			&& !matchesListboxOption(option, state.filterQuery, state.filterFn)
-		) return;
 		indices.push(index);
 	});
 	return indices;
@@ -147,10 +83,10 @@ function enabledOptionIndices<T extends ListboxOption>(state: ListboxState<T>): 
 
 /**
  * Список опций. Выбор делегируется кнопкам `data-selection-value`; навигация и фильтрация
- * используют плоские данные, поэтому не зависят от смонтированного окна VirtualList.
+ * используют плоские данные, поэтому не зависят от смонтированного окна.
  *
  * В roving стрелки переносят фокус по пунктам. В highlight фокус остаётся снаружи,
- * а `aria-activedescendant` синхронизируется с внешним combobox.
+ * а `aria-activedescendant` синхронизируется с внешним полем.
  *
  * @component
  * @example
@@ -172,23 +108,29 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 	'aria-label': ariaLabel,
 	'aria-labelledby': ariaLabelledBy,
 	noOptionsText: noOptionsTextProp,
+	empty,
 	loading = false,
 	className,
-	showCheck = false,
+	showCheck = true,
 	navigation = 'roving',
+	autoHighlight = true,
 	activeDescendantId,
 	highlightedIndex,
 	onHighlightChange,
 	activeDescendantTargetId,
-	filterMode = 'data',
 	filterQuery = '',
 	filterFn: providedFilterFn,
-	onFilterChange,
 	disabled = false,
 	multiline = false,
-	virtualized,
+	bleed = 'none',
+	useVirtualizer,
 	onKeyDown,
 	onClick,
+	onMouseDown,
+	onMouseOver,
+	onMouseLeave,
+	highlightOnHover = false,
+	preventOptionMouseDown = false,
 	rootRef,
 	controlRef,
 	...rest
@@ -196,51 +138,43 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 	const {t} = useLocale(localeFallback);
 	const noOptionsText = noOptionsTextProp ?? t('listbox.noOptions');
 	const listboxId = useFallbackId(providedId);
-	const localRootRef = useRef<HTMLDivElement>(null);
-	const composedRootRef = useMemo(() => uRef(localRootRef, rootRef), [rootRef]);
-	const virtualRef = useRef<VirtualListHandle>(null);
-	const activeIdRef = useRef<string | undefined>(undefined);
+	const [localRootRef, composedRootRef] = useJoinedRef(rootRef);
+	const scrollToIndexRef = useRef<((index: number) => void) | null>(null);
+	const activeValueRef = useRef<string | undefined>(undefined);
+	const highlightedNodeRef = useRef<HTMLElement | null>(null);
+	const previousQueryRef = useRef(filterQuery);
 	const pendingVirtualRef = useRef<{
 		id: string;
 		focus: boolean;
 	} | null>(null);
-	const highlightSnapshotRef = useRef<HighlightSnapshot | null>(null);
-	const domFilterSnapshotRef = useRef<DomFilterSnapshot | null>(null);
 	const isRoving = navigation === 'roving';
 	const filterFn = (providedFilterFn ?? defaultListboxFilterFn) as ListboxFilterFn<T>;
 
 	const filteredEntries = useMemo(() => {
-		if (filterMode === 'dom' || !filterQuery.trim()) return options;
+		if (!filterQuery.trim()) return options;
 		return options.filter((entry) => (
 			!isListboxSeparator(entry) && matchesListboxOption(entry, filterQuery, filterFn)
 		));
-	}, [
-		filterFn,
-		filterMode,
-		filterQuery,
-		options,
-	]);
+	}, [filterFn, filterQuery, options]);
 	const view = useMemo(
 		() => buildListboxView(filteredEntries, groups),
 		[filteredEntries, groups],
 	);
 	const selectedSet = useMemo(() => new Set(value), [value]);
 	const count = view.options.length;
-	const shouldVirtualize = filterMode !== 'dom' && !groups?.length && (
-		virtualized ?? count > LISTBOX_VIRTUALIZE_THRESHOLD
-	);
+	const shouldVirtualize = useVirtualizer != null
+		&& !groups?.length
+		&& view.slots.length > 0;
+	if (!shouldVirtualize) scrollToIndexRef.current = null;
 	const highlightControlled = highlightedIndex !== undefined || activeDescendantId !== undefined;
 	const controlledDescendantId = highlightedIndex !== undefined
 		? (highlightedIndex >= 0 ? getListboxOptionDomId(listboxId, highlightedIndex) : undefined)
 		: activeDescendantId;
-	if (highlightControlled) activeIdRef.current = controlledDescendantId;
 
 	const stateRef = useRef<ListboxState<T>>({
 		view,
 		disabled,
-		filterMode,
-		filterQuery,
-		filterFn,
+		selected: selectedSet,
 		activeDescendantTargetId,
 		onHighlightChange,
 		onSelect,
@@ -248,9 +182,7 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 	stateRef.current = {
 		view,
 		disabled,
-		filterMode,
-		filterQuery,
-		filterFn,
+		selected: selectedSet,
 		activeDescendantTargetId,
 		onHighlightChange,
 		onSelect,
@@ -264,37 +196,42 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 			: LISTBOX_OPTION_ESTIMATE
 	)).current;
 
-	const scrollToId = useCallback((id: string) => {
+	const scrollToId = useCallback((id: string, updateHighlight = true) => {
 		const root = localRootRef.current;
 		if (!root) return;
-		root.querySelectorAll<HTMLElement>(`[${LISTBOX_HIGHLIGHTED_ATTR}]`).forEach((node) => {
-			node.removeAttribute(LISTBOX_HIGHLIGHTED_ATTR);
-		});
+		if (updateHighlight) {
+			const previous = highlightedNodeRef.current;
+			if (previous?.id !== id) previous?.removeAttribute(LISTBOX_HIGHLIGHTED_ATTR);
+			highlightedNodeRef.current = null;
+		}
 		let node = optionNode(root, id);
 		if (!node) {
 			const optionIndex = optionIndexFromId(listboxId, id);
 			const slotIndex = optionIndex === undefined
 				? undefined
 				: stateRef.current.view.slotIndexByOption[optionIndex];
-			const virtual = virtualRef.current;
-			if (slotIndex !== undefined && virtual) {
+			const scrollToIndex = scrollToIndexRef.current;
+			if (slotIndex !== undefined && scrollToIndex) {
 				const pending = pendingVirtualRef.current;
 				pendingVirtualRef.current = {
 					id,
 					focus: pending?.id === id && pending.focus,
 				};
-				virtual.scrollToIndex(slotIndex);
+				scrollToIndex(slotIndex);
 				node = optionNode(root, id);
 			}
 		}
 		if (!node) return;
 		pendingVirtualRef.current = null;
-		node.setAttribute(LISTBOX_HIGHLIGHTED_ATTR, '');
+		if (updateHighlight) {
+			node.setAttribute(LISTBOX_HIGHLIGHTED_ATTR, '');
+			highlightedNodeRef.current = node;
+		}
 		node.scrollIntoView({block: 'nearest'});
-	}, [listboxId]);
+	}, [listboxId, localRootRef]);
 
 	const focusOption = useCallback((id: string) => {
-		scrollToId(id);
+		scrollToId(id, !highlightControlled);
 		const root = localRootRef.current;
 		const node = root ? optionNode(root, id) : null;
 		if (!node) {
@@ -304,13 +241,13 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		}
 		node.focus({preventScroll: true});
 		node.scrollIntoView({block: 'nearest'});
-	}, [scrollToId]);
+	}, [highlightControlled, localRootRef, scrollToId]);
 
 	const handleVirtualRangeChange = useCallback(() => {
 		const pending = pendingVirtualRef.current;
 		if (!pending) return;
-		scrollToId(pending.id);
 		if (pending.focus) focusOption(pending.id);
+		else scrollToId(pending.id);
 	}, [focusOption, scrollToId]);
 
 	const highlight = useCallback((
@@ -318,7 +255,14 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		scrollToOption = true,
 		notify = true,
 	): number => {
-		activeIdRef.current = id;
+		const index = id ? optionIndexFromId(listboxId, id) ?? -1 : -1;
+		if (notify && highlightControlled) {
+			stateRef.current.onHighlightChange?.(index);
+			return index;
+		}
+		activeValueRef.current = index >= 0
+			? stateRef.current.view.options[index]?.value
+			: undefined;
 		const targetId = stateRef.current.activeDescendantTargetId;
 		const target = targetId ? document.getElementById(targetId) : null;
 		if (id) target?.setAttribute('aria-activedescendant', id);
@@ -328,30 +272,48 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		if (id && scrollToOption) scrollToId(id);
 		else {
 			if (!id) pendingVirtualRef.current = null;
-			root?.querySelectorAll<HTMLElement>(`[${LISTBOX_HIGHLIGHTED_ATTR}]`).forEach((node) => {
-				node.removeAttribute(LISTBOX_HIGHLIGHTED_ATTR);
-			});
+			const previous = highlightedNodeRef.current;
+			if (previous?.id !== id) previous?.removeAttribute(LISTBOX_HIGHLIGHTED_ATTR);
 			const node = id && root ? optionNode(root, id) : null;
-			node?.setAttribute(LISTBOX_HIGHLIGHTED_ATTR, '');
+			if (node) node.setAttribute(LISTBOX_HIGHLIGHTED_ATTR, '');
+			highlightedNodeRef.current = node;
 		}
-		const index = id ? optionIndexFromId(listboxId, id) ?? -1 : -1;
 		if (notify) stateRef.current.onHighlightChange?.(index);
 		return index;
-	}, [listboxId, scrollToId]);
+	}, [
+		highlightControlled,
+		listboxId,
+		localRootRef,
+		scrollToId
+	]);
+
+	const currentHighlightIndex = useCallback((): number => {
+		if (highlightedIndex !== undefined) return highlightedIndex;
+		if (activeDescendantId !== undefined) {
+			return optionIndexFromId(listboxId, activeDescendantId) ?? -1;
+		}
+		const root = localRootRef.current;
+		const active = document.activeElement;
+		if (root && active instanceof HTMLElement && root.contains(active)
+			&& active.getAttribute('role') === 'option') {
+			return optionIndexFromId(listboxId, active.id) ?? -1;
+		}
+		return stateRef.current.view.options.findIndex(
+			(option) => option.value === activeValueRef.current,
+		);
+	}, [
+		activeDescendantId,
+		highlightedIndex,
+		listboxId,
+		localRootRef
+	]);
 
 	const moveHighlight = useCallback((step: 'next' | 'prev' | 'first' | 'last'): number => {
 		const root = localRootRef.current;
 		const enabled = enabledOptionIndices(stateRef.current);
 		if (!root || enabled.length === 0) return -1;
-		const active = document.activeElement;
-		const focused = active instanceof HTMLElement
-			&& root.contains(active)
-			&& active.getAttribute('role') === 'option'
-			? active
-			: null;
-		const currentId = focused?.id ?? activeIdRef.current;
-		const current = currentId ? optionIndexFromId(listboxId, currentId) : undefined;
-		const position = current === undefined ? -1 : enabled.indexOf(current);
+		const current = currentHighlightIndex();
+		const position = enabled.indexOf(current);
 		let nextPosition: number;
 		if (step === 'first') nextPosition = 0;
 		else if (step === 'last') nextPosition = enabled.length - 1;
@@ -360,7 +322,12 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		const next = enabled[nextPosition] ?? -1;
 		if (next >= 0) highlight(getListboxOptionDomId(listboxId, next));
 		return next;
-	}, [highlight, listboxId]);
+	}, [
+		currentHighlightIndex,
+		highlight,
+		listboxId,
+		localRootRef
+	]);
 
 	const selectIndex = useCallback((index: number) => {
 		const state = stateRef.current;
@@ -370,23 +337,16 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		const node = root ? optionNode(root, getListboxOptionDomId(listboxId, index)) : null;
 		if (node) node.click();
 		else state.onSelect?.(option.value, option);
-	}, [listboxId]);
+	}, [listboxId, localRootRef]);
 
 	const selectHighlighted = useCallback((fallbackFirst = false) => {
 		const root = localRootRef.current;
 		if (!root) return;
-		const active = document.activeElement;
-		const focused = active instanceof HTMLElement
-			&& root.contains(active)
-			&& active.getAttribute('role') === 'option'
-			? active
-			: null;
-		const id = focused?.id ?? activeIdRef.current;
-		let index = id ? optionIndexFromId(listboxId, id) ?? -1 : -1;
+		let index = currentHighlightIndex();
 		const enabled = enabledOptionIndices(stateRef.current);
 		if (!enabled.includes(index)) index = fallbackFirst ? enabled[0] ?? -1 : -1;
 		if (index >= 0) selectIndex(index);
-	}, [listboxId, selectIndex]);
+	}, [currentHighlightIndex, localRootRef, selectIndex]);
 
 	const focusFirst = useCallback(() => {
 		const first = enabledOptionIndices(stateRef.current)[0];
@@ -408,107 +368,47 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		scrollToId,
 		selectHighlighted,
 	]);
-	if (controlRef) controlRef.current = control;
+	setRef(controlRef, control);
 
 	useLayoutEffect(() => {
-		const options = view.options.map((option): OptionSnapshot => ({
-			value: option.value,
-			matched: filterMode === 'data' || matchesListboxOption(option, filterQuery, filterFn),
-			hidden: option.buttonProps?.hidden === true,
-			rawHidden: option.buttonProps?.hidden,
-			disabled: option.disabled === true,
-		}));
-		const previous = highlightSnapshotRef.current;
-		const listChanged = !previous
-			|| previous.filterMode !== filterMode
-			|| previous.query !== filterQuery
-			|| previous.listDisabled !== disabled
-			|| !sameHighlightOptions(previous.options, options);
-		const contextChanged = !previous
-			|| previous.navigation !== navigation
-			|| previous.targetId !== activeDescendantTargetId;
-		const controlledChanged = !previous
-			|| previous.controlled !== highlightControlled
-			|| previous.controlledId !== controlledDescendantId;
-
-		const root = localRootRef.current;
-		const previousDom = domFilterSnapshotRef.current;
-		if (filterMode === 'dom') {
-			const nextDom = {
-				structure: listboxStructure(view),
-				hasQuery: Boolean(filterQuery.trim()),
-				options,
-			};
-			if (root && (!previousDom || !sameDomFilter(previousDom, nextDom))) {
-				onFilterChange?.(applyListboxDomFilter(
-					root,
-					listboxId,
-					view.options,
-					filterQuery,
-					filterFn,
-				));
-				domFilterSnapshotRef.current = nextDom;
-			}
-		} else if (previousDom) {
-			if (root) clearListboxDomFilter(root, view.options);
-			domFilterSnapshotRef.current = null;
-		}
-
-		highlightSnapshotRef.current = {
-			options,
-			query: filterQuery,
-			filterMode,
-			navigation,
-			targetId: activeDescendantTargetId,
-			controlled: highlightControlled,
-			controlledId: controlledDescendantId,
-			listDisabled: disabled,
-		};
-
+		const queryChanged = previousQueryRef.current !== filterQuery;
+		previousQueryRef.current = filterQuery;
 		if (highlightControlled) {
-			if (listChanged || contextChanged || controlledChanged) {
-				highlight(controlledDescendantId, true, false);
-			}
+			highlight(controlledDescendantId, true, false);
 			return;
 		}
-		const activeId = activeIdRef.current;
-		const current = activeId ? optionIndexFromId(listboxId, activeId) ?? -1 : -1;
-		const enabled = enabledOptionIndices(stateRef.current);
-		const currentDisabled = current >= 0 && !enabled.includes(current);
-		if (filterMode === 'dom') {
-			if (listChanged || contextChanged || currentDisabled) {
-				const first = filterQuery.trim() ? enabled[0] ?? -1 : -1;
-				highlight(first >= 0 ? getListboxOptionDomId(listboxId, first) : undefined, first >= 0);
-			}
+
+		const state = stateRef.current;
+		const enabled = enabledOptionIndices(state);
+		let current = state.view.options.findIndex(
+			(option) => option.value === activeValueRef.current,
+		);
+		if (queryChanged || !enabled.includes(current)) current = -1;
+		if (navigation !== 'highlight' || !activeDescendantTargetId) {
+			if (current < 0) highlight(undefined, false, false);
 			return;
 		}
-		if (navigation !== 'highlight' || !activeDescendantTargetId) return;
-		if (listChanged || contextChanged || currentDisabled) {
-			const first = enabled[0] ?? -1;
-			highlight(first >= 0 ? getListboxOptionDomId(listboxId, first) : undefined, first >= 0, false);
+
+		let next = current;
+		if (next < 0 && autoHighlight) {
+			next = enabled.find((index) => state.selected.has(state.view.options[index]?.value ?? ''))
+				?? enabled[0]
+				?? -1;
 		}
+		const id = next >= 0 ? getListboxOptionDomId(listboxId, next) : undefined;
+		highlight(id, next >= 0, !id && activeValueRef.current !== undefined);
 	}, [
 		activeDescendantTargetId,
+		autoHighlight,
 		controlledDescendantId,
-		disabled,
-		filterFn,
-		filterMode,
 		filterQuery,
 		highlight,
 		highlightControlled,
 		listboxId,
 		navigation,
-		onFilterChange,
 		view,
+		disabled,
 	]);
-
-	useLayoutEffect(() => () => {
-		const root = localRootRef.current;
-		if (root && domFilterSnapshotRef.current) {
-			clearListboxDomFilter(root, stateRef.current.view.options);
-		}
-		domFilterSnapshotRef.current = null;
-	}, []);
 
 	useLayoutEffect(() => {
 		if (!activeDescendantTargetId) return;
@@ -562,6 +462,24 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		if (option) onSelect?.(optionValue, option);
 	};
 
+	const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
+		onMouseDown?.(event);
+		if (!preventOptionMouseDown || event.defaultPrevented || !(event.target instanceof Element)) return;
+		if (event.target.closest('[role="option"]')) event.preventDefault();
+	};
+	const handleMouseOver = (event: MouseEvent<HTMLDivElement>) => {
+		onMouseOver?.(event);
+		if (!highlightOnHover || event.defaultPrevented || !(event.target instanceof Element)) return;
+		const option = event.target.closest<HTMLElement>('[role="option"]:not([hidden]):not([disabled])');
+		if (!option || option.closest(`[${SELECTION_LIST_ATTR}]`) !== event.currentTarget
+			|| option.getAttribute('aria-disabled') === 'true') return;
+		highlight(option.id, false);
+	};
+	const handleMouseLeave = (event: MouseEvent<HTMLDivElement>) => {
+		onMouseLeave?.(event);
+		if (highlightOnHover && !event.defaultPrevented) highlight(undefined, false);
+	};
+
 	const slotNode = useCallback((slot: ListboxSlot<T>): ReactNode => {
 		if (slot.type === 'separator') {
 			return (
@@ -582,6 +500,7 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 				id={getListboxOptionDomId(listboxId, index)}
 				selected={selectedSet.has(option.value)}
 				disabled={disabled || !!option.disabled}
+				multiple={multiple}
 				showCheck={showCheck}
 				multiline={multiline}
 			>
@@ -593,13 +512,10 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 		disabled,
 		listboxId,
 		multiline,
+		multiple,
 		selectedSet,
-		showCheck
+		showCheck,
 	]);
-	const renderVirtualItem = useCallback(({
-		item,
-	}: VirtualListRenderItemInfo<ListboxSlot<T>>) => slotNode(item), [slotNode]);
-
 	return (
 		<div
 			{...rest}
@@ -623,29 +539,52 @@ export function Listbox<T extends ListboxOption = ListboxOption>({
 			data-selection-type={multiple ? 'checkbox' : 'radio'}
 			data-orientation='vertical'
 			data-disabled={disabled ? '' : undefined}
+			data-bleed={bleed !== 'none' ? bleed : undefined}
 			data-activate-on-focus='false'
 			tabIndex={isRoving && !disabled ? 0 : -1}
 			onKeyDown={handleKeyDown}
 			onClick={handleClick}
+			onMouseDown={handleMouseDown}
+			onMouseOver={handleMouseOver}
+			onMouseLeave={handleMouseLeave}
 		>
 			{view.slots.length === 0 ? (
-				<div
-					className={styles.emptyState}
-					aria-live='polite'
-				>
-					{noOptionsText}
-				</div>
-			) : shouldVirtualize ? (
-				<VirtualList
-					controlRef={virtualRef}
-					scrollElement={localRootRef}
-					items={view.slots}
+				loading ? (
+					<div className={styles.emptyState} aria-busy>
+						<Skeleton
+							variant='text'
+							lines={3}
+						/>
+					</div>
+				) : (
+					<div
+						className={styles.emptyState}
+						aria-live='polite'
+					>
+						{empty ?? noOptionsText}
+					</div>
+				)
+			) : shouldVirtualize && useVirtualizer ? (
+				<VirtualHost
+					useVirtualizer={useVirtualizer}
+					count={view.slots.length}
 					estimateSize={estimateSize}
-					gap={4}
-					getItemKey={listboxSlotKey}
-					renderItem={renderVirtualItem}
+					gap={LISTBOX_VIRTUAL_GAP}
+					scrollElement={localRootRef}
 					onRangeChange={handleVirtualRangeChange}
-					onRangeChangeOptions={VIRTUAL_RANGE_OPTIONS}
+					scrollToIndexRef={scrollToIndexRef}
+					renderRange={(range, getItemRef) => mapVirtualRange(
+						range,
+						view.slots,
+						(item, index) => (
+							<div
+								key={listboxSlotKey(item)}
+								ref={getItemRef(index)}
+							>
+								{slotNode(item)}
+							</div>
+						),
+					)}
 				/>
 			) : view.groups ? (
 				view.groups.map((group) => (

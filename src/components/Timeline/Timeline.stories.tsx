@@ -2,11 +2,11 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {Timeline, TimelineProps} from './Timeline';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 const ORDER_ITEMS = [
 	{
@@ -77,7 +77,7 @@ export default {
 				options: ['vertical', 'horizontal'],
 			},
 		},
-		currentId: {
+		value: {
 			control: 'text',
 			description: 'Id текущего шага',
 		},
@@ -85,14 +85,16 @@ export default {
 } satisfies Meta<typeof Timeline>;
 
 export const Playground: Story<TimelineProps> = {
+	name: 'Playground',
 	args: {
 		orientation: 'vertical',
 		items: ORDER_ITEMS,
 	},
-	parameters: story('Статусы заказа. Controls: orientation, currentId.'),
+	parameters: story('Статусы заказа. Controls: orientation, value.'),
 };
 
 export const Statuses: Story<TimelineProps> = {
+	name: 'Variants: Statuses',
 	args: {
 		items: [
 			{
@@ -109,15 +111,17 @@ export const Statuses: Story<TimelineProps> = {
 };
 
 export const Horizontal: Story<TimelineProps> = {
+	name: 'Variants: Horizontal',
 	args: {
 		orientation: 'horizontal',
 		items: DETAIL_ITEMS,
-		currentId: '2',
+		value: '2',
 	},
 	parameters: story('Горизонтальная ориентация с акцентом на текущем шаге.'),
 };
 
 export const CollapsibleDetails: Story<TimelineProps> = {
+	name: 'Variants: Collapsible details',
 	args: {
 		items: DETAIL_ITEMS,
 		defaultExpandedIds: ['1'],
@@ -125,15 +129,17 @@ export const CollapsibleDetails: Story<TimelineProps> = {
 	parameters: story('`details` раскрываются нативным `<details>` / `<summary>`.'),
 };
 
-export const CurrentId: Story<TimelineProps> = {
+export const CurrentValue: Story<TimelineProps> = {
+	name: 'Variants: Current value',
 	args: {
 		items: DETAIL_ITEMS,
-		currentId: '2',
+		value: '2',
 	},
-	parameters: story('`currentId` — визуальный акцент на текущем пункте.'),
+	parameters: story('`value` — визуальный акцент на текущем пункте.'),
 };
 
 export const Empty: Story<TimelineProps> = {
+	name: 'Edge cases: Empty',
 	args: {
 		items: [],
 	},
@@ -141,6 +147,7 @@ export const Empty: Story<TimelineProps> = {
 };
 
 export const OverflowText: Story<TimelineProps> = {
+	name: 'Edge cases: Overflow text',
 	args: {
 		items: [
 			{
@@ -157,6 +164,7 @@ export const OverflowText: Story<TimelineProps> = {
 };
 
 export const Interaction: Story<TimelineProps> = {
+	name: 'Interaction',
 	args: {
 		items: DETAIL_ITEMS,
 	},
@@ -167,25 +175,27 @@ export const Interaction: Story<TimelineProps> = {
 };
 
 export const UsageExample: Story<TimelineProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 440}}>
-			<Card
-				header={(
-					<Stack gap='none'>
+			<Card>
+				<Card.Header>
+					<Flex direction='column' gap='none'>
 						<Title level={4}>
 							Заказ #1042
 						</Title>
 						<Text size='xs' color='muted'>
 							История статусов
 						</Text>
-					</Stack>
-				)}
-			>
-				<Timeline
-					items={DETAIL_ITEMS}
-					currentId='2'
-					defaultExpandedIds={['2']}
-				/>
+					</Flex>
+				</Card.Header>
+				<Card.Body>
+					<Timeline
+						items={DETAIL_ITEMS}
+						value='2'
+						defaultExpandedIds={['2']}
+					/>
+				</Card.Body>
 			</Card>
 		</div>
 	),

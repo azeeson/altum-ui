@@ -1,8 +1,9 @@
 .gallery {
   display: flex;
+  isolation: isolate;
 
   flex-direction: column;
-  gap: var(--altum-g-space-4);
+  gap: var(--altum-g-space-3);
 
   width: 100%;
 
@@ -14,10 +15,10 @@
 
     min-height: var(--altum-image-gallery-viewport-min);
 
-    border: 1px dashed var(--altum-color-border);
+    border: 0;
     border-radius: var(--altum-g-radius);
 
-    background-color: var(--altum-color-surface);
+    background-color: var(--altum-color-surface-subtle);
   }
 
   & .emptyText {
@@ -64,61 +65,44 @@
   /* Три класса: токены должны перебить `.btn.ghost` независимо от порядка CSS. */
   & .mainArea .navBtn {
 
-    --altum-btn-bg: var(--altum-image-gallery-nav-bg, var(--altum-color-surface));
-    --altum-btn-bg-hover: var(--altum-btn-bg);
-    --altum-btn-bg-active: var(--altum-btn-bg);
-    --altum-btn-border: var(--altum-image-gallery-nav-border, var(--altum-color-border));
-    --altum-btn-text: var(--altum-image-gallery-nav-color, inherit);
-    --altum-btn-text-hover: var(--altum-btn-text);
+    --_bg: var(--altum-image-gallery-nav-bg, var(--altum-color-surface));
+    --_bd: var(--altum-image-gallery-nav-border, var(--altum-color-border));
+    --_fg: var(--altum-image-gallery-nav-color, inherit);
     --altum-btn-shadow: var(--altum-shadow-surface);
 
-    --_o: 1;
+    --local-nav-opacity: 1;
     position: absolute;
     top: 50%;
     z-index: var(--altum-g-z-raised-above);
 
-    opacity: var(--_o);
+    opacity: var(--local-nav-opacity);
 
     translate: 0 -50%;
 
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        --_bg: var(--altum-image-gallery-nav-hover-bg, var(--altum-color-surface-hover));
+      }
+    }
+
+    &:active:not(:disabled) {
+      --_bg: var(--altum-image-gallery-nav-active-bg, var(--altum-color-surface-active));
+    }
+
     &:disabled {
-      --_o: 0.35;
+      --local-nav-opacity: 0.35;
 
       pointer-events: none;
     }
   }
 
   & .navPrev {
-    left: var(--altum-g-space-3);
+    inset-inline-start: var(--altum-g-space-3);
   }
 
   & .navNext {
-    right: var(--altum-g-space-3);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    & .mainArea .navBtn,
-    & .mainArea .navBtn:disabled {
-      --_o: 0;
-
-      pointer-events: none;
-
-      transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    & .mainArea:is(:hover, :focus-within) .navBtn {
-      --_o: 1;
-
-      pointer-events: auto;
-
-      transition-duration: 0.32s;
-
-      &:disabled {
-        --_o: 0.35;
-
-        pointer-events: none;
-      }
-    }
+    inset-inline-end: var(--altum-g-space-3);
   }
 
   & .thumbnails {
@@ -155,15 +139,17 @@
 
     transition: var(--altum-transition-smooth);
 
-    &:hover:not(:disabled) {
-      opacity: 0.9;
+    @media (hover: hover) {
+
+      &:hover:not(:disabled) {
+        opacity: 0.9;
+      }
     }
 
     &[data-active] {
-      border-color: var(--altum-color-brand);
+      border-color: var(--altum-color-focus-border);
 
       opacity: 1;
-      box-shadow: 0 0 0 1px var(--altum-color-brand);
     }
 
     & .thumbnailImage {
@@ -178,7 +164,7 @@
   & .counter {
     align-self: center;
 
-    font-size: var(--altum-g-font-size-2xs);
+    font-size: var(--altum-g-font-size-sm);
     font-weight: var(--altum-g-font-weight-medium);
 
     color: var(--altum-image-gallery-counter-color, var(--altum-color-muted));
@@ -193,6 +179,10 @@
     & .mainArea:is(:hover, :focus-within) .navBtn,
     & .thumbnailBtn {
       transition: none;
+    }
+
+    & .thumbnails {
+      scroll-behavior: auto;
     }
   }
 }

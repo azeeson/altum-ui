@@ -3,9 +3,10 @@ import React, {useState} from 'react';
 import {Progress, ProgressCircle, ProgressProps} from './Progress';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Progress',
@@ -43,16 +44,16 @@ export default {
 				options: ['sm', 'md', 'lg'],
 			},
 		},
-		variant: {
+		tone: {
 			control: {
 				type: 'select',
 				options: [
 					'auto',
-					'primary',
+					'brand',
 					'success',
 					'warning',
-					'error',
-					'info'
+					'danger',
+					'info',
 				],
 			},
 		},
@@ -60,6 +61,7 @@ export default {
 } satisfies Meta<typeof Progress>;
 
 export const Playground: Story<ProgressProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 320}}>
 			<Progress {...args} />
@@ -71,14 +73,19 @@ export const Playground: Story<ProgressProps> = {
 		indeterminate: false,
 		showValueText: true,
 		size: 'md',
-		variant: 'auto',
+		tone: 'auto',
 	},
 	parameters: story('Определённое значение с лейблом и %-valueText.'),
 };
 
 export const Sizes: Story<ProgressProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 320}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 320}}
+		>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<Progress
 					key={size}
@@ -87,50 +94,120 @@ export const Sizes: Story<ProgressProps> = {
 					label={size}
 				/>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Толщина линии sm / md / lg.'),
 };
 
 export const Variants: Story<ProgressProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 320}}>
-			<Progress
-				percentage={30}
-				variant='primary'
-				label='primary'
-			/>
-			<Progress
-				percentage={55}
-				variant='info'
-				label='info'
-			/>
-			<Progress
-				percentage={70}
-				variant='success'
-				label='success'
-			/>
-			<Progress
-				percentage={85}
-				variant='warning'
-				label='warning'
-			/>
-			<Progress
-				percentage={40}
-				variant='error'
-				label='error'
-			/>
-			<Progress
-				percentage={100}
-				variant='auto'
-				label='auto → success на 100%'
-			/>
-		</Stack>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 640}}
+		>
+			<StorySection
+				title='Тон'
+				description='Тон задаёт цвет заполнения и семантику прогресса.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'auto',
+							description: 'Автоматический тон: brand до 100%, success на 100%.',
+						},
+						{
+							value: 'brand',
+							description: 'Акцентный brand для основного прогресса.',
+						},
+						{
+							value: 'info',
+							description: 'Информационный прогресс.',
+						},
+						{
+							value: 'success',
+							description: 'Успешное завершение операции.',
+						},
+						{
+							value: 'warning',
+							description: 'Прогресс, требующий внимания.',
+						},
+						{
+							value: 'danger',
+							description: 'Ошибка или критический прогресс.',
+						},
+					]}
+					render={(tone) => (
+						<Progress
+							percentage={tone === 'auto' ? 100 : 65}
+							tone={tone}
+							label={`tone="${tone}"`}
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Толщина линии синхронизирована с плотностью соседних контролов.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Тонкая линия для плотных списков.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартная толщина по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупная линия для акцентных карточек.',
+						},
+					]}
+					render={(size) => (
+						<Progress
+							percentage={60}
+							size={size}
+							label={`Размер ${size}`}
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Состояние'
+				description='Определённый прогресс показывает процент, indeterminate — анимированную линию без значения.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'determinate',
+							description: 'Известный процент с подписью значения.',
+						},
+						{
+							value: 'indeterminate',
+							description: 'Неопределённая длительность операции.',
+						},
+					]}
+					render={(state) => (
+						<Progress
+							percentage={state === 'determinate' ? 60 : undefined}
+							indeterminate={state === 'indeterminate'}
+							label={state === 'indeterminate' ? 'Синхронизация…' : 'Загрузка'}
+						/>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Тоны заполнения; `auto` становится success при 100%.'),
+	parameters: story(
+		'Все шесть тонов, размеры и определенное/неопределенное состояние Progress.',
+	),
 };
 
 export const Indeterminate: Story<ProgressProps> = {
+	name: 'Variants: Indeterminate',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<Progress indeterminate label='Синхронизация…' />
@@ -140,6 +217,7 @@ export const Indeterminate: Story<ProgressProps> = {
 };
 
 export const Empty: Story<ProgressProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 320}}>
 			<Progress
@@ -152,6 +230,7 @@ export const Empty: Story<ProgressProps> = {
 };
 
 export const OverflowLabel: Story<ProgressProps> = {
+	name: 'Edge cases: Overflow label',
 	render: () => (
 		<div style={{maxWidth: 240}}>
 			<Progress
@@ -165,8 +244,13 @@ export const OverflowLabel: Story<ProgressProps> = {
 };
 
 export const Circular: Story<ProgressProps> = {
+	name: 'Variants: Circular',
 	render: () => (
-		<Inline gap='md' align='center'>
+		<Flex
+			width='auto'
+			gap='md'
+			align='center'
+		>
 			<ProgressCircle percentage={45} label='CPU' />
 			<ProgressCircle percentage={85} diameter={70} />
 			<ProgressCircle
@@ -175,14 +259,19 @@ export const Circular: Story<ProgressProps> = {
 				label='Ожидание'
 				showValueText={false}
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('ProgressCircle в публичном API.'),
 };
 
 export const CircularSizes: Story<ProgressProps> = {
+	name: 'Variants: Circular sizes',
 	render: () => (
-		<Inline gap='md' align='end'>
+		<Flex
+			width='auto'
+			gap='md'
+			align='end'
+		>
 			<ProgressCircle
 				percentage={60}
 				size='sm'
@@ -198,24 +287,34 @@ export const CircularSizes: Story<ProgressProps> = {
 				size='lg'
 				label='lg'
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Диаметры круга по size.'),
 };
 
 export const Interaction: Story<ProgressProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState(20);
 		return (
-			<Stack gap='md' style={{maxWidth: 320}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 320}}
+			>
 				<Progress
 					percentage={value}
 					label='Загрузка'
 				/>
-				<Inline gap='sm'>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
 					<Button
 						size='sm'
-						variant='secondary'
+						tone='neutral'
+						appearance='outline'
 						onClick={() => setValue((n) => Math.max(0, n - 15))}
 					>
 						−15%
@@ -226,8 +325,8 @@ export const Interaction: Story<ProgressProps> = {
 					>
 						+15%
 					</Button>
-				</Inline>
-			</Stack>
+				</Flex>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -243,29 +342,32 @@ export const Interaction: Story<ProgressProps> = {
 };
 
 export const UsageExample: Story<ProgressProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			variant='outlined'
-			header={(
+			style={{maxWidth: 360}}
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Экспорт отчёта
 				</Text>
-			)}
-			style={{maxWidth: 360}}
-		>
-			<Stack gap='md'>
-				<Progress
-					percentage={72}
-					label='PDF'
-					size='sm'
-				/>
-				<Progress
-					percentage={40}
-					label='CSV'
-					size='sm'
-					variant='info'
-				/>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='md'>
+					<Progress
+						percentage={72}
+						label='PDF'
+						size='sm'
+					/>
+					<Progress
+						percentage={40}
+						label='CSV'
+						size='sm'
+						tone='info'
+					/>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Несколько Progress в карточке экспорта.'),

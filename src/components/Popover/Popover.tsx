@@ -8,85 +8,37 @@ export type {
 
 import {
 	useCallback,
-	useMemo,
+	useLayoutEffect,
 	useRef,
 	type CSSProperties,
 } from 'react';
 import {Box} from '../Box/Box';
 import {Overlay} from '../Overlay/Overlay';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
 import {useAnchor} from '../../hooks/useAnchor';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {
 	anchorNameFor,
+	isPopoverOpen,
 	popoverDomId,
 	positionArea,
-	readPlacedSide,
+	showPopover,
 } from '../../core/utils/popover';
-import {renderChildren} from '../../core/utils/renderChildren';
-import type {AnchorSide} from '../../types';
 import floating from '../../styles/floating.module.css';
 import styles from './Popover.module.css';
 
-function anchorFor(panel: HTMLElement, source: EventTarget | null): Element | null {
-	if (source instanceof Element) return source;
-	if (panel.id === '') return null;
-	return document.querySelector(`[popovertarget="${CSS.escape(panel.id)}"]`);
-}
-
-/**
- * Куда панель встанет после flip.
- * Замер идёт на копии: если показать саму панель до открытия,
- * браузер запоминает её закрытый transform и пропускает `@starting-style`.
- */
-function measurePlacedSide(panel: HTMLElement, anchor: Element, preferred: AnchorSide): AnchorSide {
-	if (panel.matches(':popover-open')) return readPlacedSide(panel, preferred);
-	const parent = panel.parentElement;
-	if (!parent) return preferred;
-
-	const clone = panel.cloneNode(true);
-	if (!(clone instanceof HTMLElement)) return preferred;
-	clone.removeAttribute('id');
-	clone.setAttribute('aria-hidden', 'true');
-	clone.inert = true;
-	clone.style.setProperty('display', 'block', 'important');
-	clone.style.setProperty('visibility', 'hidden', 'important');
-	clone.style.setProperty('pointer-events', 'none', 'important');
-	parent.appendChild(clone);
-	try {
-		anchor.getBoundingClientRect();
-		return readPlacedSide(clone, preferred);
-	} finally {
-		clone.remove();
-	}
-}
-
-function syncPlacedSide(panel: HTMLElement, source: EventTarget | null, preferred: AnchorSide) {
-	const anchor = anchorFor(panel, source);
-	const placed = anchor ? measurePlacedSide(panel, anchor, preferred) : preferred;
-	if (panel.getAttribute('data-placed') !== placed) panel.setAttribute('data-placed', placed);
-}
-
-function openingSource(event: Event): EventTarget | null | undefined {
-	if (!('newState' in event)) return undefined;
-	const toggle = event as Event & {
-		newState?: string;
-		source?: EventTarget | null;
-	};
-	if (toggle.newState !== 'open') return undefined;
-	return toggle.source ?? null;
-}
-
 /**
  * Немодальная панель у триггера: текст, форма, фильтры, календарь.
- * Хост — `Overlay variant="floating"` (`popover="auto"`). Сторона — CSS Anchor Positioning.
- * Вход масштабируется от грани, которой панель реально прижата к якорю, в том числе после flip.
+ * Хост — `Overlay variant="floating"` (`popover="auto"`). Сторона и flip — CSS Anchor Positioning.
+ * Появление и закрытие — общий transition `Overlay`.
  * Клик внутри не закрывает. `Tab` ходит по полям и дальше по странице: фокус не запирается.
  *
  * @component
  * @example
- * <Popover trigger={<Button>Фильтры</Button>}>
+ * <Popover
+ *   trigger={(props, ref) => <Button {...props} rootRef={ref}>Фильтры</Button>}
+ * >
  *   Форма фильтров
  * </Popover>
  */
@@ -99,49 +51,57 @@ export function Popover({
 	variant = 'panel',
 	className,
 	role,
+	'aria-label': ariaLabel,
+	'aria-labelledby': ariaLabelledBy,
 	side = 'bottom',
 	align = 'center',
 	widthMode,
 	popoverTargetAction = 'toggle',
+	open,
 	defaultOpen = false,
-	onToggle,
+	onOpenChange,
 	panelRef,
+	rootRef,
 }: PopoverProps) {
 	const generatedId = useFallbackId();
 	const popoverId = id ?? popoverDomId(generatedId);
 	const anchorName = anchorNameFor(popoverId);
-	const localPanelRef = useRef<HTMLElement | null>(null);
+	const [localPanelRef, setPanelRef] = useJoinedRef(panelRef);
+	const [, setRootRef] = useJoinedRef(rootRef);
 	const anchorRef = useRef<HTMLElement | null>(null);
-	const sideRef = useRef(side);
-	sideRef.current = side;
-	const onBeforeToggle = useRef((event: Event) => {
-		const panel = event.currentTarget;
-		if (!(panel instanceof HTMLElement)) return;
-		const source = openingSource(event);
-		if (source === undefined) return;
-		syncPlacedSide(panel, source, sideRef.current);
-	}).current;
 	const area = positionArea(side, align);
 
 	const assignAnchor = useAnchor(anchorName, anchorRef);
+	const setAnchorRef = useCallback((node: HTMLElement | null) => {
+		const previous = anchorRef.current;
+		if (previous && previous !== node) previous.removeAttribute('data-popover-open');
+		assignAnchor(node);
+		node?.toggleAttribute('data-popover-open', isPopoverOpen(localPanelRef.current));
+	}, [assignAnchor, localPanelRef]);
 
-	const setPanelRef = useMemo(() => uRef(localPanelRef, panelRef), [panelRef]);
+	const controlled = open !== undefined;
 	const setPanelRefs = useCallback((node: HTMLElement | null) => {
-		const prev = localPanelRef.current;
-		if (prev && prev !== node) prev.removeEventListener('beforetoggle', onBeforeToggle);
 		setPanelRef(node);
-		if (!node) return;
-		node.removeEventListener('beforetoggle', onBeforeToggle);
-		node.addEventListener('beforetoggle', onBeforeToggle);
-		if (!defaultOpen || disabled || node.matches(':popover-open')) return;
-		syncPlacedSide(node, null, sideRef.current);
-		node.showPopover();
+		if (!node || controlled || !defaultOpen || disabled || isPopoverOpen(node)) return;
+		showPopover(node);
 	}, [
+		controlled,
 		defaultOpen,
 		disabled,
-		onBeforeToggle,
 		setPanelRef,
 	]);
+	const setLayerRef = useCallback((node: HTMLElement | null) => {
+		setPanelRefs(node);
+		setRootRef(node);
+	}, [setPanelRefs, setRootRef]);
+	const handleOpenChange = (next: boolean) => {
+		anchorRef.current?.toggleAttribute('data-popover-open', next);
+		onOpenChange?.(next);
+	};
+
+	useLayoutEffect(() => {
+		if (open !== undefined) anchorRef.current?.toggleAttribute('data-popover-open', open);
+	}, [open]);
 
 	const triggerSlotProps: PopoverTriggerSlotProps = disabled
 		? {}
@@ -149,37 +109,38 @@ export function Popover({
 			popovertarget: popoverId,
 			popovertargetaction: popoverTargetAction,
 		};
-	const panelStyle = useMemo(() => ({
+	const panelStyle = {
 		'--altum-popover-anchor': anchorName,
 		'--altum-popover-area': area,
-	}) as CSSProperties, [anchorName, area]);
+	} as CSSProperties;
 
 	return (
 		<>
-			{renderChildren({
-				children: trigger,
-				props: {
+			{trigger(
+				{
 					...triggerProps,
 					...triggerSlotProps,
 				},
-				contentRef: assignAnchor,
-			})}
+				setAnchorRef,
+			)}
 			<Overlay
 				variant='floating'
 				id={popoverId}
-				rootRef={setPanelRefs}
+				open={open}
+				rootRef={setLayerRef}
 				role={role ?? 'dialog'}
+				aria-label={ariaLabel}
+				aria-labelledby={ariaLabelledBy}
 				className={cn(
 					floating.panel,
 					styles.anchor,
-					widthMode != null && styles.sized,
 					styles.content,
 					className,
 				)}
 				style={panelStyle}
 				data-side={side}
 				data-width-mode={widthMode}
-				onOpenChange={onToggle}
+				onOpenChange={handleOpenChange}
 			>
 				{variant === 'panel' ? (
 					<Box

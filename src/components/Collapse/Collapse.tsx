@@ -5,19 +5,19 @@ export type {
 	CollapseProps,
 } from './Collapse.types';
 
-import styles from './Collapse.module.css';
-import {cn} from '../../core/utils/cn';
 import type {HTMLAttributes} from 'react';
+import {cn} from '../../core/utils/cn';
+import styles from './Collapse.module.css';
 
 /**
- * Плавное раскрытие и сворачивание блока по высоте.
- * Анимация гасится системным `prefers-reduced-motion`.
- * Закрытый блок исключается из Tab и скринридеров атрибутом `inert`.
+ * Управляемое раскрытие блока по высоте: `open` переключает видимость без встроенного триггера.
+ * Закрытый контент остаётся в DOM, но исключается из Tab и дерева доступности через `inert`.
+ * Анимация отключается при `prefers-reduced-motion`.
  *
  * @component
  * @example
  * <Collapse open={expanded}>
- *   <p>Дополнительные детали секции</p>
+ *   <Text size='sm'>Дополнительные детали секции</Text>
  * </Collapse>
  */
 export function Collapse({
@@ -32,9 +32,10 @@ export function Collapse({
 			{...rest}
 			ref={rootRef}
 			className={cn(styles.root, className)}
-			aria-hidden={!open}
-			{...({inert: !open ? '' : undefined} as unknown as HTMLAttributes<HTMLDivElement>)}
+			data-collapse=''
 			data-expanded={open ? '' : undefined}
+			aria-hidden={!open || undefined}
+			{...(!open ? {inert: ''} as HTMLAttributes<HTMLDivElement> : {})}
 		>
 			<div className={styles.inner}>
 				{children}

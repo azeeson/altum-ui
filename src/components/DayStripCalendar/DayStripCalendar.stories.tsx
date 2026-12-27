@@ -5,14 +5,14 @@ import {
 	DayStripCalendarProps,
 } from './DayStripCalendar';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
 import {formatMonthYear, isSameDay} from '../Calendar/Calendar.utils';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_calendar} from '../../locales/slices/calendar.ru';
+import {calendarRu as ru_calendar} from '../../locales/domains/dates';
+import {Flex} from '../Flex';
 
 const localeFallback = {
 	calendar: ru_calendar,
@@ -34,7 +34,7 @@ export default {
 		controls: {
 			exclude: [
 				'value',
-				'onChange',
+				'onChangeValue',
 				'viewDate',
 				'onViewDateChange',
 				'renderDay',
@@ -65,7 +65,7 @@ export default {
 			control: 'boolean',
 			description: 'Кнопки prev / next',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 			description: 'Колбэк выбранной даты',
 		},
@@ -73,6 +73,7 @@ export default {
 } satisfies Meta<typeof DayStripCalendar>;
 
 export const Playground: Story<DayStripCalendarProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [value, setValue] = useState(STORY_DATE);
 		const {messages} = useLocale(localeFallback);
@@ -87,7 +88,7 @@ export const Playground: Story<DayStripCalendarProps> = {
 				<DayStripCalendar
 					{...args}
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 				/>
 				<Text size='sm' color='secondary'>
 					Выбрано:
@@ -110,12 +111,13 @@ export const Playground: Story<DayStripCalendarProps> = {
 };
 
 export const FiveDays: Story<DayStripCalendarProps> = {
+	name: 'Variants: Five days',
 	render: function FiveDaysRender() {
 		const [value, setValue] = useState(STORY_DATE);
 		return (
 			<DayStripCalendar
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 				daysCount={5}
 				showHeader
 			/>
@@ -125,12 +127,13 @@ export const FiveDays: Story<DayStripCalendarProps> = {
 };
 
 export const SundayStart: Story<DayStripCalendarProps> = {
+	name: 'Variants: Sunday start',
 	render: function SundayStartRender() {
 		const [value, setValue] = useState(STORY_DATE);
 		return (
 			<DayStripCalendar
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 				weekStartsOn={0}
 			/>
 		);
@@ -139,12 +142,13 @@ export const SundayStart: Story<DayStripCalendarProps> = {
 };
 
 export const WithoutChrome: Story<DayStripCalendarProps> = {
+	name: 'Variants: Without chrome',
 	render: function WithoutChromeRender() {
 		const [value, setValue] = useState(STORY_DATE);
 		return (
 			<DayStripCalendar
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 				showHeader={false}
 				showNav={false}
 			/>
@@ -154,6 +158,7 @@ export const WithoutChrome: Story<DayStripCalendarProps> = {
 };
 
 export const CustomDay: Story<DayStripCalendarProps> = {
+	name: 'Compositions: Custom day',
 	render: function CustomDayRender() {
 		const [value, setValue] = useState(STORY_DATE);
 		const markers = [STORY_DATE, new Date(STORY_DATE.getTime() + 2 * 86400000),];
@@ -161,7 +166,7 @@ export const CustomDay: Story<DayStripCalendarProps> = {
 		return (
 			<DayStripCalendar
 				value={value}
-				onChange={setValue}
+				onChangeValue={setValue}
 				renderDay={({date, dayOfMonth, weekdayLabel, isSelected}) => (
 					<>
 						<span style={{
@@ -200,14 +205,15 @@ export const CustomDay: Story<DayStripCalendarProps> = {
 };
 
 export const Interaction: Story<DayStripCalendarProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState(STORY_DATE);
 		const {messages} = useLocale(localeFallback);
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<DayStripCalendar
 					value={value}
-					onChange={setValue}
+					onChangeValue={setValue}
 				/>
 				<Text size='sm' color='secondary'>
 					Выбрано:
@@ -217,7 +223,7 @@ export const Interaction: Story<DayStripCalendarProps> = {
 					{' '}
 					{value.getDate()}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -227,35 +233,55 @@ export const Interaction: Story<DayStripCalendarProps> = {
 };
 
 export const UsageExample: Story<DayStripCalendarProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [value, setValue] = useState(STORY_DATE);
 		const {messages} = useLocale(localeFallback);
 		return (
 			<Card
 				style={{maxWidth: 480}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Слоты на день
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<DayStripCalendar
-						value={value}
-						onChange={setValue}
-					/>
-					<Text size='sm'>
-						{formatMonthYear(value, messages.calendar.months)}
-						,
-						{' '}
-						{value.getDate()}
-					</Text>
-					<Button size='sm' variant='primary'>
-						Записать на эту дату
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<DayStripCalendar
+							value={value}
+							onChangeValue={setValue}
+						/>
+						<Text size='sm'>
+							{formatMonthYear(value, messages.calendar.months)}
+							,
+							{' '}
+							{value.getDate()}
+						</Text>
+						<Button size='sm' >
+							Записать на эту дату
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
 	parameters: story('Полоса дней в карточке записи на приём.'),
+};
+
+export const EdgeCases: Story<DayStripCalendarProps> = {
+	name: 'Edge cases: Narrow strip without selection',
+	render: function EdgeCasesRender() {
+		const [value, setValue] = useState<Date | undefined>(undefined);
+		return (
+			<div style={{maxWidth: 280}}>
+				<DayStripCalendar
+					value={value}
+					onChangeValue={setValue}
+					daysCount={14}
+				/>
+			</div>
+		);
+	},
+	parameters: story('Узкая полоса на 14 дней без выбранной даты.'),
 };

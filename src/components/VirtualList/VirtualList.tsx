@@ -1,32 +1,18 @@
 import {
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-	useTransition,
 	type ReactNode,
-	type UIEvent,
 } from 'react';
 import styles from './VirtualList.module.css';
 import scroll from '../../styles/scrollable.module.css';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {mapVirtualRange} from '../../core/utils/virtualRange';
+import {setRef} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
 import {useLocale} from '../../locales/localeContext';
-import type {
-	MountRange,
-	VirtualListHandle,
-	VirtualListProps,
-} from './VirtualList.types';
-import {
-	DEFAULT_ESTIMATE,
-	DEFAULT_OVERSCAN,
-	EMPTY_RANGE,
-	VirtualizerEngine,
-	buildOffsets,
-	resolveEstimate,
-} from './VirtualList.utils';
-import {ruSlice as ru_virtualList} from '../../locales/slices/virtualList.ru';
+import {useVirtualizer} from '../../hooks/useVirtualizer';
+import {EmptyState} from '../EmptyState/EmptyState';
+import {Skeleton} from '../Skeleton/Skeleton';
+import type {VirtualListProps} from './VirtualList.types';
+import {virtualListRu as ru_virtualList} from '../../locales/domains/data';
 
 const localeFallback = {
 	virtualList: ru_virtualList,
@@ -36,11 +22,9 @@ export type {
 	VirtualListAlign,
 	VirtualListRenderItemInfo,
 	VirtualListRange,
-	VirtualScrollMetrics,
-	VirtualScrollMetricsStore,
-	VirtualListOnRangeChangeOptions,
 	VirtualListProps,
 	VirtualListHandle,
+	ScrollTarget,
 } from './VirtualList.types';
 
 /**
@@ -58,213 +42,132 @@ export type {
  */
 export const VirtualList = <T,>({
 	items,
-	estimateSize = DEFAULT_ESTIMATE,
-	overscan = DEFAULT_OVERSCAN,
+	estimateSize = 48,
+	overscan = 4,
 	height,
 	gap = 0,
 	getItemKey,
 	renderItem,
 	itemWrapper = true,
+	loading = false,
+	loadingRows = 5,
+	empty,
 	className,
 	style,
 	onScroll,
 	onRangeChange,
-	onRangeChangeOptions,
 	'aria-label': ariaLabel,
 	scrollElement,
 	useWindowScroll = false,
-	scrollMetrics,
-	scrollMetricsStore,
 	controlRef,
 	rootRef,
 	...rest
 }: VirtualListProps<T>) => {
 	const {t} = useLocale(localeFallback);
-	const localRootRef = useRef<HTMLDivElement>(null);
-	const composedRootRef = useMemo(() => uRef(localRootRef, rootRef), [rootRef]);
-	const count = items.length;
-	const isExternal = useWindowScroll || scrollElement != null;
-	const usesExternalMetrics = scrollMetrics != null || scrollMetricsStore != null;
-	const [measureVersion, setMeasureVersion] = useState(0);
-	const [range, setRange] = useState<MountRange>(EMPTY_RANGE);
-	const [, startTransition] = useTransition();
-	const engineRef = useRef<VirtualizerEngine | null>(null);
-
-	const offsets = useMemo(
-		() => buildOffsets(
-			count,
-			(index) => engineRef.current?.getItemSize(index, estimateSize)
-				?? resolveEstimate(estimateSize, index),
-			gap,
-		),
-		// measureVersion форсирует пересчёт после ResizeObserver.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[
-			count,
-			estimateSize,
-			gap,
-			measureVersion,
-		],
-	);
-
-	if (!engineRef.current) {
-		engineRef.current = new VirtualizerEngine({
-			offsets,
-			estimateSize,
-			overscan,
-			external: isExternal,
-			windowScroll: useWindowScroll,
-			scrollElement,
-			metricsMode: usesExternalMetrics,
-			scrollMetrics,
-			scrollMetricsStore,
-			onScroll,
-			onRangeChange,
-			onRangeChangeOptions,
-			getRoot: () => localRootRef.current,
-			setRange: (next, transition) => {
-				if (transition) startTransition(() => setRange(next));
-				else setRange(next);
-			},
-			onMeasure: () => setMeasureVersion((value) => value + 1),
-		});
-	}
-	const engine = engineRef.current;
-
-	useLayoutEffect(() => {
-		engine.update({
-			offsets,
-			estimateSize,
-			overscan,
-			external: isExternal,
-			windowScroll: useWindowScroll,
-			scrollElement,
-			metricsMode: usesExternalMetrics,
-			scrollMetrics,
-			scrollMetricsStore,
-			onScroll,
-			onRangeChange,
-			onRangeChangeOptions,
-		});
+	const [localRootRef, composedRootRef] = useJoinedRef(rootRef);
+	const ownScroll = !useWindowScroll && scrollElement == null && height != null;
+	const virtualizer = useVirtualizer({
+		count: items.length,
+		estimateSize,
+		overscan,
+		gap,
+		height,
+		scrollElement,
+		useWindowScroll,
+		listElement: localRootRef,
+		onRangeChange,
+		onScroll: onScroll
+			? (event) => {
+				onScroll(event);
+			}
+			: undefined,
 	});
 
-	useLayoutEffect(() => {
-		engine.pruneItemRefs(range);
-	}, [engine, range]);
+	setRef(controlRef, {
+		scrollToIndex: virtualizer.scrollToIndex,
+		scrollToOffset: virtualizer.scrollToOffset,
+		getScrollElement: virtualizer.getScrollElement,
+	});
 
-	useEffect(() => () => engine.disposeItems(), [engine]);
-
-	useLayoutEffect(() => {
-		engine.refresh(false);
-	}, [
-		engine,
-		offsets,
-		overscan,
-		scrollMetrics?.clientHeight,
-		scrollMetrics?.scrollTop,
-		scrollMetricsStore,
-		isExternal,
-		useWindowScroll,
-		scrollElement,
-	]);
-
-	useLayoutEffect(() => {
-		engine.correctScroll();
-	}, [
-		engine,
-		measureVersion,
-		offsets.total,
-		isExternal,
-	]);
-
-	useEffect(() => engine.listen(), [
-		engine,
-		isExternal,
-		usesExternalMetrics,
-		useWindowScroll,
-		scrollElement,
-		scrollMetricsStore,
-	]);
-
-	const control = useMemo<VirtualListHandle>(() => ({
-		scrollToOffset: (offset) => engine.scrollToOffset(offset),
-		scrollToIndex: (index, options) => engine.scrollToIndex(index, options),
-		getScrollElement: () => engine.getScrollElement(),
-	}), [engine]);
-	if (controlRef) controlRef.current = control;
-
-	const handleSelfScroll = (event: UIEvent<HTMLDivElement>) => {
-		engine.handleSelfScroll(event.currentTarget, event);
-	};
-
-	const cells: ReactNode[] = [];
-	if (range.end >= range.start) {
-		for (let index = range.start; index <= range.end; index += 1) {
-			const item = items[index];
-			if (item === undefined) continue;
-			const key = getItemKey?.(item, index) ?? index;
-			const body = renderItem({
-				item,
-				index,
-			});
-			if (itemWrapper) {
-				cells.push(
-					<div
-						key={key}
-						ref={engine.getItemRef(index)}
-						role='listitem'
-						aria-posinset={index + 1}
-						aria-setsize={count}
-						className={styles.item}
-					>
-						{body}
-					</div>,
-				);
-			} else {
-				cells.push(
-					<span
-						key={key}
-						style={{display: 'contents'}}
-					>
-						{body}
-					</span>,
-				);
-			}
-		}
-	}
-
-	// Transform только из React range: eager translate3d до commit startTransition
-	// рассинхронизирует визуальное окно и смонтированные строки.
-	const contentOffset = offsets.list[range.start] ?? 0;
+	const {range, totalSize, startOffset, getItemRef} = virtualizer;
+	const stateNode = loading
+		? (
+			<div
+				className={styles.state}
+				aria-busy
+				aria-label={t('virtualList.loading')}
+			>
+				<Skeleton
+					variant='table'
+					rows={Math.max(1, loadingRows)}
+					columns={2}
+				/>
+			</div>
+		)
+		: items.length === 0
+			? (
+				<div className={styles.state} aria-live='polite'>
+					{empty ?? <EmptyState size='sm' title={t('virtualList.empty')} />}
+				</div>
+			)
+			: null;
+	const cells: ReactNode[] = mapVirtualRange(range, items, (item, index) => {
+		const key = getItemKey?.(item, index) ?? index;
+		const body = renderItem({
+			item,
+			index,
+		});
+		return itemWrapper ? (
+			<div
+				key={key}
+				ref={getItemRef(index)}
+				role='listitem'
+				aria-posinset={index + 1}
+				aria-setsize={items.length}
+				className={styles.item}
+			>
+				{body}
+			</div>
+		) : (
+			<span
+				key={key}
+				className={styles.measure}
+			>
+				{body}
+			</span>
+		);
+	});
 
 	return (
 		<div
 			{...rest}
 			ref={composedRootRef}
-			className={cn(!isExternal && scroll.area, styles.root, className)}
+			className={cn(ownScroll && scroll.area, styles.root, className)}
 			style={{
-				...(isExternal ? undefined : {height}),
+				...(ownScroll ? {height} : undefined),
 				...style,
 			}}
-			onScroll={isExternal || usesExternalMetrics ? undefined : handleSelfScroll}
 			role='list'
 			aria-label={ariaLabel ?? t('virtualList.ariaLabel')}
-			data-external={isExternal ? '' : undefined}
+			data-external={ownScroll ? undefined : ''}
+			aria-busy={loading || undefined}
 		>
-			<div
-				className={styles.spacer}
-				style={{height: offsets.total}}
-			>
+			{stateNode ?? (
 				<div
-					className={styles.content}
-					style={{
-						gap,
-						transform: `translate3d(0, ${contentOffset}px, 0)`,
-					}}
+					className={styles.spacer}
+					style={{height: totalSize}}
 				>
-					{cells}
+					<div
+						className={styles.content}
+						style={{
+							gap,
+							transform: `translate3d(0, ${startOffset}px, 0)`,
+						}}
+					>
+						{cells}
+					</div>
 				</div>
-			</div>
+			)}
 		</div>
 	);
 };

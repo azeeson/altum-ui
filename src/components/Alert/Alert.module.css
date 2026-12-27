@@ -1,92 +1,122 @@
 .alert {
-  --altum-alert-bg-amt: 16%;
-
-  position: relative;
-
   align-items: flex-start;
+  gap: var(--altum-g-space-2_5);
 
-  padding: var(--altum-g-space-3) var(--altum-g-space-4);
+  padding: 12px 14px;
 
-  /* Тонкая статусная рамка — инлайн-блок, не нейтральная карточка тоста. */
-  border: 1px solid
-    color-mix(
-      in srgb,
-      var(--altum-status-fill, var(--altum-color-status-info)) 48%,
-      var(--altum-color-border)
-    );
-  border-radius: var(--altum-g-radius);
+  /* Мягкая заливка тона без рамки и статусной полосы. */
+  border: 0;
+  border-radius: var(--altum-radius-surface);
 
   color: var(--altum-color-text);
-  /* Чуть бледнее hover статуса: на ширине баннера заливка читается, но не спорит с текстом. */
-  background-color: color-mix(
-    in srgb,
-    var(--altum-status-fill, var(--altum-color-status-info)) var(--altum-alert-bg-amt),
-    var(--altum-status-bg-base, var(--altum-color-surface))
-  );
+  background-color: var(--altum-alert-bg-color, var(--altum-color-surface));
 
-  &::before {
-    position: absolute;
-    top: var(--altum-g-radius);
-    bottom: var(--altum-g-radius);
-    left: 0;
-
-    content: '';
-
-    width: var(--altum-g-space-1);
-
-    border-radius: 0 var(--altum-g-radius) var(--altum-g-radius) 0;
-
-    background-color: var(--altum-status-fill, var(--altum-color-status-info));
-  }
-
-  & .icon {
-    margin-top: var(--altum-g-space-1);
+  & [data-status-icon] {
+    margin-top: 2px;
 
     color: var(--altum-status-fg, var(--altum-status-fill));
   }
 
-  & .title {
+  & [data-status-body] {
+    gap: 3px;
+  }
+
+  & [data-status-title] {
+    margin: 0;
+
+    font-family: var(--altum-g-font-family-ui);
     font-size: var(--altum-g-font-size-sm);
-    font-weight: var(--altum-g-font-weight-semibold);
-    line-height: var(--altum-g-line-height-xs);
+    font-weight: var(--altum-g-font-weight-medium);
+    line-height: 1.35;
 
     color: var(--altum-status-fg, var(--altum-status-fill));
   }
 
-  & .content {
+  & [data-status-description] {
     font-size: var(--altum-g-font-size-sm);
-    line-height: var(--altum-g-line-height-base);
+    font-weight: var(--altum-g-font-weight-normal);
+    line-height: 1.45;
 
     color: var(--altum-color-text);
   }
 
-  & .actions {
+  & [data-status-actions] {
     flex-wrap: wrap;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--altum-g-space-2);
+
+    margin-top: var(--altum-g-space-1);
   }
 
-  /* Кнопки слота и крестик берут пигмент алерта, не chrome страницы и оверлея. */
-  & .actions button {
-    --altum-btn-border: color-mix(in srgb, var(--altum-status-fill) 42%, var(--altum-color-border));
-    --altum-btn-text: var(--altum-status-fg, var(--altum-color-text));
-    --altum-btn-text-hover: var(--altum-status-fg, var(--altum-color-text));
-    --altum-btn-bg: color-mix(in srgb, var(--altum-status-fill) 14%, var(--altum-color-surface));
-    --altum-btn-bg-hover: color-mix(in srgb, var(--altum-status-fill) 28%, var(--altum-color-surface));
-    --altum-btn-bg-active: color-mix(in srgb, var(--altum-status-fill) 40%, var(--altum-color-surface));
+  & [data-status-actions] > button[data-appearance='ghost']:first-child {
+    margin-inline-start: calc(-1 * var(--altum-control-pad-x-sm));
+  }
+
+  /* Outline-действие — статусная плашка; solid сохраняет собственный тон. */
+  & [data-status-actions] button[data-appearance='outline']:not([aria-pressed='true'], [data-selected]) {
+    --_bd: var(--altum-alert-border-color);
+    --_fg: var(--altum-status-fg, var(--altum-color-text));
+    --_bg: var(--altum-alert-action-bg);
+    --altum-btn-shadow: none;
+    --altum-btn-focus-ring: var(--altum-color-focus-border);
+    --_fs: var(--altum-g-font-size-xs);
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        --_bd: color-mix(in oklch, var(--altum-status-fill) 42%, transparent);
+        --_bg: var(--altum-alert-action-hover);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      --_bd: color-mix(in oklch, var(--altum-status-fill) 52%, transparent);
+      --_bg: var(--altum-alert-action-active);
+    }
+
+    &:focus-visible {
+      --_bd: var(--altum-status-fill);
+    }
+  }
+
+  & [data-status-actions] button[data-appearance='ghost']:not([aria-pressed='true'], [data-selected]) {
+    --_bd: transparent;
+    --_fg: var(--altum-status-fg, var(--altum-color-text));
+    --_bg: transparent;
     --altum-btn-shadow: 0 0 0 0 transparent;
-    --altum-btn-focus-ring: var(--altum-status-fill);
-    --altum-btn-font-size: var(--altum-g-font-size-xs);
+    --altum-btn-focus-ring: var(--altum-color-focus-border);
+    --_fs: var(--altum-g-font-size-xs);
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        --_bg: color-mix(in oklch, var(--altum-status-fill) 14%, transparent);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      --_bg: color-mix(in oklch, var(--altum-status-fill) 22%, transparent);
+    }
   }
 
   & .dismiss {
-    --altum-overlay-close-fg: var(--altum-status-fg, var(--altum-color-text));
-    --altum-overlay-close-fg-hover: var(--altum-status-fg, var(--altum-color-text));
-    --altum-overlay-close-bg-hover: color-mix(in srgb, var(--altum-status-fill) 18%, transparent);
+    --_fg: var(--altum-status-fg, var(--altum-color-text));
     --altum-overlay-close-size: 24px;
     --altum-overlay-close-icon-size: 14px;
 
-    margin-top: var(--altum-control-inset);
+    margin-top: var(--altum-g-space-0_5);
+
+    @media (hover: hover) {
+
+      &:hover:not(:disabled, [aria-disabled='true']) {
+        --_fg: var(--altum-status-fg, var(--altum-color-text));
+        --_bg: color-mix(in oklch, var(--altum-status-fill) 18%, transparent);
+      }
+    }
+
+    &:active:not(:disabled, [aria-disabled='true']) {
+      --_bg: color-mix(in oklch, var(--altum-status-fill) 26%, transparent);
+    }
   }
 
   &[data-size='sm'] {
@@ -94,8 +124,8 @@
 
     padding: var(--altum-g-space-2) var(--altum-g-space-3);
 
-    & .title,
-    & .content {
+    & [data-status-title],
+    & [data-status-description] {
       font-size: var(--altum-g-font-size-xs);
     }
   }
@@ -103,7 +133,7 @@
   &[data-size='lg'] {
     padding: var(--altum-g-space-4) var(--altum-g-space-5);
 
-    & .title {
+    & [data-status-title] {
       font-size: var(--altum-g-font-size-base);
     }
   }
@@ -116,11 +146,27 @@
 
     vertical-align: middle;
 
-    & .body {
+    & [data-status-body] {
       flex-direction: row;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--altum-g-space-2);
     }
+  }
+
+  /* Warning остаётся в едином рецепте мягкой заливки; в тёмной теме 9% без увода в коричневый. */
+  &[data-tone='warning'] {
+    --altum-alert-bg-color: light-dark(
+      color-mix(in oklch, var(--_tone) 8%, transparent),
+      color-mix(in oklch, var(--_tone) var(--altum-tint-status), transparent)
+    );
+  }
+
+  /* В тёмной теме блок среднего/крупного размера остаётся нейтральной карточкой. */
+  &[data-tone='warning']:not([data-size='sm']):not([data-layout='inline']) {
+    --altum-alert-bg-color: light-dark(
+      color-mix(in oklch, var(--_tone) 8%, transparent),
+      var(--altum-color-surface)
+    );
   }
 }

@@ -18,12 +18,13 @@ import {toCssSize} from '../../core/utils/cssSize';
 export function TextareaField({
 	className,
 	wrapperClassName,
-	autoResize = true,
+	autoResize = false,
 	minRows = 1,
 	maxHeight,
 	rows,
 	value,
 	onChange,
+	onChangeValue,
 	onClear,
 	style,
 	inputRef,
@@ -39,6 +40,7 @@ export function TextareaField({
 			value={value}
 			rows={autoResize ? minRows : (rows ?? minRows)}
 			onChange={onChange}
+			onChangeValue={onChangeValue}
 			onClear={onClear}
 			style={maxHeightCss === undefined ? style : ({
 				'--local-textarea-max-height': maxHeightCss,

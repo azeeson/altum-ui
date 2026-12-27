@@ -1,5 +1,35 @@
-import {test, expect} from '@playwright/test';
+import {test, expect, type Locator, type Page} from '@playwright/test';
 import {visitStory} from '../helpers/storybook';
+
+const WHEEL_STORY = 'altum-components-wheeltimepicker--compact-loop';
+const WHEEL_CHANGES = 'wheel-time-picker-changes';
+const WHEEL_VALUE = 'wheel-time-picker-value';
+
+type WheelWindow = Window & {
+	__wheelScrollBehaviors?: Array<ScrollBehavior | undefined>;
+};
+
+async function selectWheelOption(option: Locator, touch: boolean) {
+	if (touch) await option.tap();
+	else await option.click();
+}
+
+async function expectWheelChanges(page: Page, values: Array<{
+	hours: number;
+	minutes: number
+}>) {
+	await expect(page.getByTestId(WHEEL_CHANGES)).toHaveText(JSON.stringify(values));
+}
+
+test.describe('TextField', () => {
+	test('floating-поля держат компактную шкалу 36 / 42 / 48', async ({page}) => {
+		await visitStory(page, 'altum-components-formfield-textfield--sizes');
+		const heights = await page.locator('[data-field-chrome]').evaluateAll((nodes) => (
+			nodes.map((node) => node.getBoundingClientRect().height)
+		));
+		expect(heights).toEqual([36, 42, 48]);
+	});
+});
 
 test.describe('PasswordField', () => {
 	test('принимает введённый пароль', async ({page}) => {
@@ -26,6 +56,36 @@ test.describe('NumberField', () => {
 		await expect(input).toHaveValue(/10/);
 		await page.getByRole('button', {name: /Увеличить|Increase|Plus|\+/i}).click();
 		await expect(input).toHaveValue(/11/);
+	});
+
+	test('задаёт компактные gaps между степперами для sm/md/lg', async ({page}) => {
+		await visitStory(page, 'altum-components-formfield-numberfield--sizes');
+		const fields = page.locator('[data-field]');
+		for (const [index, gap] of [6, 8, 8].entries()) {
+			const geometry = await fields.nth(index).evaluate((field) => {
+				const decrement = field.querySelector('button[aria-label="Уменьшить"]');
+				const increment = field.querySelector('button[aria-label="Увеличить"]');
+				if (!decrement || !increment || decrement.parentElement !== increment.parentElement) {
+					throw new Error('NumberField steppers are incomplete');
+				}
+				const decrementRect = decrement.getBoundingClientRect();
+				const incrementRect = increment.getBoundingClientRect();
+				return {
+					gap: getComputedStyle(decrement.parentElement!).columnGap,
+					distance: incrementRect.left - decrementRect.right,
+				};
+			});
+			expect(geometry.gap).toBe(`${gap}px`);
+			expect(geometry.distance).toBe(gap);
+		}
+	});
+
+	test('очищает значение с первого клика по крестику', async ({page}) => {
+		await visitStory(page, 'altum-components-formfield-numberfield--with-clear');
+		const input = page.getByRole('spinbutton').or(page.getByRole('textbox')).first();
+		await expect(input).toHaveValue('10');
+		await page.getByRole('button', {name: /Очистить|Clear/i}).click();
+		await expect(input).toHaveValue('');
 	});
 });
 
@@ -81,15 +141,27 @@ test.describe('PinInput', () => {
 });
 
 test.describe('Slider', () => {
-	test('двигает ползунок с клавиатуры', async ({page}) => {
+	test('нативный range двигает ползунок и обновляет aria-valuenow с клавиатуры', async ({page}) => {
 		await visitStory(page, 'altum-components-slider--playground');
 		const thumb = page.getByRole('slider').first();
 		await expect(thumb).toBeVisible();
+		await expect(thumb).toHaveAttribute('type', 'range');
 		const before = await thumb.getAttribute('aria-valuenow');
 		await thumb.focus();
 		await page.keyboard.press('ArrowRight');
 		const after = await thumb.getAttribute('aria-valuenow');
 		expect(Number(after)).toBeGreaterThan(Number(before));
+	});
+
+	test('readOnly сохраняет значение и использует aria-readonly', async ({page}) => {
+		await visitStory(page, 'altum-components-slider--states');
+		const readOnly = page.getByRole('slider').nth(1);
+		await expect(readOnly).toHaveAttribute('aria-readonly', 'true');
+		await expect(readOnly).not.toHaveAttribute('disabled');
+		const before = await readOnly.getAttribute('aria-valuenow');
+		await readOnly.focus();
+		await page.keyboard.press('ArrowRight');
+		await expect(readOnly).toHaveAttribute('aria-valuenow', before!);
 	});
 });
 
@@ -183,13 +255,122 @@ test.describe('TimeField', () => {
 		await expect(hours).toBeVisible();
 		await expect(page.getByRole('listbox', {name: /Минуты|Minutes/i})).toBeVisible();
 	});
+
+	test('25:99 остаётся видимым с доступной ошибкой, 23:59 очищает её', async ({page}) => {
+		await visitStory(page, 'altum-components-formfield-timefield--playground');
+		const input = page.getByRole('textbox');
+		await input.fill('25:99');
+		await input.blur();
+		await expect(input).toHaveValue('25:99');
+		await expect(input).toHaveAttribute('aria-invalid', 'true');
+		const error = page.getByText('Введите время в диапазоне 00:00–23:59');
+		await expect(error).toBeVisible();
+		const errorId = await error.getAttribute('id');
+		expect(errorId).toBeTruthy();
+		await expect(input).toHaveAttribute('aria-describedby', errorId!);
+		await input.fill('23:59');
+		await input.blur();
+		await expect(input).toHaveValue('23:59');
+		await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+		await expect(error).toHaveCount(0);
+	});
 });
 
-test.describe('WheelTimePicker', () => {
-	test('в режиме loop плавно переносит скролл через границу 00–23 при быстрой прокрутке', async ({page}) => {
-		await visitStory(page, 'altum-components-wheeltimepicker--playground&args=loop:true');
+for (const {name, touch} of [
+	{
+		name: 'desktop',
+		touch: false
+	},
+	{
+		name: 'Chromium touch',
+		touch: true
+	},
+] as const) {
+	test.describe(`WheelTimePicker — ${name}`, () => {
+		test.use({
+			hasTouch: touch,
+			isMobile: touch,
+			viewport: touch ? {
+				width: 390,
+				height: 844
+			} : {
+				width: 900,
+				height: 700
+			},
+		});
+
+		test('инициализирует 09:30 и задаёт compact 108px вместо regular 180px', async ({page}) => {
+			await visitStory(page, WHEEL_STORY);
+			const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+			const minutes = page.getByRole('listbox', {name: /Минуты|Minutes/i});
+			await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('09:30');
+			await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '57');
+			await expect(minutes.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '150');
+			expect(await hours.evaluate((el) => el.clientHeight)).toBe(108);
+
+			await visitStory(page, `${WHEEL_STORY}&args=compact:false`);
+			expect(await hours.evaluate((el) => el.clientHeight)).toBe(180);
+		});
+
+		test('выбирает соседний час кликом или tap', async ({page}) => {
+			await visitStory(page, WHEEL_STORY);
+			const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+			await selectWheelOption(hours.locator('button[data-index="58"]'), touch);
+			await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('10:30');
+			await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '58');
+		});
+
+		test('loop переносит выбор через границы 00–23 в обе стороны', async ({page}) => {
+			await visitStory(page, WHEEL_STORY);
+			const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+			await hours.evaluate((el) => {
+				el.dispatchEvent(new WheelEvent('wheel', {bubbles: true}));
+				el.scrollTop = 48 * 36;
+				el.dispatchEvent(new Event('scroll'));
+			});
+			await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('00:30');
+
+			await selectWheelOption(hours.locator('button[data-index="47"]'), touch);
+			await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('23:30');
+			await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '71');
+			await expect.poll(() => hours.evaluate((el) => el.scrollTop)).toBe(71 * 36);
+
+			await selectWheelOption(hours.locator('button[data-index="72"]'), touch);
+			await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('00:30');
+			await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '48');
+			await expect.poll(() => hours.evaluate((el) => el.scrollTop)).toBe(48 * 36);
+		});
+
+		test('minuteStep=5 показывает только кратные пяти минуты и применяет выбор', async ({page}) => {
+			await visitStory(page, `${WHEEL_STORY}&args=minuteStep:5`);
+			const minutes = page.getByRole('listbox', {name: /Минуты|Minutes/i});
+			await expect(minutes.getByRole('option', {
+				name: '05',
+				exact: true
+			}).first()).toBeVisible();
+			await expect(minutes.getByRole('option', {
+				name: '06',
+				exact: true
+			})).toHaveCount(0);
+			await selectWheelOption(minutes.getByRole('option', {
+				name: '45',
+				exact: true
+			}).first(), touch);
+			await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('09:45');
+			await expectWheelChanges(page, [
+				{
+					hours: 9,
+					minutes: 45
+				}
+			]);
+		});
+	});
+}
+
+test.describe('WheelTimePicker — desktop timing and keyboard', () => {
+	test('loop плавно переносит быструю прокрутку через границу 00–23', async ({page}) => {
+		await visitStory(page, `${WHEEL_STORY}&args=compact:false`);
 		const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
-		await expect(hours).toBeVisible();
 		const box = await hours.boundingBox();
 		expect(box).not.toBeNull();
 		if (!box) return;
@@ -206,35 +387,88 @@ test.describe('WheelTimePicker', () => {
 		);
 		expect(selectedIndex).toBeGreaterThanOrEqual(48);
 		expect(selectedIndex).toBeLessThan(72);
-
 		const scrollTop = await hours.evaluate((el) => el.scrollTop);
 		expect(Math.abs(scrollTop - selectedIndex * 36)).toBeLessThanOrEqual(1);
 	});
 
-	test('в режиме loop клик по 23 над 00 выбирает 23 и центрирует колонку', async ({page}) => {
-		await visitStory(page, 'altum-components-wheeltimepicker--playground&args=loop:true');
-		const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
-		await expect(hours).toBeVisible();
-
-		await hours.evaluate((el) => {
-			el.scrollTop = 48 * 36;
+	test('reduced motion использует auto вместо smooth и синхронно завершает далёкий click', async ({page}) => {
+		await page.emulateMedia({reducedMotion: 'reduce'});
+		await page.addInitScript(() => {
+			(window as WheelWindow).__wheelScrollBehaviors = [];
 		});
-		await page.waitForTimeout(250);
-		await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '48');
+		await visitStory(page, `${WHEEL_STORY}&args=compact:false`);
+		const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+		await hours.evaluate((scroller) => {
+			const original = scroller.scrollTo.bind(scroller);
+			Object.defineProperty(scroller, 'scrollTo', {
+				configurable: true,
+				value: (options: ScrollToOptions) => {
+					(window as WheelWindow).__wheelScrollBehaviors?.push(options.behavior);
+					original(options);
+				},
+			});
+		});
 
-		await hours.locator('button[data-index="47"]').click();
-		await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '71');
-		await expect(hours.locator('button[aria-selected="true"]')).toHaveText('23');
+		/* DOM-click: тест про scroll behavior и синхронный settle, а не про hit-testing. */
+		await hours.locator('button[data-index="59"]').evaluate((button) => (button as HTMLElement).click());
+		expect(await page.getByTestId(WHEEL_VALUE).textContent()).toBe('11:30');
+		expect(await hours.evaluate((el) => el.scrollTop)).toBe(59 * 36);
+		await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '59');
+		expect(await page.evaluate(() => (window as WheelWindow).__wheelScrollBehaviors)).toEqual(['auto']);
 	});
-});
 
-test.describe('SuggestField', () => {
-	test('фильтрует подсказки', async ({page}) => {
-		await visitStory(page, 'altum-components-formfield-suggestfield--playground');
-		const input = page.getByRole('combobox').first();
-		await input.click();
-		await page.keyboard.type('Каз');
-		await expect(page.getByRole('option', {name: /Казань/i})).toBeVisible({timeout: 5000});
+	test('controlled 14:32 при minuteStep=5 не нормализуется автоматически', async ({page}) => {
+		await visitStory(page, 'altum-components-wheeltimepicker--minute-step');
+		const minutes = page.getByRole('listbox', {name: /Минуты|Minutes/i});
+		await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('14:32');
+		await expect(minutes.locator('button[aria-selected="true"]')).toHaveCount(0);
+		await page.waitForTimeout(250);
+		await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('14:32');
+	});
+
+	test('loop сохраняет дробную позицию при переносе в центральную копию', async ({page}) => {
+		await visitStory(page, WHEEL_STORY);
+		const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+		const fractional = await hours.evaluate((el) => {
+			el.dispatchEvent(new WheelEvent('wheel', {bubbles: true}));
+			el.style.scrollSnapType = 'none';
+			el.scrollTop = 3 * 36 + 13;
+			el.dispatchEvent(new Event('scroll'));
+			const result = {
+				top: el.scrollTop,
+				remainder: el.scrollTop % 36
+			};
+			el.style.scrollSnapType = '';
+			return result;
+		});
+		expect(fractional).toEqual({
+			top: 51 * 36 + 13,
+			remainder: 13
+		});
+		await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('03:30');
+		await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '51');
+		await expect.poll(() => hours.evaluate((el) => el.scrollTop)).toBe(51 * 36);
+	});
+
+	test('external value во время settle не заменяется отложенным значением колеса', async ({page}) => {
+		await visitStory(page, 'altum-components-wheeltimepicker--external-sync&args=loop:true');
+		const hours = page.getByRole('listbox', {name: /Часы|Hours/i});
+		await hours.evaluate((el) => {
+			el.dispatchEvent(new WheelEvent('wheel', {bubbles: true}));
+			el.scrollTop = 58 * 36;
+			el.dispatchEvent(new Event('scroll'));
+		});
+		await page.getByRole('button', {
+			name: '00:00',
+			exact: true
+		}).evaluate((button: HTMLButtonElement) => {
+			button.click();
+		});
+		await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('00:00');
+		await page.waitForTimeout(250);
+		await expect(page.getByTestId(WHEEL_VALUE)).toHaveText('00:00');
+		await expect(hours.locator('button[aria-selected="true"]')).toHaveAttribute('data-index', '48');
+		await expect.poll(() => hours.evaluate((el) => el.scrollTop)).toBe(48 * 36);
 	});
 });
 

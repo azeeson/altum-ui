@@ -1,23 +1,18 @@
-import {useCallback, useRef} from 'react';
-import type {KeyboardEvent, MouseEvent} from 'react';
+import {useRef, type KeyboardEvent, type MouseEvent} from 'react';
 import {useControlledStateWithCallback} from '../../hooks/useControlledState';
 import {getFormControlState} from '../../core/utils/form';
 import {
-	handleSelectionClick,
-	handleSelectionKeyDown,
-	nextSelectionValue,
+	resolveSelectionNext,
 	SELECTION_LIST_ATTR,
 	SELECTION_ROOT_ATTR,
 	type SelectionType,
 } from './SelectionGroup.utils';
 
-type SelectionTrigger = (itemValue: string, itemToken: string | null) => void;
-
 export type SelectionRootConfig<T extends string | number | readonly (string | number)[]> = {
 	type?: SelectionType;
 	value?: T;
 	defaultValue?: T;
-	onChange?: (value: T) => void;
+	onChangeValue?: (value: T) => void;
 	resolveValue?: (itemValue: string, itemToken: string | null) => string | number | undefined;
 	disabled?: boolean;
 	readOnly?: boolean;
@@ -34,7 +29,7 @@ export function useSelectionRoot<T extends string | number | readonly (string | 
 	type = 'radio',
 	value: controlledValue,
 	defaultValue,
-	onChange,
+	onChangeValue,
 	resolveValue,
 	disabled = false,
 	readOnly = false,
@@ -49,43 +44,35 @@ export function useSelectionRoot<T extends string | number | readonly (string | 
 	const [value, setValueRaw] = useControlledStateWithCallback<T>(
 		controlledValue,
 		defaultValue ?? fallback,
-		onChange,
+		onChangeValue,
 	);
+	const valueRef = useRef(value);
+	valueRef.current = value;
 
-	const snapshotRef = useRef({
-		type,
-		value,
-		interactive,
-		resolveValue,
-	});
-	const commitRef = useRef(setValueRaw);
-	snapshotRef.current = {
-		type,
-		value,
-		interactive,
-		resolveValue,
+	const onClick = (event: MouseEvent<HTMLElement>) => {
+		const next = resolveSelectionNext(event, {
+			type,
+			value: valueRef.current,
+			interactive,
+			resolveValue
+		});
+		if (next !== undefined) {
+			valueRef.current = next;
+			setValueRaw(next);
+		}
 	};
-	commitRef.current = setValueRaw;
-
-	const trigger = useCallback<SelectionTrigger>((itemValue, itemToken) => {
-		const snap = snapshotRef.current;
-		if (!snap.interactive) return;
-		const resolved = snap.resolveValue ? snap.resolveValue(itemValue, itemToken) : itemValue;
-		if (resolved === undefined) return;
-		const next = nextSelectionValue(snap.type, snap.value, resolved as string | number) as T;
-		snapshotRef.current = {
-			...snap,
-			value: next,
-		};
-		commitRef.current(next);
-	}, []);
-
-	const onClick = useCallback((event: MouseEvent<HTMLElement>) => {
-		handleSelectionClick(event, trigger);
-	}, [trigger]);
-	const onKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-		handleSelectionKeyDown(event, trigger);
-	}, [trigger]);
+	const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+		const next = resolveSelectionNext(event, {
+			type,
+			value: valueRef.current,
+			interactive,
+			resolveValue
+		});
+		if (next !== undefined) {
+			valueRef.current = next;
+			setValueRaw(next);
+		}
+	};
 
 	return {
 		value,

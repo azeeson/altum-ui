@@ -13,11 +13,7 @@ export type {
 } from './Notification.types';
 
 import {
-	Children,
-	useCallback,
 	useEffect,
-	useMemo,
-	useRef,
 	useSyncExternalStore,
 	type AnimationEvent,
 	type MouseEvent,
@@ -25,10 +21,12 @@ import {
 } from 'react';
 import {Button} from '../Button/Button';
 import {CloseControl} from '../internal/CloseControl/CloseControl';
-import {ProgressCircle} from '../Progress/Progress';
+import {StatusCard} from '../internal/StatusCard/StatusCard';
 import styles from './Notification.module.css';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
+import {uEvMerge} from '../../core/utils/bundle';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {hidePopover, showPopover} from '../../core/utils/popover';
 import {useDocumentKeyDown} from '../../hooks/useDocumentKeyDown';
 import {formatKeyboardShortcut} from '../../core/utils/keyboardShortcut';
 import {matchesKeyboardShortcut} from '../../core/utils/keyboardShortcut';
@@ -40,22 +38,12 @@ const subscribeNothing = (): (() => void) => () => {};
 
 const getEmptyToasts = (): NotificationItem[] => EMPTY_TOASTS;
 
-const NOTIFICATION_ENTER = 'altum-notification-enter';
+const NOTIFICATION_LEAVE = 'altum-notification-leave';
 
 const closeCard = (card: HTMLElement): void => {
 	if (card.hasAttribute('data-closing')) return;
 	card.setAttribute('data-closing', '');
 };
-
-// Enter и leave делят одно имя. onClose — только после законченного reverse.
-const leaveAnimationFinished = (node: HTMLElement): boolean => (
-	node.getAnimations().some((animation) => {
-		if (animation.playState !== 'finished') return false;
-		const named = animation as CSSAnimation;
-		return named.animationName === NOTIFICATION_ENTER
-			&& named.effect?.getComputedTiming().direction === 'reverse';
-	})
-);
 
 /** Top-layer контейнер тостов: `popover="manual"`. */
 function NotificationViewport({
@@ -66,19 +54,15 @@ function NotificationViewport({
 	rootRef,
 	...rest
 }: NotificationViewportProps) {
-	const localRef = useRef<HTMLDivElement | null>(null);
-	const composedRootRef = useMemo(() => uRef(rootRef, localRef), [rootRef]);
-	const hasChildren = Children.count(children) > 0;
+	const [localRef, composedRootRef] = useJoinedRef(rootRef);
+	const hasChildren = Array.isArray(children) ? children.length > 0 : Boolean(children);
 
 	useEffect(() => {
 		const node = localRef.current;
 		if (!node) return;
-		if (hasChildren) {
-			if (!node.matches(':popover-open')) node.showPopover();
-		} else if (node.matches(':popover-open')) {
-			node.hidePopover();
-		}
-	}, [hasChildren]);
+		if (hasChildren) showPopover(node);
+		else hidePopover(node);
+	}, [hasChildren, localRef]);
 
 	return (
 		<div
@@ -106,8 +90,9 @@ function NotificationViewport({
  */
 function NotificationCard({
 	variant = 'info',
-	duration = 10000,
-	progress = duration > 0,
+	tone,
+	duration: durationProp,
+	progress = true,
 	pauseOnHover = true,
 	onClose,
 	title,
@@ -117,8 +102,12 @@ function NotificationCard({
 	style,
 	rootRef,
 	onAnimationEnd,
+	onClick,
 	...rest
 }: NotificationProps) {
+	const resolvedTone = tone ?? (variant === 'error' ? 'danger' : variant);
+	const statusVariant = resolvedTone === 'danger' ? 'error' : resolvedTone;
+	const duration = durationProp ?? (actions?.length || resolvedTone === 'danger' ? 0 : 10000);
 	const alive = duration > 0;
 	const showTimer = Boolean(progress && alive);
 
@@ -126,11 +115,8 @@ function NotificationCard({
 		onAnimationEnd?.(event);
 		const node = event.currentTarget;
 		if (event.target !== node) return;
-		if (event.animationName !== NOTIFICATION_ENTER) return;
+		if (event.animationName !== NOTIFICATION_LEAVE) return;
 		if (node.hasAttribute('data-dismissed')) return;
-		// data-closing — ручной крестик. Автотаймер его не ставит и тоже играет reverse.
-		// Проверки только data-closing мало: появление закончится тем же animationName.
-		if (!leaveAnimationFinished(node)) return;
 		node.setAttribute('data-dismissed', '');
 		onClose?.(node.getAttribute('data-toast-id') ?? undefined);
 	};
@@ -150,68 +136,78 @@ function NotificationCard({
 		closeCard(event.currentTarget);
 	};
 
+	const actionControls = actions?.length ? (
+		<>
+			{actions.map((action, index) => (
+				<Button
+					key={`${action.label}-${index}`}
+					tone={action.variant === 'secondary' ? 'neutral' : 'brand'}
+					appearance={action.variant === 'secondary' ? 'outline' : 'solid'}
+					size='sm'
+					data-action-index={index}
+					data-action-shortcut={action.shortcut || undefined}
+				>
+					{action.label}
+					{(action.shortcutLabel ?? action.shortcut) && (
+						<span className={styles.actionShortcut}>
+							{action.shortcutLabel ?? formatKeyboardShortcut(action.shortcut!)}
+						</span>
+					)}
+				</Button>
+			))}
+		</>
+	) : undefined;
+
 	return (
-		<div
-			ref={rootRef}
+		<StatusCard
+			{...rest}
+			rootRef={rootRef}
+			variant={statusVariant}
+			title={title}
+			description={description}
+			actions={actionControls}
 			className={cn(styles.notification, className)}
 			style={alive ? {
 				['--altum-toast-life' as string]: `${duration}ms`,
 				...style,
 			} : style}
-			{...rest}
-			data-variant={variant}
 			data-life={alive ? '' : undefined}
 			data-pause={pauseOnHover ? '' : undefined}
-			role={variant === 'error' ? 'alert' : 'status'}
-			aria-live={variant === 'error' ? undefined : variant === 'warning' ? 'assertive' : 'polite'}
+			role={resolvedTone === 'danger' ? 'alert' : 'status'}
+			aria-live={resolvedTone === 'danger' ? undefined : resolvedTone === 'warning' ? 'assertive' : 'polite'}
+			data-tone={resolvedTone}
 			onAnimationEnd={handleAnimationEnd}
-			onClick={handleClick}
-		>
-			<div className={styles.title}>
-				{title}
-			</div>
-			{description != null && description !== '' ? (
-				<div className={styles.description}>
-					{description}
-				</div>
-			) : null}
-			<div className={styles.dismiss}>
-				{showTimer ? (
-					<ProgressCircle
-						className={styles.timer}
-						percentage={100}
-						showValueText={false}
-						diameter={28}
-						variant={variant}
-						aria-hidden
-					/>
-				) : null}
-				<CloseControl
-					className={cn(styles.close, showTimer && styles.closePending)}
-					data-notification-close=''
-				/>
-			</div>
-			{actions?.length ? (
-				<div className={styles.actions}>
-					{actions.map((action, index) => (
-						<Button
-							key={`${action.label}-${index}`}
-							size='sm'
-							variant={action.variant === 'secondary' ? 'secondary' : 'primary'}
-							data-action-index={index}
-							data-action-shortcut={action.shortcut || undefined}
+			onClick={uEvMerge(onClick, handleClick)}
+			dismiss={(
+				<div className={styles.dismiss}>
+					{showTimer ? (
+						<svg
+							viewBox='0 0 28 28'
+							className={styles.timer}
+							aria-hidden
 						>
-							{action.label}
-							{(action.shortcutLabel ?? action.shortcut) && (
-								<span className={styles.actionShortcut}>
-									{action.shortcutLabel ?? formatKeyboardShortcut(action.shortcut!)}
-								</span>
-							)}
-						</Button>
-					))}
+							<circle
+								cx='14'
+								cy='14'
+								r='11'
+								className={styles.timerTrack}
+							/>
+							<circle
+								cx='14'
+								cy='14'
+								r='11'
+								pathLength={100}
+								className={styles.timerBar}
+							/>
+						</svg>
+					) : null}
+					<CloseControl
+						className={cn(styles.close, showTimer && styles.closePending)}
+						data-notification-close=''
+					/>
 				</div>
-			) : null}
-		</div>
+			)}
+		/>
 	);
 }
 
@@ -243,8 +239,7 @@ export function NotificationContainer({
 	rootRef: rootRefProp,
 	...viewportProps
 }: NotificationContainerProps) {
-	const viewportRef = useRef<HTMLDivElement | null>(null);
-	const setViewportRef = useMemo(() => uRef(viewportRef, rootRefProp), [rootRefProp]);
+	const [viewportRef, setViewportRef] = useJoinedRef(rootRefProp);
 	const live = useSyncExternalStore(
 		store ? store.subscribe : subscribeNothing,
 		store ? store.getItems : getEmptyToasts,
@@ -253,26 +248,33 @@ export function NotificationContainer({
 	const shown = notifications ?? live.slice(-Math.max(1, maxVisible));
 	const ordered = shown.slice().reverse();
 	const visibleDepth = Math.max(1, stackDepth);
+	const hasShortcuts = ordered.some((item) => (
+		item.actions?.some((action) => action.shortcut)
+	));
 
-	const closeItem = useCallback((id?: string) => {
+	const closeItem = (id?: string) => {
 		if (!id) return;
 		if (notifications) onClose?.(id);
 		else store?.dismiss(id);
-	}, [notifications, onClose, store]);
+	};
 
 	useDocumentKeyDown((event) => {
 		if (event.defaultPrevented) return;
 		const root = viewportRef.current;
 		if (!root) return;
+		const collapsedStack = root.querySelector(
+			`.${styles.stackCollapsed}:not(:hover):not(:focus-within)`,
+		);
 		const buttons = root.querySelectorAll<HTMLElement>('[data-action-shortcut]');
 		for (const button of buttons) {
+			if (collapsedStack && button.closest('[data-stack-item-hidden]')) continue;
 			const shortcut = button.getAttribute('data-action-shortcut');
 			if (!shortcut || !matchesKeyboardShortcut(event, shortcut)) continue;
 			event.preventDefault();
 			button.click();
 			return;
 		}
-	});
+	}, {enabled: hasShortcuts});
 
 	return (
 		<NotificationViewport
@@ -286,11 +288,13 @@ export function NotificationContainer({
 						styles.stackItem,
 						index >= visibleDepth && styles.stackItemHidden,
 					)}
+					data-stack-item-hidden={index >= visibleDepth ? '' : undefined}
 					style={{['--altum-stack-i' as string]: String(index)}}
 				>
 					<Notification
 						data-toast-id={item.id}
 						variant={item.variant}
+						tone={item.tone}
 						duration={item.duration}
 						progress={item.progress}
 						pauseOnHover={item.pauseOnHover}

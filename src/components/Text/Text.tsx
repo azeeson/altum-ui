@@ -2,9 +2,11 @@ import type {
 	TextProps,
 } from './Text.types';
 export type {
+	TextAs,
 	TextProps,
 } from './Text.types';
 
+import type {ElementType, Ref} from 'react';
 import styles from './Text.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -13,7 +15,8 @@ import {cn} from '../../core/utils/cn';
  * По умолчанию рендерит **`span`** (inline). Для блочного текста (заголовок + подсказка
  * друг под другом) передайте `as="p"` или `as="div"` — иначе соседние `Text` склеятся
  * в одну строку без пробела.
- * Семантические цвета (`primary` / `secondary` / …) читают `--altum-type-*`.
+ * Семантические цвета (`primary` / `secondary` / …) читают `--altum-color-*`
+ * (`text`, `text-secondary`, `muted`, `status-*-fg`), а размеры и веса — `--altum-g-font-*`.
  *
  * @component
  * @example
@@ -24,21 +27,25 @@ import {cn} from '../../core/utils/cn';
 export const Text = ({
 	color = 'primary',
 	size = 'md',
-	weight = 'normal',
+	weight,
+	caps = false,
+	tabular = false,
 	as = 'span',
 	className,
 	rootRef,
 	...rest
 }: TextProps) => {
-	const Component = as;
+	const Component = as as ElementType;
 
 	return (
 		<Component
-			ref={rootRef}
+			ref={rootRef as Ref<HTMLElement>}
 			className={cn(styles.text, className)}
 			data-color={color !== 'primary' ? color : undefined}
 			data-size={size !== 'md' ? size : undefined}
-			data-weight={weight !== 'normal' ? weight : undefined}
+			data-weight={weight}
+			data-caps={caps ? '' : undefined}
+			data-tabular={tabular ? '' : undefined}
 			{...rest}
 		/>
 	);

@@ -4,23 +4,29 @@ import type {
 	Ref,
 } from 'react';
 
-import type {ControlSize, LabelSide} from '../../types';
+import type {ControlSize, GridColSpan, LabelSide} from '../../types';
 import type {ToggleControlBaseProps} from '../../base/ToggleControlBase';
 
 /**
  * Свойства `Radio`.
  */
-export interface RadioProps extends Omit<ComponentPropsWithoutRef<'input'>, 'size'> {
+export interface RadioProps extends Omit<ComponentPropsWithoutRef<'input'>, 'size' | 'onChange'> {
 	label?: React.ReactNode;
 	readOnly?: boolean;
+	/** Непустая строка выводится в `FormMessage` и связывается через `aria-describedby`. */
+	error?: boolean | React.ReactNode;
 	/** @default 'md' */
 	size?: ControlSize;
+	/** Сколько колонок CSS Grid занимает контрол. */
+	colSpan?: GridColSpan;
 	/** Сторона лейбла. @default 'end' */
 	labelSide?: LabelSide;
-	/**
-	 * Значение без native event. Native `onChange` сохраняется.
-	 */
-	onCheckedChange?: (checked: boolean) => void;
+	/** Нативное событие `change`. */
+	onChange?: React.ChangeEventHandler<HTMLInputElement>;
+	/** Значение без native event: `onChangeValue(checked)`. */
+	onChangeValue?: (checked: boolean) => void;
+	/** Видимый корневой `<label>`; не заменяет `inputRef`. */
+	rootRef?: Ref<HTMLLabelElement>;
 	/** Нативный `<input type="radio">`. */
 	inputRef?: Ref<HTMLInputElement>;
 	/** Атрибуты на `<label>` (SelectionGroup data-* / tabIndex). */
@@ -40,10 +46,17 @@ export interface RadioGroupProps extends Omit<ComponentPropsWithoutRef<'fieldset
 	}[];
 	value?: string;
 	defaultValue?: string;
-	onChange?: (value: string) => void;
+	/** Нативное событие `change` с дочернего input. */
+	onChange?: React.ChangeEventHandler<HTMLInputElement>;
+	/** Выбранное значение без native event. */
+	onChangeValue?: (value: string) => void;
 	orientation?: 'vertical' | 'horizontal';
 	className?: string;
+	/** Сколько колонок CSS Grid занимает группа. */
+	colSpan?: GridColSpan;
 	readOnly?: boolean;
+	/** Непустая строка выводится в `FormMessage` и связывается через `aria-describedby`. */
+	error?: boolean | React.ReactNode;
 	disabled?: boolean;
 	/** @default 'md' */
 	size?: ControlSize;

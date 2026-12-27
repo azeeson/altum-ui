@@ -1,7 +1,6 @@
 import type {FileListItemProps, FileListRootProps} from './FileList.types';
 export type {FileListItemStatus, FileListItemProps, FileListRootProps} from './FileList.types';
 
-import {type MouseEvent} from 'react';
 import {Attachment} from '../Attachment/Attachment';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Progress} from '../Progress/Progress';
@@ -12,7 +11,7 @@ import styles from './FileList.module.css';
 import {cn} from '../../core/utils/cn';
 import {formatBytes} from '../../core/utils/form';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_fileList} from '../../locales/slices/fileList.ru';
+import {fileListRu as ru_fileList} from '../../locales/domains/data';
 
 const localeFallback = {
 	fileList: ru_fileList,
@@ -32,6 +31,7 @@ export function FileListItem({
 	retryLabel,
 	attachmentSize = 'sm',
 	className,
+	rootRef,
 	itemRef,
 	...rest
 }: FileListItemProps) {
@@ -42,28 +42,20 @@ export function FileListItem({
 	const retry = status === 'error' && onRetry;
 	const isPreview = Boolean(previewUrl);
 	const showMeta = Boolean(formattedSize || progressPercent || (status === 'error' && error));
-	const handleAction = (event: MouseEvent<HTMLButtonElement>) => {
-		const action = (event.target as HTMLElement).closest<HTMLElement>('[data-file-action]');
-		if (!action || !event.currentTarget.contains(action)) return;
-		const kind = action.getAttribute('data-file-action');
-		if (kind === 'retry') onRetry?.(id);
-		else if (kind === 'remove') onRemove?.(id);
-	};
 
 	return (
 		<li
-			ref={itemRef}
+			ref={rootRef ?? itemRef}
 			{...rest}
 			className={cn(styles.item, className)}
 			data-status={status}
-			data-preview={isPreview ? '' : undefined}
 			data-file-id={id}
 		>
 			<Attachment
 				size={attachmentSize}
-				variant={isPreview ? 'preview' : 'file'}
 				status={status}
-				className={styles.attachment}
+				data-flat=''
+				data-thumb={isPreview ? '' : undefined}
 				media={isPreview ? <img src={previewUrl} alt='' /> : (
 					<IconDocument
 						size={attachmentSize === 'xs'
@@ -91,21 +83,21 @@ export function FileListItem({
 						{retry ? (
 							<ButtonIcon
 								size='sm'
-								variant='ghost'
+								tone='neutral'
+								appearance='ghost'
 								aria-label={retryLabel ?? t('fileList.retry')}
 								icon={<IconTimeReverse aria-hidden />}
-								data-file-action='retry'
-								onClick={handleAction}
+								onClick={() => onRetry?.(id)}
 							/>
 						) : null}
 						{onRemove ? (
 							<ButtonIcon
 								size='sm'
-								variant='ghost'
+								tone='neutral'
+								appearance='ghost'
 								aria-label={removeLabel ?? t('fileList.remove')}
 								icon={<IconCross aria-hidden />}
-								data-file-action='remove'
-								onClick={handleAction}
+								onClick={() => onRemove(id)}
 							/>
 						) : null}
 					</>
@@ -116,8 +108,9 @@ export function FileListItem({
 					percentage={progress ?? 0}
 					indeterminate={progress == null}
 					showValueText={false}
-					size={isPreview ? 'sm' : 'md'}
+					size='sm'
 					className={styles.progress}
+					aria-label={`${t('fileList.uploading')}: ${name}`}
 				/>
 			)}
 		</li>
@@ -127,7 +120,7 @@ export function FileListItem({
 /**
  * Список файлов на базе **Attachment**: статус загрузки, retry и удаление.
  * Плоский `items` и compound `FileList.Item` можно смешивать.
- * Строки с `previewUrl` рендерятся квадратными плитками рядом с обычными карточками.
+ * Строка с `previewUrl` остаётся горизонтальной: миниатюра 40×40 слева, прогресс отдельной полосой снизу.
  *
  * @component
  * @example

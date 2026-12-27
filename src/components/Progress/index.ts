@@ -3,4 +3,5 @@ export type {
 	ProgressProps,
 	ProgressCircleProps,
 	ProgressVariant,
+	ProgressTone,
 } from './Progress.types';

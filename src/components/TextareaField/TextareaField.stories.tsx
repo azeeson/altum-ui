@@ -4,7 +4,6 @@ import {TextareaField, TextareaFieldProps} from './TextareaField';
 import {TextField} from '../TextField/TextField';
 import {Button} from '../Button/Button';
 import {Fieldset} from '../Fieldset/Fieldset';
-import {Stack, Inline} from '../Layout';
 import {
 	componentParameters,
 	fieldArgTypes,
@@ -13,6 +12,7 @@ import {
 	Story,
 } from '../../storybook/meta';
 import {playFocus, playType} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/FormField/TextareaField',
@@ -46,6 +46,7 @@ export default {
 } satisfies Meta<typeof TextareaField>;
 
 export const Playground: Story<TextareaFieldProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [value, setValue] = useState('');
 		return (
@@ -72,8 +73,13 @@ export const Playground: Story<TextareaFieldProps> = {
 };
 
 export const Sizes: Story<TextareaFieldProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 400}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 400}}
+		>
 			<TextareaField
 				label='Маленький'
 				size='sm'
@@ -92,17 +98,22 @@ export const Sizes: Story<TextareaFieldProps> = {
 				id='textarea-lg'
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Три размера многострочного поля: sm, md, lg.'),
 };
 
 export const LabelPlacement: Story<TextareaFieldProps> = {
+	name: 'Variants: Label placement',
 	render: function LabelPlacementRender() {
 		const [withLabel, setWithLabel] = useState('');
 		const [withoutLabel, setWithoutLabel] = useState('');
 		return (
-			<Stack gap='md' style={{maxWidth: 400}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 400}}
+			>
 				<TextareaField
 					label='Заметки'
 					value={withLabel}
@@ -116,15 +127,20 @@ export const LabelPlacement: Story<TextareaFieldProps> = {
 					onChange={(e) => setWithoutLabel(e.target.value)}
 					width='full'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('С `label` — floating-лейбл; без `label` виден placeholder.'),
 };
 
 export const Disabled: Story<TextareaFieldProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 400}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 400}}
+		>
 			<TextareaField
 				label='Заблокировано'
 				disabled
@@ -137,12 +153,13 @@ export const Disabled: Story<TextareaFieldProps> = {
 				value='Только просмотр'
 				width='full'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`disabled` и `readOnly`.'),
 };
 
 export const WithValue: Story<TextareaFieldProps> = {
+	name: 'Variants: With value',
 	render: function WithValueRender() {
 		const [value, setValue] = useState('Заметки по задаче.');
 		return (
@@ -159,6 +176,7 @@ export const WithValue: Story<TextareaFieldProps> = {
 };
 
 export const WithError: Story<TextareaFieldProps> = {
+	name: 'Edge cases: With error',
 	args: {
 		label: 'Комментарий',
 		error: 'Комментарий обязателен',
@@ -169,6 +187,7 @@ export const WithError: Story<TextareaFieldProps> = {
 };
 
 export const Empty: Story<TextareaFieldProps> = {
+	name: 'Edge cases: Empty',
 	args: {
 		label: 'Комментарий',
 		description: 'Кратко опишите задачу',
@@ -178,6 +197,7 @@ export const Empty: Story<TextareaFieldProps> = {
 };
 
 export const OverflowText: Story<TextareaFieldProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [value, setValue] = useState(
 			`${STORY_OVERFLOW_LABEL}. `.repeat(8).trim(),
@@ -196,10 +216,15 @@ export const OverflowText: Story<TextareaFieldProps> = {
 };
 
 export const AutoResize: Story<TextareaFieldProps> = {
+	name: 'Variants: Auto resize',
 	render: function AutoResizeRender() {
 		const [value, setValue] = useState('');
 		return (
-			<Stack gap='md' style={{maxWidth: 400}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 400}}
+			>
 				<TextField
 					label='TextField'
 					width='full'
@@ -210,15 +235,17 @@ export const AutoResize: Story<TextareaFieldProps> = {
 					value={value}
 					onChange={(e) => setValue(e.target.value)}
 					width='full'
+					autoResize
 					id='textarea-auto-resize'
 				/>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Начальная высота как у TextField. Поле растёт при переносе строк.'),
 };
 
 export const WithMaxHeight: Story<TextareaFieldProps> = {
+	name: 'Variants: With max height',
 	render: function WithMaxHeightRender() {
 		const [value, setValue] = useState(
 			'Длинный текст, который не помещается в ограниченную высоту.\n'.repeat(6).trim(),
@@ -238,6 +265,7 @@ export const WithMaxHeight: Story<TextareaFieldProps> = {
 };
 
 export const UnlimitedGrowth: Story<TextareaFieldProps> = {
+	name: 'Variants: Unlimited growth',
 	render: function UnlimitedGrowthRender() {
 		const [value, setValue] = useState('Строка 1\nСтрока 2\nСтрока 3');
 		return (
@@ -254,6 +282,7 @@ export const UnlimitedGrowth: Story<TextareaFieldProps> = {
 };
 
 export const Focused: Story<TextareaFieldProps> = {
+	name: 'Edge cases: Focused',
 	render: () => (
 		<div style={{maxWidth: 400}}>
 			<TextareaField
@@ -270,6 +299,7 @@ export const Focused: Story<TextareaFieldProps> = {
 };
 
 export const Interaction: Story<TextareaFieldProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [value, setValue] = useState('');
 		return (
@@ -290,6 +320,7 @@ export const Interaction: Story<TextareaFieldProps> = {
 };
 
 export const UsageExample: Story<TextareaFieldProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [title, setTitle] = useState('');
 		const [body, setBody] = useState('');
@@ -299,14 +330,19 @@ export const UsageExample: Story<TextareaFieldProps> = {
 					legend='Новая задача'
 					description='Краткое название и подробности.'
 					footer={(
-						<Inline gap='sm' justify='end'>
-							<Button variant='secondary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+							justify='end'
+						>
+							<Button tone='neutral' appearance='outline'>
 								Отмена
 							</Button>
-							<Button variant='primary'>
+							<Button >
 								Создать
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<TextField

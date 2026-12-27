@@ -9,10 +9,8 @@
   height: 100%;
   min-height: 0;
 
-  -webkit-overflow-scrolling: touch;
-
   scrollbar-width: thin;
-  scrollbar-color: var(--altum-color-border) transparent;
+  scrollbar-color: var(--altum-color-scrollbar) transparent;
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -26,11 +24,14 @@
   &::-webkit-scrollbar-thumb {
     border-radius: var(--altum-g-radius-pill);
 
-    background-color: var(--altum-color-border);
+    background-color: var(--altum-color-scrollbar);
   }
 
-  &::-webkit-scrollbar-thumb:hover {
-    background-color: var(--altum-color-muted);
+  @media (hover: hover) {
+
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: var(--altum-color-scrollbar-hover);
+    }
   }
 }
 

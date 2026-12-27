@@ -7,22 +7,20 @@ import {cn} from '../../core/utils/cn';
 import {toCssSize} from '../../core/utils/cssSize';
 import {liveStatus} from '../../core/utils/liveStatus';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_spinner} from '../../locales/slices/spinner.ru';
+import {spinnerRu as ru_spinner} from '../../locales/domains/feedback';
 
 const localeFallback = {
 	spinner: ru_spinner,
 };
 
 /**
- * Индикатор загрузки: круг, typing-точки, inline-dots или pulse.
+ * Индикатор загрузки: круг или inline-dots.
  * Без `label` и `aria-label` доступная подпись берётся из локали.
  *
  * @component
  * @example
  * <Spinner size="md" />
  * <Spinner variant="dots" size="sm" />
- * <Spinner variant="pulse" size="lg" />
- * <Spinner variant="typing" label="Ассистент печатает" />
  */
 export const Spinner = ({
 	variant = 'spin',
@@ -36,7 +34,7 @@ export const Spinner = ({
 }: SpinnerProps) => {
 	const {t} = useLocale(localeFallback);
 	const token: SpinnerSize = size === 'sm' || size === 'lg' ? size : 'md';
-	const dots = variant === 'typing' || variant === 'dots';
+	const dots = variant === 'dots';
 	const localeAria = label == null && ariaLabel == null
 		? t(dots ? 'spinner.typing' : 'spinner.loading')
 		: undefined;
@@ -58,7 +56,7 @@ export const Spinner = ({
 				: style}
 			{...liveStatus(rest['aria-hidden'], resolvedAria)}
 		>
-			{dots && <span className={styles.mark} aria-hidden />}
+			<span className={styles.mark} aria-hidden />
 			{label != null && (
 				<span className={styles.label}>
 					{label}

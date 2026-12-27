@@ -15,6 +15,7 @@ type ListboxRowProps<T extends ListboxOption> = {
 	id: string;
 	selected: boolean;
 	disabled: boolean;
+	multiple: boolean;
 	showCheck: boolean;
 	multiline: boolean;
 	children: ReactNode;
@@ -32,6 +33,7 @@ export function ListboxRow<T extends ListboxOption>({
 	id,
 	selected,
 	disabled,
+	multiple,
 	showCheck,
 	multiline,
 	children,
@@ -63,7 +65,7 @@ export function ListboxRow<T extends ListboxOption>({
 				buttonProps?.className,
 			)}
 		>
-			{showCheck ? (
+			{multiple && showCheck ? (
 				<span
 					className={styles.optionCheck}
 					aria-hidden='true'

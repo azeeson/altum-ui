@@ -12,29 +12,26 @@ export type {
 } from './Overflow.types';
 
 import {
-	isValidElement,
 	useCallback,
-	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
-	type FC,
-	type ReactElement,
+	type HTMLAttributes,
 	type ReactNode,
 } from 'react';
 import type {ActionListItem} from '../ActionList/ActionList.types';
+import {ActionList} from '../ActionList/ActionList';
 import {ActionSheetTrigger} from '../ActionSheetTrigger/ActionSheetTrigger';
 import {Button} from '../Button/Button';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Dropdown, type DropdownAlign} from '../Dropdown/Dropdown';
-import {Menu} from '../Menu/Menu';
 import {IconDots3} from '../../icons/icons/IconDots3';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_overflow} from '../../locales/slices/overflow.ru';
+import {overflowRu as ru_overflow} from '../../locales/domains/actions';
 import type {ControlSize} from '../../types';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
-import {visitElementTree} from '../../core/utils/visitElementTree';
+import {useFitCount} from '../../hooks/useFitCount';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
 import styles from './Overflow.module.css';
 
 const localeFallback = {
@@ -42,7 +39,6 @@ const localeFallback = {
 };
 
 type ParsedItem = {
-	key: string;
 	id: string;
 	icon?: ReactNode;
 	label: ReactNode;
@@ -56,37 +52,20 @@ type ParsedItem = {
 type MoreProps = {
 	size: ControlSize;
 	align?: DropdownAlign;
+	popupRole?: 'dialog';
 	mobileTitle?: ReactNode;
 	ariaLabel: string;
 	panelClassName?: string;
 	triggerClassName?: string;
+	onOpenChange?: (open: boolean) => void;
 	children: ReactNode;
 };
 
-/**
- * Маркер действия для `Overflow` (рендерит родитель).
- *
- * @component
- * @example
- * <Overflow.Item icon={<IconTrash />} label="Удалить" onSelect={…} />
- */
-export const OverflowItem: FC<OverflowItemProps> = () => null;
+type ActionsProps = Omit<OverflowProps, 'children' | 'items'> & {items: ParsedItem[]};
+type MeasureProps = Omit<OverflowProps, 'children' | 'items'> & {items: ReactNode[]};
 
-function isItem(child: ReactElement): child is ReactElement<OverflowItemProps> {
-	return child.type === OverflowItem;
-}
-
-function collect(children: ReactNode): {
-	items: ParsedItem[];
-	extra: ReactNode[]
-} {
-	const items: ParsedItem[] = [];
-	const extra: ReactNode[] = [];
-	visitElementTree(children, (child) => {
-		if (!isItem(child)) {
-			extra.push(child);
-			return;
-		}
+function parseItems(items: OverflowItemProps[]): ParsedItem[] {
+	return items.map((item, index) => {
 		const {
 			id,
 			icon,
@@ -96,11 +75,9 @@ function collect(children: ReactNode): {
 			onSelect,
 			className,
 			...dom
-		} = child.props;
-		const itemId = id ?? `action-${items.length}`;
-		items.push({
-			id: itemId,
-			key: String(child.key ?? itemId),
+		} = item;
+		return {
+			id: id ?? `action-${index}`,
 			icon,
 			label,
 			textValue,
@@ -108,12 +85,8 @@ function collect(children: ReactNode): {
 			onSelect,
 			className,
 			dom,
-		});
-	}, () => false);
-	return {
-		items,
-		extra,
-	};
+		};
+	});
 }
 
 function labelText(item: ParsedItem): string {
@@ -122,73 +95,35 @@ function labelText(item: ParsedItem): string {
 	return item.id;
 }
 
-function toItems(children: ReactNode): ReactElement[] {
-	const list: ReactNode[] = Array.isArray(children)
-		? children
-		: children == null
-			? []
-			: [children];
-	return list.filter((child): child is ReactElement => isValidElement(child));
-}
-
-function itemKey(item: ReactElement, index: number): string {
-	if (item.key != null) return String(item.key);
-	return `overflow-item-${index}`;
-}
-
-/** Сколько пунктов влезает в `width`, с кнопкой ⋯ и потолком `cap`. */
-function fitCount(
-	width: number,
-	widths: number[],
-	more: number,
-	gap: number,
-	cap?: number,
-): number {
-	const total = widths.length;
-	if (total === 0 || width <= 0) return 0;
-
-	const used = (count: number) => {
-		let sum = 0;
-		for (let i = 0; i < count; i += 1) sum += widths[i] ?? 0;
-		return sum + gap * Math.max(0, count - 1);
-	};
-
-	const limit = cap === undefined
-		? total
-		: Math.min(total, Math.max(0, Math.floor(cap)));
-	if (limit >= total && used(total) <= width) return total;
-
-	for (let n = limit; n >= 0; n -= 1) {
-		const showMore = n < total;
-		const totalWidth = used(n) + (showMore ? (n > 0 ? gap : 0) + more : 0);
-		if (totalWidth <= width) return n;
-	}
-	return 0;
-}
-
 function More({
 	size,
 	align = 'end',
+	popupRole,
 	mobileTitle,
 	ariaLabel,
 	panelClassName,
 	triggerClassName,
+	onOpenChange,
 	children,
 }: MoreProps) {
 	return (
 		<Dropdown
 			align={align}
+			popupRole={popupRole}
 			widthMode='content'
 			mobileTitle={mobileTitle}
 			panelClassName={panelClassName}
+			onOpenChange={onOpenChange}
 			trigger={(props, ref) => (
 				<ButtonIcon
 					{...props}
 					rootRef={ref}
 					size={size}
-					variant='ghost'
+					tone='neutral'
+					appearance='ghost'
 					icon={<IconDots3 />}
 					aria-label={ariaLabel}
+					data-overflow-trigger=''
 					className={cn(triggerClassName, props.className)}
 				/>
 			)}
@@ -227,10 +162,7 @@ function VisibleAction({
 			<ButtonIcon
 				{...shared}
 				icon={item.icon}
-				aria-label={
-					item.dom['aria-label']
-					?? (item.dom['aria-labelledby'] ? undefined : text)
-				}
+				aria-label={item.dom['aria-label'] ?? text}
 			/>
 		);
 	}
@@ -245,9 +177,15 @@ function VisibleAction({
 	);
 }
 
+function styleMeasureKey(style: ParsedItem['dom']['style']): string {
+	return style
+		? JSON.stringify(Object.entries(style).sort(([a], [b]) => a.localeCompare(b)))
+		: '';
+}
+
 /**
- * Ключ кэша ширин: состав пунктов, подпись, наличие иконки, `size` и `display`.
- * Смена ключа сбрасывает `widths`, чтобы `fitCount` замерил новые кнопки.
+ * Ключ кэша ширин: состав пунктов, подпись, иконка, класс, inline style, `size` и `display`.
+ * Смена ключа временно возвращает все пункты для нового замера.
  */
 function actionMeasureKey(
 	items: ParsedItem[],
@@ -255,7 +193,7 @@ function actionMeasureKey(
 	display: OverflowDisplay,
 ): string {
 	const body = items.map((item) => (
-		`${item.key}\u001f${labelText(item)}\u001f${item.icon == null ? '0' : '1'}\u001f${item.className ?? ''}`
+		`${item.id}\u001f${labelText(item)}\u001f${item.icon == null ? '0' : '1'}\u001f${item.className ?? ''}\u001f${styleMeasureKey(item.dom.style)}`
 	)).join('\0');
 	return `${body}|${size}|${display}`;
 }
@@ -264,7 +202,7 @@ function Actions({
 	items,
 	visibleCount,
 	display = 'icon-label',
-	showOverflowTrigger: _showOverflowTrigger,
+	showOverflowTrigger,
 	size = 'sm',
 	mobileTitle,
 	className,
@@ -275,92 +213,63 @@ function Actions({
 	maxVisible,
 	align: _align,
 	moreLabel: _moreLabel,
-	children: _children,
-	longPress: _longPress,
+	longPress = false,
 	longPressMs: _longPressMs,
 	moveThreshold: _moveThreshold,
 	rootRef,
 	...rest
-}: OverflowProps & {items: ParsedItem[]}) {
+}: ActionsProps) {
 	const {t} = useLocale(localeFallback);
-	const actionsRef = useRef<HTMLDivElement | null>(null);
-	const setRoot = useMemo(() => uRef(actionsRef, rootRef), [rootRef]);
+	const [actionsRef, setRoot] = useJoinedRef(rootRef);
+	const widthsRef = useRef<number[]>([]);
 	const explicitLimit = visibleCount !== undefined && Number.isFinite(visibleCount)
 		? Math.max(0, Math.floor(visibleCount))
-		: maxVisible !== undefined && Number.isFinite(maxVisible)
-			? Math.max(0, Math.floor(maxVisible))
-			: undefined;
-	/** `fit="container"` без фиксированного лимита: `fitCount` + ResizeObserver. */
+		: undefined;
+	const cap = maxVisible !== undefined && Number.isFinite(maxVisible)
+		? Math.max(0, Math.floor(maxVisible))
+		: undefined;
+	/** `fit="container"` без фиксированного `visibleCount`: замер через `useFitCount`. */
 	const measure = fit === 'container' && explicitLimit === undefined;
 	const count = items.length;
 	const measureKey = actionMeasureKey(items, size, display);
-	const widths = useRef<number[]>([]);
-	const measureKeyRef = useRef(measureKey);
-	if (measureKeyRef.current !== measureKey) {
-		measureKeyRef.current = measureKey;
-		widths.current = [];
-	}
-	const [layout, setLayout] = useState(() => ({
+	const measured = useFitCount({
+		enabled: measure,
 		key: measureKey,
-		shown: count,
-	}));
-	const measuredShown = layout.key === measureKey ? layout.shown : count;
+		count,
+		rootRef: actionsRef,
+		measure: () => {
+			const root = actionsRef.current;
+			if (!root) return null;
+			const nodes = Array.from(root.querySelectorAll<HTMLElement>(':scope > [data-ov]'));
+			if (nodes.length === count) widthsRef.current = nodes.map((node) => node.offsetWidth);
+			const available = fit === 'container'
+				? root.clientWidth
+				: (root.parentElement?.clientWidth ?? root.clientWidth);
+			if (available <= 0 || widthsRef.current.length !== count) return null;
+			const css = getComputedStyle(root);
+			const tail = Number.parseFloat(css.getPropertyValue(`--altum-control-height-${size}`));
+			const columnGap = Number.parseFloat(css.columnGap);
+			return {
+				available,
+				widths: widthsRef.current,
+				gap: Number.isFinite(columnGap) ? columnGap : 0,
+				tailWidth: Number.isFinite(tail) ? tail : 0,
+			};
+		},
+		observeSelector: '[data-ov]',
+		resetOnItemResize: measure,
+		maxVisible: cap,
+	});
 	const limit = measure
-		? measuredShown
-		: explicitLimit === undefined
-			? count
-			: explicitLimit;
+		? measured ?? count
+		: explicitLimit ?? cap ?? count;
 	const overflowItems = items.slice(limit);
 	const label = ariaLabel ?? t('overflow.ariaLabel');
 	const handleMenuOpenChange = useCallback((open: boolean) => {
 		actionsRef.current
 			?.closest<HTMLElement>('[data-action-sheet-trigger]')
 			?.toggleAttribute('data-overflow-open', open);
-	}, []);
-
-	useLayoutEffect(() => {
-		if (!measure) return undefined;
-		const root = actionsRef.current;
-		if (!root) return undefined;
-
-		const read = () => {
-			const nodes: HTMLElement[] = [];
-			for (const node of root.children) {
-				if (node instanceof HTMLElement && node.hasAttribute('data-ov')) nodes.push(node);
-			}
-			/* Хвост уже в меню — не монтируем его ради повторного замера. */
-			if (nodes.length === count) {
-				widths.current = nodes.map((node) => node.offsetWidth);
-			}
-			const available = root.clientWidth;
-			if (available <= 0 || widths.current.length !== count) return;
-
-			const css = getComputedStyle(root);
-			const more = Number.parseFloat(css.getPropertyValue(`--altum-control-height-${size}`));
-			const gapPx = Number.parseFloat(css.columnGap);
-			const next = fitCount(
-				available,
-				widths.current,
-				Number.isFinite(more) ? more : 0,
-				Number.isFinite(gapPx) ? gapPx : 0,
-			);
-			setLayout((prev) => (prev.shown === next && prev.key === measureKey ? prev : {
-				key: measureKey,
-				shown: next,
-			}));
-		};
-
-		read();
-		if (typeof ResizeObserver === 'undefined') return undefined;
-		const observer = new ResizeObserver(read);
-		observer.observe(root);
-		return () => observer.disconnect();
-	}, [
-		count,
-		measure,
-		measureKey,
-		size,
-	]);
+	}, [actionsRef]);
 
 	return (
 		<div
@@ -376,59 +285,63 @@ function Actions({
 		>
 			{items.slice(0, limit).map((item) => (
 				<VisibleAction
-					key={item.key}
+					key={item.id}
 					item={item}
 					display={display}
 					size={size}
 					measured={measure}
 				/>
 			))}
-			{overflowItems.length > 0 && (
-				<Menu
+			{overflowItems.length > 0 && (longPress || showOverflowTrigger !== false) && (
+				<More
+					size={size}
 					onOpenChange={handleMenuOpenChange}
-					align='end'
-					widthMode='content'
 					mobileTitle={mobileTitle ?? t('overflow.title')}
-					aria-label={label}
-					className={styles.more}
-					items={overflowItems.map((item): ActionListItem => ({
-						id: item.id,
-						groupId: 'overflow',
-						label: item.label,
-						textValue: labelText(item),
-						icon: item.icon,
-						disabled: item.disabled,
-						onSelect: item.onSelect,
-						buttonProps: item.dom,
-					}))}
-					groups={[
-						{
-							id: 'overflow',
-							label: t('overflow.title'),
-						},
-					]}
-					trigger={(
-						<ButtonIcon
-							size={size}
-							variant='ghost'
-							icon={<IconDots3 />}
-							aria-label={t('overflow.more')}
-							data-overflow-trigger=''
-						/>
-					)}
-				/>
+					ariaLabel={t('overflow.more')}
+					triggerClassName={styles.more}
+				>
+					<ActionList
+						aria-label={label}
+						items={overflowItems.map((item): ActionListItem => ({
+							id: item.id,
+							groupId: 'overflow',
+							label: item.label,
+							textValue: labelText(item),
+							icon: item.icon,
+							disabled: item.disabled,
+							onSelect: item.onSelect,
+							buttonProps: item.dom,
+						}))}
+						groups={[
+							{
+								id: 'overflow',
+								label: t('overflow.title'),
+							},
+						]}
+					/>
+				</More>
 			)}
 		</div>
 	);
 }
 
+function childMeasureKey(item: ReactNode, index: number): string {
+	if (item == null || typeof item === 'boolean') return `${index}:`;
+	if (typeof item === 'string' || typeof item === 'number') return `${index}:${item}`;
+	if (typeof item === 'object' && 'key' in item) {
+		const key = (item as {key?: unknown}).key;
+		if (key != null) return `${index}:${String(key)}`;
+	}
+	return `${index}:`;
+}
+
 /**
- * Variable-width children (Chip, …): `fitCount` + ResizeObserver.
+ * Variable-width children (Chip, …): замер через `useFitCount`.
  * `fit="container"` root is a size container (`container-type: inline-size`);
  * available width ≡ `100cqw` via `root.clientWidth`.
  */
 function Measure({
-	children,
+	items,
 	gap = 'md',
 	size = 'md',
 	fit = 'content',
@@ -441,75 +354,58 @@ function Measure({
 	'aria-label': ariaLabel,
 	visibleCount: _visibleCount,
 	display: _display,
-	showOverflowTrigger: _showOverflowTrigger,
-	longPress: _longPress,
+	showOverflowTrigger,
+	longPress = false,
 	longPressMs: _longPressMs,
 	moveThreshold: _moveThreshold,
 	rootRef,
 	...rest
-}: OverflowProps) {
+}: MeasureProps) {
 	const {t} = useLocale(localeFallback);
-	const localRootRef = useRef<HTMLDivElement | null>(null);
-	const setRoot = useMemo(() => uRef(localRootRef, rootRef), [rootRef]);
-	const widths = useRef<number[]>([]);
-	const items = toItems(children);
+	const [localRootRef, setRoot] = useJoinedRef(rootRef);
 	const count = items.length;
-	const key = `${items.map((item, index) => itemKey(item, index)).join('\0')}|${gap}|${size}|${fit}|${maxVisible ?? ''}`;
-	const [layout, setLayout] = useState(() => ({
+	const showMore = longPress || showOverflowTrigger !== false;
+	const menuSession = useMemo(() => (showMore ? {} : null), [showMore]);
+	const [openMenuSession, setOpenMenuSession] = useState<object | null>(null);
+	const tailInMenu = menuSession !== null && openMenuSession === menuSession;
+	const childKey = items.map(childMeasureKey).join('\u0000');
+	const key = `${childKey}|${gap}|${size}|${fit}|${maxVisible ?? ''}`;
+	const measured = useFitCount({
+		enabled: !tailInMenu,
 		key,
-		shown: count,
-	}));
-	const shown = layout.key === key ? layout.shown : count;
-	const isContainer = fit === 'container';
-
-	useLayoutEffect(() => {
-		const root = localRootRef.current;
-		if (!root) return undefined;
-
-		const read = () => {
-			const nodes: HTMLElement[] = [];
-			for (const node of root.children) {
-				if (node instanceof HTMLElement && node.hasAttribute('data-ov')) nodes.push(node);
-			}
-			if (nodes.length === count) {
-				widths.current = nodes.map((node) => node.offsetWidth);
-			}
-			/* container-type: inline-size → clientWidth tracks 100cqw */
+		count,
+		rootRef: localRootRef,
+		measure: () => {
+			const root = localRootRef.current;
+			if (!root) return null;
+			const nodes = Array.from(root.querySelectorAll<HTMLElement>(
+				':scope > [data-ov], :scope > [data-ov-host] > [data-ov]',
+			));
 			const available = fit === 'container'
 				? root.clientWidth
 				: (root.parentElement?.clientWidth ?? root.clientWidth);
-			if (available <= 0 || widths.current.length === 0) return;
-
+			if (available <= 0 || nodes.length !== count) return null;
 			const css = getComputedStyle(root);
-			const more = Number.parseFloat(css.getPropertyValue(`--altum-control-height-${size}`));
-			const gapPx = Number.parseFloat(css.columnGap);
-			const next = fitCount(
+			const tail = Number.parseFloat(css.getPropertyValue(`--altum-control-height-${size}`));
+			const columnGap = Number.parseFloat(css.columnGap);
+			return {
 				available,
-				widths.current,
-				Number.isFinite(more) ? more : 0,
-				Number.isFinite(gapPx) ? gapPx : 0,
-				maxVisible,
-			);
-			setLayout((prev) => (prev.shown === next && prev.key === key ? prev : {
-				key,
-				shown: next,
-			}));
-		};
-
-		read();
-		/* Variable chip widths need RO; Actions CQ path does not. */
-		if (typeof ResizeObserver === 'undefined') return undefined;
-		const target = fit === 'container' ? root : (root.parentElement ?? root);
-		const observer = new ResizeObserver(read);
-		observer.observe(target);
-		return () => observer.disconnect();
-	}, [
-		count,
-		fit,
-		key,
+				widths: nodes.map((node) => node.offsetWidth),
+				gap: Number.isFinite(columnGap) ? columnGap : 0,
+				tailWidth: Number.isFinite(tail) ? tail : 0,
+			};
+		},
+		observeSelector: '[data-ov]',
 		maxVisible,
-		size,
-	]);
+	});
+	const shown = measured ?? count;
+	const isContainer = fit === 'container';
+	const handleMenuOpenChange = useCallback((open: boolean) => {
+		setOpenMenuSession(open ? menuSession : null);
+		localRootRef.current
+			?.closest<HTMLElement>('[data-action-sheet-trigger]')
+			?.toggleAttribute('data-overflow-open', open);
+	}, [localRootRef, menuSession]);
 
 	return (
 		<div
@@ -525,25 +421,46 @@ function Measure({
 		>
 			{items.slice(0, shown).map((item, index) => (
 				<div
-					key={itemKey(item, index)}
+					key={`overflow-item-${index}`}
 					data-ov=''
 					className={styles.item}
 				>
 					{item}
 				</div>
 			))}
-			{shown < count && (
+			{!tailInMenu && shown < count && (
+				<div
+					className={styles.measurement}
+					data-ov-host=''
+					aria-hidden='true'
+					{...({inert: ''} as HTMLAttributes<HTMLDivElement>)}
+				>
+					{items.slice(shown).map((item, index) => (
+						<div
+							key={`overflow-item-${shown + index}`}
+							data-ov=''
+							data-hidden=''
+							className={styles.item}
+						>
+							{item}
+						</div>
+					))}
+				</div>
+			)}
+			{(tailInMenu || shown < count) && showMore && (
 				<div className={cn(styles.slot, isContainer && styles.moreEnd)}>
 					<More
 						size={size}
 						align={align}
+						popupRole='dialog'
+						onOpenChange={handleMenuOpenChange}
 						mobileTitle={mobileTitle ?? t('overflow.groupTitle')}
 						ariaLabel={moreLabel ?? t('overflow.groupMore')}
 						panelClassName={styles.menuPanel}
 						triggerClassName={isContainer ? styles.bare : undefined}
 					>
 						<div className={styles.menuStack}>
-							{items.slice(shown)}
+							{tailInMenu ? items.slice(shown) : null}
 						</div>
 					</More>
 				</div>
@@ -555,59 +472,94 @@ function Measure({
 /**
  * Overflow: лишние пункты уходят за ⋯.
  *
- * - дети `Overflow.Item` — панель действий (`visibleCount`, `display`);
- *   `fit="container"` без `visibleCount` — сколько кнопок влезает (`fitCount`);
- * - произвольные дети — измерение ширины (`fit`, `maxVisible`, `gap`, ResizeObserver);
- * - `longPress` — long-press по хосту открывает меню (лишние дети — контент строки).
+ * - `items` — панель действий (`visibleCount`, `display`);
+ *   `fit="container"` без `visibleCount` — сколько действий влезает (`useFitCount`);
+ * - `children` без `items` — произвольное содержимое, измеряемое по ширине
+ *   (`fit`, `maxVisible`, `gap`);
+ * - `longPress` — long-press по хосту открывает меню; при `items` `children` —
+ *   контент строки, без `items` — измеряемое содержимое.
  *
  * @component
  * @example
- * <Overflow visibleCount={2}>
- *   <Overflow.Item label="Изменить" onSelect={…} />
- *   <Overflow.Item label="Удалить" onSelect={…} />
- * </Overflow>
+ * <Overflow
+ *   visibleCount={2}
+ *   items={[
+ *     {
+ *       label: 'Изменить',
+ *       onSelect: …,
+ *     },
+ *     {
+ *       label: 'Удалить',
+ *       onSelect: …,
+ *     },
+ *   ]}
+ * />
  * @example
- * <Overflow fit="container">
- *   <Overflow.Item icon={<IconPencil />} label="Edit" onSelect={…} />
- *   <Overflow.Item icon={<IconTrash />} label="Delete" onSelect={…} />
- * </Overflow>
+ * <Overflow
+ *   fit='container'
+ *   items={[
+ *     {
+ *       icon: <IconPencil />,
+ *       label: 'Edit',
+ *       onSelect: …,
+ *     },
+ *     {
+ *       icon: <IconTrash />,
+ *       label: 'Delete',
+ *       onSelect: …,
+ *     },
+ *   ]}
+ * />
  * @example
- * <Overflow fit="container" gap="sm">
- *   <Chip>React</Chip>
- *   <Chip>TypeScript</Chip>
+ * <Overflow
+ *   longPress
+ *   visibleCount={0}
+ *   items={[
+ *     {
+ *       label: 'Переименовать',
+ *       onSelect: …,
+ *     },
+ *     {
+ *       label: 'Удалить',
+ *       onSelect: …,
+ *     },
+ *   ]}
+ * >
+ *   <Item title='Отчёт за июль' />
  * </Overflow>
  */
-function OverflowRoot(props: OverflowProps) {
+export function Overflow(props: OverflowProps) {
 	const {
 		longPress = false,
 		longPressMs,
 		moveThreshold,
 		showOverflowTrigger,
+		items,
 		children,
 		className,
 		rootRef,
 		...rest
 	} = props;
-	const {items, extra} = collect(children);
-	const inner = items.length > 0
-		? (
-			<Actions
-				rootRef={longPress ? undefined : rootRef}
-				{...rest}
-				showOverflowTrigger={showOverflowTrigger}
-				className={longPress ? undefined : className}
-				items={items}
-			/>
-		)
-		: (
-			<Measure
-				rootRef={longPress ? undefined : rootRef}
-				{...rest}
-				className={longPress ? undefined : className}
-			>
-				{children}
-			</Measure>
-		);
+	const actions = items !== undefined;
+	const inner = actions ? (
+		<Actions
+			{...rest}
+			rootRef={longPress ? undefined : rootRef}
+			items={parseItems(items)}
+			showOverflowTrigger={showOverflowTrigger}
+			longPress={longPress}
+			className={longPress ? undefined : className}
+		/>
+	) : (
+		<Measure
+			{...rest}
+			rootRef={longPress ? undefined : rootRef}
+			items={Array.isArray(children) ? children : children != null ? [children] : []}
+			showOverflowTrigger={showOverflowTrigger}
+			longPress={longPress}
+			className={longPress ? undefined : className}
+		/>
+	);
 
 	if (!longPress) return inner;
 
@@ -619,12 +571,8 @@ function OverflowRoot(props: OverflowProps) {
 			longPressMs={longPressMs}
 			moveThreshold={moveThreshold}
 		>
-			{items.length > 0 ? extra : null}
+			{actions ? children : null}
 			{inner}
 		</ActionSheetTrigger>
 	);
 }
-
-export const Overflow = Object.assign(OverflowRoot, {
-	Item: OverflowItem,
-});

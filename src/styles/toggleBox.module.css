@@ -4,53 +4,120 @@
  */
 
 .root {
+  @media (forced-colors: active) {
+    & .input:checked ~ .box {
+      border-color: Highlight;
+    }
+  }
+
   &[data-align='start'] .box {
     margin-top: var(--altum-toggle-align-nudge);
   }
 
-  &:hover .input:not(:checked):not(:disabled, [aria-readonly='true']) ~ .box {
-    border-color: var(--altum-color-border-hover);
+  @media (hover: hover) {
+
+    &:hover .input:not(:checked):not(:disabled, [aria-readonly='true']) ~ .box {
+      border-color: var(--altum-color-input-border-hover);
+
+      background-color: var(--altum-color-surface-subtle);
+    }
+
   }
 
-  &:active .input:not(:disabled, [aria-readonly='true']) ~ .box {
-    border-color: var(--altum-color-border-hover);
-  }
+  &:active .input:not(:checked):not(:disabled, [aria-readonly='true']) ~ .box {
+    border-color: var(--altum-color-brand-hover);
 
-  &:has(.input[aria-readonly='true']) .box {
-    border-style: dashed;
-    border-color: var(--altum-color-control-border-readonly);
-
-    background-color: var(--altum-color-control-bg-readonly);
-  }
-
-  &:has(.input[aria-readonly='true']):hover .box {
-    border-color: var(--altum-color-control-border-readonly);
+    background-color: var(--altum-color-surface-active);
   }
 
   & .input:checked ~ .box {
-    border-color: var(--altum-color-control-border-checked);
+    border-color: var(--altum-color-brand);
 
-    background-color: var(--altum-color-control-bg-checked);
+    background-color: var(--altum-color-brand);
 
     &::after {
       opacity: 1;
     }
   }
 
-  &:has(.input[aria-readonly='true']:checked) .box {
-    border-style: dashed;
-    border-color: var(--altum-color-control-border-readonly);
+  @media (hover: hover) {
 
-    background-color: var(--altum-color-control-bg-readonly);
+    &:hover .input:checked:not(:disabled, [aria-readonly='true']) ~ .box {
+      border-color: var(--altum-color-brand-hover);
+
+      background-color: var(--altum-color-brand-hover);
+    }
+
+  }
+
+  &:active .input:checked:not(:disabled, [aria-readonly='true']) ~ .box {
+    border-color: var(--altum-color-brand-active);
+
+    background-color: var(--altum-color-brand-active);
+  }
+
+  &[data-error]:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .box {
+    border-color: var(--altum-color-status-error);
+  }
+
+  &[data-error]:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .input:checked ~ .box {
+    --local-control-mark: var(--altum-color-bg);
+
+    border-color: var(--altum-color-status-error);
+
+    background-color: var(--altum-color-status-error);
+  }
+
+  @media (hover: hover) {
+
+    &[data-error]:hover:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .box {
+      border-color: var(--altum-color-status-error);
+
+      background-color: color-mix(in oklch, var(--altum-color-status-error) 10%, transparent);
+    }
+
+  }
+
+  &[data-error]:active:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .box {
+    border-color: var(--altum-color-status-error);
+
+    background-color: color-mix(in oklch, var(--altum-color-status-error) 18%, transparent);
+  }
+
+  @media (hover: hover) {
+
+    &[data-error]:hover:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .input:checked ~ .box {
+      border-color: color-mix(in oklch, var(--altum-color-status-error) 88%, var(--altum-color-text));
+
+      background-color: color-mix(in oklch, var(--altum-color-status-error) 88%, var(--altum-color-text));
+    }
+
+  }
+
+  &[data-error]:active:not(:has(.input:disabled)):not(:has(.input[aria-readonly='true'])) .input:checked ~ .box {
+    border-color: color-mix(in oklch, var(--altum-color-status-error) 80%, var(--altum-color-bg));
+
+    background-color: color-mix(in oklch, var(--altum-color-status-error) 80%, var(--altum-color-bg));
+  }
+
+  & .input[aria-readonly='true'] ~ .box {
+    --local-control-mark: light-dark(var(--altum-color-brand), var(--altum-color-brand-fg));
+    border-width: 0;
+    border-style: solid;
+    border-color: transparent;
+
+    background-color: var(--altum-color-readonly-bg);
 
     &::after {
-      border-color: var(--altum-color-brand);
+      border-color: var(--local-control-mark);
     }
   }
 
-  &:has(.input:disabled:checked) .box {
-    border-style: solid;
-    border-color: var(--altum-color-disabled-border);
+  & .input:disabled:checked ~ .box {
+    --local-control-mark: var(--altum-color-disabled-fg);
+
+    border-width: 0;
+    border-color: transparent;
 
     background-color: var(--altum-color-disabled-bg);
 
@@ -59,10 +126,12 @@
     }
   }
 
-  & .input:focus-visible ~ .box {
-    outline: var(--altum-focus-ring-width) solid var(--altum-focus-ring-color);
-    outline-offset: var(--altum-focus-ring-offset);
+  & .input:disabled ~ .box {
+    border: 0;
+
+    background-color: var(--altum-color-disabled-bg);
   }
+
 }
 
 .input {
@@ -70,34 +139,37 @@
 }
 
 .box {
+  --local-control-mark: var(--altum-color-brand-text);
   position: relative;
 
-  display: inline-block;
+  display: inline-flex;
   box-sizing: border-box;
 
   flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
 
   width: var(--altum-toggle-box-size);
   min-width: var(--altum-toggle-box-size);
   height: var(--altum-toggle-box-size);
   min-height: var(--altum-toggle-box-size);
 
-  border: 1px solid var(--altum-color-control-border);
+  border: 1px solid var(--altum-color-input-border);
 
-  background-color: var(--altum-color-control-bg);
+  background-color: var(--altum-color-surface);
 
   transition: var(--altum-transition-smooth);
 
   &::after {
     position: absolute;
+    inset-inline-start: 50%;
     top: 50%;
-    left: 50%;
 
     content: '';
 
     opacity: 0;
 
-    transition: var(--altum-transition-smooth);
+    transition: var(--altum-transition-smooth), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   @media (prefers-reduced-motion: reduce) {

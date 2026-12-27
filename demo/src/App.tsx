@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import {useState} from 'react';
 import {
 	Accordion,
 	Alert,
@@ -75,7 +75,7 @@ function ThemeToolbar() {
 				aria-label='Тема'
 				width='auto'
 				value={theme}
-				onChange={(next) => setTheme(next as Theme)}
+				onChangeValue={(next) => setTheme(next as Theme)}
 				options={[
 					{
 						value: 'light',
@@ -97,7 +97,6 @@ function DemoSections() {
 	const [checked, setChecked] = useState(true);
 	const [enabled, setEnabled] = useState(false);
 	const [modalOpen, setModalOpen] = useState(false);
-	const tabsRef = useRef<HTMLDivElement>(null);
 
 	return (
 		<Layout padding='lg' gap='lg'>
@@ -109,33 +108,31 @@ function DemoSections() {
 						Кнопки и бейджи
 					</Title>
 					<Inline gap='sm' wrap>
-						<Button variant='primary'>
+						<Button >
 							Primary
 						</Button>
-						<Button variant='tinted'>
+						<Button tone='brand' appearance='soft'>
 							Tinted
 						</Button>
-						<Button variant='secondary'>
+						<Button tone='neutral' appearance='outline'>
 							Secondary
 						</Button>
-						<Button variant='ghost'>
+						<Button tone='neutral' appearance='ghost'>
 							Ghost
 						</Button>
-						<Button variant='danger'>
+						<Button tone='danger'>
 							Danger
 						</Button>
-						<Badge>
-							Badge
-						</Badge>
+						<Badge position='standalone' label='Badge' />
 						<Chip>
 							Chip
 						</Chip>
 					</Inline>
 					<ChipGroup aria-label='Фильтры'>
-						<Chip mode='toggle'>
+						<Chip selected>
 							Filter
 						</Chip>
-						<Chip mode='tag'>
+						<Chip size='sm' >
 							Tag
 						</Chip>
 					</ChipGroup>
@@ -156,7 +153,7 @@ function DemoSections() {
 						label='Город'
 						options={SELECT_OPTIONS}
 						value={city}
-						onChange={(value) => setCity(String(value))}
+						onChangeValue={(value) => setCity(String(value))}
 					/>
 					<Inline gap='md' wrap>
 						<Checkbox
@@ -178,7 +175,7 @@ function DemoSections() {
 					<Title level={3}>
 						Алерты и оверлеи
 					</Title>
-					<Alert variant='info' title='Info'>
+					<Alert  title='Info'>
 						Стили инжектятся из
 						{' '}
 						<code>
@@ -192,11 +189,11 @@ function DemoSections() {
 						</code>
 						.
 					</Alert>
-					<Alert variant='success' title='Success'>
+					<Alert tone='success' title='Success'>
 						Тема и токены берутся из ThemeProvider (dist).
 					</Alert>
 					<ControlRow>
-						<Button variant='primary' onClick={() => setModalOpen(true)}>
+						<Button  onClick={() => setModalOpen(true)}>
 							Открыть Modal
 						</Button>
 					</ControlRow>
@@ -218,10 +215,14 @@ function DemoSections() {
 						</Modal.Body>
 						<Modal.Footer>
 							<ControlRow justify='end'>
-								<Button variant='secondary' onClick={() => setModalOpen(false)}>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									onClick={() => setModalOpen(false)}
+								>
 									Закрыть
 								</Button>
-								<Button variant='primary' onClick={() => setModalOpen(false)}>
+								<Button  onClick={() => setModalOpen(false)}>
 									Ок
 								</Button>
 							</ControlRow>
@@ -261,40 +262,40 @@ function DemoSections() {
 			<Card>
 				<Stack gap='md' style={{padding: 16}}>
 
-					<Tabs
-						rootRef={tabsRef}
-						defaultValue='profile'
-						variant='pill'
-						items={[
-							{
-								value: 'profile',
-								label: 'Профиль',
-							},
-							{
-								value: 'billing',
-								label: 'Оплата',
-							},
-							{
-								value: 'team',
-								label: 'Команда',
-							},
-						]}
-					/>
-					<Tabs.Panel tabsRef={tabsRef} value='profile'>
-						<Text size='sm'>
-							Доступный раздел
-						</Text>
-					</Tabs.Panel>
-					<Tabs.Panel tabsRef={tabsRef} value='billing'>
-						<Text size='sm'>
-							Недоступно
-						</Text>
-					</Tabs.Panel>
-					<Tabs.Panel tabsRef={tabsRef} value='team'>
-						<Text size='sm'>
-							Участники
-						</Text>
-					</Tabs.Panel>
+					<Tabs.Root defaultValue='profile'>
+						<Tabs
+							variant='pill'
+							items={[
+								{
+									value: 'profile',
+									label: 'Профиль',
+								},
+								{
+									value: 'billing',
+									label: 'Оплата',
+								},
+								{
+									value: 'team',
+									label: 'Команда',
+								},
+							]}
+						/>
+						<Tabs.Panel value='profile'>
+							<Text size='sm'>
+								Доступный раздел
+							</Text>
+						</Tabs.Panel>
+						<Tabs.Panel value='billing'>
+							<Text size='sm'>
+								Недоступно
+							</Text>
+						</Tabs.Panel>
+						<Tabs.Panel value='team'>
+							<Text size='sm'>
+								Участники
+							</Text>
+						</Tabs.Panel>
+					</Tabs.Root>
 				</Stack>
 			</Card>
 		</Layout>

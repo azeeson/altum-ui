@@ -2,7 +2,7 @@ import type {FieldsetProps} from './Fieldset.types';
 export type {FieldsetVariant, FieldsetProps} from './Fieldset.types';
 
 import type {CSSProperties} from 'react';
-import {useFallbackId} from '../../hooks/useFallbackId';
+import {useFallbackId} from '../../core/utils/useFallbackId';
 import {ariaIds} from '../../core/utils/bundle';
 import {cn} from '../../core/utils/cn';
 import {spacingCss} from '../../core/utils/spacing';
@@ -49,7 +49,7 @@ export function Fieldset({
 			ref={rootRef}
 			className={cn(styles.root, className)}
 			style={style}
-			data-variant={variant === 'plain' ? 'plain' : undefined}
+			data-variant={variant !== 'default' ? variant : undefined}
 			data-disabled={disabled ? '' : undefined}
 		>
 			<fieldset

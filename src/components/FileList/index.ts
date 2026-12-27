@@ -4,3 +4,4 @@ export type {
 	FileListItemProps,
 	FileListRootProps,
 } from './FileList.types';
+export type {FileStatus} from '../../types/fileStatus';

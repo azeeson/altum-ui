@@ -1,4 +1,5 @@
-import type {ReactNode, Ref} from 'react';
+import type {FocusEventHandler, ReactNode, Ref} from 'react';
+import type {UseVirtualizerHook} from '../../hooks/useVirtualizer';
 import type {
 	DropdownAlign,
 	DropdownPanelScroll,
@@ -24,18 +25,20 @@ export type SelectInputProps = Partial<Omit<TextFieldProps<'input'>, 'as'>> & {
 };
 
 /**
- * Свойства `Select` — выбор из списка: одно поле и панель.
- * Печатный триггер и chips — `SuggestField`, `AutocompleteField`, `MultiSelect` через `inputProps`.
+ * Общие свойства `Select` для всех режимов выбора.
+ * Печатный триггер и chips — `AutocompleteField`, `MultiSelect` через `inputProps`.
  */
-export interface SelectProps extends FieldBaseProps {
+interface SelectBaseProps extends FieldBaseProps {
 	options: SelectOption[];
 	/** Метаданные групп; опции связываются через `option.groupId`. */
 	groups?: ListboxGroup[];
-	selectionMode?: SelectSelectionMode;
-	value?: string | string[];
-	defaultValue?: string | string[];
-	onChange?: (value: string | string[]) => void;
-	/** Показать список после монтирования. */
+	/** Фокус control-триггера; склеивается с `inputProps.onFocus`. */
+	onFocus?: FocusEventHandler<HTMLElement>;
+	/** Уход фокуса с control-триггера; склеивается с `inputProps.onBlur`. */
+	onBlur?: FocusEventHandler<HTMLElement>;
+	/** Управляемая видимость списка. Без пропа — нативный Popover API. */
+	open?: boolean;
+	/** Показать список после монтирования (неконтролируемый режим). */
 	defaultOpen?: boolean;
 	/** Нативное открытие и закрытие панели. Не держит видимость. */
 	onOpenChange?: (open: boolean) => void;
@@ -51,6 +54,8 @@ export interface SelectProps extends FieldBaseProps {
 	onFilterQueryChange?: (query: string) => void;
 	placeholder?: string;
 	loading?: boolean;
+	/** Узел пустого состояния списка. */
+	empty?: ReactNode;
 	/** Разделитель подписей для `selectionMode="path"`. @default ' / ' */
 	separator?: string;
 	/** `aria-haspopup` на триггере. @default 'listbox' */
@@ -73,6 +78,11 @@ export interface SelectProps extends FieldBaseProps {
 	mobileRightControls?: ReactNode;
 	panelScroll?: DropdownPanelScroll;
 	navigation?: ListboxNavigation;
+	/**
+	 * Виртуализация списка опций. Хук из `altum/hooks`.
+	 * Без пропа `Listbox` рендерит все пункты.
+	 */
+	useVirtualizer?: UseVirtualizerHook;
 	highlightedIndex?: number;
 	onHighlightChange?: (index: number) => void;
 	showCheck?: boolean;
@@ -89,11 +99,30 @@ export interface SelectProps extends FieldBaseProps {
 	 * Перекрывает `TextField` триггера. Кладётся в конец пропсов поля.
 	 */
 	inputProps?: SelectInputProps;
-	/** Класс корня dropdown. `className` остаётся на поле. */
+	/** Класс панели dropdown. `className` остаётся на поле. */
 	popupClassName?: string;
-	/** Корень dropdown. */
-	rootRef?: Ref<HTMLDivElement>;
+	/** Узел панели dropdown. */
+	rootRef?: Ref<HTMLElement>;
 	className?: string;
 	id?: string;
 	'aria-label'?: string;
+	'aria-labelledby'?: string;
 }
+
+type SelectValue<Mode extends SelectSelectionMode> =
+	Mode extends 'single' ? string : string[];
+
+/**
+ * Свойства `Select`. `Mode` выводится из `selectionMode`:
+ * `single` — `string`, `multiple` — `string[]`, `path` — `string[]`
+ * (полный путь `value` от корня к выбранному листу).
+ *
+ * @template Mode - Режим выбора. По умолчанию `'single'`.
+ */
+export type SelectProps<Mode extends SelectSelectionMode = 'single'> =
+	SelectBaseProps & {
+		selectionMode?: Mode;
+		value?: SelectValue<Mode>;
+		defaultValue?: SelectValue<Mode>;
+		onChangeValue?: (value: SelectValue<Mode>) => void;
+	};

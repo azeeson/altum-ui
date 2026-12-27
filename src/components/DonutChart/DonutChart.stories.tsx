@@ -2,9 +2,9 @@ import type {Meta} from '@storybook/react';
 import React from 'react';
 import {DonutChart, DonutChartProps} from './DonutChart';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const SEGMENTS = [
 	{
@@ -73,6 +73,7 @@ export default {
 } satisfies Meta<typeof DonutChart>;
 
 export const Playground: Story<DonutChartProps> = {
+	name: 'Playground',
 	args: {
 		size: 160,
 		thickness: 22,
@@ -86,6 +87,7 @@ export const Playground: Story<DonutChartProps> = {
 };
 
 export const WithCenter: Story<DonutChartProps> = {
+	name: 'Variants: With center',
 	render: () => (
 		<DonutChart
 			segments={SEGMENTS}
@@ -98,6 +100,7 @@ export const WithCenter: Story<DonutChartProps> = {
 };
 
 export const WithoutHover: Story<DonutChartProps> = {
+	name: 'Variants: Without hover',
 	render: () => (
 		<DonutChart
 			segments={SEGMENTS}
@@ -110,6 +113,7 @@ export const WithoutHover: Story<DonutChartProps> = {
 };
 
 export const WithoutLegend: Story<DonutChartProps> = {
+	name: 'Variants: Without legend',
 	render: () => (
 		<DonutChart
 			segments={SEGMENTS}
@@ -122,8 +126,13 @@ export const WithoutLegend: Story<DonutChartProps> = {
 };
 
 export const Sizes: Story<DonutChartProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Inline gap='lg' align='center'>
+		<Flex
+			width='auto'
+			gap='lg'
+			align='center'
+		>
 			<DonutChart
 				segments={SEGMENTS}
 				size={120}
@@ -142,12 +151,13 @@ export const Sizes: Story<DonutChartProps> = {
 				thickness={28}
 				showLegend={false}
 			/>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('Диаметры 120 / 160 / 220.'),
 };
 
 export const Empty: Story<DonutChartProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<DonutChart
 			segments={[]}
@@ -159,6 +169,7 @@ export const Empty: Story<DonutChartProps> = {
 };
 
 export const OverflowText: Story<DonutChartProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 360}}>
 			<DonutChart
@@ -185,6 +196,7 @@ export const OverflowText: Story<DonutChartProps> = {
 };
 
 export const Interaction: Story<DonutChartProps> = {
+	name: 'Interaction',
 	render: () => (
 		<DonutChart
 			segments={SEGMENTS}
@@ -200,26 +212,29 @@ export const Interaction: Story<DonutChartProps> = {
 };
 
 export const UsageExample: Story<DonutChartProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			style={{maxWidth: 420}}
-			header={(
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Статус задач
 				</Text>
-			)}
-		>
-			<Stack gap='sm'>
-				<Text size='sm' color='muted'>
-					Распределение спринта.
-				</Text>
-				<DonutChart
-					segments={SEGMENTS}
-					centerValue='74'
-					centerLabel='задач'
-					size={180}
-				/>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='sm'>
+					<Text size='sm' color='muted'>
+						Распределение спринта.
+					</Text>
+					<DonutChart
+						segments={SEGMENTS}
+						centerValue='74'
+						centerLabel='задач'
+						size={180}
+					/>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Диаграмма в карточке дашборда.'),

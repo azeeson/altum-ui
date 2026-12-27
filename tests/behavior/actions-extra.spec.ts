@@ -36,6 +36,32 @@ test.describe('Overflow', () => {
 		await more.click();
 		await expect(page.locator('[popover]:popover-open')).toBeVisible();
 	});
+
+	test('longPress принимает children как контент строки', async ({page}) => {
+		await visitStory(page, 'altum-components-overflow--long-press');
+		await expect(page.getByText('Отчёт за июль', {exact: true})).toBeVisible();
+		await expect(page.getByText('Long-press → действия', {exact: true})).toBeVisible();
+	});
+
+	test('чипы в меню выстраиваются колонкой внутри панели', async ({page}) => {
+		await visitStory(page, 'altum-components-overflow--group-playground');
+		await page.locator('[data-overflow-trigger]').click();
+		const stack = page.locator(':popover-open [class*="Overflow-module__menuStack"]');
+		await expect(stack).toBeVisible();
+		await expect(stack).toHaveCSS('flex-direction', 'column');
+		const bounds = await stack.evaluate((node) => {
+			const panel = node.closest(':popover-open');
+			if (!panel) throw new Error('Overflow panel is missing');
+			const panelRect = panel.getBoundingClientRect();
+			const boxes = [...node.children].map((child) => child.getBoundingClientRect());
+			return {
+				oneColumn: boxes.every((box, index) => index === 0 || box.top >= boxes[index - 1].bottom - 1),
+				inside: boxes.every((box) => box.right <= panelRect.right + 1),
+			};
+		});
+		expect(bounds.oneColumn).toBe(true);
+		expect(bounds.inside).toBe(true);
+	});
 });
 
 test.describe('ActionSheetTrigger', () => {
@@ -52,6 +78,13 @@ test.describe('Link', () => {
 	test('отдаёт навигационную ссылку', async ({page}) => {
 		await visitStory(page, 'altum-components-link--playground');
 		await expect(page.getByRole('link', {name: /Нажмите сюда/i})).toBeVisible();
+	});
+
+	test('as={RouterLink} пробрасывает to и ref', async ({page}) => {
+		await visitStory(page, 'altum-components-link--polymorphic');
+		const routerLink = page.getByRole('link', {name: /RouterLinkMock/});
+		await expect(routerLink).toHaveAttribute('href', '/docs');
+		await expect(page.getByRole('button', {name: 'Кнопка с семантикой ссылки'})).toBeVisible();
 	});
 });
 

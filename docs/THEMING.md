@@ -1,293 +1,131 @@
 # Темизация altum
 
-altum использует **CSS custom properties** для всех дизайн-токенов. Компоненты ссылаются на переменные вроде `var(--altum-color-brand)` и `var(--altum-color-field-border)` — цвета темы никогда не хардкодятся.
+altum использует **CSS custom properties** для дизайн-токенов. Компоненты читают семантические `--altum-*`; их состояния вычисляются через `color-mix()`, `rgb(from …)` и общие локальные переменные `--_bg`, `--_fg`, `--_bd`, `--_tone`.
+
+Визуальное направление — спокойная desktop-like эстетика с primary steel, читаемой иерархией, контрастом WCAG AA и `prefers-reduced-motion` для необязательной анимации.
 
 ## Быстрый старт
 
-Оберните приложение в `ThemeProvider` (установка — [README](../README.md)). Стили инжектятся из JS — отдельный `styles.css` не нужен. По умолчанию `applyTo="wrapper"`. Для порталов (`Modal`, `Sheet`, выпадающие панели, `Notification`) используйте **`applyTo="document"`**, чтобы классы и `data-theme` попали на `html` / `body` и не дублировались на обёртке. Тогда переопределение токенов на `body` доходит до детей. Синхронизация идёт в **`useLayoutEffect`**, чтобы первый кадр совпадал с `initialTheme` / контролируемой `theme`.
-
-### Контролируемая тема и хранилище
+Оберните приложение в `ThemeProvider` (установка — [README](../README.md)). Стили инжектятся из JS — отдельный `styles.css` не нужен. По умолчанию `applyTo="wrapper"`. Для порталов (`Modal`, `Sheet`, выпадающие панели, `Notification`) используйте **`applyTo="document"`**, чтобы класс и `data-theme` попали на `html` / `body`. Синхронизация идёт в `useLayoutEffect`.
 
 ```tsx
 const [theme, setTheme] = useState<Theme>(() => readStoredTheme() ?? 'light');
 
 return (
-  <ThemeProvider theme={theme} onThemeChange={setTheme}>
+  <ThemeProvider theme={theme} onThemeChange={setTheme} applyTo="document">
     <App />
   </ThemeProvider>
 );
 ```
 
-Неконтролируемый `initialTheme` — снимок на момент монтирования; если хранилище читается асинхронно, передайте контролируемую `theme` или перемонтируйте с `key={storedTheme}`. Чтобы не было FOUC до гидрации React, задайте `document.documentElement.dataset.theme` (и опциональный класс) небольшим блокирующим inline-скриптом, который читает хранилище.
+Неконтролируемый `initialTheme` — снимок на момент монтирования. Чтобы избежать FOUC до гидратации React, заранее задайте `document.documentElement.dataset.theme` и класс темы из сохранённого значения.
+
+```tsx
+const {theme, toggleTheme} = useTheme();
+```
 
 ## Переопределение токенов
 
-Переопределяйте переменные на обёртке или `:root` после монтирования `ThemeProvider`. Если в приложении уже есть свои токены — смапьте на них. Переопределяйте только те переменные, которые реально используют ваши компоненты.
+Переопределяйте семантику на `:root`, обёртке или вложенной области после монтирования `ThemeProvider`. Публичные компонентные токены `--altum-[component]-*` предназначены для геометрии и осознанной настройки chrome; приватные `--_bg`/`--_fg`/`--_bd`/`--_tone` являются внутренним вычислительным контрактом.
 
 ```css
 .my-app {
-  --altum-color-brand: var(--brand-primary, #2563eb);
-  --altum-color-control-text-color: var(--text-secondary, #1e293b);
-  --altum-color-input-border-focus: var(--brand-primary, #2563eb);
-  --altum-color-bg: var(--surface-page, #ffffff);
-  --altum-color-text: #0f172a;
+  --altum-color-brand: light-dark(#475569, #4f6380);
+  --altum-color-bg: light-dark(#f9fafc, #0c0e11);
+  --altum-color-surface: light-dark(#ffffff, #14161a);
+  --altum-color-text: light-dark(#101823, #eef0f4);
+  --altum-color-input-border: light-dark(rgb(15 23 42 / 0.18), rgb(238 242 246 / 0.14));
+  --altum-control-height-md: 36px;
 }
 ```
 
-```tsx
-<ThemeProvider>
-  <div className="my-app">
-    <YourApp />
-  </div>
-</ThemeProvider>
-```
+При необходимости можно сослаться на токены приложения. Для обеих тем задавайте оба значения через `light-dark()` либо собственные правила с соответствующим `color-scheme`.
 
-## Справочник токенов
-
-Три слоя, все с префиксом `--altum-`. HEX живёт только в `ThemeProvider`. В приложении переопределяйте семантические токены (`--altum-color-*`); примитивы (`--altum-g-*`) — это шкала.
-
-| Слой | Пример | Роль |
-|------|--------|------|
-| Примитив `--altum-g-*` | `--altum-g-space-4`, `--altum-g-color-slate-600` | Сырая шкала (отступы, типографика, радиус, z-index, цвет) |
-| Семантика `--altum-*` | `--altum-color-brand`, `--altum-color-field-border` | Чем рисуют компоненты |
-| Компонент `--altum-[компонент]-*` | `--altum-segmented-height` | Локальный chrome; не примитив ThemeProvider |
-
-Не заводите параллельный `--color-accent`. Старые имена без префикса (`--space-*`, `--prm-*`, `--field-*`) сняты — совместимых алиасов нет (см. CHANGELOG).
-
-### Раскладка
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-g-radius` | Радиус по умолчанию (8px) |
-| `--altum-g-radius-sm` | Малый радиус (4px) |
-| `--altum-g-radius-md` | Алиас `--altum-g-radius` |
-| `--altum-g-radius-lg` | Большой радиус (12px) |
-| `--altum-g-radius-pill` | Радиус «пилюли» / тега (9999px) |
-| `--altum-transition-smooth` | Стандартный переход (`color/background/border/shadow/opacity` 0.16s spring) |
-| `--altum-motion-overlay` | Длительность появления/скрытия оверлея (0.2s) |
-| `--altum-control-height-xs` / `sm` / `md` / `lg` | 32 / 36 / 40 / 48 — лестница высот; публичный `size` контролов — **`sm` \| `md` \| `lg`**. `xs` остаётся 32px для контролов без подписи |
-| `--altum-control-inset` | 2px — внутренний отступ трека SegmentedControl |
-| `--altum-control-icon-size-sm` / `md` / `lg` | 14 / 18 / 22 — аффиксы полей + иконки ButtonGroup |
-| `--altum-field-pad-top-*` / `--altum-field-pad-bottom-*` | Оптические отступы плавающего лейбла (sm…lg) |
-| `--altum-field-width-default` | Макс. ширина поля при `width="md"` (320px) |
-| `--altum-badge-size-sm` / `md` / `--altum-badge-font-size` / `--altum-badge-font-size-sm` | Компактный chrome счётчика (Badge / Tabs); sm-кегль для числового standalone |
-| `--altum-g-space-1` … `--altum-g-space-9` | Шкала отступов (4px … 36px) |
-| `--altum-shadow-surface` / `--altum-shadow-dropdown` / `--altum-shadow-lg` | Тени карточки, выпадающего слоя и глубокого возвышения |
-
-### Типографика
-
-| Переменная | По умолчанию | Назначение |
-|------------|--------------|------------|
-| `--altum-g-font-family-ui` | system-ui, … | UI sans-стек |
-| `--altum-g-font-family-mono` | ui-monospace, … | Моноширинный стек |
-| `--altum-g-font-size-3xs` | 12px | Пол: бейджи и компактные метки. Ниже 12px нет |
-| `--altum-g-font-size-2xs` / `--altum-g-line-height-2xs` | 12px / 1.3 | Компактный UI (чипы md, кнопка sm) |
-| `--altum-g-font-size-xs` / `--altum-g-line-height-xs` | 12px / 1.35 | Подпись (`Text` xs). Совпадает с 2xs — пол 12px |
-| `--altum-g-font-size-sm` / `--altum-g-line-height-sm` | 13px / 1.4 | Мелкий текст, лейблы |
-| `--altum-g-font-size-base` / `--altum-g-line-height-base` | 14px / 1.45 | Основной текст системного UI |
-| `--altum-g-font-size-lg` / `--altum-g-line-height-lg` | 16px / 1.4 | Крупный текст, `Title` h4 |
-| `--altum-g-font-size-xl` / `--altum-g-line-height-xl` | 18px / 1.35 | Акцент (`Text` / `Link` xl) |
-| `--altum-g-font-size-2xl` | 20px | Display (`Title` h3) |
-| `--altum-g-font-size-3xl` | 22px | Display (`Title` h2) |
-| `--altum-g-font-size-4xl` | 28px | Display (`Title` h1) |
-| `--altum-g-font-weight-normal` … `--altum-g-font-weight-bold` | 400–700 | Начертания |
-В компонентах: `font-size: var(--altum-g-font-size-sm); line-height: var(--altum-g-line-height-sm);`.
-
-### Диалог / список / опция
-
-| Переменная | По умолчанию | Назначение |
-|------------|--------------|------------|
-| `--altum-dialog-body-size` | `--altum-g-font-size-base` | Текст тела диалога |
-| `--altum-dialog-max-width-sm` / `md` / `lg` | 460 / 620 / 760 | Modal `size`; `lg` ещё потолок Sheet |
-| `--altum-dialog-max-height` | 85vh | Максимальная высота Modal |
-| `--altum-option-padding-y` / `--altum-option-padding-x` | `--altum-g-space-2` / `--altum-g-space-3` | Внутренние отступы опции списка |
-
-### Тоггл / фокус / chrome оверлея
-
-| Переменная | По умолчанию | Назначение |
-|------------|--------------|------------|
-| `--altum-toggle-box-size-sm` | 16px | Бокс Checkbox / Radio (sm) |
-| `--altum-toggle-box-size` | 20px | Бокс Checkbox / Radio (md) |
-| `--altum-toggle-box-size-lg` | 24px | Бокс Checkbox / Radio (lg) |
-| `--altum-toggle-label-gap` | `--altum-g-space-3` | Зазор между боксом и лейблом (Checkbox / Radio / Switch) |
-| `--altum-toggle-stack-gap` | `--altum-g-space-3` | Вертикальный зазор в стеке контролов |
-| `--altum-toggle-check-width/height/stroke*` | sm/md/lg | Геометрия галочки Checkbox |
-| `--altum-toggle-dash-width/height*` | sm/md/lg | Тире indeterminate Checkbox |
-| `--altum-toggle-task-check-height` | 7px | Высота галочки в режиме task |
-| `--altum-toggle-radio-dot*` | sm/md/lg | Размер внутренней точки Radio |
-| `--altum-toggle-align-nudge` | `0.15em` | Оптическое выравнивание бокса тоггла относительно лейбла |
-| `--altum-rating-size-sm` / `md` / `lg` | 16 / 22 / 28 | Размер звезды Rating |
-| `--altum-command-palette-max-width` / `height` | как `--altum-dialog-max-width-md` / 520 | Ширина палитры как Modal `md` |
-| `--altum-button-group-item-min-sm` / `md` / `lg` | space-6 / 7 / 8 | Мин. ширина кнопки внутри ButtonGroup |
-| `--altum-focus-ring-width` | 2px | Толщина outline-фокуса (навигация / тогглы / выбор) |
-| `--altum-focus-ring-offset` | light 1px / dark 2px | Смещение outline-фокуса (согласовано с зазором кольца кнопки) |
-| `--altum-focus-ring-color` | light → `--altum-color-input-border-focus`; dark `rgba(248,250,252,0.55)` | Общий цвет outline-фокуса (в dark — светлая hairline, не заливка CTA) |
-| `--altum-button-focus-inner` / `--altum-button-focus-outer` | light 1px / 3px; dark 2px / 4px | Ширины двойного кольца кнопки |
-| `--altum-opacity-disabled` | 0.5 | Отключённые контролы; **Button** — та же заливка × opacity |
-| `--altum-field-disabled-opacity` | 0.8 | Chrome отключённого поля (текст остаётся читаемым) |
-| `--altum-field-message-gap` | `--altum-g-space-1` | Зазор helper и ошибки |
-| `--altum-form-helper-indent` | `--altum-g-space-1` | Левый отступ helper / ошибки |
-| `--altum-field-placeholder` / `--altum-color-input-placeholder` | `color-mix(… label 88%, transparent)` | Текст плейсхолдера |
-| `--altum-switch-track-width/height/thumb-size-*` | sm/md/lg | Геометрия Switch (из toggle-box + inset) |
-| `--altum-switch-track-off` | смесь ink на ctrl-bg | Заливка трека выключенного Switch |
-| `--altum-overlay-close-size` | 28px | Хит-зона закрытия Overlay / Alert / Notification |
-| `--altum-overlay-close-icon-size` | 16px | Кегль × в overlay-close |
-| `--altum-overlay-close-fg` / `--altum-overlay-close-fg-hover` / `--altum-overlay-close-bg` / `--altum-overlay-close-bg-hover` | тема | Голый крестик overlay (Modal / Sheet, `Button` `data-appearance="diskClose"`); chrome только на hover |
-| `--altum-badge-overhang` | `space-1` + `control-inset` (6px) | Запас раскладки + смещение overlay-бейджа |
-| `--altum-badge-digit-nudge` | `0.5px` | Сдвиг цифры в круглом **Badge** вниз (оптический центр) |
-| `--altum-slider-track-height` | `3px` | Высота трека **Slider** |
-| `--altum-slider-thumb-size` | `12px` | Диаметр заполненного thumb **Slider** |
-| `--altum-slider-track` | `12%` ink | Idle-заливка трека **Slider** |
-| `--altum-pagination-active-bar` | `2px` | Нижняя полоса активной страницы **Pagination** |
-
-### Статусы (`--altum-color-status-*`)
-
-Семантические цвета для уведомлений, текстовых вариантов, ошибок формы, бейджей.
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-color-status-info` | Информационный |
-| `--altum-color-status-success` / `--altum-color-status-success-strong` | Успех |
-| `--altum-color-status-warning` / `--altum-color-status-warning-strong` | Предупреждение |
-| `--altum-color-status-error` | Ошибки, деструктивный бейдж |
-
-### Оверлеи (`--altum-overlay-*`)
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-overlay-scrim` | Затемнение Modal / Sheet (`Backdrop` по умолчанию) |
-| `--altum-overlay-scrim-strong` | Затемнение ImageLightbox (`Backdrop variant="strong"`) |
-| `--altum-overlay-on-scrim` | Текст/иконки на тёмном scrim |
-| `--altum-overlay-control-bg` / `--altum-overlay-control-border` | Контролы на scrim |
-| `--altum-overlay-media-shadow` | Тень фото в **ImageLightbox** |
-
-### Слои z-index (`--altum-g-z-*`)
-
-Глобальный порядок стека для портальных оверлеев. Переопределяйте на `:root` или `.themeProvider`, если приложению нужны другие значения.
-
-| Переменная | По умолчанию | Кто использует |
-|------------|--------------|----------------|
-| `--altum-g-z-below` | `-1` | Линия-коннектор Steps |
-| `--altum-g-z-raised` | `1` | Бегунок SegmentedControl |
-| `--altum-g-z-raised-above` | `2` | Контент кнопки, контролы NumberField |
-| `--altum-g-z-control` | `5` | Бегунок Slider |
-| `--altum-g-z-local` | `10` | Badge, липкий заголовок таблицы, маска TextField |
-| `--altum-g-z-upload` | `50` | Drag-оверлей UploadZone |
-| `--altum-g-z-dropdown` | `1200` | PopupSwitch, Tooltip |
-| `--altum-g-z-notification` | `1300` | Тосты Notification |
-
-Modal, Sheet и ImageLightbox не задают z-index: их держит нативный `<dialog>`. Зазор до якоря есть только у **`Popover`** (`--altum-overlay-offset-popover`, 8px): **`Tooltip`** и **`Dropdown`** стоят на нём и отдельного offset не имеют.
-
-### Акцент (`--altum-color-brand-*`)
-
-Основная кнопка (Prominent), активная навигация, прогресс-бары, кольца фокуса.
-
-| Переменная | Light по умолчанию |
-|------------|--------------------|
-| `--altum-color-brand` | `#475569` |
-| `--altum-color-brand-hover` | `#334155` |
-| `--altum-color-brand-active` | `#1e293b` |
-| `--altum-color-brand-text` | `#ffffff` |
-
-### Тонированный (`--altum-color-brand-tint-*`)
-
-Поверхности (иконки, календарь, `Box`) — заливка ~16% акцента. `Button` `tinted` — ~32% стали на surface, текст и рамка того же оттенка: середина между сплошным primary и белым secondary. `Chip` `tinted` тише кнопки (~18%). Тёмный primary не меняет оттенок (`#4e6480`).
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-color-brand-tint` | Фон заливки (~16% accent) |
-| `--altum-color-brand-tint-hover` | Hover |
-| `--altum-color-brand-tint-active` | Active / pressed |
-| `--altum-color-brand-tint-text` | Контрастный акцентный текст |
-| `--altum-color-brand-tint-border` | Рамка |
-| `--altum-color-button-border-tinted` | Рамка кнопки |
-
-Светлая заливка деструктивной кнопки — mix red-700 со slate (`--altum-color-danger-bg-solid`), тот же регистр пыли, что статусы; AA на белом тексте.
-
-### Вторичный (`--altum-color-surface`, `--altum-color-border`)
-
-Карточки, вторичные кнопки, рамки.
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-color-surface` | Фон поверхности (карточка) |
-| `--altum-color-surface-elevated` | На ступень выше surface (`Box` `elevated`; dark: `#262628`) |
-| `--altum-color-border` | Рамки |
-| `--altum-color-text-secondary` | Приглушённый текст |
-
-### Опасность / деструктив (`--altum-color-danger-*`)
-
-Действия удаления, состояния ошибки. API кнопки: `variant="danger"` (заливка) и `variant="danger_tinted"` (мягкая смывка).
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-color-danger-bg-solid` | Залитая деструктивная кнопка |
-| `--altum-color-danger-text-secondary` | Текст контурной деструктивной |
-| `--altum-color-danger-tint-bg` / `--altum-color-danger-tint-text` | Мягкий tint опасности (`variant="danger_tinted"`) |
-
-### Контролы формы (`--altum-color-input-*`, `--altum-color-control-*`)
-
-TextField, Checkbox (`mode="task"`), Switch, Radio. Примитивы — исходные значения для слоя элементов ниже.
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-color-input-bg` | Фон поля (dark: overlay `#2b2b2e`, не surface) |
-| `--altum-color-input-text` | Текст поля |
-| `--altum-color-input-border` | Рамка по умолчанию |
-| `--altum-color-input-border-focus` | Рамка в фокусе |
-| `--altum-color-muted` | Плавающий лейбл и тихий текст (light: `#64748b`, dark: `#8b909a`). Вторичный текст светлее: light `#475569`, dark `#C5C9D1` |
-| `--altum-color-control-bg` | Фон checkbox/radio |
-| `--altum-color-control-bg-checked` | Состояние checked |
-| `--altum-color-control-text-color` | Текст лейбла контрола |
-
-### Chrome элементов (`--altum-field-*`, `--altum-color-button-*`, `--altum-color-chip-*`, `--altum-color-segmented-*`, `--altum-color-panel-*`, `--altum-type-*`, `--altum-color-link-*`)
-
-Компоненты читают токены **элементов**. Значения по умолчанию — алиасы примитивов выше. `Box` красит только себя: вложенные кнопки, чипы, поля и текст остаются на этой глобальной палитре на любой заливке.
-
-| Группа | Примеры |
-|--------|---------|
-| Поле | `--altum-color-field-bg`, `--altum-color-field-border`, `--altum-color-border-hover`, `--altum-color-field-text`, `--altum-field-label` |
-| Кнопка (secondary / tinted / ghost) | `--altum-color-button-secondary-bg`, `--altum-color-button-tinted-border`, `--altum-color-button-ghost-text` (muted, не secondary), `--altum-color-button-ghost-hover-bg` |
-| Chip | `--altum-color-chip-secondary-bg`, `--altum-color-chip-tinted-text` |
-| Segmented | `--altum-color-segmented-ghost-slider-bg`, `--altum-color-segmented-slider-shadow` |
-| Панель | `--altum-color-panel-bg`, `--altum-color-panel-border`, `--altum-color-panel-bg-hover` |
-| Типографика | `--altum-color-type`, `--altum-color-type-secondary`, `--altum-color-type-tertiary`, `--altum-color-type-muted` (`Title` / `Text`) |
-| Ссылка | `--altum-color-link-color`, `--altum-color-link-secondary`, `--altum-color-link-muted`, `--altum-color-link-danger`. Фокус — `--altum-focus-ring-color` |
-| Tooltip | `--altum-color-tooltip-bg` / `--altum-color-tooltip-fg` (инверсия ink, не brand-кнопка) |
-| Индикатор Tabs / Pagination | `--altum-color-tabs-indicator` |
-
-Primary- и danger-кнопки остаются на `--altum-color-brand-*` / `--altum-color-danger-*`.
-
-### Поверхности
-
-| Переменная | Назначение |
-|------------|------------|
-| `--altum-color-bg` | Фон страницы |
-| `--altum-color-text` | Текст страницы |
-| `--altum-color-dropdown-bg` | Modal / Sheet / выпадающие панели (dark: elevated, не overlay полей) |
-| `--altum-color-option-hover` | Фоны при наведении |
-| `--altum-color-selection-fill` / `--altum-color-selection-fill-fg` / `--altum-color-selection-fill-emphasis` | Акцентный выбранный chrome (Segmented primary, Chip primary/tinted active) |
-| `--altum-color-selection-neutral-fill` / `--altum-color-selection-neutral-border` / `--altum-color-selection-neutral-slider` | Мягкий выбранный chrome: Chip secondary active; slider — приподнятый thumb SegmentedControl |
-| `--altum-color-empty-icon` | Чернила иллюстрации EmptyState (`--altum-color-text-secondary`) |
-
-## Тёмная тема
-
-`ThemeProvider` поставляется с классом `.dark`, который перемапливает все токены. Переключение через хук:
-
-```tsx
-import { useTheme } from 'altum';
-
-function ThemeToggle() {
-  const { theme, toggleTheme } = useTheme();
-  return <button onClick={toggleTheme}>{theme === 'light' ? 'Тёмная' : 'Светлая'}</button>;
+```css
+.my-app {
+  --altum-color-brand: light-dark(var(--brand-primary-light), var(--brand-primary-dark));
 }
 ```
 
-Системное предпочтение:
+## Источник и генерация
 
-```tsx
-const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-<ThemeProvider initialTheme={prefersDark ? 'dark' : 'light'} />
+Единственный источник истины — `src/tokens/tokens.ts`: чистые объекты `scale`, `semantic`, `light`, `dark`. Из них генератор создаёт `src/styles/tokens.css` (`@layer altum.tokens`, `[data-theme]`, dark-overrides и `color-scheme`) и `src/tokens/tokenNames.ts` (строгий union `AltumTokenName`). Ручная правка сгенерированных файлов запрещена:
+
+```sh
+npm run build:tokens        # tokens.ts → tokens.css + tokenNames.ts
+npm run build:tokens:check  # diff-проверка; входит в npm test
 ```
 
-Тёмная primary — плотный steel (`--altum-color-brand: #4e6480`, hover `#5d7694`, текст `--altum-g-color-slate-50`). Ссылки в dark — `--altum-color-link-color` `#9aafc4` (Ghost/лейбл muted `#8b909a`, secondary `#C5C9D1`); `Button` `link` / `Link` — idle underline 1px при ~72% currentColor, полная на hover. Ghost — muted, без линии, метрика кнопки, hover-смывка. Лестница поверхностей: canvas `--altum-color-bg` `#141416` (нейтральный charcoal) → surface `#1f1f22` → elevated / диалоги `#262628` → overlay/поля `#2b2b2e`; hover опции `#2d2d30`; pressed `--altum-color-surface-active` `#1a1a1c`. Скрам оверлея — `rgba(10, 10, 12, 0.72)`, не чистый чёрный. Контролы на оверлее — `--altum-overlay-control-bg` → input-bg, рамка → input-border, hover → option-hover. Инпут — заливка overlay `#2b2b2e` (не surface; поле ≠ карточка), idle-рамка `color-mix(#ffffff 17%)`; фокус поля — `--altum-color-input-border-focus` (`#6b7f98`). Кольцо Tab — `--altum-focus-ring-color` `rgba(248,250,252,0.72)` 2px / offset 2px, не steel-заливка. Tinted — mix brand на surface (~26 / 34 / 54% idle / hover / pressed), текст `#c8d3e4`. Статусы в dark — пыль без неона (success `#53b689`, info `#5b8cba`, warning `#c4a05e`, error `#cf7379`); Alert / Chip — mix 14% на surface + hairline 26%, fg = пигмент; hover чипа — `--altum-color-status-*-bg-hover` на surface. Danger fill в dark — пыльная роза `#8f4e53` (тот же hue, что error). Danger secondary / tinted в dark — едва тёплый подтон на surface (~9–16%), не twin обычного secondary и не неон. Выбранная строка / день — `--altum-color-selection-fill` (brand 42% на overlay), светлые чернила. Tooltip — `--altum-color-tooltip-bg` `#303033`, не brand-кнопка. Рамки Checkbox / Radio — `--altum-color-control-border` → `--altum-color-input-border`; галочка на заливке — `#f1f5f9`. Overlay close — ghost без диска. Вторичный текст `#C5C9D1`; лейблы / Ghost / muted `#8b909a`.
+`tests/unit/theme-tokens.spec.ts` проверяет совпадение `tokens.css` с `tokens.ts`, ссылки `var()` и структуру темы. После изменения палитры обновите `color-map.data.js` командой `npm run build:color-map`; сама карта состояний сверяется с `color-map.json` / `color-map.html`.
+
+## Цветовое ядро: 57 токенов
+
+Основной блок `[data-theme]` объявляет `color-scheme: light dark`. Светлое и тёмное значения цветовых пар генерируются в `light-dark(light, dark)` из `light`/`dark`; явные `[data-theme='light']` и `[data-theme='dark']` меняют только `color-scheme`; второй матрицы цветовой темы нет. Нецветовые dark-значения (тени и tint-проценты) вынесены в `dark` и генерируются в dark-блоки.
+
+Поверхности, текст, brand и статусы заданы точными HEX в `light-dark()`; `--altum-h: 257` остаётся справочным оттенком Slate для OKLCH-вычислений в компонентах. Рамки — полупрозрачные `rgb()` по цвету чернил, поэтому одинаково читаются на любой поверхности. Первичный brand в светлой теме неизменен: `#475569`.
+
+| Группа | Токены и значения |
+| --- | --- |
+| Поверхности | `bg`: `#f9fafc` / `#0c0e11`; `surface`: `#ffffff` / `#14161a`; `surface-elevated`: `#ffffff` / `#1b1e22`; `surface-field-elevated`: `#ffffff` / `#202328`; `surface-subtle`: `#f0f3f6` / `#1f2226`; `surface-hover`: `#e9ecf1` / `#25292d`; `surface-active`: `#dfe4ea` / `#191b1f`; `glass-bg`: `rgb(255 255 255 / .78)` / `rgb(27 30 34 / .72)` |
+| Текст | `text`: `#101823` / `#eef0f4`; `text-secondary`: `#3e4650` / `#b6bbc2`; `muted`: `#616872` / `#878d94`; `input-placeholder`: `#6f757d` / `#7c8188` |
+| Границы | `border-hairline`: `rgb(15 23 42 / .055)` / `rgb(238 242 246 / .045)`; `border`: `.09` / `.075`; `border-strong`: `.15` / `.12`; `input-border`: `.18` / `.14`; `input-border-hover`: `.30` / `.24`; `focus-border`: `#556377` / `#637691`; `scrollbar` / `scrollbar-hover`: `.14` / `.28` |
+| Brand / ссылка | `brand`: `#475569` / `#4f6380`; `brand-hover`: `#35455b` / `#5e7495`; `brand-active`: `#28374e` / `#40526c`; `brand-selected`: `#1e2d43` / `#364760`; `brand-text`: `#ffffff` / `#f8fafc`; `brand-fg`: `#3c4758` / `#9ab1d3`; `link: var(--altum-color-brand-fg)` |
+| Статусы | `success`: `#08724e` / `#65c89b`; `info`: `#185fb0` / `#83b4f3`; `warning`: `#945406` / `#e6be68`; `error`: `#a62e3e` / `#ed8a8e`; `danger`: `#a62e3e` / `#9c3b44`; `danger-hover`: `#92182e` / `#b34b53`; `danger-active`: `#800021` / `#852d36`; у каждого статуса есть `-fg` |
+| Сегменты | `segment-track`: `rgb(15 23 42 / .055)` / `rgb(0 0 0 / .28)`; `segment-active`: `#ffffff` / `#23262a`; `--altum-ring-segment-active`: тонкий inset `6%` в светлой теме и прозрачный (визуально `none`) в тёмной |
+| Disabled / Readonly | `disabled-bg`: `#f0f3f6` / `#101215`; `disabled-fg`: `#9499a0` / `#55585e`; disabled-контролы рисуют `border: 0`, `disabled-border` объявлен deprecated; `--altum-color-status-warning-ctrl` удалён, всего **57** семантических color-токенов; `readonly-*` сохранены |
+| Tooltip / scrim | `tooltip-bg`: `light-dark(#101823,#1b1e22)`; `tooltip-fg`: `#f8fafc`; `--altum-overlay-scrim`: `light-dark(rgb(15 23 42 / .36), rgb(4 6 10 / .58))` |
+| Focus | `focus-ring-color`: `var(--altum-color-focus-border)` — спокойное кольцо без ослепления; `focus-gap-color`: `var(--altum-color-bg)` — зазор двойного кольца (композиционный алиас, в **57** color-токенов не входит) |
+| Charts | `chart-1..6`: `#4f6d97/#769acd`, `#1f7e59/#4aae82`, `#975c00/#d9a84e`, `#0074a7/#4ea2d4`, `#aa4752/#df7e85`, `#6d5fa3/#998dd1`; `chart-neutral`: `#64748b/#94a3b8` — пустые серии и fallback |
+
+В таблице общий префикс `--altum-color-` опущен, кроме `--altum-overlay-scrim` и `--altum-focus-ring-color`. Например, `brand` означает `--altum-color-brand`. Алиас `--altum-scrim` удалён: используйте `--altum-overlay-scrim`.
+
+`chartSeriesColor()` берёт `chart-1..6` для обычных серий и `--altum-color-chart-neutral` для пустых (`BarChart`/`LineChart` без данных, `DonutChart` с нулевым сегментом); все шесть цветов палитры подключены в `src/base/ChartBase/colors.ts`.
+
+Библиотека остаётся без runtime-зависимостей и не поставляет веб-шрифты: подключите self-hosted `Inter Variable` с кириллицей и начертаниями `400;500;600`, а для кода — `JetBrains Mono`. `Plus Jakarta Sans` не используйте для кириллицы: у него нет кириллических глифов.
+
+Базовые состояния brand и danger вынесены в токены (`-hover`, `-active`, `-selected`), а не в component state matrix. Прозрачности tint-состояний заданы нецветовыми токенами `--altum-tint-{soft,rest,hover,active,status,affix-hover,affix-active}` с `darkValue`: компоненты смешивают цвет с `var(--altum-tint-*)`. Warning использует `--altum-tint-status` (8% / 9%), чтобы не получать коричневый на тёмной поверхности. `--altum-tint-selected` и `--altum-tint-warning` сохранены как deprecated-алиасы. Primary остаётся steel `#475569` / `#4f6380` согласно `REQUIREMENTS.md` §3.
+
+## Нецветовые dark-override
+
+Отдельные значения в `dark` имеют `--altum-shadow-dropdown` (другая длина и размытие) и tint-прозрачности (проценты нельзя задавать через `light-dark()`). Генератор выпускает dark-значения одновременно для `[data-theme='dark']` и `prefers-color-scheme: dark`:
+
+| Токен | Light | Dark |
+| --- | --- | --- |
+| `--altum-shadow-dropdown` | `0 4px 12px rgba(15, 23, 42, .08), 0 1px 2px rgba(15, 23, 42, .04)` | `0 12px 32px rgba(0, 0, 0, .45)` |
+| `--altum-tint-{soft,rest,hover,active,status,affix-hover,affix-active}` | `9 / 11 / 17 / 22 / 8 / 8 / 13%` | `11 / 15 / 22 / 28 / 9 / 11 / 16%` |
+
+CSS-слои объявлены в точке входа в порядке `altum.reset → altum.tokens → altum.base → altum.recipes → altum.components → altum.overrides`; `tokens.css` живёт в `altum.tokens`, общие рецепты — в `altum.recipes`, компонентные стили — в `altum.components`, а focus-ring — в `altum.overrides`, поэтому внешний `className` и слои не борются специфичностью. `--altum-focus-ring-width` равен `2px` в обеих темах. `ThemeProvider` выставляет `data-focus-modality="pointer" | "keyboard"` на `document.documentElement` и на свой корень; переключение делает один глобальный слушатель `pointerdown`/`keydown` (~15 строк, без per-component хуков). Корневые `Button`, `ButtonGroup`, `SegmentedControl`, `PopupSwitch`, `Chip` и `Link` используют общее внешнее двойное кольцо `focusRing.outerDouble`; внутренние controls, toggle-box, affix-кнопки и `focusRing.outline` (`:focus-visible ~ &`) — то же двойное кольцо (зазор 1px, внешнее кольцо 3px, спокойный `focus-border`). Пункты списков/таблиц получают внутреннее кольцо `focusRing.inset` с `outline-offset: -2px`, чтобы не обрезаться `overflow: hidden`; pointer-фокус полей остаётся спокойным кольцом без двойного кольца.
+
+| Режим | Поля формы | Кнопки, чипы, тогглы | Встроенный фильтр `CommandPalette` / `ActionList` |
+| --- | --- | --- | --- |
+| `pointer` | `focus-border` + кольцо `0 0 0 1px focus-border` | без focus ring | без внешней рамки и кольца |
+| `keyboard` (`:focus-visible`) | двойное кольцо `1px` gap (`--altum-focus-gap-color`) + `3px` `--altum-focus-ring-color` | то же двойное кольцо | только `border-bottom-color: var(--altum-color-focus-border)` |
+| `forced-colors` | системный `outline: Highlight` + `border-color: ButtonText` | системный `outline: Highlight` | нижняя линия + системный `Highlight` |
+
+Один DOM-узел получает кольцо только из одного источника; эмулируемый focus в stories повторяет реальный `:focus-visible`.
+
+## Геометрия и motion
+
+| Группа | Основные токены / контракт |
+| --- | --- |
+| Радиусы | `--altum-radius-control` / `surface` / `large`: 8 / 12 / 16px; `radius-button` / `radius-chip`: 8 / 6px; примитивы `--altum-g-radius-{xs,sm,md,lg,xl}`: 4 / 5 / 8 / 12 / 16px |
+| Контролы | `--altum-control-height-sm/md/lg`: 32 / 36 / 42px; размеры, padding, gaps и icon size имеют суффиксы `sm/md/lg`; иконки контролов 13 / 14 / 16px, gap 5 / 6 / 8px, toggle-box 16 / 18 / 20px, Switch `32×18 / 40×22 / 48×26px` |
+| Иконки | `--altum-icon-xs/sm/md/lg`: 12 / 14 / 16 / 20px; вместо вычитания `control-inset` из размера иконки |
+| Bleed | `--altum-bleed-sm/md/lg`: 8 / 12 / 16px |
+| Поля | `--altum-field-label-top-*`: 3 / 5 / 6px, `--altum-field-pad-top-*`: 14 / 17 / 19px, `--altum-field-pad-bottom-*`: 3 / 4 / 5px, `--altum-field-float-height-{sm,md,lg}`: 36 / 42 / 48px для floating label (`min-height` — алиасы); `--altum-field-affix-inset`: 4px (`sm`/`md`) / 5px (`lg`), `--altum-field-icon-inset-*`: 10 / 12 / 14px, `--altum-field-affix-gap-*`, `--altum-field-surface-bg` и `--altum-field-surface-elevated` → `--altum-color-surface-field-elevated` (`#202328` в dark для полей внутри overlay); `--altum-field-width-default`: 320px |
+| Chips | Отдельный Chip: 22 / 26 / 30px (`--altum-chip-height-*`); встроенные MultiSelect chips: 17 / 19 / 22px, remove target 15 / 17 / 18px |
+| Типографика | `--altum-font-sans` (`Inter Variable`, `Inter`, системный fallback) и `--altum-font-mono` (`JetBrains Mono`, fallback); шкала `2xs` / `xs` / `sm` / `base` / `md` / `lg` / `xl` / `2xl` / `3xl` / `4xl`: 11 / 12 / 13 / 14 / 14 / 15 / 16 / 18 / 26 / 32px; weights 400 / 500 / 600 (700 запрещён в UI) |
+| Overlays | `--altum-dialog-max-width-sm/md/lg`: 440 / 520 / 720px; `--altum-overlay-offset-popover`: 6px |
+| Тени | `--altum-shadow-surface`: `0 1px 2px light-dark(rgb(15 23 42 / .04), transparent)`; `shadow-dropdown`: светлая глубина `0 4px 12px` + `0 1px 2px`, тёмный blur `0 12px 32px`; `shadow-lg` — глубокая тень. Верхний `inset 0 1px 0` удалён из всех теней |
+| Z-index | Строгая шкала `--altum-z-base/sticky/header/overlay/popover/toast/skip`: 0 / 20 / 30 / 100 / 120 / 140 / 200; `--altum-g-z-*` — внутренние слои компонентов; native `<dialog>` управляет modal top layer |
+| Motion | `--altum-motion-overlay`: 0.2s, `--altum-motion-overlay-ease`: `cubic-bezier(0.22, 1, 0.36, 1)`; микро-отклик `--altum-transition-smooth`: 0.14s ease; reduced-motion отключает необязательные transitions |
+
+`ThemeProvider` принимает `density` (`compact` / `spacious`) и `shape` (`pill`), которые выставляют `data-density` / `data-shape` на обёртке или `html` / `body`. `Table` дополнительно поддерживает собственный `density="compact"` для геометрии строк. Полный набор нецветовых значений находится в `src/tokens/tokens.ts`.
+
+Токены `--altum-shadow-brand` и `--altum-color-status-warning-ctrl` удалены: для текста warning используйте `--altum-color-status-warning-fg`. Шкала отступов ограничена шагами `0_5` / `1` / `1_5` / `2` / `2_5` / `3` / `4` / `5` / `6` / `7` / `8` / `9` / `10` (2–40px); неиспользуемые `--altum-control-height-xs`, `--altum-g-space-12/16`, `--altum-g-font-size-md` и `--altum-sortable-shadow-dragging` удалены. `--altum-color-chart-neutral` возвращён как fallback пустых серий графов.
+
+## Floating label и мобильные контракты
+
+`TextField` и все его наследники сохраняют встроенный floating label. Компактная шкала полей: высота 36 / 42 / 48px (`sm/md/lg`), padding-top 14 / 17 / 19px, padding-bottom 3 / 4 / 5px, поднятый лейбл 10.5 / 11 / 11.5px. `floating md` (42px) ставится в пару с `Button size="lg"` (42px), а `labelPosition="top"` (36px) — с `Button size="md"` (36px). Top/inline-подписи вынесены из chrome в корневую сетку без `!important`. Prefix/postfix, значение, placeholder, chips и helper не должны пересекаться; текстовые аффиксы получают `12px` от рамки, а `4px` — только соседняя `affixButton`. На узком экране поля и соседние controls ограничиваются доступной шириной, а встроенные MultiSelect chips используют отдельную компактную шкалу.
+
+Адаптация реализуется через CSS `@media` / `@container`. `Dropdown`, `Modal`, `Sidebar` и `Sheet` используют мобильную панель/прокрутку без зависимости критических действий от hover. Корневые интерактивные элементы сохраняют видимый keyboard focus и touch-доступные зоны; соответствующие behavior/visual tests проверяют mobile, focus, forced-colors и dark states.

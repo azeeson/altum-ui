@@ -14,4 +14,8 @@ export interface LineChartProps extends Omit<ComponentPropsWithoutRef<'div'>, 'c
 	categories: string[];
 	datasets: ChartDataset[];
 	height?: number;
+	/** Показывать значения в точках всегда. @default false */
+	showValues?: boolean;
+	/** Показывать значение при наведении. @default true */
+	showHoverValue?: boolean;
 }

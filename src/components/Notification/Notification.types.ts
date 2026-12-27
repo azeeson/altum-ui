@@ -16,13 +16,19 @@ export interface NotificationAction {
 	shortcutLabel?: React.ReactNode;
 }
 
+/** Семантический тон уведомления. */
+export type NotificationTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+
 /** Модель toast для `notify()` / `NotificationProvider`. */
 export interface NotificationItem {
 	id: string;
 	title: string;
 	description?: string;
+	/** Семантический тон; новый контракт вместо `variant`. */
+	tone?: NotificationTone;
+	/** @deprecated Используйте `tone`. */
 	variant?: 'info' | 'success' | 'warning' | 'error';
-	/** мс; по умолчанию 10000. `0` — без автозакрытия */
+	/** мс; по умолчанию 10000, для actionable/error — 0. `0` — без автозакрытия */
 	duration?: number;
 	actions?: NotificationAction[];
 	/** Круговой отсчёт на месте крестика; по умолчанию при `duration > 0` */
@@ -69,6 +75,9 @@ export interface NotificationProps extends Omit<ComponentPropsWithoutRef<'div'>,
 	title: React.ReactNode;
 	description?: React.ReactNode;
 	actions?: NotificationAction[];
+	/** Семантический тон; новый контракт вместо `variant`. */
+	tone?: NotificationTone;
+	/** @deprecated Используйте `tone`. */
 	variant?: NotificationItem['variant'];
 	duration?: number;
 	progress?: boolean;

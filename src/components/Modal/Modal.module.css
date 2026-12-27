@@ -1,9 +1,12 @@
 .modalContent {
   --local-width: var(--altum-dialog-max-width-md);
+  --altum-box-border-color: var(--altum-color-border-hairline);
 
   width: min(var(--local-width), calc(100dvw - 2 * var(--altum-g-space-4)));
 
   margin-inline: auto;
+
+  border-color: var(--altum-color-border-hairline);
 
   font-family: var(--altum-g-font-family-ui);
 
@@ -14,9 +17,37 @@
   &[data-size='lg'] {
     --local-width: var(--altum-dialog-max-width-lg);
   }
+
+  &[data-variant='floating'] {
+    border-color: var(--altum-color-border-hairline);
+  }
+
+  & .header {
+    padding-block: 22px 12px;
+    padding-inline: 24px 64px;
+  }
+
+  & .header .headerTitle {
+    line-height: 1.25;
+  }
+
+  & .body {
+    padding-block: 12px 20px;
+    padding-inline: 24px;
+
+    font-size: var(--altum-dialog-body-size);
+    line-height: 1.5;
+  }
+
+  & .footer[data-sticky] {
+    gap: var(--altum-g-space-2);
+
+    padding-block: 12px 20px;
+    padding-inline: 24px;
+  }
 }
 
-.body {
-  font-size: var(--altum-dialog-body-size);
-  line-height: 1.5;
+.modalContent .modalClose.modalClose {
+  inset-inline-end: 20px;
+  top: 18px;
 }

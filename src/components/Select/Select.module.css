@@ -1,17 +1,31 @@
-.filterWrapper {
-  padding: var(--altum-g-space-2);
-
-  border-bottom: 1px solid var(--altum-color-border);
+.compactList {
+  line-height: 1.2;
 }
 
 .arrow {
+  --altum-field-icon-size: var(--altum-popup-chevron-size-md);
   flex-shrink: 0;
 
-  color: var(--altum-field-label);
+  width: var(--altum-popup-chevron-size-md);
+  height: var(--altum-popup-chevron-size-md);
+
+  color: inherit;
+
+  [data-size='sm'] & {
+    --altum-field-icon-size: var(--altum-popup-chevron-size-sm);
+    width: var(--altum-popup-chevron-size-sm);
+    height: var(--altum-popup-chevron-size-sm);
+  }
+
+  [data-size='lg'] & {
+    --altum-field-icon-size: var(--altum-popup-chevron-size-lg);
+    width: var(--altum-popup-chevron-size-lg);
+    height: var(--altum-popup-chevron-size-lg);
+  }
 
   transition: transform 0.2s ease;
 
-  :global([data-field]:has([aria-expanded='true'])) & {
+  [data-field]:has([aria-expanded='true']) & {
     transform: rotate(180deg);
   }
 

@@ -4,7 +4,6 @@ import {Item, ItemProps} from './Item';
 import {Button} from '../Button/Button';
 import {ButtonIcon} from '../ButtonIcon/ButtonIcon';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Avatar} from '../Avatar/Avatar';
 import {IconGear} from '../../icons/icons/IconGear';
@@ -12,19 +11,12 @@ import {IconTrash} from '../../icons/icons/IconTrash';
 import {IconFolder} from '../../icons/icons/IconFolder';
 import {demoThumb} from '../../storybook/demoImages';
 import {componentParameters, story, Story} from '../../storybook/meta';
-
-const BOX_VARIANTS = [
-	'ghost',
-	'plain',
-	'outlined',
-	'elevated',
-	'floating',
-	'tinted',
-	'secondary',
-	'muted',
-	'glass',
-	'overlay',
-] as const;
+import {
+	StorySection,
+	ToneAppearanceCases,
+	ValueCases,
+} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 const LONG_TITLE = 'Очень длинное название документа без сокращения в узкой колонке списка';
 const LONG_DESCRIPTION = 'Дополнительное описание с деталями, датами и ответственными, которое должно переноситься на несколько строк. '.repeat(2);
@@ -34,7 +26,7 @@ export default {
 	component: Item,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Универсальная строка контента: media + title/description + actions. Поверхность — Box (`variant`).',
+		'Универсальная строка контента: media + title/description + actions. Поверхность — ортогональная пара `tone × appearance`.',
 	),
 	argTypes: {
 		size: {
@@ -44,12 +36,31 @@ export default {
 			},
 			description: 'Плотность строки',
 		},
-		variant: {
+		tone: {
 			control: {
 				type: 'select',
-				options: [...BOX_VARIANTS],
+				options: [
+					'neutral',
+					'brand',
+					'success',
+					'info',
+					'warning',
+					'danger'
+				],
 			},
-			description: 'Вариант поверхности (Box)',
+			description: 'Семантический тон',
+		},
+		appearance: {
+			control: {
+				type: 'select',
+				options: [
+					'solid',
+					'soft',
+					'outline',
+					'ghost'
+				],
+			},
+			description: 'Поверхность строки',
 		},
 		interactive: {
 			control: 'boolean',
@@ -79,6 +90,7 @@ export default {
 } satisfies Meta<typeof Item>;
 
 export const Playground: Story<ItemProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 420}}>
 			<Item
@@ -87,7 +99,11 @@ export const Playground: Story<ItemProps> = {
 				title={args.title ?? 'Настройки'}
 				description={args.description ?? 'Профиль, уведомления и предпочтения'}
 				actions={(
-					<Button size='sm' variant='secondary'>
+					<Button
+						size='sm'
+						tone='neutral'
+						appearance='outline'
+					>
 						Открыть
 					</Button>
 				)}
@@ -96,7 +112,8 @@ export const Playground: Story<ItemProps> = {
 	),
 	args: {
 		size: 'md',
-		variant: 'ghost',
+		tone: 'neutral',
+		appearance: 'ghost',
 		interactive: false,
 		wrap: false,
 		title: 'Настройки',
@@ -106,13 +123,18 @@ export const Playground: Story<ItemProps> = {
 };
 
 export const Sizes: Story<ItemProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 420}}>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 420}}
+		>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<Item
 					key={size}
 					size={size}
-					variant='outlined'
+					appearance='outline'
 					interactive
 					media={<IconGear size={size === 'lg' ? 24 : size === 'md' ? 20 : 16} />}
 					title={(
@@ -130,43 +152,136 @@ export const Sizes: Story<ItemProps> = {
 						</>
 					)}
 					actions={(
-						<Button size='sm' variant='secondary'>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='outline'
+						>
 							Открыть
 						</Button>
 					)}
 				/>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Варианты плотности sm / md / lg.'),
 };
 
 export const Variants: Story<ItemProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 420}}>
-			{BOX_VARIANTS.map((variant) => (
-				<Item
-					key={variant}
-					variant={variant}
-					interactive
-					media={<IconGear size={20} />}
-					title={(
-						<>
-							variant=
-							{variant}
-						</>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 860}}
+		>
+			<StorySection
+				title='Тон × поверхность'
+				description='Строка строится на общем surfaceRecipe: тон и поверхность задают фон, рамку и hover-состояние.'
+			>
+				<ToneAppearanceCases
+					render={({tone, appearance}) => (
+						<Item
+							interactive
+							tone={tone}
+							appearance={appearance}
+							media={<IconGear size={20} />}
+							title={`${tone}-${appearance}: tone=${tone}, appearance=${appearance}`}
+							description='Surface-рецепт строки'
+						/>
 					)}
-					description='Поверхность через Box'
 				/>
-			))}
-		</Stack>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер меняет высоту строки, размер media и вертикальные отступы.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Плотная строка для длинных списков.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартная строка по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупная строка для акцентных списков.',
+						},
+					]}
+					render={(size) => (
+						<Item
+							size={size}
+							media={<IconGear size={20} />}
+							title={`Размер ${size}`}
+							description='Описание строки'
+						/>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Media-слот'
+				description='Media может быть иконкой, изображением или аватаром.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'icon',
+							description: 'Иконка действия или категории.',
+						},
+						{
+							value: 'image',
+							description: 'Миниатюра файла или документа.',
+						},
+						{
+							value: 'avatar',
+							description: 'Аватар пользователя.',
+						},
+					]}
+					render={(mediaVariant) => (
+						<Item
+							size='md'
+							mediaVariant={mediaVariant}
+							media={mediaVariant === 'avatar'
+								? (
+									<Avatar
+										name='Алексей Иванов'
+										size='sm'
+									/>
+								)
+								: mediaVariant === 'image'
+									? (
+										<img
+											src={demoThumb(1)}
+											alt=''
+											width={40}
+											height={40}
+										/>
+									)
+									: <IconFolder size={20} />}
+							title={`mediaVariant="${mediaVariant}"`}
+							description='Описание media-слота'
+						/>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Варианты поверхности Box (`variant`).'),
+	parameters: story(
+		'Полная матрица `tone × appearance`, размеры и варианты media-слота Item.',
+	),
 };
 
 export const MediaVariants: Story<ItemProps> = {
+	name: 'Variants: Media variants',
 	render: () => (
-		<Stack gap='sm' style={{maxWidth: 420}}>
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 420}}
+		>
 			<Item
 				mediaVariant='icon'
 				media={<IconFolder size={20} />}
@@ -196,12 +311,13 @@ export const MediaVariants: Story<ItemProps> = {
 				title='Изображение'
 				description='mediaVariant=image'
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Слоты media: icon / avatar / image.'),
 };
 
 export const Interactive: Story<ItemProps> = {
+	name: 'Variants: Interactive',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<Item
@@ -226,16 +342,22 @@ export const Interactive: Story<ItemProps> = {
 };
 
 export const OverflowText: Story<ItemProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 280}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 280}}
+		>
 			<Item
-				variant='outlined'
+				appearance='outline'
 				media={<IconFolder size={20} />}
 				title={LONG_TITLE}
 				description={LONG_DESCRIPTION}
 				actions={(
 					<ButtonIcon
-						variant='ghost'
+						tone='neutral'
+						appearance='ghost'
 						size='sm'
 						icon={<IconTrash/>}
 						aria-label='Удалить'
@@ -244,25 +366,27 @@ export const OverflowText: Story<ItemProps> = {
 			/>
 			<Item
 				wrap
-				variant='outlined'
+				appearance='outline'
 				media={<IconFolder size={20} />}
 				title={LONG_TITLE}
 				description={LONG_DESCRIPTION}
 				actions={(
 					<ButtonIcon
-						variant='ghost'
+						tone='neutral'
+						appearance='ghost'
 						size='sm'
 						icon={<IconTrash/>}
 						aria-label='Удалить'
 					/>
 				)}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Длинный title / description: ellipsis по умолчанию и перенос с `wrap`.'),
 };
 
 export const TitleOnly: Story<ItemProps> = {
+	name: 'Variants: Title only',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<Item title='Только заголовок' />
@@ -272,38 +396,49 @@ export const TitleOnly: Story<ItemProps> = {
 };
 
 export const UsageExample: Story<ItemProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			variant='outlined'
-			header={(
+			style={{maxWidth: 420}}
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Файлы
 				</Text>
-			)}
-			style={{maxWidth: 420}}
-		>
-			<Stack gap='xs'>
-				<Item
-					media={<IconFolder size={20} />}
-					title='Документы'
-					description='12 файлов'
-					actions={(
-						<Button size='sm' variant='ghost'>
-							Открыть
-						</Button>
-					)}
-				/>
-				<Item
-					media={<IconGear size={20} />}
-					title='Настройки экспорта'
-					description='PDF, CSV'
-					actions={(
-						<Button size='sm' variant='ghost'>
-							Изменить
-						</Button>
-					)}
-				/>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='xs'>
+					<Item
+						media={<IconFolder size={20} />}
+						title='Документы'
+						description='12 файлов'
+						actions={(
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='ghost'
+							>
+								Открыть
+							</Button>
+						)}
+					/>
+					<Item
+						media={<IconGear size={20} />}
+						title='Настройки экспорта'
+						description='PDF, CSV'
+						actions={(
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='ghost'
+							>
+								Изменить
+							</Button>
+						)}
+					/>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Список Item внутри Card.'),

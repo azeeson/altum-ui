@@ -1,6 +1,6 @@
 import type {Dispatch, MouseEvent, SetStateAction} from 'react';
 import {cn} from '../../core/utils/cn';
-import styles from './ChartBase.module.css';
+import styles from './ChartPlot.module.css';
 import type {ChartBaseProps} from './ChartBase.types';
 
 export type ChartHover = [number, number] | null;

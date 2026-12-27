@@ -18,8 +18,12 @@ jobs:
       - run: npm run lint
       - run: npm run lint:css
       - run: npm run lint:css-ownership
+      - run: npm run check:tokens
+      - run: npm run build:tokens:check
+      - run: npm run test:tokens
       - run: npm run typecheck
       - run: npm run build
+      - run: npm run size:limit
       - run: npm run pack:check
       - run: npx --yes publint
 

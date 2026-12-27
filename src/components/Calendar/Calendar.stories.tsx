@@ -4,11 +4,11 @@ import {Calendar} from './Calendar';
 import type {CalendarProviderProps, DateRangeValue} from './Calendar.types';
 import {addDays} from './Calendar.utils';
 import {Card} from '../Card/Card';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import {playClick} from '../../storybook/play';
+import {Flex} from '../Flex';
 
 const STORY_DATE = new Date(2026, 8, 8);
 
@@ -40,7 +40,7 @@ export default {
 			},
 			description: 'Режим выбора: одна дата или диапазон',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 			description: 'Колбэк выбранной даты или диапазона',
 		},
@@ -48,6 +48,7 @@ export default {
 } satisfies Meta<typeof Calendar.Provider>;
 
 export const Playground: Story<CalendarProviderProps> = {
+	name: 'Playground',
 	args: {
 		selectionMode: 'single',
 	},
@@ -62,7 +63,7 @@ export const Playground: Story<CalendarProviderProps> = {
 			<Calendar.Provider
 				selectionMode={selectionMode}
 				value={isRange ? range : date}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					if (next instanceof Date) setDate(next);
 					else setRange(next);
 				}}
@@ -77,12 +78,13 @@ export const Playground: Story<CalendarProviderProps> = {
 };
 
 export const Compound: Story<typeof Calendar.Root> = {
+	name: 'Compositions: Compound',
 	render: function CompoundRender() {
 		const [date, setDate] = useState<Date>(STORY_DATE);
 		return (
 			<Calendar.Provider
 				value={date}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					if (next instanceof Date) setDate(next);
 				}}
 			>
@@ -94,6 +96,7 @@ export const Compound: Story<typeof Calendar.Root> = {
 };
 
 export const GridOnly: Story<typeof Calendar.Root> = {
+	name: 'Compositions: Grid only',
 	render: function GridOnlyRender() {
 		const [date, setDate] = useState<Date>(STORY_DATE);
 		const [viewDate, setViewDate] = useState(STORY_DATE);
@@ -101,7 +104,7 @@ export const GridOnly: Story<typeof Calendar.Root> = {
 		return (
 			<Calendar.Provider
 				value={date}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					if (next instanceof Date) setDate(next);
 				}}
 				viewDate={viewDate}
@@ -137,6 +140,7 @@ export const GridOnly: Story<typeof Calendar.Root> = {
 };
 
 export const Range: Story<typeof Calendar.Root> = {
+	name: 'Variants: Range',
 	render: function RangeRender() {
 		const [range, setRange] = useState<DateRangeValue>({
 			start: STORY_DATE,
@@ -144,11 +148,15 @@ export const Range: Story<typeof Calendar.Root> = {
 		});
 
 		return (
-			<Stack gap='md' style={{maxWidth: 280}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 280}}
+			>
 				<Calendar.Provider
 					selectionMode='range'
 					value={range}
-					onChange={(next) => {
+					onChangeValue={(next) => {
 						if (!(next instanceof Date)) setRange(next);
 					}}
 				>
@@ -161,19 +169,20 @@ export const Range: Story<typeof Calendar.Root> = {
 					{' '}
 					{range.end?.getDate() ?? '—'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`selectionMode="range"` — выбор интервала дат.'),
 };
 
 export const CustomDay: Story<typeof Calendar.Root> = {
+	name: 'Compositions: Custom day',
 	render: function CustomDayRender() {
 		const [date, setDate] = useState<Date>(STORY_DATE);
 		return (
 			<Calendar.Provider
 				value={date}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					if (next instanceof Date) setDate(next);
 				}}
 				renderDayCell={({day, isSelected, isToday}) => (
@@ -194,12 +203,13 @@ export const CustomDay: Story<typeof Calendar.Root> = {
 };
 
 export const Interaction: Story<typeof Calendar.Root> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [date, setDate] = useState<Date>(STORY_DATE);
 		return (
 			<Calendar.Provider
 				value={date}
-				onChange={(next) => {
+				onChangeValue={(next) => {
 					if (next instanceof Date) setDate(next);
 				}}
 			>
@@ -214,37 +224,59 @@ export const Interaction: Story<typeof Calendar.Root> = {
 };
 
 export const UsageExample: Story<typeof Calendar.Root> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [date, setDate] = useState<Date>(STORY_DATE);
 		return (
 			<Card
 				style={{maxWidth: 320}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Дата отчёта
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<Calendar.Provider
-						value={date}
-						onChange={(next) => {
-							if (next instanceof Date) setDate(next);
-						}}
-					>
-						<CalendarChrome />
-					</Calendar.Provider>
-					<Text size='sm'>
-						Выбрано:
-						{' '}
-						{date.toLocaleDateString('ru-RU')}
-					</Text>
-					<Button size='sm' variant='primary'>
-						Применить
-					</Button>
-				</Stack>
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<Calendar.Provider
+							value={date}
+							onChangeValue={(next) => {
+								if (next instanceof Date) setDate(next);
+							}}
+						>
+							<CalendarChrome />
+						</Calendar.Provider>
+						<Text size='sm'>
+							Выбрано:
+							{' '}
+							{date.toLocaleDateString('ru-RU')}
+						</Text>
+						<Button size='sm' >
+							Применить
+						</Button>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
 	parameters: story('Календарь в карточке выбора даты отчёта.'),
+};
+
+export const EdgeCases: Story<CalendarProviderProps> = {
+	name: 'Edge cases: Loading and empty selection',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 280}}
+		>
+			<Calendar.Provider loading>
+				<CalendarChrome />
+			</Calendar.Provider>
+			<Calendar.Provider>
+				<CalendarChrome />
+			</Calendar.Provider>
+		</Flex>
+	),
+	parameters: story('Skeleton загрузки и календарь без выбранной даты.'),
 };

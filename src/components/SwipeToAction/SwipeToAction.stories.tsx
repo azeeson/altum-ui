@@ -8,7 +8,6 @@ import {Overflow} from '../Overflow/Overflow';
 import {SortableList} from '../SortableList/SortableList';
 import {VirtualList} from '../VirtualList/VirtualList';
 import {Button} from '../Button/Button';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {IconCheckmark} from '../../icons/icons/IconCheckmark';
 import {IconTrash} from '../../icons/icons/IconTrash';
@@ -18,6 +17,7 @@ import {IconClipboard} from '../../icons/icons/IconClipboard';
 import {IconToDo} from '../../icons/icons/IconToDo';
 import {IconStar} from '../../icons/icons/IconStar';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Mobile/SwipeToAction',
@@ -28,6 +28,20 @@ export default {
 		+ 'На desktop — только children. `swipeToTrigger` можно задать любому действию. '
 		+ 'Высота кнопок = высота обёрнутого контента. Примеры — с `Item`.',
 	),
+	argTypes: {
+		closeOnOutsideClick: {
+			control: 'boolean',
+			description: 'Закрывать раскрытые действия по клику снаружи',
+		},
+		actionWidth: {
+			control: 'number',
+			description: 'Ширина одной кнопки действия, px',
+		},
+		swipeToTriggerThreshold: {
+			control: 'number',
+			description: 'Порог full-swipe, px',
+		},
+	},
 } satisfies Meta<typeof SwipeToAction>;
 
 function useLog() {
@@ -39,7 +53,120 @@ function useLog() {
 	};
 }
 
+export const Playground: Story<SwipeToActionProps> = {
+	name: 'Playground',
+	args: {
+		closeOnOutsideClick: true,
+		actionWidth: 76,
+		swipeToTriggerThreshold: 200,
+	},
+	render: function PlaygroundRender(args) {
+		const {log, act} = useLog();
+		return (
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 420}}
+			>
+				<Text size='sm' color='muted'>
+					Свайп по строке на touch-устройстве раскрывает действия. Controls меняют
+					геометрию и порог full-swipe.
+				</Text>
+				<SwipeToAction
+					{...args}
+					rightActions={[
+						{
+							id: 'archive',
+							label: 'Архив',
+							icon: <IconArchive size={20} />,
+							bg: 'var(--altum-color-status-info)',
+							onClick: act('Архив'),
+						},
+						{
+							id: 'delete',
+							label: 'Удалить',
+							icon: <IconTrash size={20} />,
+							bg: 'var(--altum-color-status-error)',
+							onClick: act('Удалить'),
+						},
+					]}
+				>
+					<Item
+						interactive
+						media={<IconBell size={20} />}
+						mediaVariant='icon'
+						title='Уведомление'
+						description='Базовый пример действия справа'
+					/>
+				</SwipeToAction>
+				<Text size='sm' color='muted'>
+					Действие:
+					{' '}
+					{log}
+				</Text>
+			</Flex>
+		);
+	},
+	parameters: story('Базовый свайп с действиями справа и Controls для геометрии.'),
+};
+
+export const Variants: Story<SwipeToActionProps> = {
+	name: 'Variants: Action sides',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 420}}
+		>
+			<SwipeToAction
+				leftActions={[
+					{
+						id: 'done',
+						label: 'Готово',
+						icon: <IconCheckmark size={20} />,
+						bg: 'var(--altum-color-status-success)',
+						onClick: () => {},
+					},
+				]}
+			>
+				<Item
+					interactive
+					title='Только действие слева'
+					description='Свайп вправо'
+				/>
+			</SwipeToAction>
+			<SwipeToAction
+				rightActions={[
+					{
+						id: 'archive',
+						label: 'Архив',
+						icon: <IconArchive size={20} />,
+						bg: 'var(--altum-color-status-info)',
+						onClick: () => {},
+					},
+					{
+						id: 'delete',
+						label: 'Удалить',
+						icon: <IconTrash size={20} />,
+						bg: 'var(--altum-color-status-error)',
+						swipeToTrigger: true,
+						onClick: () => {},
+					},
+				]}
+			>
+				<Item
+					interactive
+					title='Только действия справа'
+					description='Свайп влево'
+				/>
+			</SwipeToAction>
+		</Flex>
+	),
+	parameters: story('Действия только слева и только справа.'),
+};
+
 export const WithItem: Story<SwipeToActionProps> = {
+	name: 'Compositions: With Item',
 	render: function WithItemRender() {
 		const {log, act} = useLog();
 		const [gone, setGone] = useState(false);
@@ -47,7 +174,8 @@ export const WithItem: Story<SwipeToActionProps> = {
 		if (gone) {
 			return (
 				<Button
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					size='sm'
 					onClick={() => setGone(false)}
 				>
@@ -88,7 +216,11 @@ export const WithItem: Story<SwipeToActionProps> = {
 		];
 
 		return (
-			<Stack gap='md' style={{maxWidth: 420}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 420}}
+			>
 				<Text size='sm' color='muted'>
 					На touch: свайп влево/вправо. Full-swipe влево — «Удалить» (`swipeToTrigger`).
 					На desktop обёртка прозрачна.
@@ -107,18 +239,23 @@ export const WithItem: Story<SwipeToActionProps> = {
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Item внутри SwipeToAction; удаление с swipeToTrigger.'),
 };
 
 export const TriggerAnyAction: Story<SwipeToActionProps> = {
+	name: 'Variants: Trigger any action',
 	render: function TriggerAnyActionRender() {
 		const {log, act} = useLog();
 
 		return (
-			<Stack gap='md' style={{maxWidth: 420}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 420}}
+			>
 				<Text size='sm' color='muted'>
 					`swipeToTrigger` на среднем действии («Архив»), не на крайнем.
 				</Text>
@@ -161,18 +298,23 @@ export const TriggerAnyAction: Story<SwipeToActionProps> = {
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('swipeToTrigger на любом действии, не только последнем.'),
 };
 
 export const WithActionSheetTrigger: Story<SwipeToActionProps> = {
+	name: 'Compositions: With ActionSheetTrigger',
 	render: function WithActionSheetTriggerRender() {
 		const {log, act} = useLog();
 
 		return (
-			<Stack gap='md' style={{maxWidth: 420}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 420}}
+			>
 				<Text size='sm' color='muted'>
 					Long-press (ActionSheetTrigger) открывает Overflow; свайп — отдельные
 					действия. На touch+mobile ⋯ скрыты.
@@ -198,23 +340,26 @@ export const WithActionSheetTrigger: Story<SwipeToActionProps> = {
 								title='Сообщение'
 								description='Long-press → меню · свайп → удалить'
 								actions={(
-									<Overflow visibleCount={0}>
-										<Overflow.Item
-											icon={<IconStar size={16} />}
-											label='В избранное'
-											onSelect={act('Меню: Избранное')}
-										/>
-										<Overflow.Item
-											icon={<IconArchive size={16} />}
-											label='Архив'
-											onSelect={act('Меню: Архив')}
-										/>
-										<Overflow.Item
-											icon={<IconTrash size={16} />}
-											label='Удалить'
-											onSelect={act('Меню: Удалить')}
-										/>
-									</Overflow>
+									<Overflow
+										visibleCount={0}
+										items={[
+											{
+												icon: <IconStar size={16} />,
+												label: 'В избранное',
+												onSelect: act('Меню: Избранное'),
+											},
+											{
+												icon: <IconArchive size={16} />,
+												label: 'Архив',
+												onSelect: act('Меню: Архив'),
+											},
+											{
+												icon: <IconTrash size={16} />,
+												label: 'Удалить',
+												onSelect: act('Меню: Удалить'),
+											},
+										]}
+									/>
 								)}
 							/>
 						</SwipeToAction>
@@ -225,7 +370,7 @@ export const WithActionSheetTrigger: Story<SwipeToActionProps> = {
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Связка ActionSheetTrigger + SwipeToAction + Item + Overflow.'),
@@ -238,6 +383,7 @@ type SortRow = {
 };
 
 export const SortableListCombo: Story<SwipeToActionProps> = {
+	name: 'Compositions: SortableList combo',
 	render: function SortableListComboRender() {
 		const [items, setItems] = useState<SortRow[]>([
 			{
@@ -259,7 +405,11 @@ export const SortableListCombo: Story<SwipeToActionProps> = {
 		const {log, act} = useLog();
 
 		return (
-			<Stack gap='md' style={{maxWidth: 440}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 440}}
+			>
 				<Text size='sm' color='muted'>
 					SortableList (plain) + ActionSheetTrigger + SwipeToAction + Item
 				</Text>
@@ -299,18 +449,21 @@ export const SortableListCombo: Story<SwipeToActionProps> = {
 										title={item.title}
 										description={item.subtitle}
 										actions={(
-											<Overflow visibleCount={0}>
-												<Overflow.Item
-													icon={<IconStar size={16} />}
-													label='Закрепить'
-													onSelect={act(`${item.title}: Закрепить`)}
-												/>
-												<Overflow.Item
-													icon={<IconArchive size={16} />}
-													label='Архив'
-													onSelect={act(`${item.title}: Архив`)}
-												/>
-											</Overflow>
+											<Overflow
+												visibleCount={0}
+												items={[
+													{
+														icon: <IconStar size={16} />,
+														label: 'Закрепить',
+														onSelect: act(`${item.title}: Закрепить`),
+													},
+													{
+														icon: <IconArchive size={16} />,
+														label: 'Архив',
+														onSelect: act(`${item.title}: Архив`),
+													},
+												]}
+											/>
 										)}
 									/>
 								</SwipeToAction>
@@ -323,7 +476,7 @@ export const SortableListCombo: Story<SwipeToActionProps> = {
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Комбо: SortableList + ActionSheetTrigger + SwipeToAction + Item.'),
@@ -337,6 +490,7 @@ type MailRow = {
 };
 
 export const VirtualListCombo: Story<SwipeToActionProps> = {
+	name: 'Compositions: VirtualList combo',
 	render: function VirtualListComboRender() {
 		const {log, act} = useLog();
 		const [items, setItems] = useState<MailRow[]>(() => Array.from({length: 40}, (_, i) => ({
@@ -349,7 +503,11 @@ export const VirtualListCombo: Story<SwipeToActionProps> = {
 		const keys = useMemo(() => items.map((item) => item.id), [items]);
 
 		return (
-			<Stack gap='md' style={{maxWidth: 480}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 480}}
+			>
 				<Text size='sm' color='muted'>
 					VirtualList + ActionSheetTrigger + SwipeToAction + Item (
 					{keys.length}
@@ -402,18 +560,21 @@ export const VirtualListCombo: Story<SwipeToActionProps> = {
 												</>
 											)}
 											actions={(
-												<Overflow visibleCount={0}>
-													<Overflow.Item
-														icon={<IconStar size={16} />}
-														label='Избранное'
-														onSelect={act(`${item.subject}: Избранное`)}
-													/>
-													<Overflow.Item
-														icon={<IconToDo size={16} />}
-														label='Прочитано'
-														onSelect={act(`${item.subject}: Прочитано`)}
-													/>
-												</Overflow>
+												<Overflow
+													visibleCount={0}
+													items={[
+														{
+															icon: <IconStar size={16} />,
+															label: 'Избранное',
+															onSelect: act(`${item.subject}: Избранное`),
+														},
+														{
+															icon: <IconToDo size={16} />,
+															label: 'Прочитано',
+															onSelect: act(`${item.subject}: Прочитано`),
+														},
+													]}
+												/>
 											)}
 										/>
 									</SwipeToAction>
@@ -427,8 +588,34 @@ export const VirtualListCombo: Story<SwipeToActionProps> = {
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Комбо: VirtualList + ActionSheetTrigger + SwipeToAction + Item.'),
+};
+
+export const EdgeCases: Story<SwipeToActionProps> = {
+	name: 'Edge cases: No actions',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='sm'
+			style={{maxWidth: 420}}
+		>
+			<Text size='sm' color='muted'>
+				Без действий обёртка прозрачна: жест и кнопки не появляются, контент остаётся
+				интерактивным.
+			</Text>
+			<SwipeToAction>
+				<Item
+					interactive
+					media={<IconStar size={20} />}
+					mediaVariant='icon'
+					title='Строка без свайп-действий'
+					description='Обычный Item внутри обёртки'
+				/>
+			</SwipeToAction>
+		</Flex>
+	),
+	parameters: story('Нет ни одного действия: свайп и full-swipe не активируются.'),
 };

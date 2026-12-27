@@ -1,4 +1,5 @@
 import {useLayoutEffect, useState, type RefObject} from 'react';
+import {observeScroll} from '../core/utils/scroll';
 
 /** Край scrollport, от которого считается «уехал». */
 export type StickyChromeEdge = 'start' | 'end';
@@ -170,40 +171,6 @@ const progressUnit = (
 
 const formatUnit = (value: number) => String(Math.round(value * 10000) / 10000);
 
-const bindScroll = (
-	target: HTMLElement | Window,
-	sync: () => void,
-) => {
-	target.addEventListener('scroll', sync, {passive: true});
-	const resize = new ResizeObserver(sync);
-	const box = isWindowTarget(target) ? document.documentElement : target;
-	const content = isWindowTarget(target) ? document.body : target;
-	resize.observe(box);
-	const watchChildren = () => {
-		Array.from(content.children).forEach((child) => {
-			if (child instanceof HTMLElement) resize.observe(child);
-		});
-	};
-	watchChildren();
-	const mutations = new MutationObserver((records) => {
-		for (const record of records) {
-			for (const child of record.addedNodes) {
-				if (child instanceof HTMLElement) resize.observe(child);
-			}
-			for (const child of record.removedNodes) {
-				if (child instanceof HTMLElement) resize.unobserve(child);
-			}
-		}
-		sync();
-	});
-	mutations.observe(content, {childList: true});
-	return () => {
-		target.removeEventListener('scroll', sync);
-		resize.disconnect();
-		mutations.disconnect();
-	};
-};
-
 /**
  * Следит, уехал ли липкий chrome от края scrollport.
  * Ставит presence-атрибут (по умолчанию `data-scrolled`) и возвращает тот же флаг.
@@ -305,7 +272,7 @@ export function useStickyChrome(
 			});
 		};
 		apply();
-		const unbind = bindScroll(target, schedule);
+		const unbind = observeScroll(target, schedule);
 		return () => {
 			unbind();
 			if (frame) cancelAnimationFrame(frame);

@@ -1,9 +1,13 @@
 import type React from 'react';
 import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
+import type {UseVirtualizerHook} from '../../hooks/useVirtualizer';
 import type {ActionListItem} from '../ActionList/ActionList.types';
 import type {Density} from '../../types';
 
 export type TableSortDirection = 'asc' | 'desc';
+
+/** Внешняя рамка таблицы: `bordered` — своя рамка, `flush` — без неё внутри `Card`. */
+export type TableVariant = 'bordered' | 'flush';
 
 export interface Column<T> {
 	key: keyof T | string;
@@ -17,6 +21,8 @@ export interface Column<T> {
 	/** Ширина (px или CSS) */
 	width?: number | string;
 	minWidth?: number;
+	/** Выравнивание содержимого колонки. Числовые колонки по умолчанию — `end`. */
+	align?: 'start' | 'center' | 'end';
 }
 
 /**
@@ -50,6 +56,8 @@ export interface TableProps<T> extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	onSelectionChange?: (keys: Set<string | number>) => void;
 	/** Плотность строк. @default 'default' */
 	density?: Density;
+	/** Внешняя рамка таблицы. @default 'bordered' */
+	variant?: TableVariant;
 	/**
 	 * Контролируемая сортировка (серверная).
 	 * Без `onSortChange` — клиентская сортировка.
@@ -72,12 +80,12 @@ export interface TableProps<T> extends Omit<ComponentPropsWithoutRef<'div'>, 'ch
 	empty?: ReactNode | TableEmptyConfig;
 	footer?: TablePagination;
 	/**
-	 * Окно строк в общем `<tbody>` (sticky `thead` + body windowing).
-	 * @default false
+	 * Окно строк в общем `<tbody>` (sticky `thead` сохраняется).
+	 * Хук из `altum/hooks`. Без пропа рендерятся все строки.
 	 */
-	virtualized?: boolean;
+	useVirtualizer?: UseVirtualizerHook;
 	/**
-	 * Оценка высоты строки (px) для virtualized.
+	 * Оценка высоты строки (px), пока строка не измерена.
 	 * @default 49
 	 */
 	estimateRowSize?: number;
@@ -99,8 +107,8 @@ export interface TableViewProps<T> extends Omit<ComponentPropsWithoutRef<'table'
 	onExpandedChange?: (keys: Set<string | number>) => void;
 	renderExpandedRow?: (row: T) => React.ReactNode;
 	effectiveColumns: Column<T>[];
-	/** Окно строк в общем `<tbody>`. */
-	virtualized?: boolean;
+	/** Окно строк в общем `<tbody>`. Хук из `altum/hooks`. */
+	useVirtualizer?: UseVirtualizerHook;
 	/** Оценка высоты строки для виртуализации. @default 49 */
 	estimateRowSize?: number;
 	/** Элемент `<table>`. */
@@ -109,7 +117,7 @@ export interface TableViewProps<T> extends Omit<ComponentPropsWithoutRef<'table'
 
 export interface TableRowActionsProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
 	items: ActionListItem[];
-	/** Корень меню действий. */
+	/** Узел панели меню действий. */
 	rootRef?: Ref<HTMLDivElement>;
 }
 
@@ -121,9 +129,8 @@ export interface TableRowComponentProps<T> {
 	isExpanded: boolean;
 	isRowSelected: boolean;
 	onSelectionChange?: (keys: Set<string | number>) => void;
-	stickyLeftOffsets: Record<string, number>;
+	selectSticky?: boolean;
 	controlSticky?: boolean;
-	selectStickyLeft?: number;
 	stickyLeftEdgeKeyId?: string;
 	colCount: number;
 	renderExpandedRow?: (row: T) => React.ReactNode;

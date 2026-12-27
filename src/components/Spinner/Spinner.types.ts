@@ -4,11 +4,9 @@ import type {ComponentPropsWithoutRef, Ref} from 'react';
 /**
  * Вариант отрисовки спиннера.
  * - `spin` — круговой бордер;
- * - `typing` — три точки в «пузыре» (чат / ассистент);
- * - `dots` — три точки без фона (inline / кнопка);
- * - `pulse` — пульсирующий диск.
+ * - `dots` — три точки без фона (inline / кнопка).
  */
-export type SpinnerVariant = 'spin' | 'typing' | 'dots' | 'pulse';
+export type SpinnerVariant = 'spin' | 'dots';
 
 /**
  * Токенный размер спиннера.
@@ -22,15 +20,15 @@ export interface SpinnerProps extends Omit<ComponentPropsWithoutRef<'div'>, 'chi
 	/** DOM-узел индикатора. */
 	rootRef?: Ref<HTMLDivElement>;
 	/**
-	 * `spin` — круг; `typing` — точки в пузыре; `dots` — точки inline; `pulse` — пульс.
+	 * `spin` — круг; `dots` — точки inline.
 	 * @default 'spin'
 	 */
 	variant?: SpinnerVariant;
 	/**
 	 * Токен `sm` | `md` | `lg`, либо число px (только для `spin`).
-	 * @default 'md' (для spin без числа — 24px)
+	 * @default 'md' (для spin без числа — 16px)
 	 */
 	size?: number | SpinnerSize;
-	/** Подпись рядом с индикатором (`typing` / `dots`). */
+	/** Подпись рядом с индикатором `dots`. */
 	label?: React.ReactNode;
 }

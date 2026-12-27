@@ -10,5 +10,4 @@ export type {
 	MessageTree,
 	PluralMessage,
 } from '../locales';
-export {useLocale, useT} from '../locales';
 export type {LocaleContextValue} from '../locales';

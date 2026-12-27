@@ -1,0 +1,13 @@
+.content {
+  min-width: 240px;
+  max-width: min(320px, calc(100vw - var(--altum-g-space-8)));
+
+  /* Панель Popover уже даёт 12px; доводим итог до 14×16px. */
+  padding:
+    calc(14px - var(--local-popover-panel-pad, 0px))
+    calc(var(--altum-g-space-4) - var(--local-popover-panel-pad, 0px));
+}
+
+.actions {
+  justify-content: flex-end;
+}

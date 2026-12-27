@@ -5,10 +5,11 @@ import {TextField} from '../TextField/TextField';
 import {Select} from '../Select/Select';
 import {Button} from '../Button/Button';
 import {Text} from '../Text/Text';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {FormMessage} from '../FormMessage/FormMessage';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 const ROLE_OPTIONS = [
 	{
@@ -54,6 +55,7 @@ export default {
 } satisfies Meta<typeof Fieldset>;
 
 export const Playground: Story<FieldsetProps> = {
+	name: 'Playground',
 	render: (args) => (
 		<div style={{maxWidth: 420}}>
 			<Fieldset
@@ -86,8 +88,13 @@ export const Playground: Story<FieldsetProps> = {
 };
 
 export const Variants: Story<FieldsetProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='lg' style={{maxWidth: 420}}>
+		<Flex
+			direction='column'
+			gap='lg'
+			style={{maxWidth: 420}}
+		>
 			<Fieldset
 				variant='default'
 				legend='Default'
@@ -109,16 +116,49 @@ export const Variants: Story<FieldsetProps> = {
 			>
 				<TextField label='Поле' width='full' />
 			</Fieldset>
-		</Stack>
+			<StorySection
+				title='Состояние'
+				description='`disabled` блокирует все поля внутри fieldset, не меняя его chrome.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'default',
+							description: 'Обычная форма: поля доступны для редактирования.',
+						},
+						{
+							value: 'disabled',
+							description: 'Форма недоступна: поля и действия отключены.',
+						},
+					]}
+					render={(state) => (
+						<Fieldset
+							disabled={state === 'disabled'}
+							legend={`Состояние ${state}`}
+						>
+							<TextField
+								label='Поле'
+								defaultValue='Значение'
+								width='full'
+							/>
+						</Fieldset>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Варианты chrome: default / card / plain.'),
+	parameters: story(
+		'Варианты chrome default / card / plain и состояние disabled.',
+	),
 };
 
 export const FormSections: Story<FieldsetProps> = {
+	name: 'Compositions: Form sections',
 	render: function FormSectionsRender() {
 		const [role, setRole] = useState('manager');
 		return (
-			<Stack
+			<Flex
+				direction='column'
 				gap='lg'
 				style={{maxWidth: 480}}
 			>
@@ -151,7 +191,7 @@ export const FormSections: Story<FieldsetProps> = {
 					<Select
 						options={ROLE_OPTIONS}
 						value={role}
-						onChange={(value) => { if (!Array.isArray(value)) setRole(value); }}
+						onChangeValue={(value) => { if (!Array.isArray(value)) setRole(value); }}
 						label='Роль'
 						width='full'
 					/>
@@ -161,27 +201,32 @@ export const FormSections: Story<FieldsetProps> = {
 					variant='plain'
 					legend='Действия'
 					footer={(
-						<Inline gap='sm'>
-							<Button variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
+							<Button >
 								Сохранить
 							</Button>
-							<Button variant='secondary'>
+							<Button tone='neutral' appearance='outline'>
 								Отмена
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<Text size='sm'>
 						Проверьте данные перед отправкой формы.
 					</Text>
 				</Fieldset>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Несколько секций в одной форме: default, card и plain.'),
 };
 
 export const Disabled: Story<FieldsetProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<Fieldset
@@ -208,6 +253,7 @@ export const Disabled: Story<FieldsetProps> = {
 };
 
 export const Empty: Story<FieldsetProps> = {
+	name: 'Edge cases: Empty',
 	render: () => (
 		<div style={{maxWidth: 420}}>
 			<Fieldset
@@ -220,6 +266,7 @@ export const Empty: Story<FieldsetProps> = {
 };
 
 export const OverflowText: Story<FieldsetProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<Fieldset
@@ -239,6 +286,7 @@ export const OverflowText: Story<FieldsetProps> = {
 };
 
 export const UsageExample: Story<FieldsetProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [email, setEmail] = useState('');
 		const error = email.includes('@') ? undefined : 'Укажите рабочий email';
@@ -250,14 +298,18 @@ export const UsageExample: Story<FieldsetProps> = {
 					legend='Регистрация'
 					description='Создайте учётную запись для доступа к кабинету.'
 					footer={(
-						<Inline gap='sm'>
-							<Button variant='primary'>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
+						>
+							<Button >
 								Продолжить
 							</Button>
-							<Button variant='ghost'>
+							<Button tone='neutral' appearance='ghost'>
 								Отмена
 							</Button>
-						</Inline>
+						</Flex>
 					)}
 				>
 					<TextField
@@ -268,11 +320,11 @@ export const UsageExample: Story<FieldsetProps> = {
 						width='full'
 					/>
 					{error ? (
-						<FormMessage variant='error'>
+						<FormMessage tone='error'>
 							{error}
 						</FormMessage>
 					) : (
-						<FormMessage variant='success'>
+						<FormMessage tone='success'>
 							Адрес выглядит корректно
 						</FormMessage>
 					)}
@@ -284,6 +336,7 @@ export const UsageExample: Story<FieldsetProps> = {
 };
 
 export const Interaction: Story<FieldsetProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [name, setName] = useState('');
 		return (

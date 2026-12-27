@@ -1,13 +1,13 @@
 import type {Meta} from '@storybook/react';
-import React, {useRef, useState} from 'react';
-import type {RefObject} from 'react';
+import {useState} from 'react';
 import {Tabs, type TabsItem, type TabsProps} from './Tabs';
 import {Text} from '../Text/Text';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
 import {TextField} from '../TextField/TextField';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {StorySection, ValueCases} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 const PROFILE_ITEMS: TabsItem[] = [
 	{
@@ -25,20 +25,20 @@ const PROFILE_ITEMS: TabsItem[] = [
 	},
 ];
 
-function ProfilePanels({tabsRef}: {tabsRef: RefObject<HTMLDivElement | null>}) {
+function ProfilePanels() {
 	return (
 		<>
-			<Tabs.Panel tabsRef={tabsRef} value='profile'>
+			<Tabs.Panel value='profile'>
 				<Text size='md'>
 					Контент вкладки профиля
 				</Text>
 			</Tabs.Panel>
-			<Tabs.Panel tabsRef={tabsRef} value='application'>
+			<Tabs.Panel value='application'>
 				<Text size='md'>
 					Контент вкладки приложения
 				</Text>
 			</Tabs.Panel>
-			<Tabs.Panel tabsRef={tabsRef} value='notifications'>
+			<Tabs.Panel value='notifications'>
 				<Text size='md'>
 					Контент вкладки уведомлений
 				</Text>
@@ -47,27 +47,35 @@ function ProfilePanels({tabsRef}: {tabsRef: RefObject<HTMLDivElement | null>}) {
 	);
 }
 
-const TabExample: React.FC<Pick<TabsProps, 'variant' | 'orientation' | 'defaultValue'>> = (props) => {
-	const tabsRef = useRef<HTMLDivElement>(null);
-	return (
-		<Stack gap='md'>
+const TabExample = ({
+	variant,
+	orientation,
+	value,
+	defaultValue,
+	onChangeValue,
+}: Pick<TabsProps, 'variant' | 'orientation' | 'value' | 'defaultValue' | 'onChangeValue'>) => (
+	<Tabs.Root
+		value={value}
+		defaultValue={defaultValue ?? 'profile'}
+		onChangeValue={onChangeValue}
+	>
+		<Flex direction='column' gap='md'>
 			<Tabs
-				rootRef={tabsRef}
 				items={PROFILE_ITEMS}
-				defaultValue='profile'
-				{...props}
+				variant={variant}
+				orientation={orientation}
 			/>
-			<ProfilePanels tabsRef={tabsRef} />
-		</Stack>
-	);
-};
+			<ProfilePanels />
+		</Flex>
+	</Tabs.Root>
+);
 
 export default {
 	title: 'altum/Components/Tabs',
 	component: Tabs,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Список вкладок и панели рядом. Связь через `rootRef` / `tabsRef`, без контекста.',
+		'Список вкладок. Панели вкладываются в `Tabs` или стоят рядом внутри `Tabs.Root`.',
 	),
 	argTypes: {
 		variant: {
@@ -81,9 +89,9 @@ export default {
 		},
 		defaultValue: {
 			control: 'text',
-			description: 'Начальная вкладка. Без value и defaultValue выбирается первый доступный пункт.',
+			description: 'Начальная вкладка. У списка без value и defaultValue берётся первый пункт.',
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 			description: 'Смена активной вкладки',
 		},
@@ -91,6 +99,7 @@ export default {
 } satisfies Meta<typeof Tabs>;
 
 export const Playground: Story<TabsProps> = {
+	name: 'Playground',
 	render: (args) => <TabExample {...args} />,
 	args: {
 		variant: 'line',
@@ -101,195 +110,229 @@ export const Playground: Story<TabsProps> = {
 };
 
 export const Variants: Story<TabsProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='lg'>
-			<Stack gap='xs'>
-				<Text size='sm' color='muted'>
-					variant=line
-				</Text>
-				<TabExample variant='line' />
-			</Stack>
-			<Stack gap='xs'>
-				<Text size='sm' color='muted'>
-					variant=pill
-				</Text>
-				<TabExample variant='pill' />
-			</Stack>
-		</Stack>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 640}}
+		>
+			<StorySection
+				title='Вариант'
+				description='Вариант задаёт индикатор активной вкладки.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'line',
+							description: 'Подчёркивание активной вкладки — классическая навигация.',
+						},
+						{
+							value: 'pill',
+							description: 'Сегментированный трек с капсульной подложкой.',
+						},
+					]}
+					render={(variant) => (
+						<TabExample variant={variant} />
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ориентация'
+				description='Горизонтальный список — навигация по разделам; вертикальный — боковой список.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'horizontal',
+							description: 'Вкладки в строку.',
+						},
+						{
+							value: 'vertical',
+							description: 'Вкладки в колонку рядом с панелью.',
+						},
+					]}
+					render={(orientation) => (
+						<TabExample orientation={orientation} />
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Сравнение `line` и `pill`.'),
+	parameters: story(
+		'Все варианты `line` / `pill` и обе ориентации Tabs с описанием.',
+	),
 };
 
 export const Vertical: Story<TabsProps> = {
+	name: 'Variants: Vertical',
 	render: function VerticalRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		return (
-			<div style={{
-				display: 'flex',
-				alignItems: 'flex-start',
-				gap: 'var(--altum-g-space-4)',
-				maxWidth: 480,
-			}}
-			>
-				<Tabs
-					rootRef={tabsRef}
-					items={PROFILE_ITEMS}
-					defaultValue='profile'
-					orientation='vertical'
-				/>
-				<ProfilePanels tabsRef={tabsRef} />
-			</div>
+			<Tabs.Root defaultValue='profile'>
+				<div style={{
+					display: 'flex',
+					alignItems: 'flex-start',
+					gap: 'var(--altum-g-space-4)',
+					maxWidth: 480,
+				}}
+				>
+					<Tabs
+						items={PROFILE_ITEMS}
+						orientation='vertical'
+					/>
+					<ProfilePanels />
+				</div>
+			</Tabs.Root>
 		);
 	},
 	parameters: story('Вертикальный список. Панели ставит вызывающий код, не сам `Tabs`.'),
 };
 
 export const DisabledTab: Story<TabsProps> = {
+	name: 'Edge cases: Disabled tab',
 	render: function DisabledTabRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		return (
-			<Stack gap='md'>
-				<Tabs
-					rootRef={tabsRef}
-					defaultValue='profile'
-					items={[
-						{
-							value: 'profile',
-							label: 'Профиль',
-						},
-						{
-							value: 'billing',
-							label: 'Оплата',
-							disabled: true,
-						},
-						{
-							value: 'team',
-							label: 'Команда',
-						},
-					]}
-				/>
-				<Tabs.Panel tabsRef={tabsRef} value='profile'>
-					<Text size='sm'>
-						Доступный раздел
-					</Text>
-				</Tabs.Panel>
-				<Tabs.Panel tabsRef={tabsRef} value='billing'>
-					<Text size='sm'>
-						Недоступно
-					</Text>
-				</Tabs.Panel>
-				<Tabs.Panel tabsRef={tabsRef} value='team'>
-					<Text size='sm'>
-						Участники
-					</Text>
-				</Tabs.Panel>
-			</Stack>
+			<Tabs.Root defaultValue='profile'>
+				<Flex direction='column' gap='md'>
+					<Tabs
+						items={[
+							{
+								value: 'profile',
+								label: 'Профиль',
+							},
+							{
+								value: 'billing',
+								label: 'Оплата',
+								disabled: true,
+							},
+							{
+								value: 'team',
+								label: 'Команда',
+							},
+						]}
+					/>
+					<Tabs.Panel value='profile'>
+						<Text size='sm'>
+							Доступный раздел
+						</Text>
+					</Tabs.Panel>
+					<Tabs.Panel value='billing'>
+						<Text size='sm'>
+							Недоступно
+						</Text>
+					</Tabs.Panel>
+					<Tabs.Panel value='team'>
+						<Text size='sm'>
+							Участники
+						</Text>
+					</Tabs.Panel>
+				</Flex>
+			</Tabs.Root>
 		);
 	},
 	parameters: story('Вкладка с `disabled` не выбирается.'),
 };
 
 export const BadgeDot: Story<TabsProps> = {
+	name: 'Variants: Badge dot',
 	render: function BadgeDotRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		return (
-			<Stack gap='md'>
-				<Tabs
-					rootRef={tabsRef}
-					defaultValue='inbox'
-					items={[
-						{
-							value: 'inbox',
-							label: 'Входящие',
-							badgeDot: true,
-						},
-						{
-							value: 'sent',
-							label: 'Отправленные',
-							badge: 12,
-						},
-					]}
-				/>
-				<Tabs.Panel tabsRef={tabsRef} value='inbox'>
-					<Text size='sm'>
-						Новые письма
-					</Text>
-				</Tabs.Panel>
-				<Tabs.Panel tabsRef={tabsRef} value='sent'>
-					<Text size='sm'>
-						Исходящие
-					</Text>
-				</Tabs.Panel>
-			</Stack>
+			<Tabs.Root defaultValue='inbox'>
+				<Flex direction='column' gap='md'>
+					<Tabs
+						items={[
+							{
+								value: 'inbox',
+								label: 'Входящие',
+								badgeDot: true,
+							},
+							{
+								value: 'sent',
+								label: 'Отправленные',
+								badge: 12,
+							},
+						]}
+					/>
+					<Tabs.Panel value='inbox'>
+						<Text size='sm'>
+							Новые письма
+						</Text>
+					</Tabs.Panel>
+					<Tabs.Panel value='sent'>
+						<Text size='sm'>
+							Исходящие
+						</Text>
+					</Tabs.Panel>
+				</Flex>
+			</Tabs.Root>
 		);
 	},
 	parameters: story('`badgeDot` и `badge` на пункте списка.'),
 };
 
 export const OverflowTabs: Story<TabsProps> = {
+	name: 'Edge cases: Overflow tabs',
 	render: function OverflowTabsRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		return (
-			<div style={{maxWidth: 280}}>
-				<Stack gap='md'>
-					<Tabs
-						rootRef={tabsRef}
-						defaultValue='0'
-						items={[
-							'Обзор',
-							'Настройки безопасности',
-							'Интеграции и API',
-							'Журнал аудита',
-							'Биллинг',
-						].map((label, index) => ({
-							value: String(index),
-							label,
-						}))}
-					/>
-					<Tabs.Panel tabsRef={tabsRef} value='0'>
-						<Text size='sm'>
-							Первая вкладка
-						</Text>
-					</Tabs.Panel>
-				</Stack>
-			</div>
+			<Tabs.Root defaultValue='0'>
+				<div style={{maxWidth: 280}}>
+					<Flex direction='column' gap='md'>
+						<Tabs
+							items={[
+								'Обзор',
+								'Настройки безопасности',
+								'Интеграции и API',
+								'Журнал аудита',
+								'Биллинг',
+							].map((label, index) => ({
+								value: String(index),
+								label,
+							}))}
+						/>
+						<Tabs.Panel value='0'>
+							<Text size='sm'>
+								Первая вкладка
+							</Text>
+						</Tabs.Panel>
+					</Flex>
+				</div>
+			</Tabs.Root>
 		);
 	},
 	parameters: story('Длинные подписи в узком контейнере — горизонтальный скролл списка.'),
 };
 
 export const Interaction: Story<TabsProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		const [value, setValue] = useState('profile');
 		return (
-			<Stack gap='md'>
-				<Tabs
-					rootRef={tabsRef}
-					value={value}
-					onChange={setValue}
-					items={[
-						{
-							value: 'profile',
-							label: 'Профиль',
-						},
-						{
-							value: 'app',
-							label: 'Приложение',
-						},
-					]}
-				/>
-				<Tabs.Panel tabsRef={tabsRef} value='profile'>
-					<Text size='sm'>
-						Профиль
-					</Text>
-				</Tabs.Panel>
-				<Tabs.Panel tabsRef={tabsRef} value='app'>
-					<Text size='sm'>
-						Приложение
-					</Text>
-				</Tabs.Panel>
-			</Stack>
+			<Tabs.Root value={value} onChangeValue={setValue}>
+				<Flex direction='column' gap='md'>
+					<Tabs
+						items={[
+							{
+								value: 'profile',
+								label: 'Профиль',
+							},
+							{
+								value: 'app',
+								label: 'Приложение',
+							},
+						]}
+					/>
+					<Tabs.Panel value='profile'>
+						<Text size='sm'>
+							Профиль
+						</Text>
+					</Tabs.Panel>
+					<Tabs.Panel value='app'>
+						<Text size='sm'>
+							Приложение
+						</Text>
+					</Tabs.Panel>
+				</Flex>
+			</Tabs.Root>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -302,60 +345,66 @@ export const Interaction: Story<TabsProps> = {
 };
 
 export const UsageExample: Story<TabsProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
-		const tabsRef = useRef<HTMLDivElement>(null);
 		const [tab, setTab] = useState('profile');
 		return (
 			<Card
 				style={{maxWidth: 420}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Настройки аккаунта
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<Tabs
-						rootRef={tabsRef}
-						value={tab}
-						onChange={setTab}
-						variant='pill'
-						items={[
-							{
-								value: 'profile',
-								label: 'Профиль',
-							},
-							{
-								value: 'notify',
-								label: 'Уведомления',
-							},
-						]}
-					/>
-					<Tabs.Panel tabsRef={tabsRef} value='profile'>
-						<Stack gap='sm'>
-							<TextField
-								label='Имя'
-								defaultValue='Алексей'
+				</Card.Header>
+				<Card.Body>
+					<Tabs.Root value={tab} onChangeValue={setTab}>
+						<Flex direction='column' gap='md'>
+							<Tabs
+								variant='pill'
+								items={[
+									{
+										value: 'profile',
+										label: 'Профиль',
+									},
+									{
+										value: 'notify',
+										label: 'Уведомления',
+									},
+								]}
 							/>
-							<Inline gap='sm'>
-								<Button size='sm'>
-									Сохранить
-								</Button>
-								<Button
-									size='sm'
-									variant='ghost'
-								>
-									Отмена
-								</Button>
-							</Inline>
-						</Stack>
-					</Tabs.Panel>
-					<Tabs.Panel tabsRef={tabsRef} value='notify'>
-						<Text size='sm'>
-							Каналы уведомлений настраиваются отдельно.
-						</Text>
-					</Tabs.Panel>
-				</Stack>
+							<Tabs.Panel value='profile'>
+								<Flex direction='column' gap='sm'>
+									<TextField
+										label='Имя'
+										defaultValue='Алексей'
+									/>
+									<Flex
+										align='center'
+										width='auto'
+										gap='sm'
+									>
+										<Button size='sm'>
+											Сохранить
+										</Button>
+										<Button
+											size='sm'
+											tone='neutral'
+											appearance='ghost'
+										>
+											Отмена
+										</Button>
+									</Flex>
+								</Flex>
+							</Tabs.Panel>
+							<Tabs.Panel value='notify'>
+								<Text size='sm'>
+									Каналы уведомлений настраиваются отдельно.
+								</Text>
+							</Tabs.Panel>
+						</Flex>
+					</Tabs.Root>
+				</Card.Body>
 			</Card>
 		);
 	},

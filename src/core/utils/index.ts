@@ -13,16 +13,12 @@ export {
 	hasPointerCapture,
 	setTranslate3d,
 	beginPointerDrag,
-	beginSortableDrag,
-	isReorderDragActive,
-	cancelReorderDrag,
 	bindFieldChromeRef,
 } from './dom';
 export {anchorNameFor} from './popover';
 export type {
 	PointerDragMoveContext,
 	BeginPointerDragOptions,
-	BeginSortableDragOptions,
 } from './dom';
 export {
 	clamp,
@@ -31,7 +27,6 @@ export {
 	pointerDelta,
 	unitRatio,
 	valueFromTrackClientX,
-	lockPointerAxis,
 	pullDistance,
 	rubberBand,
 } from './math';

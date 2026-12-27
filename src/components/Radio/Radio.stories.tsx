@@ -1,11 +1,11 @@
 import type {Meta} from '@storybook/react';
 import React, {useState} from 'react';
 import {Radio, RadioGroup, RadioProps} from './Radio';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/Radio',
@@ -28,29 +28,34 @@ export default {
 		readOnly: {
 			control: 'boolean',
 		},
+		error: {
+			control: 'text',
+		},
 		size: {
 			control: {
 				type: 'select',
 				options: ['sm', 'md', 'lg'],
 			},
 		},
-		onChange: {
+		onChangeValue: {
 			action: 'change',
 		},
 	},
 } satisfies Meta<typeof Radio>;
 
 export const Playground: Story<RadioProps> = {
+	name: 'Playground',
 	args: {
 		label: 'Режим: Ручной',
 		checked: true,
 		size: 'md',
-		onChange: () => {},
+		onChangeValue: () => {},
 	},
 	parameters: story('Используйте панель Controls для настройки.'),
 };
 
 export const Group: Story<RadioProps> = {
+	name: 'Compositions: Group',
 	render: function GroupRender() {
 		const [val, setVal] = useState('card');
 		return (
@@ -72,7 +77,7 @@ export const Group: Story<RadioProps> = {
 					},
 				]}
 				value={val}
-				onChange={setVal}
+				onChangeValue={setVal}
 			/>
 		);
 	},
@@ -80,6 +85,7 @@ export const Group: Story<RadioProps> = {
 };
 
 export const UncontrolledGroup: Story<RadioProps> = {
+	name: 'Variants: Uncontrolled group',
 	render: () => (
 		<RadioGroup
 			name='uncontrolled-plan'
@@ -118,6 +124,7 @@ export const UncontrolledGroup: Story<RadioProps> = {
 };
 
 export const Horizontal: Story<RadioProps> = {
+	name: 'Variants: Horizontal',
 	render: function HorizontalRender() {
 		const [val, setVal] = useState('md');
 		return (
@@ -140,7 +147,7 @@ export const Horizontal: Story<RadioProps> = {
 					},
 				]}
 				value={val}
-				onChange={setVal}
+				onChangeValue={setVal}
 			/>
 		);
 	},
@@ -148,61 +155,64 @@ export const Horizontal: Story<RadioProps> = {
 };
 
 export const Sizes: Story<RadioProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<Radio
 				name='sz'
 				label='sm'
 				size='sm'
 				checked
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Radio
 				name='sz'
 				label='md'
 				size='md'
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Radio
 				name='sz'
 				label='lg'
 				size='lg'
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры sm / md / lg.'),
 };
 
 export const Disabled: Story<RadioProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
-		<Stack gap='sm'>
+		<Flex direction='column' gap='sm'>
 			<Radio
 				name='plan'
 				label='Бесплатный'
 				value='free'
 				checked
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Radio
 				name='plan'
 				label='Pro (недоступно)'
 				value='pro'
 				disabled
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 			<Radio
 				name='plan'
 				label='Корпоративный'
 				value='enterprise'
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Отдельная опция с `disabled`.'),
 };
 
 export const ReadOnly: Story<RadioProps> = {
+	name: 'Edge cases: Read only',
 	render: () => (
 		<RadioGroup
 			name='readonly-plan'
@@ -219,20 +229,21 @@ export const ReadOnly: Story<RadioProps> = {
 				},
 			]}
 			value='pro'
-			onChange={() => {}}
+			onChangeValue={() => {}}
 		/>
 	),
 	parameters: story('Группа `readOnly` — выбор виден, клик не меняет значение.'),
 };
 
 export const OverflowText: Story<RadioProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 240}}>
 			<Radio
 				name='long'
 				label='Соглашаюсь на обработку персональных данных и получение информационных рассылок'
 				checked
-				onChange={() => {}}
+				onChangeValue={() => {}}
 			/>
 		</div>
 	),
@@ -240,10 +251,11 @@ export const OverflowText: Story<RadioProps> = {
 };
 
 export const Interaction: Story<RadioProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [val, setVal] = useState('card');
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<RadioGroup
 					name='pay-play'
 					options={[
@@ -257,12 +269,12 @@ export const Interaction: Story<RadioProps> = {
 						},
 					]}
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 				/>
 				<Text size='sm' color='muted'>
 					{val}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -275,49 +287,57 @@ export const Interaction: Story<RadioProps> = {
 };
 
 export const UsageExample: Story<RadioProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [plan, setPlan] = useState('pro');
 		return (
 			<Card
 				style={{maxWidth: 360}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Тариф
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<RadioGroup
-						name='plan-card'
-						options={[
-							{
-								label: 'Базовый — 0 ₽',
-								value: 'free'
-							},
-							{
-								label: 'Pro — 990 ₽ / мес',
-								value: 'pro'
-							},
-							{
-								label: 'Корпоративный',
-								value: 'enterprise'
-							},
-						]}
-						value={plan}
-						onChange={setPlan}
-					/>
-					<Inline gap='sm'>
-						<Button size='sm'>
-							Продолжить
-						</Button>
-						<Button
-							size='sm'
-							variant='ghost'
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<RadioGroup
+							name='plan-card'
+							options={[
+								{
+									label: 'Базовый — 0 ₽',
+									value: 'free'
+								},
+								{
+									label: 'Pro — 990 ₽ / мес',
+									value: 'pro'
+								},
+								{
+									label: 'Корпоративный',
+									value: 'enterprise'
+								},
+							]}
+							value={plan}
+							onChangeValue={setPlan}
+						/>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
 						>
-							Позже
-						</Button>
-					</Inline>
-				</Stack>
+							<Button size='sm'>
+								Продолжить
+							</Button>
+							<Button
+								size='sm'
+								tone='neutral'
+								appearance='ghost'
+							>
+								Позже
+							</Button>
+						</Flex>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},

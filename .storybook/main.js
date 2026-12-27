@@ -1,4 +1,5 @@
 const path = require('path');
+const layersLoader = path.join(__dirname, 'altumLayersLoader.cjs');
 
 module.exports = {
   stories: [
@@ -39,7 +40,7 @@ module.exports = {
     config.module.rules.push({
       test: /\.css$/,
       exclude: /\.module\.css$/,
-      use: ['style-loader', 'css-loader'],
+      use: ['style-loader', 'css-loader', layersLoader],
     });
 
     config.module.rules.push({
@@ -54,6 +55,7 @@ module.exports = {
             },
           },
         },
+        layersLoader,
       ],
     });
 

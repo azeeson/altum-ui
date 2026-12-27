@@ -4,6 +4,7 @@
   position: relative;
 
   box-sizing: border-box;
+  isolation: isolate;
 
   width: calc(var(--altum-g-space-9) * 6 + var(--altum-g-space-1));
   max-width: 100%;
@@ -13,19 +14,23 @@
   font-size: var(--altum-g-font-size-base);
   user-select: none;
 
-  color: var(--altum-color-field-text);
+  color: var(--altum-color-text);
+
+  &[data-compact] {
+    height: calc(var(--altum-wheel-row-height) * 3);
+  }
   & .highlight {
     position: absolute;
+    inset-inline-start: var(--altum-g-space-2);
+    inset-inline-end: var(--altum-g-space-2);
     top: 50%;
-    right: var(--altum-g-space-2);
-    left: var(--altum-g-space-2);
     z-index: 0;
 
     height: var(--altum-wheel-row-height);
 
     border-radius: var(--altum-g-radius-sm);
 
-    background-color: var(--altum-color-brand-tint);
+    background-color: var(--altum-color-surface-subtle);
 
     pointer-events: none;
 
@@ -53,25 +58,25 @@
 
     mask-image: linear-gradient(
       to bottom,
-      rgb(0 0 0 / 0) 0%,
-      rgb(0 0 0 / 1) 28%,
-      rgb(0 0 0 / 1) 72%,
-      rgb(0 0 0 / 0) 100%
+      color-mix(in oklch, black 25%, transparent) 0%,
+      black 28%,
+      black 72%,
+      color-mix(in oklch, black 25%, transparent) 100%
     );
   }
 
   & .scroller {
+    box-sizing: border-box;
+
     height: 100%;
+
+    padding-block: calc(var(--altum-wheel-row-height) * 2);
 
     scroll-snap-type: y mandatory;
   }
 
-  & .spacer {
-    flex-shrink: 0;
-
-    height: calc(var(--altum-wheel-row-height) * 2);
-
-    pointer-events: none;
+  &[data-compact] .scroller {
+    padding-block: var(--altum-wheel-row-height);
   }
 
   & .item {
@@ -85,12 +90,16 @@
     width: 100%;
     height: var(--altum-wheel-row-height);
 
+    font-size: var(--altum-g-font-size-sm);
+    font-variant-numeric: tabular-nums;
+
     scroll-snap-align: center;
 
     &:is([aria-selected='true'], [data-selected]) {
-      font-weight: var(--altum-g-font-weight-bold);
+      font-size: var(--altum-g-font-size-lg);
+      font-weight: var(--altum-g-font-weight-medium);
 
-      color: var(--altum-color-brand);
+      color: var(--altum-color-text);
     }
   }
 
@@ -104,7 +113,7 @@
 
     width: var(--altum-g-space-4);
 
-    font-weight: var(--altum-g-font-weight-bold);
+    font-weight: var(--altum-g-font-weight-medium);
 
     pointer-events: none;
   }

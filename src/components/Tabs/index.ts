@@ -4,5 +4,6 @@ export type {
 	TabsOrientation,
 	TabsItem,
 	TabsProps,
+	TabsRootProps,
 	TabsPanelProps,
 } from './Tabs.types';

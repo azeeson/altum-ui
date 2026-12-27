@@ -1,14 +1,14 @@
 .bubble {
-  fill: var(--altum-color-surface);
-  stroke: var(--altum-color-border);
+  fill: var(--altum-color-surface-elevated);
+  stroke: var(--altum-color-border-hairline);
   stroke-width: 1;
   filter: drop-shadow(var(--altum-shadow-surface));
 }
 
 .text {
   font-size: var(--altum-g-font-size-xs);
-  font-weight: var(--altum-g-font-weight-semibold);
+  font-weight: var(--altum-g-font-weight-medium);
   font-variant-numeric: tabular-nums;
 
-  fill: var(--altum-color-input-text);
+  fill: var(--altum-color-text);
 }

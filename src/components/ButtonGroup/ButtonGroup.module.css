@@ -1,176 +1,117 @@
 .group {
-  --altum-button-group-height: var(--altum-control-height-md);
-  --altum-button-group-pad: var(--altum-control-inset);
-  --altum-button-group-font-size: var(--altum-g-font-size-base);
+  --_h: var(--altum-button-group-height, var(--altum-control-height-md));
+  --_fs: var(--altum-button-group-font-size, var(--altum-control-font-size-md));
+  --_px: var(--altum-button-group-item-pad, var(--altum-group-pad-x-md));
+  --_gap: var(--altum-button-group-item-gap, var(--altum-group-gap-md));
+  --_icon: var(--altum-button-group-icon-size, var(--altum-control-icon-size-md));
   --altum-button-group-item-min: var(--altum-button-group-item-min-md);
-  --altum-button-group-item-pad: var(--altum-g-space-2);
-  --altum-button-group-icon-size: var(--altum-control-icon-size-md);
-  --altum-bg-thumb: var(--altum-color-selection-thumb-bg);
-  --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
-  --altum-fg-item: var(--altum-color-type-secondary);
-  --altum-fg-item-on: var(--altum-color-selection-thumb-fg);
-  --altum-bg-item-hover: color-mix(in srgb, var(--altum-color-text-secondary) 8%, transparent);
+  --local-seam: var(--altum-field-group-stroke, var(--altum-color-border-hairline));
+
   position: relative;
 
   display: inline-flex;
   box-sizing: border-box;
+  isolation: isolate;
 
   flex-direction: row;
   align-items: stretch;
-  gap: var(--altum-button-group-gap, var(--altum-g-space-1));
+  gap: var(--altum-button-group-gap, 0);
 
   max-width: 100%;
-  height: var(--altum-button-group-height);
+  height: var(--_h);
 
-  padding: var(--altum-button-group-pad);
+  padding: 0;
 
-  border: 1px solid var(--altum-field-group-stroke, transparent);
+  border: 1px solid var(--altum-field-group-stroke, var(--_bd));
   border-radius:
-    var(--altum-field-group-radius-start, var(--altum-g-radius))
-    var(--altum-field-group-radius-end, var(--altum-g-radius))
-    var(--altum-field-group-radius-end, var(--altum-g-radius))
-    var(--altum-field-group-radius-start, var(--altum-g-radius));
+    var(--altum-field-group-radius-start, var(--altum-radius-control))
+    var(--altum-field-group-radius-end, var(--altum-radius-control))
+    var(--altum-field-group-radius-end, var(--altum-radius-control))
+    var(--altum-field-group-radius-start, var(--altum-radius-control));
 
-  font-size: var(--altum-button-group-font-size);
+  font-size: var(--_fs);
+  line-height: 1.2;
   vertical-align: middle;
 
-  background-color: var(--altum-color-selection-plate-bg);
-  box-shadow: none;
+  color: var(--_fg);
+  background-color: var(--altum-field-group-fill, var(--altum-button-group-plate-bg, var(--_bg)));
+  background-image: linear-gradient(var(--_state-tint, transparent) 0 0);
+  box-shadow: var(--altum-field-group-shadow, var(--altum-btn-shadow, 0 0 0 0 transparent));
 
   transition: var(--altum-transition-smooth);
 
-  & > * {
-    --altum-field-group-radius-start: initial;
-    --altum-field-group-radius-end: initial;
-    --altum-field-group-fill: initial;
-  }
-
-  /* Общие --altum-btn-* задаёт buttonVariants на том же узле. Здесь только отличия трека. */
-  &[data-variant='primary'] {
-    --altum-fg-item: var(--altum-btn-bg);
-    --altum-fg-item-on: var(--altum-btn-text);
-    --altum-bg-item-hover: color-mix(in srgb, var(--altum-color-brand) 12%, transparent);
-    --altum-bg-thumb: var(--altum-btn-bg);
-    --altum-bg-thumb-shadow: var(--altum-color-selection-thumb-shadow);
-
-    border: 1px solid var(--altum-field-group-stroke, var(--altum-color-button-border-tinted));
-
-    background-color: var(--altum-color-brand-tint);
-    box-shadow: none;
-  }
-
-  &:is([data-variant='tinted'], [data-variant='danger_tinted']) {
-    --altum-fg-item: var(--altum-btn-text);
-    --altum-fg-item-on: var(--altum-btn-text-hover);
-    --altum-bg-item-hover: var(--altum-btn-bg-hover);
-    --altum-bg-thumb: var(--altum-btn-bg-active);
-
-    border: 1px solid var(--altum-btn-border);
-
-    background-color: var(--altum-btn-bg);
-    box-shadow: none;
-  }
-
-  &[data-variant='tinted'] {
-    --altum-bg-thumb-shadow: inset 0 0 0 1px var(--altum-color-button-tinted-border);
-  }
-
-  &[data-variant='danger_tinted'] {
-    --altum-bg-thumb-shadow: inset 0 0 0 1px var(--altum-color-button-border-danger-tinted);
-  }
-
-  &[data-variant='ghost'] {
-    --altum-fg-item: var(--altum-btn-text);
-    --altum-fg-item-on: var(--altum-btn-text-hover);
-    --altum-bg-item-hover: var(--altum-btn-bg-hover);
-    --altum-bg-thumb: var(--altum-color-segmented-ghost-slider-bg);
-    --altum-bg-thumb-shadow: var(--altum-color-segmented-slider-shadow);
-
-    border: 1px solid var(--altum-field-group-stroke, var(--altum-color-button-secondary-border));
-
-    background-color: transparent;
-    box-shadow: none;
-  }
-
-  &[data-variant='danger'] {
-    --altum-fg-item: var(--altum-btn-text);
-    --altum-fg-item-on: var(--altum-btn-text);
-    --altum-bg-item-hover: var(--altum-btn-bg-hover);
-    --altum-bg-thumb: var(--altum-btn-bg-active);
-    --altum-bg-thumb-shadow: var(--altum-color-danger-shadow);
-
-    border: 1px solid var(--altum-field-group-stroke, transparent);
-
-    background-color: var(--altum-btn-bg);
-    box-shadow: var(--altum-btn-shadow);
-  }
-
-  /* :where не даёт [role='button'] поднять button/a до (0, 2, 0):
-     сброс (0, 1, 1) проигрывает [data-variant] кнопки, но бьёт дефолтный .primary. */
-  & :is(button, a, :where([role='button'])) {
-    --altum-btn-border: transparent;
-    --altum-btn-text: var(--altum-fg-item);
-    --altum-btn-text-hover: var(--altum-fg-item-on);
-    --altum-btn-bg: transparent;
-    --altum-btn-bg-hover: var(--altum-bg-item-hover);
-    --altum-btn-bg-active: var(--altum-bg-thumb);
-    --altum-btn-shadow: 0 0 0 0 transparent;
-    --altum-btn-height: 100%;
-    --altum-btn-pad-x: var(--altum-button-group-item-pad);
-    --altum-btn-font-size: var(--altum-button-group-font-size);
-    --altum-btn-icon-size: var(--altum-button-group-icon-size);
-    --altum-btn-shape: calc(var(--altum-g-radius) - var(--altum-control-inset));
+  & > :is(button, a, [role='button']) {
+    --_h: 100%;
+    --_px: inherit;
+    --_gap: inherit;
+    --_fs: inherit;
+    --_icon: inherit;
+    --altum-field-group-stroke: var(--local-seam);
+    --altum-field-group-shadow: 0 0 0 0 transparent;
 
     position: relative;
-    z-index: var(--altum-g-z-raised-above);
+
+    box-sizing: border-box;
 
     justify-content: center;
     align-items: center;
     align-self: stretch;
-    gap: var(--altum-g-space-1);
+    gap: var(--_gap);
 
     min-width: var(--altum-button-group-item-min);
     height: 100%;
     min-height: 0;
 
-    border-radius: calc(var(--altum-g-radius) - var(--altum-control-inset));
+    border-width: 0;
+    border-style: solid;
+    border-color: transparent;
+    border-radius: var(--altum-radius-control);
 
+    font-size: var(--_fs);
     font-weight: var(--altum-g-font-weight-medium, 500);
-    line-height: 1;
+    line-height: 1.2;
     white-space: nowrap;
 
-    /* Зажатие темнее hover: та же заливка, что у выбранного пункта трека. */
-    &:active:not(:disabled) {
-      color: var(--altum-fg-item-on);
-      background-color: var(--altum-bg-thumb);
-      box-shadow: var(--altum-bg-thumb-shadow);
-
-      transform: scale(0.98);
-    }
-
-    /* `Button active` → aria-pressed. Группа значение не хранит, только рисует нажатый пункт. */
-    &[aria-pressed='false'] {
-      opacity: 1;
-    }
-
-    &[aria-pressed='true'],
-    &[aria-pressed='true']:hover:not(:disabled),
-    &[aria-pressed='true']:active:not(:disabled) {
-      color: var(--altum-fg-item-on);
-      background-color: var(--altum-bg-thumb);
-      box-shadow: var(--altum-bg-thumb-shadow);
-    }
-
-    &:disabled {
-      opacity: var(--altum-opacity-disabled);
+    &:focus-visible {
+      z-index: var(--altum-g-z-raised-above);
     }
 
     & svg {
       flex-shrink: 0;
 
-      width: var(--altum-button-group-icon-size);
-      height: var(--altum-button-group-icon-size);
+      width: var(--_icon);
+      height: var(--_icon);
     }
+
+    &:is(:hover, :active, [data-force-state='hover'], [data-force-state='active']):not(:disabled, [aria-disabled='true'], [data-disabled], [aria-busy='true']) {
+      z-index: var(--altum-g-z-raised);
+    }
+  }
+
+  & > :is(button, a, [role='button']) {
+    border-radius: 0;
+
+    &:first-child {
+      border-start-start-radius: calc(var(--altum-field-group-radius-start, var(--altum-radius-control)) - 1px);
+      border-end-start-radius: calc(var(--altum-field-group-radius-start, var(--altum-radius-control)) - 1px);
+    }
+
+    &:last-child {
+      border-start-end-radius: calc(var(--altum-field-group-radius-end, var(--altum-radius-control)) - 1px);
+      border-end-end-radius: calc(var(--altum-field-group-radius-end, var(--altum-radius-control)) - 1px);
+    }
+  }
+
+  & > :is(button, a, [role='button'])[data-icon-only] {
+    --_px: 0;
+
+    width: auto;
+    min-width: 0;
+    aspect-ratio: 1;
+  }
+
+  & > :is(button, a, [role='button']) + :is(button, a, [role='button']) {
+    border-inline-start: 1px solid var(--local-seam);
   }
 
   &[data-width='full'] {
@@ -178,8 +119,7 @@
 
     width: 100%;
 
-    /* equal: равные доли. `data-fit=content` — отдельно (`flex-basis: auto`). */
-    &:not([data-orientation='vertical']):not([data-fit='content']) > :is(button, a, :where([role='button'])) {
+    &:not([data-orientation='vertical']):not([data-fit='content']) > :is(button, a, [role='button']) {
       flex: 1 1 0;
 
       min-width: 0;
@@ -190,37 +130,92 @@
     flex-direction: column;
 
     height: auto;
+  }
 
-    & > :is(button, a, :where([role='button'])) {
-      width: 100%;
-      height: var(--altum-button-group-height);
+  &[data-orientation='vertical'] > :is(button, a, [role='button']) {
+    --_h: inherit;
+
+    width: 100%;
+    height: var(--_h);
+
+    &:first-child {
+      border-start-start-radius: calc(var(--altum-field-group-radius-start, var(--altum-radius-control)) - 1px);
+      border-start-end-radius: calc(var(--altum-field-group-radius-start, var(--altum-radius-control)) - 1px);
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    &:last-child {
+      border-start-start-radius: 0;
+      border-start-end-radius: 0;
+      border-end-start-radius: calc(var(--altum-field-group-radius-end, var(--altum-radius-control)) - 1px);
+      border-end-end-radius: calc(var(--altum-field-group-radius-end, var(--altum-radius-control)) - 1px);
+    }
+
+    &:only-child {
+      border-start-start-radius: calc(var(--altum-field-group-radius-start, var(--altum-radius-control)) - 1px);
+      border-start-end-radius: calc(var(--altum-field-group-radius-start, var(--altum-radius-control)) - 1px);
+      border-end-start-radius: calc(var(--altum-field-group-radius-end, var(--altum-radius-control)) - 1px);
+      border-end-end-radius: calc(var(--altum-field-group-radius-end, var(--altum-radius-control)) - 1px);
     }
   }
 
+  &[data-orientation='vertical'] > :is(button, a, [role='button']) + :is(button, a, [role='button']) {
+    border-block-start: 1px solid var(--local-seam);
+    border-inline-start: 0;
+  }
+
   &[data-size='sm'] {
-    --altum-button-group-height: var(--altum-control-height-sm);
-    --altum-button-group-font-size: var(--altum-g-font-size-2xs);
+    --_h: var(--altum-button-group-height, var(--altum-control-height-sm));
+    --_fs: var(--altum-button-group-font-size, var(--altum-control-font-size-sm));
+    --_px: var(--altum-button-group-item-pad, var(--altum-group-pad-x-sm));
+    --_gap: var(--altum-button-group-item-gap, var(--altum-group-gap-sm));
+    --_icon: var(--altum-button-group-icon-size, var(--altum-control-icon-size-sm));
     --altum-button-group-item-min: var(--altum-button-group-item-min-sm);
-    --altum-button-group-item-pad: var(--altum-g-space-1);
-    --altum-button-group-icon-size: var(--altum-control-icon-size-sm);
   }
 
   &[data-size='lg'] {
-    --altum-button-group-height: var(--altum-control-height-lg);
-    --altum-button-group-pad: var(--altum-g-space-1);
-    --altum-button-group-font-size: var(--altum-g-font-size-lg);
+    --_h: var(--altum-button-group-height, var(--altum-control-height-lg));
+    --_fs: var(--altum-button-group-font-size, var(--altum-control-font-size-lg));
+    --_px: var(--altum-button-group-item-pad, var(--altum-group-pad-x-lg));
+    --_gap: var(--altum-button-group-item-gap, var(--altum-group-gap-lg));
+    --_icon: var(--altum-button-group-icon-size, var(--altum-control-icon-size-lg));
     --altum-button-group-item-min: var(--altum-button-group-item-min-lg);
-    --altum-button-group-item-pad: var(--altum-g-space-3);
-    --altum-button-group-icon-size: var(--altum-control-icon-size-lg);
   }
 
   &[data-disabled] {
-    opacity: var(--altum-opacity-disabled);
+    --_fg: var(--altum-color-disabled-fg);
+    --_bg: var(--altum-color-disabled-bg);
+    --local-seam: transparent;
+
+    border: 0;
+
+    color: var(--_fg);
+    background-color: var(--_bg);
 
     cursor: not-allowed;
   }
 
-  &[data-fit='content'] > :is(button, a, :where([role='button'])) {
+  &[data-disabled] > :is(button, a, [role='button']) {
+    color: var(--altum-color-disabled-fg);
+    background-color: var(--altum-color-disabled-bg);
+  }
+
+  &[data-variant='ghost'][data-disabled][data-button-group] {
+    --local-seam: transparent;
+
+    border-color: transparent;
+
+    background-color: transparent;
+
+    & > :is(button, a, [role='button']) {
+      border-color: transparent;
+
+      background-color: transparent;
+    }
+  }
+
+  &[data-fit='content'] > :is(button, a, [role='button']) {
     overflow: hidden;
 
     flex: 1 1 auto;
@@ -231,13 +226,24 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  /* Та же специфичность, что у :active:not(:disabled) выше, и позже — scale снимается. */
-  .group :is(button, a, :where([role='button'])):active:not(:disabled) {
-    transform: none;
+  &:not([data-orientation='vertical']) > :is(button, a, [role='button'])[data-icon-only] {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    &:not([data-orientation='vertical']):not([data-width='full']) {
+      overflow-x: auto;
+
+      scrollbar-width: none;
+
+      & > :is(button, a, [role='button']):focus-visible {
+        outline-offset: calc(-1 * var(--altum-focus-ring-width));
+
+        box-shadow:
+          inset 0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg),
+          inset 0 0 0 var(--altum-button-focus-outer) var(--altum-focus-ring-color);
+      }
+    }
   }
 }
-
-

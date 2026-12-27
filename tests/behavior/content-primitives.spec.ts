@@ -14,6 +14,15 @@ test.describe('Badge', () => {
 		await expect(page.getByRole('button', {name: /Входящие/})).toBeVisible();
 		await expect(await getStoryRoot(page)).toContainText('9');
 	});
+
+	test('шкала размеров sm / md / lg — 18 / 20 / 22px', async ({page}) => {
+		await visitStory(page, 'altum-components-badge--sizes');
+		const root = await getStoryRoot(page);
+		const badges = await root.locator('[class*="Badge-module__badge"]').evaluateAll((nodes) => (
+			nodes.map((node) => Math.round(node.getBoundingClientRect().height))
+		));
+		expect(badges).toEqual([18, 20, 22]);
+	});
 });
 
 test.describe('Box', () => {
@@ -29,12 +38,27 @@ test.describe('Container', () => {
 		await visitStory(page, 'altum-components-container--playground');
 		await expect(await getStoryRoot(page)).toBeVisible();
 	});
+
+	test('verticalPadding задаёт вертикальные отступы страницы', async ({page}) => {
+		await visitStory(page, 'altum-components-container--vertical-padding');
+		const container = page.locator('[data-vertical-padding]').first();
+		await expect(container).toBeVisible();
+		const padding = await container.evaluate((node) => ({
+			top: Number.parseFloat(getComputedStyle(node).paddingTop),
+			bottom: Number.parseFloat(getComputedStyle(node).paddingBottom),
+		}));
+		expect(padding.top).toBeGreaterThan(0);
+		expect(padding.bottom).toBeGreaterThan(0);
+	});
 });
 
-test.describe('Page', () => {
-	test('рендерит заголовок страницы', async ({page}) => {
-		await visitStory(page, 'altum-components-container--page-alias');
-		await expect(page.getByRole('heading', {name: 'Заказы'})).toBeVisible();
+test.describe('Flex', () => {
+	test('рендерит flex-контейнер playground', async ({page}) => {
+		await visitStory(page, 'altum-components-flex--playground');
+		const flex = page.locator('#storybook-root [data-align="center"]').first();
+		await expect(flex).toBeVisible();
+		await expect(flex).toHaveCSS('display', 'flex');
+		await expect(page.getByText('Первый')).toBeVisible();
 	});
 });
 
@@ -50,31 +74,6 @@ test.describe('Layout', () => {
 		await visitStory(page, 'altum-components-layout--playground');
 		await expect(await getStoryRoot(page)).toBeVisible();
 	});
-
-	test('Stack рендерит потомков', async ({page}) => {
-		await visitStory(page, 'altum-components-stack--playground');
-		await expect(await getStoryRoot(page)).toBeVisible();
-	});
-
-	test('Inline рендерит теги и бейджи', async ({page}) => {
-		await visitStory(page, 'altum-components-inline--tags-and-badges');
-		await expect(await getStoryRoot(page)).toBeVisible();
-	});
-
-	test('Split рендерит две панели', async ({page}) => {
-		await visitStory(page, 'altum-components-split--playground');
-		await expect(await getStoryRoot(page)).toBeVisible();
-	});
-
-	test('ControlRow рендерит ряд контролов', async ({page}) => {
-		await visitStory(page, 'altum-components-controlrow--playground');
-		await expect(await getStoryRoot(page)).toBeVisible();
-	});
-
-	test('LayoutItem рендерится', async ({page}) => {
-		await visitStory(page, 'altum-components-layoutitem--playground');
-		await expect(await getStoryRoot(page)).toBeVisible();
-	});
 });
 
 test.describe('Skeleton', () => {
@@ -88,6 +87,17 @@ test.describe('Spinner', () => {
 	test('отдаёт вежливый status', async ({page}) => {
 		await visitStory(page, 'altum-components-spinner--playground');
 		await expect(page.getByRole('status').first()).toBeVisible();
+	});
+
+	test('dots: три точки с разными фазами анимации', async ({page}) => {
+		await visitStory(page, 'altum-components-spinner--all-variants');
+		const dots = page.locator('[data-variant="dots"] [class*="Spinner-module__mark"]').first();
+		const delays = await dots.evaluate((node) => {
+			const style = getComputedStyle(node);
+			return [getComputedStyle(node, '::before').animationDelay, style.animationDelay, getComputedStyle(node, '::after').animationDelay,];
+		});
+		expect(delays).toEqual(['0s', '0.15s', '0.3s']);
+		expect(await dots.evaluate((node) => getComputedStyle(node, '::before').boxShadow)).toBe('none');
 	});
 });
 
@@ -120,6 +130,32 @@ test.describe('Title', () => {
 			level: 1,
 			name: 'Главный заголовок страницы (H1)',
 		})).toBeVisible();
+	});
+
+	test('десктопная шкала: h1–h4 и size xs–xl', async ({page}) => {
+		await visitStory(page, 'altum-components-title--levels');
+		const levels = await page
+			.locator('#storybook-root h1, #storybook-root h2, #storybook-root h3, #storybook-root h4')
+			.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fontSize));
+		expect(levels).toEqual([
+			'26px',
+			'16px',
+			'15px',
+			'15px',
+		]);
+
+		await visitStory(page, 'altum-components-title--sizes');
+		const sizes = await page
+			.locator('#storybook-root h1, #storybook-root h2')
+			.evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).fontSize));
+		expect(sizes).toEqual([
+			'15px',
+			'16px',
+			'18px',
+			'26px',
+			'32px',
+			'16px',
+		]);
 	});
 });
 

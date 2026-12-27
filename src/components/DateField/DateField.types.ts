@@ -1,4 +1,4 @@
-import type {Ref} from 'react';
+import type {ChangeEventHandler, Ref} from 'react';
 import type {MaskedFieldProps} from '../MaskedField/MaskedField';
 
 /**
@@ -6,9 +6,12 @@ import type {MaskedFieldProps} from '../MaskedField/MaskedField';
  * Chrome и HTML-атрибуты инпута — как у `MaskedField` (`id`, `data-*`, `aria-*`).
  */
 export interface DateFieldProps
-	extends Omit<MaskedFieldProps, 'mask' | 'value' | 'onChange' | 'active'> {
+	extends Omit<MaskedFieldProps, 'mask' | 'value' | 'onChange' | 'onChangeValue' | 'active'> {
 	value: Date | undefined;
-	onChange: (date: Date | undefined) => void;
+	/** Нативное событие `change`. */
+	onChange?: ChangeEventHandler<HTMLInputElement>;
+	/** Выбранная дата без native event. */
+	onChangeValue: (date: Date | undefined) => void;
 	/** DOM-узел поля ввода. */
 	inputRef?: Ref<HTMLInputElement>;
 }

@@ -3,12 +3,12 @@ import React, {useState} from 'react';
 import {ActionSheetTrigger, type ActionSheetTriggerProps} from './ActionSheetTrigger';
 import {Overflow} from '../Overflow/Overflow';
 import {Item} from '../Item/Item';
-import {Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Card} from '../Card/Card';
 import {IconCopy} from '../../icons/icons/IconCopy';
 import {IconTrash} from '../../icons/icons/IconTrash';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/ActionSheetTrigger',
@@ -37,10 +37,15 @@ export default {
 } satisfies Meta<typeof ActionSheetTrigger>;
 
 export const Playground: Story<ActionSheetTriggerProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [log, setLog] = useState('—');
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				<Text size='sm' color='muted'>
 					Зажмите карточку. На узком экране / touch эмулируйте device toolbar — ⋯ исчезнет,
 					меню откроется long-press.
@@ -53,25 +58,26 @@ export const Playground: Story<ActionSheetTriggerProps> = {
 					<Overflow
 						visibleCount={0}
 						display='icon'
-					>
-						<Overflow.Item
-							icon={<IconCopy size={16} />}
-							label='Дублировать'
-							onSelect={() => setLog('Дублировать')}
-						/>
-						<Overflow.Item
-							icon={<IconTrash size={16} />}
-							label='Удалить'
-							onSelect={() => setLog('Удалить')}
-						/>
-					</Overflow>
+						items={[
+							{
+								icon: <IconCopy size={16} />,
+								label: 'Дублировать',
+								onSelect: () => setLog('Дублировать'),
+							},
+							{
+								icon: <IconTrash size={16} />,
+								label: 'Удалить',
+								onSelect: () => setLog('Удалить'),
+							},
+						]}
+					/>
 				</ActionSheetTrigger>
 				<Text size='sm' color='muted'>
 					Действие:
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	args: {
@@ -83,10 +89,15 @@ export const Playground: Story<ActionSheetTriggerProps> = {
 };
 
 export const WithDesktopOverflow: Story<ActionSheetTriggerProps> = {
+	name: 'Variants: With desktop overflow',
 	render: function DesktopOverflowRender() {
 		const [log, setLog] = useState('—');
 		return (
-			<Stack gap='md' style={{maxWidth: 360}}>
+			<Flex
+				direction='column'
+				gap='md'
+				style={{maxWidth: 360}}
+			>
 				<Text size='sm' color='muted'>
 					`showOverflowTrigger` — кнопка ⋯ всегда видна.
 				</Text>
@@ -98,31 +109,33 @@ export const WithDesktopOverflow: Story<ActionSheetTriggerProps> = {
 					<Overflow
 						visibleCount={0}
 						display='icon'
-					>
-						<Overflow.Item
-							icon={<IconCopy size={16} />}
-							label='Копировать'
-							onSelect={() => setLog('Копировать')}
-						/>
-						<Overflow.Item
-							icon={<IconTrash size={16} />}
-							label='Удалить'
-							onSelect={() => setLog('Удалить')}
-						/>
-					</Overflow>
+						items={[
+							{
+								icon: <IconCopy size={16} />,
+								label: 'Копировать',
+								onSelect: () => setLog('Копировать'),
+							},
+							{
+								icon: <IconTrash size={16} />,
+								label: 'Удалить',
+								onSelect: () => setLog('Удалить'),
+							},
+						]}
+					/>
 				</ActionSheetTrigger>
 				<Text size='sm' color='muted'>
 					Действие:
 					{' '}
 					{log}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('`showOverflowTrigger` — кнопка ⋯ всегда видна.'),
 };
 
 export const Disabled: Story<ActionSheetTriggerProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<ActionSheetTrigger disabled>
 			<Item
@@ -132,23 +145,25 @@ export const Disabled: Story<ActionSheetTriggerProps> = {
 			<Overflow
 				visibleCount={0}
 				display='icon'
-			>
-				<Overflow.Item
-					icon={<IconCopy size={16} />}
-					label='Копировать'
-				/>
-			</Overflow>
+				items={[
+					{
+						icon: <IconCopy size={16} />,
+						label: 'Копировать',
+					},
+				]}
+			/>
 		</ActionSheetTrigger>
 	),
 	parameters: story('`disabled` отменяет long-press.'),
 };
 
 export const UsageExample: Story<ActionSheetTriggerProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [log, setLog] = useState('—');
 		return (
 			<Card style={{maxWidth: 400}}>
-				<Stack gap='md'>
+				<Flex direction='column' gap='md'>
 					<Text weight='bold'>
 						Список задач
 					</Text>
@@ -159,20 +174,22 @@ export const UsageExample: Story<ActionSheetTriggerProps> = {
 						longPress
 						visibleCount={0}
 						display='icon'
+						items={[
+							{
+								icon: <IconCopy size={16} />,
+								label: 'Дублировать',
+								onSelect: () => setLog('Дублировать'),
+							},
+							{
+								icon: <IconTrash size={16} />,
+								label: 'Удалить',
+								onSelect: () => setLog('Удалить'),
+							},
+						]}
 					>
 						<Item
 							title='Подготовить релиз'
 							description='Зажмите строку'
-						/>
-						<Overflow.Item
-							icon={<IconCopy size={16} />}
-							label='Дублировать'
-							onSelect={() => setLog('Дублировать')}
-						/>
-						<Overflow.Item
-							icon={<IconTrash size={16} />}
-							label='Удалить'
-							onSelect={() => setLog('Удалить')}
 						/>
 					</Overflow>
 					<Text size='sm' color='muted'>
@@ -180,7 +197,7 @@ export const UsageExample: Story<ActionSheetTriggerProps> = {
 						{' '}
 						{log}
 					</Text>
-				</Stack>
+				</Flex>
 			</Card>
 		);
 	},

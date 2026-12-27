@@ -1,26 +1,21 @@
 import type {Meta} from '@storybook/react';
 import React from 'react';
 import {Spinner, type SpinnerProps, type SpinnerSize, type SpinnerVariant} from './Spinner';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const SIZES: SpinnerSize[] = ['sm', 'md', 'lg'];
-const VARIANTS: SpinnerVariant[] = [
-	'spin',
-	'dots',
-	'pulse',
-	'typing'
-];
+const VARIANTS: SpinnerVariant[] = ['spin', 'dots'];
 
 export default {
 	title: 'altum/Components/Spinner',
 	component: Spinner,
 	tags: ['autodocs'],
 	parameters: componentParameters(
-		'Индикатор загрузки: `spin`, `dots`, `pulse`, `typing`. Размеры `sm` | `md` | `lg` (для spin также число px).',
+		'Индикатор загрузки: `spin`, `dots`. Размеры `sm` | `md` | `lg` (для spin также число px).',
 	),
 	argTypes: {
 		variant: {
@@ -28,7 +23,7 @@ export default {
 				type: 'select',
 				options: VARIANTS,
 			},
-			description: 'spin — круг; typing — точки в пузыре; dots — inline; pulse — диск',
+			description: 'spin — круг; dots — три точки inline',
 		},
 		size: {
 			control: {
@@ -44,12 +39,13 @@ export default {
 		},
 		label: {
 			control: 'text',
-			description: 'Подпись рядом с индикатором (dots / typing)',
+			description: 'Подпись рядом с индикатором dots',
 		},
 	},
 } satisfies Meta<typeof Spinner>;
 
 export const Playground: Story<SpinnerProps> = {
+	name: 'Playground',
 	args: {
 		variant: 'spin',
 		size: 'md',
@@ -58,16 +54,34 @@ export const Playground: Story<SpinnerProps> = {
 };
 
 export const AllVariants: Story<SpinnerProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='lg'>
+		<Flex direction='column' gap='lg'>
+			<Flex direction='column' gap='xs'>
+				<Text size='xs' color='muted'>
+					spin — круговая загрузка; dots — три точки для inline-состояний и «печатает».
+				</Text>
+				<Text size='xs' color='muted'>
+					sm / md / lg — токенные размеры; для spin дополнительно доступен числовой размер в px.
+				</Text>
+			</Flex>
 			{VARIANTS.map((variant) => (
-				<Stack key={variant} gap='sm'>
-					<Text size='sm' color='muted'>
-						{`variant="${variant}"`}
+				<Flex
+					direction='column'
+					key={variant}
+					gap='sm'
+				>
+					<Text size='sm'>
+						{`variant="${variant}" — ${variant === 'spin' ? 'круговая загрузка' : 'три точки для inline-состояний'}`}
 					</Text>
-					<Inline gap='lg' align='center'>
+					<Flex
+						width='auto'
+						gap='lg'
+						align='center'
+					>
 						{SIZES.map((size) => (
-							<Stack
+							<Flex
+								direction='column'
 								key={size}
 								gap='xs'
 								align='center'
@@ -76,68 +90,103 @@ export const AllVariants: Story<SpinnerProps> = {
 								<Text size='xs' color='muted'>
 									{size}
 								</Text>
-							</Stack>
+							</Flex>
 						))}
-					</Inline>
-				</Stack>
+					</Flex>
+				</Flex>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Все варианты во всех токенных размерах.'),
 };
 
 export const SpinSizes: Story<SpinnerProps> = {
+	name: 'Variants: Spin sizes',
 	render: () => (
-		<Inline gap='lg' align='center'>
+		<Flex
+			width='auto'
+			gap='lg'
+			align='center'
+		>
 			<Spinner size='sm' />
 			<Spinner size='md' />
 			<Spinner size='lg' />
 			<Spinner size={48} />
-		</Inline>
+		</Flex>
 	),
 	parameters: story('`spin`: токены sm/md/lg и кастомный px.'),
 };
 
 export const WithLabel: Story<SpinnerProps> = {
+	name: 'Variants: With label',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<Spinner
 				variant='dots'
 				size='md'
 				label='Загрузка'
 			/>
 			<Spinner
-				variant='typing'
+				variant='dots'
 				size='lg'
 				label='Ассистент печатает'
 			/>
-		</Stack>
+		</Flex>
 	),
-	parameters: story('Подпись `label` рядом с `dots` и `typing`.'),
+	parameters: story('Подпись `label` рядом с `dots` в разных размерах.'),
 };
 
 export const UsageExample: Story<SpinnerProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<Card
 			style={{maxWidth: 360}}
-			header={(
+		>
+			<Card.Header>
 				<Text weight='bold'>
 					Сохранение отчёта
 				</Text>
-			)}
-		>
-			<Stack gap='md'>
-				<Inline gap='sm' align='center'>
-					<Spinner variant='dots' size='sm' />
-					<Text size='sm'>
-						Отправляем данные на сервер…
-					</Text>
-				</Inline>
-				<Button loading>
-					Сохранить
-				</Button>
-			</Stack>
+			</Card.Header>
+			<Card.Body>
+				<Flex direction='column' gap='md'>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='center'
+					>
+						<Spinner variant='dots' size='sm' />
+						<Text size='sm'>
+							Отправляем данные на сервер…
+						</Text>
+					</Flex>
+					<Button loading>
+						Сохранить
+					</Button>
+				</Flex>
+			</Card.Body>
 		</Card>
 	),
 	parameters: story('Спиннер в карточке рядом с кнопкой в состоянии loading.'),
+};
+
+export const EdgeCases: Story<SpinnerProps> = {
+	name: 'Edge cases: Long label',
+	render: () => (
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 200}}
+		>
+			<Spinner
+				variant='dots'
+				label='Синхронизация данных с внешним сервисом и подготовка отчёта'
+			/>
+			<Spinner
+				variant='spin'
+				size='lg'
+				label='Загрузка'
+			/>
+		</Flex>
+	),
+	parameters: story('Длинная подпись у `dots` переносится, круглый спиннер с подписью остаётся читаемым.'),
 };

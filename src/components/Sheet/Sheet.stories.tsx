@@ -34,12 +34,13 @@ export default {
 } satisfies Meta<typeof Sheet>;
 
 export const Playground: Story<SheetProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Открыть Sheet
 				</Button>
 				<Sheet
@@ -69,12 +70,17 @@ export const Playground: Story<SheetProps> = {
 };
 
 export const WithControls: Story<SheetProps> = {
+	name: 'Compositions: With controls',
 	render: function WithControlsRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='secondary' onClick={() => setIsOpen(true)}>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					onClick={() => setIsOpen(true)}
+				>
 					Фильтры
 				</Button>
 				<Sheet
@@ -85,7 +91,8 @@ export const WithControls: Story<SheetProps> = {
 					<Sheet.Header
 						leftControls={(
 							<Button
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								size='sm'
 								onClick={() => setIsOpen(false)}
 							>
@@ -94,7 +101,7 @@ export const WithControls: Story<SheetProps> = {
 						)}
 						rightControls={(
 							<Button
-								variant='primary'
+								
 								size='sm'
 								onClick={() => setIsOpen(false)}
 							>
@@ -132,12 +139,17 @@ export const WithControls: Story<SheetProps> = {
 };
 
 export const WithoutTitle: Story<SheetProps> = {
+	name: 'Variants: Without title',
 	render: function WithoutTitleRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='secondary' onClick={() => setIsOpen(true)}>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					onClick={() => setIsOpen(true)}
+				>
 					Поделиться
 				</Button>
 				<Sheet
@@ -159,14 +171,15 @@ export const WithoutTitle: Story<SheetProps> = {
 								Без шапки: только `Sheet.Body` — контент без chrome.
 							</Text>
 							<Button
-								variant='primary'
+								
 								fullWidth
 								onClick={() => setIsOpen(false)}
 							>
 								Скопировать ссылку
 							</Button>
 							<Button
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								fullWidth
 								onClick={() => setIsOpen(false)}
 							>
@@ -182,12 +195,17 @@ export const WithoutTitle: Story<SheetProps> = {
 };
 
 export const ControlsOnly: Story<SheetProps> = {
+	name: 'Compositions: Controls only',
 	render: function ControlsOnlyRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='secondary' onClick={() => setIsOpen(true)}>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					onClick={() => setIsOpen(true)}
+				>
 					Быстрые действия
 				</Button>
 				<Sheet
@@ -215,12 +233,13 @@ export const ControlsOnly: Story<SheetProps> = {
 };
 
 export const LongContent: Story<SheetProps> = {
+	name: 'Edge cases: Long content',
 	render: function LongContentRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Длинный список
 				</Button>
 				<Sheet
@@ -259,7 +278,8 @@ export const LongContent: Story<SheetProps> = {
 							].map((city) => (
 								<Button
 									key={city}
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									fullWidth
 									onClick={() => setIsOpen(false)}
 								>
@@ -276,12 +296,13 @@ export const LongContent: Story<SheetProps> = {
 };
 
 export const WithHandle: Story<SheetProps> = {
+	name: 'Variants: With handle',
 	render: function WithHandleRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Sheet с handle
 				</Button>
 				<Sheet
@@ -308,6 +329,7 @@ export const WithHandle: Story<SheetProps> = {
 };
 
 export const WithRef: Story<SheetProps> = {
+	name: 'Variants: With ref',
 	render: function WithRefRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		const sheetRef = useRef<HTMLDivElement>(null);
@@ -315,7 +337,8 @@ export const WithRef: Story<SheetProps> = {
 		return (
 			<>
 				<Button
-					variant='secondary'
+					tone='neutral'
+					appearance='outline'
 					onClick={() => {
 						setIsOpen(true);
 						queueMicrotask(() => {
@@ -350,12 +373,13 @@ export const WithRef: Story<SheetProps> = {
 };
 
 export const SidebarMode: Story<SheetProps> = {
+	name: 'Variants: Sidebar mode',
 	render: function SidebarModeRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Открыть sidebar
 				</Button>
 				<Sheet
@@ -383,12 +407,17 @@ export const SidebarMode: Story<SheetProps> = {
 };
 
 export const AutoMode: Story<SheetProps> = {
+	name: 'Variants: Auto mode',
 	render: function AutoModeRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='secondary' onClick={() => setIsOpen(true)}>
+				<Button
+					tone='neutral'
+					appearance='outline'
+					onClick={() => setIsOpen(true)}
+				>
 					Открыть auto
 				</Button>
 				<Sheet
@@ -415,12 +444,13 @@ export const AutoMode: Story<SheetProps> = {
 };
 
 export const WithBackdrop: Story<SheetProps> = {
+	name: 'Variants: With backdrop',
 	render: function WithBackdropRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Открыть
 				</Button>
 				<Sheet
@@ -447,12 +477,13 @@ export const WithBackdrop: Story<SheetProps> = {
 };
 
 export const TopSheet: Story<SheetProps> = {
+	name: 'Variants: Top sheet',
 	render: function TopSheetRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Верхний sheet
 				</Button>
 				<Sheet
@@ -479,12 +510,13 @@ export const TopSheet: Story<SheetProps> = {
 };
 
 export const CompoundSlots: Story<SheetProps> = {
+	name: 'Compositions: Compound slots',
 	render: function CompoundSlotsRender() {
 		const [isOpen, setIsOpen] = useState(false);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Составной Sheet
 				</Button>
 				<Sheet
@@ -496,14 +528,21 @@ export const CompoundSlots: Story<SheetProps> = {
 				>
 					<Sheet.Header variant='plain' showClose>
 						<Badge
-							variant='info'
+							tone='info'
 							size='sm'
 							label='Черновик'
 						/>
-						<Title level={3}>
+						<Sheet.Header.Title>
 							Карточка сделки
-						</Title>
-						<Button size='sm' variant='secondary'>
+						</Sheet.Header.Title>
+						<Sheet.Header.Subtitle>
+							Клиент и условия оплаты
+						</Sheet.Header.Subtitle>
+						<Button
+							size='sm'
+							tone='neutral'
+							appearance='outline'
+						>
 							В архив
 						</Button>
 					</Sheet.Header>
@@ -516,7 +555,7 @@ export const CompoundSlots: Story<SheetProps> = {
 						<div
 							style={{
 								height: 120,
-								background: 'var(--altum-color-option-hover)',
+								background: 'var(--altum-color-surface-subtle)',
 								display: 'flex',
 								alignItems: 'center',
 								justifyContent: 'center',
@@ -528,10 +567,14 @@ export const CompoundSlots: Story<SheetProps> = {
 						</div>
 					</Sheet.Body>
 					<Sheet.Footer>
-						<Button variant='secondary' onClick={() => setIsOpen(false)}>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							onClick={() => setIsOpen(false)}
+						>
 							Отмена
 						</Button>
-						<Button variant='primary' onClick={() => setIsOpen(false)}>
+						<Button  onClick={() => setIsOpen(false)}>
 							Сохранить
 						</Button>
 					</Sheet.Footer>
@@ -540,11 +583,12 @@ export const CompoundSlots: Story<SheetProps> = {
 		);
 	},
 	parameters: story(
-		'Составной: `Header` (plain) + `Body padding={false}` + `Footer`.',
+		'`Header variant="plain"`: Title/Subtitle и произвольный chrome слева, `showClose` справа. Body с `padding={false}` + Footer.',
 	),
 };
 
 export const Empty: Story<SheetProps> = {
+	name: 'Edge cases: Empty',
 	render: function EmptyRender() {
 		const [isOpen, setIsOpen] = useState(true);
 		return (
@@ -570,6 +614,7 @@ export const Empty: Story<SheetProps> = {
 };
 
 export const OverflowText: Story<SheetProps> = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowTextRender() {
 		const [isOpen, setIsOpen] = useState(true);
 		return (
@@ -595,13 +640,14 @@ export const OverflowText: Story<SheetProps> = {
 };
 
 export const InitialFocus: Story<SheetProps> = {
+	name: 'Compositions: Initial focus',
 	render: function InitialFocusRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		const searchInputRef = useRef<HTMLInputElement>(null);
 
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Найти город
 				</Button>
 				<Sheet
@@ -624,7 +670,7 @@ export const InitialFocus: Story<SheetProps> = {
 						/>
 					</Sheet.Body>
 					<Sheet.Footer>
-						<Button variant='primary' onClick={() => setIsOpen(false)}>
+						<Button  onClick={() => setIsOpen(false)}>
 							Применить
 						</Button>
 					</Sheet.Footer>
@@ -632,15 +678,16 @@ export const InitialFocus: Story<SheetProps> = {
 			</>
 		);
 	},
-	parameters: story('`initialFocusRef` сразу фокусирует поле поиска внутри Sheet.'),
+	parameters: story('`initialFocusRef` сразу фокусирует поле поиска; без него и `autofocus` фокус получает контейнер панели.'),
 };
 
 export const Interaction: Story<SheetProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [isOpen, setIsOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setIsOpen(true)}>
+				<Button  onClick={() => setIsOpen(true)}>
 					Открыть Sheet
 				</Button>
 				<Sheet

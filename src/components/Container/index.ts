@@ -1,6 +1,5 @@
-export {Container, Page} from './Container';
+export {Container} from './Container';
 export type {
 	ContainerSize,
 	ContainerProps,
-	PageProps,
 } from './Container.types';

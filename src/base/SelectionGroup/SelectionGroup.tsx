@@ -18,17 +18,12 @@ export type {
 
 import {
 	Fragment,
-	useMemo,
 	type ComponentPropsWithoutRef,
 	type KeyboardEvent,
 	type MouseEvent,
 	type Ref,
 } from 'react';
-import {Button} from '../../components/Button/Button';
-import {ButtonGroup} from '../../components/ButtonGroup/ButtonGroup';
-import {cn} from '../../core/utils/cn';
 import {uEvMerge} from '../../core/utils/bundle';
-import styles from './SelectionGroup.module.css';
 import {
 	isSelectionSelected,
 	SELECTION_SELECTED_ATTR,
@@ -38,33 +33,9 @@ import {
 } from './SelectionGroup.utils';
 import {useSelectionRoot} from './useSelectionRoot';
 
-function nextSelectionOptionKey(
-	value: string | number,
-	occurrences: Map<string | number, number>,
-): string {
-	const occurrence = occurrences.get(value) ?? 0;
-	occurrences.set(value, occurrence + 1);
-	const valueKey = typeof value === 'string' ? `s${value.length}:${value}` : `n${String(value)}`;
-	return `${valueKey}:${occurrence}`;
-}
-
-function resolveSelectionValue<T extends string | number>(
-	options: readonly SelectionOption<T>[],
-	itemValue: string,
-	itemToken: string | null,
-): T | undefined {
-	if (itemToken === null) return options.find((option) => option.value === itemValue)?.value;
-	const occurrences = new Map<string | number, number>();
-	for (const option of options) {
-		if (nextSelectionOptionKey(option.value, occurrences) === itemToken) return option.value;
-	}
-	return undefined;
-}
-
 /**
- * Выбор `radio` (одно значение) или `checkbox` (несколько) по списку `options`.
- * Трек и кнопки — `ButtonGroup` и `Button`. Свой стиль только у выбранного пункта.
- * `customRenderOption` рисует пункт сам, без трека `ButtonGroup`.
+ * Headless-выбор `radio` (одно значение) или `checkbox` (несколько) по списку `options`.
+ * Без `customRenderOption` пункты — нативные кнопки с `option.label`.
  * `as="fieldset"` — семантический корень с нативным каскадом `disabled`.
  * `disabled` группы выключает все пункты. `disabled` у пункта — только его.
  *
@@ -74,7 +45,7 @@ function resolveSelectionValue<T extends string | number>(
  *   aria-label="Вид"
  *   options={[{ value: 'list', label: 'Список' }, { value: 'grid', label: 'Сетка' }]}
  *   value={view}
- *   onChange={setView}
+ *   onChangeValue={setView}
  * />
  */
 export function SelectionGroup<T extends string | number = string>({
@@ -82,7 +53,7 @@ export function SelectionGroup<T extends string | number = string>({
 	type = 'radio',
 	value: controlledValue,
 	defaultValue,
-	onChange,
+	onChangeValue,
 	orientation = 'horizontal',
 	disabled = false,
 	readOnly = false,
@@ -94,10 +65,6 @@ export function SelectionGroup<T extends string | number = string>({
 	onClick,
 	onKeyDown,
 	role,
-	variant,
-	size,
-	width,
-	itemFit,
 	as = 'div',
 	rootRef,
 	...rest
@@ -106,12 +73,11 @@ export function SelectionGroup<T extends string | number = string>({
 		type,
 		value: controlledValue,
 		defaultValue,
-		onChange: onChange as ((next: T | readonly string[]) => void) | undefined,
-		resolveValue: (itemValue, itemToken) => resolveSelectionValue(
-			options as readonly SelectionOption<T>[],
-			itemValue,
-			itemToken,
-		),
+		onChangeValue: onChangeValue as ((next: T | readonly string[]) => void) | undefined,
+		resolveValue: (_itemValue, itemToken) => {
+			if (itemToken === null || !/^\d+$/.test(itemToken)) return undefined;
+			return options[Number(itemToken)]?.value;
+		},
 		disabled,
 		readOnly,
 		orientation,
@@ -127,9 +93,8 @@ export function SelectionGroup<T extends string | number = string>({
 
 	const tab = itemRole === 'tab';
 	const renderOption = customRenderOption as SelectionGroupRadioProps<T>['customRenderOption'];
-	const occurrences = new Map<string | number, number>();
-	const items = options.map((option) => {
-		const itemKey = nextSelectionOptionKey(option.value, occurrences);
+	const items = options.map((option, index) => {
+		const itemKey = `${option.value}-${index}`;
 		const selected = isSelectionSelected(type, selection.value, option.value);
 		const off = disabled || Boolean(option.disabled);
 		const optionProps: SelectionOptionRenderProps = {
@@ -139,7 +104,7 @@ export function SelectionGroup<T extends string | number = string>({
 			'aria-controls': option.controls,
 			tabIndex: selectionItemTabIndex(type, selected, off, selection.isReadOnly),
 			[SELECTION_VALUE_ATTR]: String(option.value),
-			[SELECTION_TOKEN_ATTR]: itemKey,
+			[SELECTION_TOKEN_ATTR]: String(index),
 			[SELECTION_SELECTED_ATTR]: selected ? '' : undefined,
 			disabled: off ? true : undefined,
 			'aria-disabled': off || selection.isReadOnly ? true : undefined,
@@ -155,12 +120,13 @@ export function SelectionGroup<T extends string | number = string>({
 			);
 		}
 		return (
-			<Button
+			<button
 				key={itemKey}
+				type='button'
 				{...optionProps}
 			>
 				{option.label}
-			</Button>
+			</button>
 		);
 	});
 	const body = (
@@ -169,65 +135,38 @@ export function SelectionGroup<T extends string | number = string>({
 			{items}
 		</>
 	);
-	const handleClick = useMemo(
-		() => uEvMerge<MouseEvent<HTMLDivElement>>(onClick, selection.onClick),
-		[onClick, selection.onClick],
-	);
-	const handleKeyDown = useMemo(
-		() => uEvMerge<KeyboardEvent<HTMLDivElement>>(onKeyDown, selection.onKeyDown),
-		[onKeyDown, selection.onKeyDown],
-	);
+	const handleClick = uEvMerge<MouseEvent<HTMLDivElement>>(onClick, selection.onClick);
+	const handleKeyDown = uEvMerge<KeyboardEvent<HTMLDivElement>>(onKeyDown, selection.onKeyDown);
 	const rootProps = {
 		...rest,
 		...selection.dataProps,
 		role: listRole,
 		'aria-orientation': orientation,
 		'aria-readonly': selection.isReadOnly || undefined,
+		'aria-disabled': disabled || undefined,
 		onClick: handleClick,
 		onKeyDown: handleKeyDown,
 	};
 
-	if (customRenderOption) {
-		const useFieldset = as === 'fieldset';
-		if (useFieldset) {
-			return (
-				<fieldset
-					{...(rootProps as ComponentPropsWithoutRef<'fieldset'>)}
-					ref={rootRef as Ref<HTMLFieldSetElement>}
-					className={className}
-					disabled={disabled || undefined}
-				>
-					{body}
-				</fieldset>
-			);
-		}
+	if (as === 'fieldset') {
 		return (
-			<div
-				{...rootProps}
-				ref={rootRef as Ref<HTMLDivElement>}
+			<fieldset
+				{...(rootProps as ComponentPropsWithoutRef<'fieldset'>)}
+				ref={rootRef as Ref<HTMLFieldSetElement>}
 				className={className}
-				aria-disabled={disabled || undefined}
+				disabled={disabled || undefined}
 			>
 				{body}
-			</div>
+			</fieldset>
 		);
 	}
-
 	return (
-		<ButtonGroup
+		<div
 			{...rootProps}
-			rootRef={rootRef as Ref<HTMLDivElement>}
-			className={cn(styles.group, className)}
-			variant={variant}
-			size={size}
-			width={width}
-			itemFit={itemFit}
-			orientation={orientation}
-			disabled={disabled}
-			readOnly={readOnly}
-			focusable={false}
+			ref={rootRef as Ref<HTMLDivElement>}
+			className={className}
 		>
 			{body}
-		</ButtonGroup>
+		</div>
 	);
 }

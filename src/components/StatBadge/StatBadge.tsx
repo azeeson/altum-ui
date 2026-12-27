@@ -14,13 +14,15 @@ import {cn} from '../../core/utils/cn';
  *
  * @component
  * @example
- * <StatBadge label="Задачи" value={12} variant="success" />
+ * <StatBadge label="Задачи" value={12} variant="success" align="start" />
  */
 export const StatBadge = ({
 	label,
 	value,
 	variant = 'default',
+	tone,
 	size = 'md',
+	align = 'start',
 	className,
 	rootRef,
 	style,
@@ -30,16 +32,24 @@ export const StatBadge = ({
 	const accessibleLabel = typeof label === 'string' || typeof label === 'number'
 		? `${value} ${label}`
 		: undefined;
+	const resolvedTone = tone ?? (
+		variant === 'default' ? 'neutral' : variant === 'error' ? 'danger' : variant
+	);
+	const statusClass = resolvedTone === 'danger'
+		? status.error
+		: resolvedTone === 'neutral' ? undefined : status[resolvedTone];
 
 	return (
 		<div
 			{...rest}
 			ref={rootRef}
 			style={style}
-			className={cn(styles.statBadge, status[variant], className)}
+			className={cn(styles.statBadge, statusClass, className)}
 			aria-label={ariaLabel ?? accessibleLabel}
+			data-tone={resolvedTone !== 'neutral' ? resolvedTone : undefined}
 			data-variant={variant !== 'default' ? variant : undefined}
-			data-size={size === 'sm' ? 'sm' : undefined}
+			data-size={size !== 'md' ? size : undefined}
+			data-align={align !== 'start' ? align : undefined}
 		>
 			<span className={styles.value}>
 				{value}

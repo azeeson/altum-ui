@@ -7,9 +7,9 @@ import {
 } from './FileUploader';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const DEMO_FILES: FileUploaderFile[] = [
 	{
@@ -69,6 +69,7 @@ export default {
 } satisfies Meta<typeof FileUploader>;
 
 export const Playground: Story<FileUploaderProps> = {
+	name: 'Playground',
 	args: {
 		multiple: true,
 		accept: '.pdf,image/*',
@@ -84,6 +85,7 @@ export const Playground: Story<FileUploaderProps> = {
 };
 
 export const WithFiles: Story<FileUploaderProps> = {
+	name: 'Compositions: With files',
 	render: function WithFilesRender() {
 		const [files, setFiles] = useState(DEMO_FILES);
 
@@ -121,76 +123,85 @@ export const WithFiles: Story<FileUploaderProps> = {
 };
 
 export const Interactive: Story<FileUploaderProps> = {
+	name: 'Variants: Interactive',
 	render: function InteractiveRender() {
 		const [files, setFiles] = useState<FileUploaderFile[]>([]);
 
 		return (
 			<Card
 				style={{maxWidth: 480}}
-				header={(
+			>
+				<Card.Header>
 					<Text weight='bold'>
 						Вложения заявки
 					</Text>
-				)}
-			>
-				<Stack gap='md'>
-					<FileUploader
-						files={files}
-						onFiles={(list) => {
-							const next = Array.from(list).map((file, index) => ({
-								id: `${file.name}-${file.size}-${Date.now()}-${index}`,
-								name: file.name,
-								status: 'uploading' as const,
-								progress: 15,
-							}));
-							setFiles((prev) => [...next, ...prev]);
-						}}
-						onRemove={(id) => {
-							setFiles((prev) => prev.filter((row) => row.id !== id));
-						}}
-						onRetry={(id) => {
-							setFiles((prev) => prev.map((row) => (
-								row.id === id
-									? {
-										...row,
-										status: 'uploading' as const,
-										progress: 15,
-									}
-									: row
-							)));
-						}}
-					/>
-					<Inline gap='sm'>
-						<Button
-							variant='secondary'
-							size='sm'
-							disabled={files.every((file) => file.status !== 'uploading')}
-							onClick={() => {
+				</Card.Header>
+				<Card.Body>
+					<Flex direction='column' gap='md'>
+						<FileUploader
+							files={files}
+							onFiles={(list) => {
+								const next = Array.from(list).map((file, index) => ({
+									id: `${file.name}-${file.size}-${Date.now()}-${index}`,
+									name: file.name,
+									status: 'uploading' as const,
+									progress: 15,
+								}));
+								setFiles((prev) => [...next, ...prev]);
+							}}
+							onRemove={(id) => {
+								setFiles((prev) => prev.filter((row) => row.id !== id));
+							}}
+							onRetry={(id) => {
 								setFiles((prev) => prev.map((row) => (
-									row.status === 'uploading'
+									row.id === id
 										? {
 											...row,
-											progress: Math.min(100, (row.progress ?? 0) + 25),
-											status: (row.progress ?? 0) + 25 >= 100
-												? 'done' as const
-												: 'uploading' as const,
+											status: 'uploading' as const,
+											progress: 15,
 										}
 										: row
 								)));
 							}}
+						/>
+						<Flex
+							align='center'
+							width='auto'
+							gap='sm'
 						>
-							+25% прогресса
-						</Button>
-						<Button
-							variant='ghost'
-							size='sm'
-							disabled={files.length === 0}
-							onClick={() => setFiles([])}
-						>
-							Очистить
-						</Button>
-					</Inline>
-				</Stack>
+							<Button
+								tone='neutral'
+								appearance='outline'
+								size='sm'
+								disabled={files.every((file) => file.status !== 'uploading')}
+								onClick={() => {
+									setFiles((prev) => prev.map((row) => (
+										row.status === 'uploading'
+											? {
+												...row,
+												progress: Math.min(100, (row.progress ?? 0) + 25),
+												status: (row.progress ?? 0) + 25 >= 100
+													? 'done' as const
+													: 'uploading' as const,
+											}
+											: row
+									)));
+								}}
+							>
+								+25% прогресса
+							</Button>
+							<Button
+								tone='neutral'
+								appearance='ghost'
+								size='sm'
+								disabled={files.length === 0}
+								onClick={() => setFiles([])}
+							>
+								Очистить
+							</Button>
+						</Flex>
+					</Flex>
+				</Card.Body>
 			</Card>
 		);
 	},
@@ -198,6 +209,7 @@ export const Interactive: Story<FileUploaderProps> = {
 };
 
 export const Disabled: Story<FileUploaderProps> = {
+	name: 'Edge cases: Disabled',
 	args: {
 		disabled: true,
 		multiple: true,
@@ -212,6 +224,7 @@ export const Disabled: Story<FileUploaderProps> = {
 };
 
 export const ReadOnly: Story<FileUploaderProps> = {
+	name: 'Edge cases: Read only',
 	args: {
 		readOnly: true,
 		multiple: true,
@@ -226,6 +239,7 @@ export const ReadOnly: Story<FileUploaderProps> = {
 };
 
 export const CustomTrigger: Story<FileUploaderProps> = {
+	name: 'Variants: Custom trigger',
 	render: function CustomTriggerRender() {
 		const [files, setFiles] = useState<FileUploaderFile[]>([]);
 
@@ -246,10 +260,15 @@ export const CustomTrigger: Story<FileUploaderProps> = {
 					}}
 				>
 					{(openFileDialog) => (
-						<Inline gap='sm' align='center'>
+						<Flex
+							width='auto'
+							gap='sm'
+							align='center'
+						>
 							<Button
 								type='button'
-								variant='secondary'
+								tone='neutral'
+								appearance='outline'
 								onClick={openFileDialog}
 							>
 								Выбрать файлы
@@ -257,11 +276,67 @@ export const CustomTrigger: Story<FileUploaderProps> = {
 							<Text size='sm' color='muted'>
 								PDF, изображения или архивы
 							</Text>
-						</Inline>
+						</Flex>
 					)}
 				</FileUploader>
 			</div>
 		);
 	},
 	parameters: story('Кастомный триггер через render-prop `children(openFileDialog)`.'),
+};
+
+export const Compositions: Story<FileUploaderProps> = {
+	name: 'Compositions: In Card with actions',
+	render: function CompositionsRender() {
+		const [files, setFiles] = useState(DEMO_FILES);
+		return (
+			<Card style={{maxWidth: 520}}>
+				<Card.Header>
+					<Flex direction='column' gap='xs'>
+						<Text weight='bold'>
+							Вложения заявки
+						</Text>
+						<Text size='xs' color='muted'>
+							PDF, изображения и архивы до 20 МБ
+						</Text>
+					</Flex>
+				</Card.Header>
+				<Card.Body>
+					<FileUploader
+						files={files}
+						onFiles={(list) => {
+							const next = Array.from(list).map((file, index) => ({
+								id: `${file.name}-${file.size}-${index}`,
+								name: file.name,
+								status: 'idle' as const,
+							}));
+							setFiles((prev) => [...next, ...prev]);
+						}}
+						onRemove={(id) => {
+							setFiles((prev) => prev.filter((row) => row.id !== id));
+						}}
+					/>
+				</Card.Body>
+				<Card.Footer>
+					<Flex
+						width='auto'
+						gap='sm'
+						justify='end'
+					>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							size='sm'
+						>
+							Отмена
+						</Button>
+						<Button size='sm'>
+							Отправить
+						</Button>
+					</Flex>
+				</Card.Footer>
+			</Card>
+		);
+	},
+	parameters: story('`FileUploader` внутри `Card` с заголовком, подсказкой и действиями формы.'),
 };

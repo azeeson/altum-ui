@@ -1,25 +1,27 @@
 .btn {
-  /* Заливка primary / tinted / ghost / danger — buttonVariants. Дефолт primary без data-variant. */
-  --altum-btn-text-hover: var(--altum-btn-text);
+  /* Заливка и состояния приходят из surfaceRecipe: data-tone × data-appearance. */
   --altum-btn-focus-ring: var(--altum-focus-ring-color);
-  --altum-btn-shape: var(--altum-btn-radius, var(--altum-g-radius));
-  --altum-btn-height: var(--altum-control-height-md);
-  --altum-btn-pad-x: var(--altum-g-space-5);
-  --altum-btn-font-size: var(--altum-g-font-size-base);
-  --altum-btn-icon-size: var(--altum-control-icon-size-md);
+  --altum-btn-shape: var(--altum-btn-radius, var(--altum-radius-control));
+  --_bleed: 0px;
+  --_h: var(--altum-btn-height, var(--altum-control-height-md));
+  --_px: var(--altum-btn-pad-x, var(--altum-control-pad-x-md));
+  --_gap: var(--altum-btn-gap, var(--altum-control-gap-md));
+  --_fs: var(--altum-btn-font-size, var(--altum-control-font-size-md));
+  --_icon: var(--altum-btn-icon-size, var(--altum-control-icon-size-md));
 
   display: inline-flex;
 
   justify-content: center;
   align-items: center;
-  gap: var(--altum-g-space-2);
+  gap: var(--_gap);
 
-  height: var(--altum-btn-height);
+  height: var(--_h);
 
   margin: 0;
-  padding: 0 var(--altum-btn-pad-x);
+  margin-inline: calc(-1 * var(--_bleed));
+  padding: 0 calc(var(--_px) + var(--_bleed));
 
-  border: 1px solid var(--altum-btn-border);
+  border: 1px solid var(--_bd);
   border-radius:
     var(--altum-field-group-radius-start, var(--altum-btn-shape))
     var(--altum-field-group-radius-end, var(--altum-btn-shape))
@@ -28,13 +30,17 @@
   outline: none;
 
   font-family: var(--altum-g-font-family-ui);
-  font-size: var(--altum-btn-font-size);
+  font-size: var(--_fs);
   font-weight: var(--altum-g-font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
   user-select: none;
 
-  color: var(--altum-btn-text);
-  background: var(--altum-btn-bg);
-  box-shadow: var(--altum-btn-shadow);
+  color: var(--_fg);
+  background-color: var(--_bg);
+  background-image: linear-gradient(var(--_state-tint, transparent) 0 0);
+  box-shadow: var(--altum-field-group-shadow, var(--altum-btn-shadow, 0 0 0 0 transparent));
 
   cursor: pointer;
   appearance: none;
@@ -49,26 +55,77 @@
   }
 
   & svg {
-    width: var(--altum-btn-icon-size);
-    height: var(--altum-btn-icon-size);
+    display: block;
+
+    flex-shrink: 0;
+
+    width: var(--_icon);
+    height: var(--_icon);
   }
 
-  &:is([data-disabled], :disabled:not([data-loading])) {
+  &:has(> svg:first-child:not(:last-child)) {
+    padding-inline-start: calc(var(--_px) + var(--_bleed) - 3px);
+  }
+
+  &:has(> svg:last-child:not(:first-child)) {
+    padding-inline-end: calc(var(--_px) + var(--_bleed) - 3px);
+  }
+
+  &:is(:disabled:not([data-loading]), [data-disabled], [aria-disabled='true']:not([data-loading])) {
+    border: 0;
+
     color: var(--altum-color-disabled-fg);
+    background-color: var(--altum-field-group-fill, var(--altum-color-disabled-bg));
+    background-image: none;
+    box-shadow: none;
 
     cursor: not-allowed;
-
-    /* В FieldGroup сегмент остаётся в рамке поля. Снаружи — своя disabled-плашка. */
-    &:not([data-variant='ghost'], [data-variant='link']) {
-      border-color: var(--altum-field-group-stroke, var(--altum-color-disabled-border));
-
-      background: var(--altum-field-group-fill, var(--altum-color-disabled-bg));
-      box-shadow: var(--altum-field-group-shadow, none);
-    }
   }
 
   &[aria-disabled='true'] {
     pointer-events: none;
+  }
+
+  &:not(:disabled, [aria-disabled='true'], [data-disabled], [data-loading], [aria-busy='true']):not(:where([data-readonly] *, [aria-readonly='true'] *)) {
+    @media (hover: hover) {
+      &:is(:hover, [data-force-state='hover']) {
+        --_state-tint: color-mix(in oklch, currentColor 8%, transparent);
+      }
+
+      &[data-appearance='outline']:is(:hover, [data-force-state='hover']) {
+        --_bd: var(--_bd-hover);
+      }
+
+      &[data-tone='neutral'][data-appearance='ghost']:is(:hover, [data-force-state='hover']) {
+        --_fg: var(--altum-color-text);
+      }
+    }
+
+    &:is([aria-pressed='true'], [aria-selected='true'], [data-selected]) {
+      --_state-tint: color-mix(in oklch, currentColor 10%, transparent);
+    }
+
+    &[data-appearance='outline']:is([aria-pressed='true'], [aria-selected='true'], [data-selected]) {
+      --_bd: var(--_bd-selected);
+    }
+
+    @media (hover: hover) {
+      &:is([aria-pressed='true'], [aria-selected='true'], [data-selected]):is(:hover, [data-force-state='hover']) {
+        --_state-tint: color-mix(in oklch, currentColor 15%, transparent);
+      }
+
+      &[data-appearance='outline']:is([aria-pressed='true'], [aria-selected='true'], [data-selected]):is(:hover, [data-force-state='hover']) {
+        --_bd: var(--_bd-hover);
+      }
+    }
+
+    &:is(:active, [data-force-state='active']) {
+      --_state-tint: color-mix(in oklch, currentColor 16%, transparent);
+    }
+
+    &:is([aria-pressed='true'], [aria-selected='true'], [data-selected]):is(:active, [data-force-state='active']) {
+      --_state-tint: color-mix(in oklch, currentColor 20%, transparent);
+    }
   }
 
   &[aria-busy='true'] {
@@ -79,101 +136,52 @@
       content: '';
       box-sizing: border-box;
 
-      width: var(--altum-btn-icon-size);
-      height: var(--altum-btn-icon-size);
+      width: var(--_icon);
+      height: var(--_icon);
 
       border: 2px solid currentColor;
-      border-right-color: transparent;
+      border-inline-end-color: transparent;
       border-radius: 50%;
 
-      animation: spin 0.75s linear infinite;
+      animation: global(altum-spin) 0.75s linear infinite;
     }
-  }
-
-  &:not(:disabled, [aria-disabled='true'], [aria-busy='true']) {
-    &:hover {
-      color: var(--altum-btn-text-hover);
-      background-color: var(--altum-btn-bg-hover);
-    }
-
-    &:active {
-      background-color: var(--altum-btn-bg-active);
-    }
-  }
-
-  &:focus-visible {
-    box-shadow: var(--altum-btn-shadow), 0 0 0 var(--altum-button-focus-inner) var(--altum-color-bg), 0 0 0 var(--altum-button-focus-outer) var(--altum-btn-focus-ring);
   }
 
   &:where([data-size='sm']) {
-    --altum-btn-height: var(--altum-control-height-sm);
-    --altum-btn-pad-x: var(--altum-g-space-3);
-    --altum-btn-font-size: var(--altum-g-font-size-2xs);
-    --altum-btn-icon-size: var(--altum-control-icon-size-sm);
+    --_h: var(--altum-btn-height, var(--altum-control-height-sm));
+    --_px: var(--altum-btn-pad-x, var(--altum-control-pad-x-sm));
+    --_gap: var(--altum-btn-gap, var(--altum-control-gap-sm));
+    --_fs: var(--altum-btn-font-size, var(--altum-control-font-size-sm));
+    --_icon: var(--altum-btn-icon-size, var(--altum-control-icon-size-sm));
   }
 
   &:where([data-size='lg']) {
-    --altum-btn-height: var(--altum-control-height-lg);
-    --altum-btn-pad-x: var(--altum-g-space-7);
-    --altum-btn-font-size: var(--altum-g-font-size-lg);
-    --altum-btn-icon-size: var(--altum-control-icon-size-lg);
+    --_h: var(--altum-btn-height, var(--altum-control-height-lg));
+    --_px: var(--altum-btn-pad-x, var(--altum-control-pad-x-lg));
+    --_gap: var(--altum-btn-gap, var(--altum-control-gap-lg));
+    --_fs: var(--altum-btn-font-size, var(--altum-control-font-size-lg));
+    --_icon: var(--altum-btn-icon-size, var(--altum-control-icon-size-lg));
   }
 
-  &[data-variant='secondary'] {
-    --altum-btn-border: var(--altum-field-group-stroke, var(--altum-color-button-secondary-border));
-    --altum-btn-text: var(--altum-color-button-secondary-text);
-    --altum-btn-bg: var(--altum-color-button-secondary-bg);
-    --altum-btn-bg-hover: var(--altum-color-button-secondary-bg-hover);
-    --altum-btn-bg-active: var(--altum-color-button-secondary-bg-active);
-    --altum-btn-shadow: var(--altum-field-group-shadow, var(--altum-color-button-secondary-shadow));
+  &[data-bleed='sm'] {
+    --_bleed: var(--altum-bleed-sm);
   }
 
-  &[data-variant='link'] {
-    --altum-btn-border: transparent;
-    --altum-btn-text: var(--altum-color-link-color);
-    --altum-btn-text-hover: var(--altum-color-link-color-hover);
-    --altum-btn-bg: transparent;
-    --altum-btn-bg-hover: transparent;
-    --altum-btn-bg-active: transparent;
-    --altum-btn-shadow: 0 0 0 0 transparent;
-    --altum-btn-radius: var(--altum-g-radius-sm);
-
-    align-self: center;
-
-    height: auto;
-
-    padding: 0;
-
-    border: none;
-
-    font-weight: var(--altum-g-font-weight-normal);
-
-    &:not(:disabled, [aria-disabled='true']):active {
-      color: var(--altum-color-link-color-hover);
-    }
+  &[data-bleed='md'] {
+    --_bleed: var(--altum-bleed-md);
   }
 
-  &[aria-pressed='false'] {
-    border-color: var(--altum-field-group-stroke, transparent);
-
-    opacity: 0.75;
-    background-color: transparent;
-    box-shadow: var(--altum-field-group-shadow, none);
-
-    &:not(:disabled, [aria-disabled='true']):hover {
-      opacity: 1;
-    }
+  &[data-bleed='lg'] {
+    --_bleed: var(--altum-bleed-lg);
   }
 
-  &[data-icon-only] {
-    --altum-btn-pad-x: 0;
+  &[data-icon-only],
+  &[data-shape='square'],
+  &[data-shape='circle'] {
+    --_px: 0;
 
     width: auto;
     aspect-ratio: 1;
-
-    & svg {
-      transform: translateY(0.5px);
-    }
   }
 
   &[data-full-width] {
@@ -188,15 +196,11 @@
 
   &[data-shape='circle'] {
     --altum-btn-radius: 50%;
-    --altum-btn-pad-x: 0;
-
-    width: auto;
-    aspect-ratio: 1;
   }
 
   @media (prefers-reduced-motion: reduce) {
     &[aria-busy='true']::before {
-      border-right-color: currentColor;
+      border-inline-end-color: currentColor;
 
       opacity: 0.55;
 
@@ -205,8 +209,47 @@
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+/* В ButtonGroup кнопки прозрачны и наследуют цвет плашки группы. */
+[data-button-group] > .btn:not(:disabled, [aria-disabled='true'], [data-disabled], [aria-busy='true']) {
+  --_bg: transparent;
+  --_fg: inherit;
+  --_bd: transparent;
+  --_state-tint: transparent;
+  --altum-btn-shadow: none;
+
+  @media (hover: hover) {
+    &:is(:hover, [data-force-state='hover']) {
+      --_state-tint: color-mix(in oklch, currentColor 8%, transparent);
+    }
+  }
+
+  &:is([aria-pressed='true'], [aria-selected='true'], [data-selected]) {
+    --_state-tint: color-mix(in oklch, currentColor 14%, transparent);
+  }
+
+  @media (hover: hover) {
+    &:is([aria-pressed='true'], [aria-selected='true'], [data-selected]):is(:hover, [data-force-state='hover']) {
+      --_state-tint: color-mix(in oklch, currentColor 19%, transparent);
+    }
+  }
+
+  &:is(:active, [data-force-state='active']) {
+    --_state-tint: color-mix(in oklch, currentColor 18%, transparent);
+  }
+
+  &:is([aria-pressed='true'], [aria-selected='true'], [data-selected]):is(:active, [data-force-state='active']) {
+    --_state-tint: color-mix(in oklch, currentColor 23%, transparent);
+  }
+}
+
+/* В нейтральной группе выбранный пункт использует акцентный текст. */
+[data-button-group][data-tone='neutral'] > .btn:is([aria-pressed='true'], [aria-selected='true'], [data-selected]) {
+  --_fg: var(--altum-color-brand-fg);
+}
+
+@media (pointer: coarse) {
+  .btn[data-icon-only] {
+    min-width: 40px;
+    min-height: 40px;
   }
 }

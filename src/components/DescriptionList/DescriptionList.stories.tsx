@@ -3,11 +3,11 @@ import React from 'react';
 import {DescriptionList, DescriptionListProps} from './DescriptionList';
 import {Badge} from '../Badge/Badge';
 import {Card} from '../Card/Card';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {Title} from '../Title/Title';
 import {Avatar} from '../Avatar/Avatar';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const ITEMS = [
 	{
@@ -22,7 +22,7 @@ const ITEMS = [
 		label: 'Статус',
 		value: (
 			<Badge
-				variant='success'
+				tone='success'
 				label='Активен'
 				position='standalone'
 			/>
@@ -58,6 +58,7 @@ export default {
 } satisfies Meta<typeof DescriptionList>;
 
 export const Playground: Story<DescriptionListProps> = {
+	name: 'Playground',
 	args: {
 		items: ITEMS,
 		layout: 'stacked',
@@ -67,6 +68,7 @@ export const Playground: Story<DescriptionListProps> = {
 };
 
 export const InlineLayout: Story<DescriptionListProps> = {
+	name: 'Variants: Inline layout',
 	args: {
 		items: ITEMS,
 		layout: 'inline',
@@ -75,6 +77,7 @@ export const InlineLayout: Story<DescriptionListProps> = {
 };
 
 export const Columns: Story<DescriptionListProps> = {
+	name: 'Variants: Columns',
 	render: () => (
 		<div style={{maxWidth: 640}}>
 			<DescriptionList
@@ -102,6 +105,7 @@ export const Columns: Story<DescriptionListProps> = {
 };
 
 export const ThreeColumns: Story<DescriptionListProps> = {
+	name: 'Variants: Three columns',
 	render: () => (
 		<div style={{maxWidth: 720}}>
 			<DescriptionList
@@ -129,6 +133,7 @@ export const ThreeColumns: Story<DescriptionListProps> = {
 };
 
 export const Empty: Story<DescriptionListProps> = {
+	name: 'Edge cases: Empty',
 	args: {
 		items: [],
 	},
@@ -136,6 +141,7 @@ export const Empty: Story<DescriptionListProps> = {
 };
 
 export const OverflowText: Story<DescriptionListProps> = {
+	name: 'Edge cases: Overflow text',
 	render: () => (
 		<div style={{maxWidth: 280}}>
 			<DescriptionList
@@ -157,30 +163,35 @@ export const OverflowText: Story<DescriptionListProps> = {
 };
 
 export const UsageExample: Story<DescriptionListProps> = {
+	name: 'Compositions: Usage example',
 	render: () => (
 		<div style={{maxWidth: 440}}>
 			<Card>
-				<Stack gap='md'>
-					<Inline gap='sm' align='center'>
+				<Flex direction='column' gap='md'>
+					<Flex
+						width='auto'
+						gap='sm'
+						align='center'
+					>
 						<Avatar
 							name='Алексей Иванов'
 							size='md'
 							status='online'
 						/>
-						<Stack gap='none'>
+						<Flex direction='column' gap='none'>
 							<Title level={4}>
 								Алексей Иванов
 							</Title>
 							<Text size='xs' color='muted'>
 								Профиль сотрудника
 							</Text>
-						</Stack>
-					</Inline>
+						</Flex>
+					</Flex>
 					<DescriptionList
 						layout='inline'
 						items={ITEMS}
 					/>
-				</Stack>
+				</Flex>
 			</Card>
 		</div>
 	),

@@ -1,14 +1,45 @@
 /* Один узел для FieldGroup: :first/:last на обёртке, panel не в ряду. */
 .root {
+  --local-pad-end: var(--altum-popup-pad-end-md);
+  --local-chevron-size: var(--altum-popup-chevron-size-md);
+  --local-icon-pad: var(--altum-popup-icon-pad-md);
+  --local-radius:
+    var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-radius-control)))
+    var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-radius-control)))
+    var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-radius-control)))
+    var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-radius-control)));
+
   display: inline-flex;
 
   max-width: 100%;
 
   vertical-align: middle;
+
+  & .triggerChevron {
+    width: var(--local-chevron-size);
+    height: var(--local-chevron-size);
+
+    opacity: 0.78;
+  }
+
+  &[data-size='sm'] {
+    --local-pad-end: var(--altum-popup-pad-end-sm);
+    --local-chevron-size: var(--altum-popup-chevron-size-sm);
+    --local-icon-pad: var(--altum-popup-icon-pad-sm);
+  }
+
+  &[data-size='lg'] {
+    --local-pad-end: var(--altum-popup-pad-end-lg);
+    --local-chevron-size: var(--altum-popup-chevron-size-lg);
+    --local-icon-pad: var(--altum-popup-icon-pad-lg);
+  }
 }
 
 .value {
   display: inline-grid;
+
+  /* Стабильная ширина меряется тем же кеглем, что и строки панели: иначе +2px скачок. */
+  font-size: var(--_fs);
 
   & > span {
     grid-area: 1 / 1;
@@ -32,68 +63,90 @@
 
 .root .trigger {
   justify-content: flex-start;
+  gap: var(--_gap);
 
   max-width: calc(100vw - var(--altum-g-space-4));
 
-  /* Как postfix у Select: --altum-field-affix-inset. */
-  padding-inline-end: var(--altum-g-space-4);
+  /* Оптическая компенсация под шеврон. */
+  padding-inline-end: var(--local-pad-end);
 
   /* Как TextField chrome: start/end из FieldGroup, иначе shape кнопки. */
-  border-radius:
-    var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-g-radius)))
-    var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-g-radius)))
-    var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-g-radius)))
-    var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-g-radius)));
+  border-radius: var(--local-radius);
 
-  text-align: left;
+  text-align: start;
   white-space: nowrap;
 
-  /* Панель накрывает триггер: не светим вторую рамку из-под option. */
-  &[aria-expanded='true'] {
-    border-color: transparent;
+  &[data-icon-switch] {
+    gap: var(--altum-g-space-1);
 
-    box-shadow: none;
+    aspect-ratio: auto;
+
+    padding-inline: var(--local-icon-pad);
+  }
+
+  /* В покое панель скрывает рамку триггера; hover/pressed показывают selected-контур. */
+  &[aria-expanded='true'] {
+    --_bd: transparent;
+
+    &:not(:focus-visible) {
+      box-shadow: none;
+    }
+  }
+
+  &[data-appearance='ghost'][aria-expanded='true']:not(:hover, :active, [data-force-state='hover'], [data-force-state='active']) {
+    --_bg: light-dark(var(--altum-color-surface-subtle), color-mix(in oklch, var(--altum-color-text) 8%, transparent));
+    --_fg: light-dark(var(--altum-color-text), var(--altum-color-brand-text));
   }
 }
 
 .panel[popover] {
-  /* Радиусы FieldGroup наследуем: выбранный option совпадает с триггером. */
   --altum-field-group-fill: initial;
-  /* Button — border-box: высота строки совпадает с --altum-control-height-*. */
+  /* Панель в портале: geometry-токены задаются здесь, а не наследуются от .root. */
+  --local-pad-x: var(--altum-control-pad-x-md);
+  --_px: var(--altum-popup-pad-end-md);
+  --_gap: var(--altum-control-gap-md);
+  --_icon: var(--altum-popup-chevron-size-md);
+  --_fs: var(--altum-control-font-size-md);
+  /* Высота строки = высота триггера, выбранный пункт ложится поверх кнопки. */
   --altum-popup-switch-row: var(--altum-control-height-md);
+  --altum-btn-icon-size: var(--altum-control-icon-size-md);
   --local-edge: var(--altum-g-space-2);
-  --local-limit: min(280px, calc(100vh - var(--altum-g-space-4)));
   --local-limit: min(280px, calc(100dvh - var(--altum-g-space-4)));
   --local-count: var(--altum-popup-switch-count, 0);
   --local-index: var(--altum-popup-switch-selected, 0);
   --local-content: calc(var(--local-count) * var(--altum-popup-switch-row));
-  --local-panel: min(var(--local-content), var(--local-limit));
+  --local-panel: min(calc(var(--local-content) + 2px), var(--local-limit));
   --local-item: calc(var(--local-index) * var(--altum-popup-switch-row));
-  --local-max-scroll: max(0px, calc(var(--local-content) - var(--local-panel)));
+  --local-max-scroll: max(0px, calc(var(--local-content) - var(--local-panel) + 2px));
   --local-scroll: clamp(
     0px,
-    calc(var(--local-item) - (var(--local-panel) - var(--altum-popup-switch-row)) / 2),
+    calc(var(--local-item) - (var(--local-panel) - var(--altum-popup-switch-row) - 2px) / 2),
     var(--local-max-scroll)
   );
-  --local-shift: calc(var(--local-item) - var(--local-scroll));
-  --local-max-top: max(var(--local-edge), calc(100vh - var(--local-edge) - var(--local-panel)));
+  --local-shift: calc(var(--local-item) - var(--local-scroll) + 1px);
   --local-max-top: max(var(--local-edge), calc(100dvh - var(--local-edge) - var(--local-panel)));
+  --local-option-radius: calc(var(--altum-radius-surface) - 1px);
 
   position: fixed;
   position-anchor: var(--altum-popover-anchor);
   position-area: none;
   position-try-fallbacks: none;
   inset: unset;
-  top: clamp(var(--local-edge), calc(anchor(top) - var(--local-shift)), var(--local-max-top));
-  right: var(--local-edge);
-  bottom: auto;
-  left: clamp(var(--local-edge), anchor(left), calc(100% - var(--local-edge)));
+  inset-block-start: clamp(var(--local-edge), calc(anchor(top) - var(--local-shift)), var(--local-max-top));
+  inset-block-end: auto;
+  inset-inline-start: clamp(var(--local-edge), calc(anchor(start) - 1px), calc(100% - var(--local-edge)));
+  inset-inline-end: var(--local-edge);
   z-index: var(--altum-g-z-dropdown);
 
   box-sizing: border-box;
 
+  /* visible: скролл живёт на внутреннем listbox, рамка option на углах не клипается. */
+  overflow: visible;
+  /* Внутренние пункты не наследуют плашку FieldGroup от триггера. */
+  isolation: isolate;
+
   flex-direction: column;
-  justify-self: left;
+  justify-self: start;
   align-items: stretch;
   align-self: start;
 
@@ -104,139 +157,165 @@
   max-height: var(--local-limit);
 
   margin: 0;
-  margin-right: var(--local-edge);
+  margin-inline-end: var(--local-edge);
   padding: 0;
 
-  border: none;
-  border-radius: var(--altum-g-radius);
+  border: 1px solid var(--altum-color-border);
+  border-radius: var(--altum-radius-surface);
 
   color: var(--altum-color-text);
-  opacity: 0;
-  background: var(--altum-color-panel-bg);
+  background: var(--altum-color-surface-elevated);
   box-shadow: var(--altum-shadow-dropdown);
 
-  transition:
-    opacity var(--altum-motion-overlay) cubic-bezier(0.16, 1, 0.3, 1),
-    display var(--altum-motion-overlay) allow-discrete,
-    overlay var(--altum-motion-overlay) allow-discrete;
-
-  /* visible: иначе overflow+radius клипает рамку option на углах (FieldGroup). */
-  &:not([data-scroll]) {
-    overflow: visible;
-  }
+  transform: none;
 
   &[data-size='sm'] {
     --altum-popup-switch-row: var(--altum-control-height-sm);
+    --altum-btn-icon-size: var(--altum-control-icon-size-sm);
+    --local-pad-x: var(--altum-control-pad-x-sm);
+    --_px: var(--altum-popup-pad-end-sm);
+    --_gap: var(--altum-control-gap-sm);
+    --_icon: var(--altum-popup-chevron-size-sm);
+    --_fs: var(--altum-control-font-size-sm);
   }
 
   &[data-size='lg'] {
     --altum-popup-switch-row: var(--altum-control-height-lg);
+    --altum-btn-icon-size: var(--altum-control-icon-size-lg);
+    --local-pad-x: var(--altum-control-pad-x-lg);
+    --_px: var(--altum-popup-pad-end-lg);
+    --_gap: var(--altum-control-gap-lg);
+    --_icon: var(--altum-popup-chevron-size-lg);
+    --_fs: var(--altum-control-font-size-lg);
+  }
+
+  &[data-width='options'] {
+    /* anchor-size(width) — content-box якоря; +2px — рамка панели. */
+    width: calc(anchor-size(width) + 2px);
+    min-width: calc(anchor-size(width) + 2px);
   }
 
   &[data-align='center'] {
-    right: 0;
-    left: 0;
+    inset-inline: 0;
 
+    /* Симметричная рамка сохраняет общий центр option и триггера без сдвига. */
     justify-self: anchor-center;
 
-    margin-right: var(--local-edge);
-    margin-left: var(--local-edge);
+    margin-inline: var(--local-edge);
   }
 
   &[data-align='end'] {
-    right: clamp(var(--local-edge), anchor(right), calc(100% - var(--local-edge)));
-    left: var(--local-edge);
+    inset-inline-start: var(--local-edge);
+    inset-inline-end: clamp(var(--local-edge), calc(anchor(end) - 1px), calc(100% - var(--local-edge)));
 
-    justify-self: right;
+    justify-self: end;
 
-    margin-right: 0;
-    margin-left: var(--local-edge);
-  }
-
-  &::backdrop {
-    background: transparent;
-    background-color: transparent;
-    backdrop-filter: none;
+    margin-inline-start: var(--local-edge);
+    margin-inline-end: 0;
   }
 
   &:popover-open {
     display: flex;
 
-    opacity: 1;
-
     @starting-style {
-      opacity: 0;
-    }
-
-    &:not([data-ready]) {
-      visibility: hidden;
-
-      opacity: 0;
-    }
-
-    &[data-closing] {
-      opacity: 0;
-
-      pointer-events: none;
+      transform: none;
     }
   }
 
-  & .option {
+  & :where([role='option']) {
+    --_fg: var(--altum-color-text);
+  }
+
+  & [role='option'] {
+    display: flex;
+
     flex-shrink: 0;
     justify-content: flex-start;
+    align-items: center;
+    gap: var(--_gap);
 
+    width: 100%;
     min-width: 0;
+    height: var(--altum-popup-switch-row);
 
-    margin: 0;
-    padding-inline-end: var(--altum-g-space-4);
+    padding-inline: var(--local-pad-x) var(--_px);
 
+    border: 0;
     border-radius: 0;
 
-    text-align: left;
+    font-family: var(--altum-g-font-family-ui);
+    font-size: var(--_fs);
+    font-weight: var(--altum-g-font-weight-medium);
+    text-align: start;
     white-space: nowrap;
 
-    transition: none;
+    color: var(--_fg);
+    background: transparent;
 
-    /* Край панели, если пункт не выбран (выбранный берёт радиус триггера). */
+    &:disabled {
+      color: var(--altum-color-disabled-fg);
+    }
+
     &:first-child:not([aria-selected='true']) {
-      border-start-start-radius: var(--altum-g-radius);
-      border-start-end-radius: var(--altum-g-radius);
+      border-start-start-radius: var(--local-option-radius);
+      border-start-end-radius: var(--local-option-radius);
     }
 
     &:last-child:not([aria-selected='true']) {
-      border-end-start-radius: var(--altum-g-radius);
-      border-end-end-radius: var(--altum-g-radius);
+      border-end-start-radius: var(--local-option-radius);
+      border-end-end-radius: var(--local-option-radius);
     }
 
-    &:not([aria-selected='true']) {
-      border-color: transparent;
-
-      &:not(:focus-visible) {
-        box-shadow: none;
-      }
-
-      &:not(:hover, :active, :focus-visible) {
-        background: transparent;
-      }
-    }
-
-    /* Как .trigger: в FieldGroup — start/end, иначе shape кнопки.
-       z-index: скругление поверх соседнего option, иначе верхний угол прячется под ним. */
     &[aria-selected='true'] {
       position: relative;
       z-index: 1;
 
-      border-radius:
-        var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-g-radius)))
-        var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-g-radius)))
-        var(--altum-field-group-radius-end, var(--altum-btn-shape, var(--altum-g-radius)))
-        var(--altum-field-group-radius-start, var(--altum-btn-shape, var(--altum-g-radius)));
+      border-radius: var(--local-option-radius);
+
+      color: var(--altum-color-brand-fg);
+      background: color-mix(in oklch, var(--altum-color-brand-fg) 14%, transparent);
+      box-shadow: var(--altum-btn-shadow, 0 0 0 0 transparent);
     }
 
-    &[aria-selected='true']:is(:hover, :active) {
-      color: var(--altum-btn-text);
-      background-color: var(--altum-btn-bg);
+    & svg {
+      flex-shrink: 0;
+
+      width: var(--altum-btn-icon-size);
+      height: var(--altum-btn-icon-size);
     }
+  }
+
+  &[data-appearance='ghost'] [role='option'][aria-selected='true'] {
+    --_fg: var(--altum-color-brand-fg);
+
+    @media (hover: hover) {
+
+      &:is(:hover, [data-force-state='hover']) {
+        --_fg: var(--altum-color-text);
+      }
+    }
+
+    &:is(:active, [data-force-state='active']) {
+      --_fg: var(--altum-color-text);
+    }
+  }
+
+  & [role='listbox'] {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    gap: 0;
+
+    height: auto;
+    max-height: var(--local-limit);
+
+    padding: 0;
+  }
+
+  /* Listbox оборачивает кастомный рендер в свой label: возвращаем детей в flex кнопки. */
+  & [role='option'] > span {
+    display: contents;
   }
 
   & .text {
@@ -258,9 +337,12 @@
 
     width: var(--altum-btn-icon-size);
     height: var(--altum-btn-icon-size);
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
+    & svg {
+      width: var(--_icon);
+      height: var(--_icon);
+
+      opacity: 0.78;
+    }
   }
 }

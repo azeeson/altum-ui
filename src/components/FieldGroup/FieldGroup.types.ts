@@ -1,4 +1,5 @@
 import type {ComponentPropsWithoutRef, Ref} from 'react';
+import type {FieldLabelPosition} from '../../types';
 
 /**
  * Ширина ряда.
@@ -15,6 +16,8 @@ export interface FieldGroupProps extends ComponentPropsWithoutRef<'div'> {
 	 * @default 'auto'
 	 */
 	width?: FieldGroupWidth;
+	/** Размещение подписей полей внутри ряда. Наследуется от `ThemeProvider`; без него — `'floating'`. */
+	labelPosition?: FieldLabelPosition;
 	/** DOM-узел ряда. */
 	rootRef?: Ref<HTMLDivElement>;
 }

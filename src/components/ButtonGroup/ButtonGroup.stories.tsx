@@ -10,18 +10,14 @@ import {IconAlignRight} from '../../icons/icons/IconAlignRight';
 import {IconMenu} from '../../icons/icons/IconMenu';
 import {IconViewList} from '../../icons/icons/IconViewList';
 import {Text} from '../Text/Text';
-import {Inline, Stack} from '../Layout';
 import {Card} from '../Card/Card';
 import {componentParameters, story, Story} from '../../storybook/meta';
-
-const VARIANTS = [
-	'primary',
-	'tinted',
-	'secondary',
-	'danger',
-	'danger_tinted',
-	'ghost',
-] as const;
+import {
+	StorySection,
+	ToneAppearanceCases,
+	ValueCases,
+} from '../../storybook/showcase';
+import {Flex} from '../Flex';
 
 export default {
 	title: 'altum/Components/ButtonGroup',
@@ -29,7 +25,7 @@ export default {
 	tags: ['autodocs'],
 	parameters: {
 		...componentParameters(
-			'Коробка для независимых кнопок: внутрь кладётся `Button`. Склейка и `orientation`. Варианты как у `Button`, кроме `link`. Нажатый пункт — `active` на кнопке.',
+			'Коробка для независимых кнопок: внутрь кладётся `Button`. Склейка и `orientation`. Варианты как у `Button`, кроме `link` и `ghost`. Нажатый пункт — `active` на кнопке.',
 		),
 	},
 	argTypes: {
@@ -45,9 +41,25 @@ export default {
 			control: {type: 'select'},
 			options: ['equal', 'content'],
 		},
-		variant: {
+		tone: {
 			control: {type: 'select'},
-			options: [...VARIANTS],
+			options: [
+				'neutral',
+				'brand',
+				'success',
+				'info',
+				'warning',
+				'danger'
+			],
+		},
+		appearance: {
+			control: {type: 'select'},
+			options: [
+				'solid',
+				'soft',
+				'outline',
+				'ghost'
+			],
 		},
 		disabled: {
 			control: 'boolean',
@@ -62,10 +74,12 @@ export default {
 } satisfies Meta<typeof ButtonGroup>;
 
 export const Playground: Story<ButtonGroupRootProps> = {
-	render: ({size, variant, orientation}) => (
+	name: 'Playground',
+	render: ({size, tone, appearance, orientation}) => (
 		<ButtonGroup
 			size={size}
-			variant={variant}
+			tone={tone}
+			appearance={appearance}
 			orientation={orientation}
 			aria-label='Навигация'
 		>
@@ -75,13 +89,15 @@ export const Playground: Story<ButtonGroupRootProps> = {
 	),
 	args: {
 		size: 'md',
-		variant: 'secondary',
+		tone: 'neutral',
+		appearance: 'outline',
 		orientation: 'horizontal',
 	},
 	parameters: story('Иконки без состояния выбора.'),
 };
 
 export const WithLabels: Story<ButtonGroupRootProps> = {
+	name: 'Variants: With labels',
 	render: () => (
 		<ButtonGroup aria-label='Действия'>
 			<Button prefix={<IconViewList />}>
@@ -99,8 +115,13 @@ export const WithLabels: Story<ButtonGroupRootProps> = {
 };
 
 export const Orientation: Story<ButtonGroupRootProps> = {
+	name: 'Variants: Orientation',
 	render: () => (
-		<Inline gap='lg' align='start'>
+		<Flex
+			width='auto'
+			gap='lg'
+			align='start'
+		>
 			<ButtonGroup aria-label='Ряд' orientation='horizontal'>
 				<Button prefix={<IconAlignLeft />} aria-label='Слева' />
 				<Button prefix={<IconAlignCenter />} aria-label='По центру' />
@@ -111,7 +132,7 @@ export const Orientation: Story<ButtonGroupRootProps> = {
 				<Button prefix={<IconAlignCenter />} aria-label='По центру' />
 				<Button prefix={<IconAlignRight />} aria-label='Справа' />
 			</ButtonGroup>
-		</Inline>
+		</Flex>
 	),
 	parameters: story('`orientation`: ряд и колонка. Кнопки друг друга не выбирают.'),
 };
@@ -132,8 +153,13 @@ const FIT_OPTIONS = [
 ];
 
 export const ItemFitContent: Story<ButtonGroupRootProps> = {
+	name: 'Variants: Item fit content',
 	render: () => (
-		<Stack gap='md' style={{maxWidth: 560}}>
+		<Flex
+			direction='column'
+			gap='md'
+			style={{maxWidth: 560}}
+		>
 			<div>
 				<Text size='sm'>
 					itemFit=&quot;equal&quot;
@@ -166,44 +192,232 @@ export const ItemFitContent: Story<ButtonGroupRootProps> = {
 					))}
 				</ButtonGroup>
 			</div>
-		</Stack>
+		</Flex>
 	),
 	parameters: story('`itemFit`: равные доли vs ширина от контента, трек на 100%.'),
 };
 
 export const AllVariants: Story<ButtonGroupRootProps> = {
+	name: 'Variants: All variants',
 	render: () => (
-		<Stack gap='md'>
-			{VARIANTS.map((variant) => (
-				<div key={variant}>
-					<Text size='sm'>
-						{variant}
-					</Text>
-					<ButtonGroup
-						variant={variant}
-						aria-label={variant}
-						size='md'
-					>
-						<Button>
-							One
-						</Button>
-						<Button>
-							Two
-						</Button>
-						<Button>
-							Three
-						</Button>
-					</ButtonGroup>
-				</div>
-			))}
-		</Stack>
+		<Flex
+			direction='column'
+			gap='xl'
+			style={{maxWidth: 860}}
+		>
+			<StorySection
+				title='Тон × поверхность'
+				description='Тон и поверхность наследуются кнопками группы; ячейки показывают все сочетания.'
+			>
+				<ToneAppearanceCases
+					render={({tone, appearance}) => (
+						<ButtonGroup
+							tone={tone}
+							appearance={appearance}
+							aria-label={`tone=${tone}, appearance=${appearance}`}
+						>
+							<Button>
+								Один
+							</Button>
+							<Button>
+								Два
+							</Button>
+						</ButtonGroup>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Именованные сочетания'
+				description='Короткие имена привычных комбинаций: primary — brand+solid, secondary — neutral+outline, tinted — brand+soft.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'primary',
+							description: 'Основное действие: brand + solid.',
+						},
+						{
+							value: 'secondary',
+							description: 'Спокойное действие: neutral + outline.',
+						},
+						{
+							value: 'tinted',
+							description: 'Тонированное действие: brand + soft.',
+						},
+					]}
+					render={(variant) => {
+						const tone = variant === 'secondary' ? 'neutral' : 'brand';
+						const appearance = variant === 'primary'
+							? 'solid'
+							: variant === 'secondary'
+								? 'outline'
+								: 'soft';
+						return (
+							<ButtonGroup
+								tone={tone}
+								appearance={appearance}
+								aria-label={variant}
+							>
+								<Button>
+									Один
+								</Button>
+								<Button>
+									Два
+								</Button>
+							</ButtonGroup>
+						);
+					}}
+				/>
+			</StorySection>
+			<StorySection
+				title='Размер'
+				description='Размер задаёт высоту и padding всех кнопок группы.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'sm',
+							description: 'Компактная группа для плотных toolbar-рядов.',
+						},
+						{
+							value: 'md',
+							description: 'Стандартный размер по умолчанию.',
+						},
+						{
+							value: 'lg',
+							description: 'Крупная группа для основных действий формы.',
+						},
+					]}
+					render={(size) => (
+						<ButtonGroup
+							size={size}
+							tone='neutral'
+							appearance='outline'
+							aria-label={`Размер ${size}`}
+						>
+							<Button>
+								Один
+							</Button>
+							<Button>
+								Два
+							</Button>
+						</ButtonGroup>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ориентация'
+				description='Горизонтальная склейка — панель действий; вертикальная — столбец команд.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'horizontal',
+							description: 'Кнопки в ряд с общими боковыми границами.',
+						},
+						{
+							value: 'vertical',
+							description: 'Кнопки в колонку с общими горизонтальными границами.',
+						},
+					]}
+					render={(orientation) => (
+						<ButtonGroup
+							orientation={orientation}
+							tone='neutral'
+							appearance='outline'
+							aria-label={`Ориентация ${orientation}`}
+						>
+							<Button>
+								Один
+							</Button>
+							<Button>
+								Два
+							</Button>
+						</ButtonGroup>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ширина элементов'
+				description='`itemFit` распределяет ширину между кнопками внутри группы.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'equal',
+							description: 'Все кнопки получают одинаковую долю ширины.',
+						},
+						{
+							value: 'content',
+							description: 'Кнопки занимают ширину по своей подписи.',
+						},
+					]}
+					render={(itemFit) => (
+						<ButtonGroup
+							itemFit={itemFit}
+							tone='neutral'
+							appearance='outline'
+							aria-label={`itemFit ${itemFit}`}
+						>
+							<Button>
+								Один
+							</Button>
+							<Button>
+								Длинная подпись
+							</Button>
+						</ButtonGroup>
+					)}
+				/>
+			</StorySection>
+			<StorySection
+				title='Ширина группы'
+				description='Группа может занимать ширину контента или растягиваться на родителя.'
+			>
+				<ValueCases
+					values={[
+						{
+							value: 'auto',
+							description: 'Ширина по содержимому — по умолчанию.',
+						},
+						{
+							value: 'full',
+							description: 'Группа занимает доступную ширину родителя.',
+						},
+					]}
+					render={(width) => (
+						<div style={{width: 320}}>
+							<ButtonGroup
+								width={width}
+								tone='neutral'
+								appearance='outline'
+								aria-label={`width ${width}`}
+							>
+								<Button>
+									Один
+								</Button>
+								<Button>
+									Два
+								</Button>
+							</ButtonGroup>
+						</div>
+					)}
+				/>
+			</StorySection>
+		</Flex>
 	),
-	parameters: story('Все варианты заливки трека.'),
+	parameters: story(
+		'Все сочетания `tone × appearance`, размеры, ориентация, `itemFit` и ширина группы.',
+	),
 };
 
 export const Sizes: Story<ButtonGroupRootProps> = {
+	name: 'Variants: Sizes',
 	render: () => (
-		<Stack gap='md' align='start'>
+		<Flex
+			direction='column'
+			gap='md'
+			align='start'
+		>
 			{(['sm', 'md', 'lg'] as const).map((size) => (
 				<div key={size}>
 					<Text size='sm'>
@@ -212,7 +426,7 @@ export const Sizes: Story<ButtonGroupRootProps> = {
 					</Text>
 					<ButtonGroup
 						size={size}
-						variant='secondary'
+						
 						aria-label={size}
 					>
 						<Button>
@@ -225,17 +439,18 @@ export const Sizes: Story<ButtonGroupRootProps> = {
 					</ButtonGroup>
 				</div>
 			))}
-		</Stack>
+		</Flex>
 	),
 	parameters: story('Размеры `sm` / `md` / `lg`.'),
 };
 
 export const Disabled: Story<ButtonGroupRootProps> = {
+	name: 'Edge cases: Disabled',
 	render: () => (
 		<ButtonGroup
 			disabled
 			aria-label='Заблокировано'
-			variant='secondary'
+			
 		>
 			<Button>
 				One
@@ -252,10 +467,11 @@ export const Disabled: Story<ButtonGroupRootProps> = {
 };
 
 export const Danger: Story<ButtonGroupRootProps> = {
+	name: 'Variants: Danger',
 	render: () => (
-		<Stack gap='md'>
+		<Flex direction='column' gap='md'>
 			<ButtonGroup
-				variant='danger'
+				tone='danger'
 				aria-label='Опасные действия'
 			>
 				<Button>
@@ -266,7 +482,8 @@ export const Danger: Story<ButtonGroupRootProps> = {
 				</Button>
 			</ButtonGroup>
 			<ButtonGroup
-				variant='danger_tinted'
+				tone='danger'
+				appearance='soft'
 				aria-label='Опасные действия, приглушённо'
 			>
 				<Button>
@@ -276,16 +493,17 @@ export const Danger: Story<ButtonGroupRootProps> = {
 					Архив
 				</Button>
 			</ButtonGroup>
-		</Stack>
+		</Flex>
 	),
-	parameters: story('`variant="danger"` и `danger_tinted`.'),
+	parameters: story('`tone="danger"` и `danger` + `appearance="soft"`.'),
 };
 
 export const Interaction: Story<ButtonGroupRootProps> = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [pressed, setPressed] = useState('left');
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<ButtonGroup aria-label='Выравнивание'>
 					<Button
 						prefix={<IconAlignLeft />}
@@ -309,7 +527,7 @@ export const Interaction: Story<ButtonGroupRootProps> = {
 				<Text size='sm' color='muted'>
 					{pressed}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	play: async ({canvasElement}) => {
@@ -321,13 +539,17 @@ export const Interaction: Story<ButtonGroupRootProps> = {
 };
 
 export const UsageExample: Story<ButtonGroupRootProps> = {
+	name: 'Compositions: Usage example',
 	render: function UsageExampleRender() {
 		const [view, setView] = useState('list');
 		return (
 			<Card
 				style={{maxWidth: 420}}
-				header={(
-					<Inline
+			>
+				<Card.Header>
+					<Flex
+						align='center'
+						width='auto'
 						gap='sm'
 						style={{
 							width: '100%',
@@ -351,16 +573,38 @@ export const UsageExample: Story<ButtonGroupRootProps> = {
 								onClick={() => setView('menu')}
 							/>
 						</ButtonGroup>
-					</Inline>
-				)}
-			>
-				<Text size='sm'>
-					Режим:
-					{' '}
-					{view === 'list' ? 'список' : 'сетка'}
-				</Text>
+					</Flex>
+				</Card.Header>
+				<Card.Body>
+					<Text size='sm'>
+						Режим:
+						{' '}
+						{view === 'list' ? 'список' : 'сетка'}
+					</Text>
+				</Card.Body>
 			</Card>
 		);
 	},
 	parameters: story('Кнопки вида в шапке карточки. Нажатая — `active`.'),
+};
+
+export const CustomTokens: Story<ButtonGroupRootProps> = {
+	name: 'Variants: Custom tokens',
+	render: () => (
+		<ButtonGroup
+			aria-label='Custom group tokens'
+			data-testid='custom-group-tokens'
+			style={{
+				'--altum-button-group-plate-bg': 'light-dark(color-mix(in oklch, var(--altum-color-status-error) 16%, white), color-mix(in oklch, var(--altum-color-status-error) 16%, var(--altum-color-surface)))',
+			} as React.CSSProperties}
+		>
+			<Button active>
+				Выбрано
+			</Button>
+			<Button>
+				Другое
+			</Button>
+		</ButtonGroup>
+	),
+	parameters: story('Публичный `plate-bg` CSS-токен фона общей плашки.'),
 };

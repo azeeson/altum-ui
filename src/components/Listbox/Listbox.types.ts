@@ -1,5 +1,7 @@
 import type {ListboxFilterFn, ListboxGroup, ListboxOption} from '../../core/utils/listboxOptions';
+import type {UseVirtualizerHook} from '../../hooks/useVirtualizer';
 import type {ComponentPropsWithoutRef, MutableRefObject, ReactNode, Ref} from 'react';
+import type {Bleed} from '../../types';
 
 export type {ListboxOption, ListboxGroup};
 
@@ -42,14 +44,18 @@ export interface ListboxProps<T extends ListboxOption = ListboxOption> extends O
 	/** Выбор / переключение. Второй аргумент — сам пункт (`T`). */
 	onSelect?: (optionValue: string, option: T) => void;
 	noOptionsText?: string;
+	/** Узел пустого состояния. По умолчанию — `noOptionsText`. */
+	empty?: ReactNode;
 	loading?: boolean;
-	/** Галочка слева у выбранных (multiple Select) */
+	/** Галочка у выбранных в multiple; в single выбор показывает только фон. @default true */
 	showCheck?: boolean;
 	/**
 	 * roving — корень списка `tabIndex={0}`, у пунктов всегда `-1`. Стрелки переносят фокус.
 	 * highlight — `tabIndex={-1}`: фокус остаётся на combobox, подсветку двигает `controlRef.moveHighlight`.
 	 */
 	navigation?: ListboxNavigation;
+	/** Автоматически подсвечивать selected, иначе первый доступный пункт в режиме highlight. @default true */
+	autoHighlight?: boolean;
 	/**
 	 * Id пункта для `aria-activedescendant` в режиме комбобокса.
 	 * Список прокручивает этот узел через `scrollIntoView`.
@@ -60,12 +66,12 @@ export interface ListboxProps<T extends ListboxOption = ListboxOption> extends O
 	onHighlightChange?: (index: number) => void;
 	/** Id внешнего combobox, которому Listbox синхронизирует `aria-activedescendant`. */
 	activeDescendantTargetId?: string;
-	/** `data` пересобирает массив опций, `dom` сохраняет узлы и переключает `hidden`. */
-	filterMode?: 'data' | 'dom';
 	filterQuery?: string;
 	filterFn?: ListboxFilterFn<T>;
-	/** Число совпадений после DOM-фильтрации. */
-	onFilterChange?: (matches: number) => void;
+	/** Переносить highlight за указателем, сохраняя DOM-фокус на combobox. */
+	highlightOnHover?: boolean;
+	/** Не давать mousedown по опции уводить фокус из внешнего combobox. */
+	preventOptionMouseDown?: boolean;
 	/** Корень списка. */
 	rootRef?: Ref<HTMLDivElement>;
 	/** Imperative API: фокус первой опции, выбор сфокусированной, прокрутка к id. */
@@ -73,11 +79,13 @@ export interface ListboxProps<T extends ListboxOption = ListboxOption> extends O
 	disabled?: boolean;
 	/** Многострочный label (иконка + описание и т.п.) */
 	multiline?: boolean;
+	/** Optical Bleed Hover пунктов. @default 'none' */
+	bleed?: Bleed;
 	/**
-	 * Виртуализация длинного плоского списка через `VirtualList`.
-	 * По умолчанию — `true`, когда опций > 100 и нет именованных групп.
+	 * Виртуализация плоского списка. Хук из `altum/hooks`.
+	 * Без пропа рендерятся все пункты. Группы не виртуализируются.
 	 */
-	virtualized?: boolean;
+	useVirtualizer?: UseVirtualizerHook;
 }
 
 export interface ListboxHandle {

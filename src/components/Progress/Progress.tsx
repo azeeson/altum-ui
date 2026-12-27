@@ -3,6 +3,7 @@ import type {
 	ProgressCircleProps,
 } from './Progress.types';
 export type {
+	ProgressTone,
 	ProgressProps,
 	ProgressCircleProps,
 } from './Progress.types';
@@ -35,25 +36,40 @@ export const Progress = ({
 	showValueText = true,
 	size = 'md',
 	variant = 'auto',
+	tone,
 	className,
 	style,
 	rootRef,
+	'aria-label': ariaLabel,
 	...rest
 }: ProgressProps) => {
-	const {n, text, tone, aria} = progressModel(percentage, indeterminate, variant, label, valueText);
+	const {n, text, tone: resolvedTone, aria} = progressModel(
+		percentage,
+		indeterminate,
+		tone ?? variant,
+		label,
+		valueText,
+	);
+	const statusKey = resolvedTone === 'brand'
+		? undefined
+		: resolvedTone === 'danger' ? 'error' : resolvedTone;
 	const showMeta = label != null || (showValueText && text != null);
 	const ratio = unitRatio(n, 0, 100);
+	const ariaProps = ariaLabel ? {
+		...aria,
+		'aria-label': ariaLabel
+	} : aria;
 
 	return (
 		<div
 			{...rest}
 			ref={rootRef}
-			className={cn(styles.root, status[tone], className)}
+			className={cn(styles.root, statusKey && status[statusKey], className)}
 			style={{
 				'--local-ratio': ratio,
 				...style
 			} as CSSProperties}
-			data-tone={tone}
+			data-tone={resolvedTone}
 		>
 			{showMeta && (
 				<div className={styles.meta}>
@@ -73,7 +89,7 @@ export const Progress = ({
 				className={styles.progressLine}
 				data-size={size !== 'md' ? size : undefined}
 				data-indeterminate={indeterminate ? '' : undefined}
-				{...aria}
+				{...ariaProps}
 			>
 				<div className={styles.progressBar} />
 			</div>
@@ -97,27 +113,42 @@ export const ProgressCircle = ({
 	valueText,
 	showValueText = true,
 	variant = 'auto',
+	tone,
 	className,
 	style,
 	rootRef,
+	'aria-label': ariaLabel,
 	...rest
 }: ProgressCircleProps) => {
-	const {n, text, tone, aria} = progressModel(percentage, indeterminate, variant, label, valueText);
+	const {n, text, tone: resolvedTone, aria} = progressModel(
+		percentage,
+		indeterminate,
+		tone ?? variant,
+		label,
+		valueText,
+	);
+	const statusKey = resolvedTone === 'brand'
+		? undefined
+		: resolvedTone === 'danger' ? 'error' : resolvedTone;
 	const svgSize = diameter ?? CIRCLE_DIAMETER[size];
 	const ratio = unitRatio(n, 0, 100);
+	const ariaProps = ariaLabel ? {
+		...aria,
+		'aria-label': ariaLabel
+	} : aria;
 
 	return (
 		<div
 			{...rest}
 			ref={rootRef}
-			className={cn(styles.circleRoot, status[tone], className)}
+			className={cn(styles.circleRoot, statusKey && status[statusKey], className)}
 			style={{
 				'--local-ratio': ratio,
 				...style
 			} as CSSProperties}
-			data-tone={tone}
+			data-tone={resolvedTone}
 			data-indeterminate={indeterminate ? '' : undefined}
-			{...aria}
+			{...ariaProps}
 		>
 			<svg
 				className={styles.progressCircle}

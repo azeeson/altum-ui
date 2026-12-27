@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react';
-import React, {useState} from 'react';
+import React, {useRef, useState} from 'react';
 import {
 	Overlay,
 	type OverlaySheetSide,
@@ -9,8 +9,8 @@ import {Text} from '../Text/Text';
 import {componentParameters, story} from '../../storybook/meta';
 
 const demoPanelStyle: React.CSSProperties = {
-	background: 'var(--altum-color-dropdown-bg)',
-	border: '1px solid var(--altum-color-dropdown-border)',
+	background: 'var(--altum-color-surface-elevated)',
+	border: '1px solid var(--altum-color-border)',
 	borderRadius: 'var(--altum-g-radius)',
 	boxShadow: 'var(--altum-shadow-dropdown)',
 	padding: 'var(--altum-g-space-4)',
@@ -62,11 +62,12 @@ export default {
 type OverlayStory = StoryObj<typeof Overlay>;
 
 export const ModalVariant: OverlayStory = {
+	name: 'Variants: Modal variant',
 	render: function ModalRender() {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Открыть modal
 				</Button>
 				<Overlay
@@ -93,7 +94,11 @@ export const ModalVariant: OverlayStory = {
 									marginTop: 'var(--altum-g-space-4)',
 								}}
 								>
-									<Button variant='secondary' onClick={() => setOpen(false)}>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setOpen(false)}
+									>
 										Закрыть
 									</Button>
 								</div>
@@ -108,11 +113,12 @@ export const ModalVariant: OverlayStory = {
 };
 
 export const FloatingVariant: OverlayStory = {
+	name: 'Variants: Floating variant',
 	render: function FloatingRender() {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Открыть floating
 				</Button>
 				<Overlay
@@ -144,7 +150,11 @@ export const FloatingVariant: OverlayStory = {
 									marginTop: 'var(--altum-g-space-4)',
 								}}
 								>
-									<Button variant='secondary' onClick={() => setOpen(false)}>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setOpen(false)}
+									>
 										Закрыть
 									</Button>
 								</div>
@@ -162,7 +172,11 @@ function SheetDemo({side}: {side: OverlaySheetSide}) {
 	const [open, setOpen] = useState(false);
 	return (
 		<>
-			<Button variant='secondary' onClick={() => setOpen(true)}>
+			<Button
+				tone='neutral'
+				appearance='outline'
+				onClick={() => setOpen(true)}
+			>
 				Sheet
 				{' '}
 				{side}
@@ -198,7 +212,11 @@ function SheetDemo({side}: {side: OverlaySheetSide}) {
 								marginTop: 'var(--altum-g-space-4)',
 							}}
 							>
-								<Button variant='secondary' onClick={() => setOpen(false)}>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									onClick={() => setOpen(false)}
+								>
 									Закрыть
 								</Button>
 							</div>
@@ -211,6 +229,7 @@ function SheetDemo({side}: {side: OverlaySheetSide}) {
 }
 
 export const SheetVariant: OverlayStory = {
+	name: 'Variants: Sheet variant',
 	render: () => (
 		<div style={{
 			display: 'flex',
@@ -228,11 +247,12 @@ export const SheetVariant: OverlayStory = {
 };
 
 export const Playground: OverlayStory = {
+	name: 'Playground',
 	render: function PlaygroundRender() {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Открыть overlay
 				</Button>
 				<Overlay
@@ -258,7 +278,11 @@ export const Playground: OverlayStory = {
 									marginTop: 'var(--altum-g-space-4)',
 								}}
 								>
-									<Button variant='secondary' onClick={() => setOpen(false)}>
+									<Button
+										tone='neutral'
+										appearance='outline'
+										onClick={() => setOpen(false)}
+									>
 										Закрыть
 									</Button>
 								</div>
@@ -273,6 +297,7 @@ export const Playground: OverlayStory = {
 };
 
 export const OverflowText: OverlayStory = {
+	name: 'Edge cases: Overflow text',
 	render: function OverflowRender() {
 		const [open, setOpen] = useState(true);
 		return (
@@ -300,7 +325,11 @@ export const OverflowText: OverlayStory = {
 								marginTop: 'var(--altum-g-space-4)',
 							}}
 							>
-								<Button variant='secondary' onClick={() => setOpen(false)}>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									onClick={() => setOpen(false)}
+								>
 									Закрыть
 								</Button>
 							</div>
@@ -313,12 +342,61 @@ export const OverflowText: OverlayStory = {
 	parameters: story('Длинный заголовок в открытом modal Overlay.'),
 };
 
+export const InitialFocus: OverlayStory = {
+	name: 'Compositions: Initial focus',
+	render: function InitialFocusRender() {
+		const [open, setOpen] = useState(false);
+		const actionRef = useRef<HTMLButtonElement>(null);
+		return (
+			<>
+				<Button  onClick={() => setOpen(true)}>
+					Открыть с начальным фокусом
+				</Button>
+				<Overlay
+					variant='modal'
+					open={open}
+					onOpenChange={setOpen}
+					initialFocusRef={actionRef}
+					aria-label='Демо начального фокуса'
+				>
+					{demoPanel(
+						{width: 360}, (
+							<>
+								<Text
+									as='h3'
+									size='lg'
+									weight='medium'
+								>
+									Начальный фокус
+								</Text>
+								<Text color='secondary'>
+									initialFocusRef имеет приоритет над первым интерактивным элементом.
+								</Text>
+								<Button
+									rootRef={actionRef}
+									tone='neutral'
+									appearance='outline'
+									onClick={() => setOpen(false)}
+								>
+									Закрыть
+								</Button>
+							</>
+						),
+					)}
+				</Overlay>
+			</>
+		);
+	},
+	parameters: story('`initialFocusRef` переводит фокус на выбранную кнопку после `showModal()`.'),
+};
+
 export const Interaction: OverlayStory = {
+	name: 'Interaction',
 	render: function InteractionRender() {
 		const [open, setOpen] = useState(false);
 		return (
 			<>
-				<Button variant='primary' onClick={() => setOpen(true)}>
+				<Button  onClick={() => setOpen(true)}>
 					Открыть modal
 				</Button>
 				<Overlay
@@ -337,7 +415,11 @@ export const Interaction: OverlayStory = {
 								>
 									Модальный Overlay
 								</Text>
-								<Button variant='secondary' onClick={() => setOpen(false)}>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									onClick={() => setOpen(false)}
+								>
 									Закрыть
 								</Button>
 							</>

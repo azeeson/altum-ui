@@ -5,7 +5,6 @@ import type {
 export type {
 	BoxVariant,
 	BoxShadow,
-	BoxBorderStyle,
 	BoxRadius,
 	BoxAs,
 	BoxProps,
@@ -28,7 +27,7 @@ export const boxInheritStyle: CSSProperties = {
 };
 
 /**
- * Примитив поверхности: заливка (`variant`) + `border` / `borderStyle` / `shadow`.
+ * Примитив поверхности: заливка (`variant`) + `border` / `shadow`.
  * Не переопределяет element-токены потомков — кнопки, чипы и поля остаются на глобальной палитре.
  * Отступы задаёт потребитель (класс / `style`), не проп `padding`.
  *
@@ -36,12 +35,10 @@ export const boxInheritStyle: CSSProperties = {
  * @example
  * <Box variant="outlined" border>С рамкой</Box>
  * <Box variant="muted" className={styles.padded}>Мягкая заливка</Box>
- * <Box variant="ghost" border borderStyle="dashed">Пунктир</Box>
  */
 export function Box<T extends BoxAs = 'div'>({
 	variant = 'outlined',
 	border,
-	borderStyle = 'solid',
 	shadow,
 	as,
 	radius = 'md',
@@ -59,7 +56,6 @@ export function Box<T extends BoxAs = 'div'>({
 			className={cn(styles.root, className)}
 			data-variant={variant !== 'outlined' ? variant : undefined}
 			data-border={border === true ? '' : border === false ? 'false' : undefined}
-			data-border-style={borderStyle !== 'solid' ? borderStyle : undefined}
 			data-shadow={shadow || undefined}
 			data-radius={radius !== 'md' ? radius : undefined}
 			{...rest}

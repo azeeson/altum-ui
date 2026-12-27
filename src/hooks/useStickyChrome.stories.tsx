@@ -30,7 +30,7 @@ const taskListCss = `
 	background: transparent;
 }
 .altumTaskShell[data-workspace-scrolled] .altumTaskBar {
-	background: color-mix(in srgb, var(--altum-color-bg) 72%, transparent);
+	background: color-mix(in oklch, var(--altum-color-bg) 72%, transparent);
 	backdrop-filter: blur(8px);
 }
 .altumTaskTitle {

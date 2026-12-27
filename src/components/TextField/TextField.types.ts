@@ -3,7 +3,7 @@ import type {
 	ReactNode,
 	Ref,
 } from 'react';
-import type {ControlSize, FieldWidth} from '../../types';
+import type {ControlSize, FieldLabelPosition, FieldWidth, GridColSpan} from '../../types';
 
 export type {ControlSize, FieldWidth};
 
@@ -13,17 +13,27 @@ export type {ControlSize, FieldWidth};
  */
 export interface FieldBaseProps {
 	/**
-	 * Статическая подпись внутри chrome.
+	 * Статическая подпись внутри chrome. Native/labelable control связан через `htmlFor` / `id`.
+	 * Для `div` с `role` добавляется `aria-labelledby`, если не заданы явные `aria-labelledby` / `aria-label`;
+	 * явный `aria-labelledby` по правилам ARIA сильнее `aria-label`.
 	 * Без `label` — подпись через `aria-label` / `aria-labelledby` или внешний `FieldLabel`.
 	 */
 	label?: string;
+	/** Где показывать `label`. Наследуется от `ThemeProvider`; без него — встроенный floating label. */
+	labelPosition?: FieldLabelPosition;
+	/** Визуальный chrome поля: стандартный или тихий для тулбаров. @default 'default' */
+	variant?: 'default' | 'subtle';
 	size?: ControlSize;
+	/** Сколько колонок CSS Grid занимает поле. */
+	colSpan?: GridColSpan;
 	/**
 	 * Ширина оболочки: `md` — до 320px, `full` — на всю ширину родителя.
-	 * @default `'full'` у `TextField`; продукты вроде `Select` задают своё.
+	 * @default `'full'` у `TextField`, `DateField`, `Select`, `MultiSelect` и их наследников
+	 * (`NumberField`, `MaskedField`); `DateRangeField` по умолчанию `'md'`.
 	 */
 	width?: FieldWidth;
-	error?: boolean | string;
+	/** `true` — только состояние; строка или узел — сообщение под полем. */
+	error?: boolean | ReactNode;
 	/**
 	 * Под полем: строка — подсказка (`FormMessage`); узел — слот
 	 * (индикатор сложности и т.п.). Строка скрывается, если задан `error`.
@@ -31,6 +41,8 @@ export interface FieldBaseProps {
 	description?: ReactNode;
 	disabled?: boolean;
 	readOnly?: boolean;
+	/** Дополнительный контур активного поля редактора. Не заменяет focus/error. @default false */
+	highlighted?: boolean;
 	prefix?: ReactNode;
 	postfix?: ReactNode;
 	onClear?: () => void;
@@ -68,10 +80,14 @@ export type TextFieldRef<T extends TextFieldAs> = T extends 'textarea'
 			: HTMLInputElement;
 
 type TextFieldOwnProps = FieldBaseProps & {
+	/** Значение control без native event. Для `input` и `textarea`. */
+	onChangeValue?: (value: string) => void;
 	/** className оболочки (у control — обычный `className`). */
 	wrapperClassName?: string;
-	/** Корень-`div` (якорь, измерение). Узел control — `inputRef`. */
+	/** Корень-`div` (обёртка, измерение). Узел control — `inputRef`. */
 	rootRef?: Ref<HTMLElement>;
+	/** Узел рамки поля (`[data-field-chrome]`, например якорь для выпадающей панели). */
+	chromeRef?: Ref<HTMLDivElement>;
 	/** HTML-атрибуты оболочки. */
 	wrapperProps?: Omit<ComponentPropsWithoutRef<'div'>, 'children' | 'prefix'>;
 	/**

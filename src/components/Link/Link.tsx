@@ -5,13 +5,13 @@ export type {
 	LinkVariant,
 	LinkSize,
 	LinkStatus,
+	LinkTone,
 	LinkProps,
 } from './Link.types';
 
-import {cloneElement, isValidElement, type Ref} from 'react';
-import {mergeSlotProps} from '../../core/utils/slot';
+import type {ElementType} from 'react';
 import unstyled from '../../styles/unstyledControl.module.css';
-import textLink from '../../styles/textLink.module.css';
+import focusRing from '../../styles/focusRing.module.css';
 import styles from './Link.module.css';
 import {cn} from '../../core/utils/cn';
 
@@ -19,20 +19,20 @@ import {cn} from '../../core/utils/cn';
  * Стилизованная текстовая ссылка с вариантами, размерами и hover/focus дизайн-системы.
  * Цвета читают `--altum-color-link-*`.
  *
- * Единственный элемент-child — Slot: пропсы проксируются на роутерный `Link` / кастомный `<a>`.
- * Текст и смешанные дети рендерятся в нативный `<a>`.
+ * Полиморфный `as`: по умолчанию нативный `<a>`, для роутера — `as={RouterLink} to=…`.
+ * `ref` выбранного корня приходит через `rootRef`.
  *
  * @component
  * @example
  * <Link href="/docs" variant="secondary" size="sm">Документация</Link>
  * @example
- * <Link href="/docs">
- *   <RouterLink to="/docs">Документация</RouterLink>
- * </Link>
+ * <Link as={RouterLink} to="/docs">Документация</Link>
  */
-export const Link = ({
+export const Link = <T extends ElementType = 'a'>({
+	as,
 	variant = 'primary',
-	status = 'default',
+	status,
+	tone,
 	size,
 	weight,
 	className,
@@ -41,30 +41,25 @@ export const Link = ({
 	rel,
 	rootRef,
 	...props
-}: LinkProps) => {
+}: LinkProps<T>) => {
+	const Component = (as ?? 'a') as ElementType;
 	const resolvedRel = target === '_blank' ? (rel ?? 'noopener noreferrer') : rel;
-
-	const slotProps = {
-		className: cn(unstyled.control, textLink.link, styles.link, className),
-		target,
-		rel: resolvedRel,
-		'data-variant': variant !== 'primary' ? variant : undefined,
-		'data-status': status === 'danger' ? 'danger' as const : undefined,
-		'data-size': size || undefined,
-		'data-weight': weight || undefined,
-		...props,
-	};
-
-	if (isValidElement(children)) {
-		return cloneElement(
-			children,
-			mergeSlotProps(slotProps, children, rootRef),
-		);
-	}
+	const resolvedTone = tone ?? status ?? 'default';
 
 	return (
-		<a ref={rootRef as Ref<HTMLAnchorElement>} {...slotProps}>
+		<Component
+			ref={rootRef}
+			className={cn(unstyled.control, focusRing.outerDouble, styles.link, className)}
+			target={target}
+			rel={resolvedRel}
+			data-variant={variant !== 'primary' ? variant : undefined}
+			data-tone={resolvedTone === 'danger' ? 'danger' as const : undefined}
+			data-status={resolvedTone === 'danger' ? 'danger' as const : undefined}
+			data-size={size || undefined}
+			data-weight={weight || undefined}
+			{...props}
+		>
 			{children}
-		</a>
+		</Component>
 	);
 };

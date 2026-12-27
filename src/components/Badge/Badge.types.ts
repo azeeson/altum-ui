@@ -3,19 +3,15 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
+import type {AltumAppearance, AltumTone} from '../../types';
 
-/**
- * Status / цвет бейджа (`BadgeVariant`) — как у Tag.
- */
-export type BadgeVariant =
-	| 'error'
-	| 'success'
-	| 'info'
-	| 'warning'
-	| 'primary'
-	| 'secondary';
+/** Семантический тон бейджа Altum v3.0. */
+export type BadgeTone = AltumTone;
 
-export type BadgeSize = 'sm' | 'md';
+/** Поверхность бейджа Altum v3.0. */
+export type BadgeAppearance = AltumAppearance;
+
+export type BadgeSize = 'sm' | 'md' | 'lg';
 
 export type BadgePosition = 'overlay' | 'standalone';
 
@@ -27,10 +23,10 @@ export interface BadgeProps extends ComponentPropsWithoutRef<'div'> {
 	label?: React.ReactNode;
 	/** Компактный индикатор без числа — только точка */
 	dot?: boolean;
-	/**
-	 * Цвет. @default 'error'
-	 */
-	variant?: BadgeVariant;
+	/** Семантический тон. @default 'danger' */
+	tone?: BadgeTone;
+	/** Поверхность. @default 'soft' */
+	appearance?: BadgeAppearance;
 	/** @default 'md' */
 	size?: BadgeSize;
 	/**
@@ -40,7 +36,7 @@ export interface BadgeProps extends ComponentPropsWithoutRef<'div'> {
 	position?: BadgePosition;
 	/**
 	 * Ограничивает числовой `label`: при превышении показывает `{max}+`.
-	 * `false` — не ограничивать. По умолчанию `9`, если `label` — число.
+	 * `false` — не ограничивать. По умолчанию `99`, если `label` — число.
 	 */
 	max?: number | false;
 	/** Корень: `span` у standalone, `div` у overlay. */

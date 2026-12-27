@@ -35,7 +35,7 @@
   text-align: center;
 
   color: var(--altum-color-text-secondary);
-  background: var(--altum-color-option-hover);
+  background: var(--altum-color-surface-subtle);
 }
 
 .section {
@@ -77,14 +77,14 @@
 
   border-radius: var(--altum-g-radius-sm);
 
-  background: var(--altum-color-option-hover);
+  background: var(--altum-color-surface-subtle);
 }
 
 .galleryTitle {
   font-size: var(--altum-g-font-size-sm);
   font-weight: var(--altum-g-font-weight-medium);
 
-  color: var(--altum-color-field-text);
+  color: var(--altum-color-text);
 }
 
 .galleryPrice {
@@ -105,7 +105,7 @@
 
   padding: var(--altum-g-space-4);
 
-  background: var(--altum-color-option-hover);
+  background: var(--altum-color-surface-subtle);
 }
 
 .main {
@@ -141,8 +141,8 @@
 
   font-weight: var(--altum-g-font-weight-medium);
 
-  color: var(--altum-color-field-text);
-  background: var(--altum-color-brand-tint);
+  color: var(--altum-color-text);
+  background: light-dark(color-mix(in oklch, var(--altum-color-brand) 16%, transparent), color-mix(in oklch, var(--altum-color-brand) 32%, var(--altum-color-surface)));
 }
 
 .tile {

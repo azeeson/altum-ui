@@ -23,12 +23,12 @@ test.describe('Timeline', () => {
 		await expect(toggle).toBeVisible();
 		await toggle.click();
 	});
-});
 
-test.describe('ScrollArea', () => {
-	test('рендерит прокручиваемую область', async ({page}) => {
-		await visitStory(page, 'altum-components-scrollarea--playground');
-		await expect(page.locator('#storybook-root')).toBeVisible();
+	test('value подсвечивает текущий пункт', async ({page}) => {
+		await visitStory(page, 'altum-components-timeline--current-value');
+		const current = page.locator('[data-current]');
+		await expect(current).toHaveCount(1);
+		await expect(current).toContainText('Оплачен');
 	});
 });
 
@@ -37,6 +37,22 @@ test.describe('Item', () => {
 		await visitStory(page, 'altum-components-item--playground');
 		await expect(page.getByText('Настройки')).toBeVisible();
 		await page.getByRole('button', {name: 'Открыть'}).click();
+	});
+
+	test('interactive=false игнорирует hover и click', async ({page}) => {
+		await visitStory(page, 'altum-test-interaction--item-non-interactive');
+		const item = page.getByTestId('non-interactive-item');
+		const before = await item.evaluate((node) => ({
+			bg: getComputedStyle(node).backgroundColor,
+			cursor: getComputedStyle(node).cursor,
+		}));
+		await item.hover();
+		await page.waitForTimeout(200);
+		const after = await item.evaluate((node) => getComputedStyle(node).backgroundColor);
+		expect(after).toBe(before.bg);
+		expect(before.cursor).not.toBe('pointer');
+		await item.click();
+		await expect(page.getByTestId('item-clicks')).toHaveText('0');
 	});
 });
 
@@ -76,6 +92,17 @@ test.describe('LineChart', () => {
 	test('рендерит график', async ({page}) => {
 		await visitStory(page, 'altum-components-linechart--playground');
 		await expect(page.locator('svg').first()).toBeVisible();
+	});
+
+	test('точка первой серии не перекрывается фоном второй', async ({page}) => {
+		await visitStory(page, 'altum-components-linechart--dual-dataset');
+		const point = page.locator('g[data-series="0"][data-index="4"] circle:nth-of-type(2)');
+		const hit = await point.evaluate((node) => {
+			const rect = node.getBoundingClientRect();
+			const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+			return target === node;
+		});
+		expect(hit).toBe(true);
 	});
 });
 

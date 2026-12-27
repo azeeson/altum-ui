@@ -8,7 +8,6 @@ import {Card} from '../Card/Card';
 import {ConfirmDialog} from '../ConfirmDialog/ConfirmDialog';
 import {DateField} from '../DateField/DateField';
 import {Sheet} from '../Sheet/Sheet';
-import {Inline, Split} from '../Layout';
 import {LineChart} from '../LineChart/LineChart';
 import {Modal} from '../Modal/Modal';
 import {NotificationContainer} from '../Notification/Notification';
@@ -22,7 +21,6 @@ import {Sidebar} from '../Sidebar/Sidebar';
 import {Separator} from '../Separator/Separator';
 import {StatBadge} from '../StatBadge/StatBadge';
 import {Table} from '../Table/Table';
-import {Chip} from '../Chip/Chip';
 import {Text} from '../Text/Text';
 import {TextField} from '../TextField/TextField';
 import {TimeField} from '../TimeField/TimeField';
@@ -36,6 +34,7 @@ import {IconMeter} from '../../icons/icons/IconMeter';
 import {IconPlus} from '../../icons/icons/IconPlus';
 import {componentParameters, story, Story} from '../../storybook/meta';
 import styles from './WaterMeterAdmin.stories.module.css';
+import {Flex} from '../Flex';
 
 type MeterStatus = 'active' | 'warning' | 'offline';
 
@@ -309,7 +308,7 @@ const WaterMeterAdminDemo = () => {
 			<div className={styles.sidebarWrap}>
 				<Sidebar
 					value={navId}
-					onChange={setNavId}
+					onChangeValue={setNavId}
 				>
 					<Sidebar.Header>
 						<Sidebar.Title>
@@ -338,7 +337,8 @@ const WaterMeterAdminDemo = () => {
 
 			<div className={styles.main}>
 				<header className={styles.header}>
-					<Split
+					<Flex
+						justify='between'
 						align='center'
 						gap='md'
 					>
@@ -355,23 +355,35 @@ const WaterMeterAdminDemo = () => {
 								Управление счётчиками воды
 							</Title>
 						</div>
-						<Inline align='center' gap='sm'>
+						<Flex
+							width='auto'
+							align='center'
+							gap='sm'
+						>
 							<Badge label={stats.warnings} dot={stats.warnings === 0}>
-								<Button variant='secondary' size='sm'>
+								<Button
+									tone='neutral'
+									appearance='outline'
+									size='sm'
+								>
 									Уведомления
 								</Button>
 							</Badge>
 							<Tooltip content='Добавить показания'>
-								<ButtonIcon
-									icon={<IconPlus size={18} />}
-									aria-label='Добавить показания'
-									variant='primary'
-									onClick={() => openReadingModal()}
-								/>
+								{(props, ref) => (
+									<ButtonIcon
+										{...props}
+										rootRef={ref}
+										icon={<IconPlus size={18} />}
+										aria-label='Добавить показания'
+										
+										onClick={() => openReadingModal()}
+									/>
+								)}
 							</Tooltip>
 							<Avatar name='Оператор' size={36} />
-						</Inline>
-					</Split>
+						</Flex>
+					</Flex>
 				</header>
 
 				<div className={styles.toolbar}>
@@ -381,19 +393,16 @@ const WaterMeterAdminDemo = () => {
 							label='Активны'
 							value={stats.active}
 							variant='success'
-							size='sm'
 						/>
 						<StatBadge
 							label='Проверка'
 							value={stats.warnings}
 							variant='warning'
-							size='sm'
 						/>
 						<StatBadge
 							label='м³ за период'
 							value={stats.consumption}
 							variant='default'
-							size='sm'
 						/>
 					</div>
 				</div>
@@ -415,7 +424,7 @@ const WaterMeterAdminDemo = () => {
 							<Select
 								options={BUILDINGS}
 								value={building}
-								onChange={(val) => {
+								onChangeValue={(val) => {
 									if (Array.isArray(val)) return;
 									setBuilding(val);
 									setPage(1);
@@ -444,7 +453,7 @@ const WaterMeterAdminDemo = () => {
 								},
 							]}
 							value={statusFilter}
-							onChange={(val) => {
+							onChangeValue={(val) => {
 								setStatusFilter(val as typeof statusFilter);
 								setPage(1);
 							}}
@@ -454,20 +463,107 @@ const WaterMeterAdminDemo = () => {
 
 					<Card
 						className={styles.tableCard}
-						header={(
-							<Split align='center'>
+					>
+						<Card.Header>
+							<Flex justify='between' align='center'>
 								<Title level={4}>
 									Реестр счётчиков
 								</Title>
-								<Chip mode='tag' variant='secondary'>
-									{filtered.length}
-									{' '}
-									шт.
-								</Chip>
-							</Split>
-						)}
-						actions={(
-							<Split
+								<Badge
+									position='standalone'
+									tone='neutral'
+									label={`${filtered.length} шт.`}
+								/>
+							</Flex>
+						</Card.Header>
+						<Card.Body>
+							<Table
+								aria-label='Таблица счётчиков воды'
+								columns={[
+									{
+										key: 'serialNumber',
+										header: 'Серийный №',
+										sortable: true
+									},
+									{
+										key: 'address',
+										header: 'Адрес',
+										sortable: true
+									},
+									{
+										key: 'apartment',
+										header: 'Квартира'
+									},
+									{
+										key: 'lastReading',
+										header: 'Показание, м³',
+										sortable: true,
+										render: (row) => row.lastReading.toFixed(1),
+									},
+									{
+										key: 'delta',
+										header: 'Расход',
+										render: (row) => (
+											<Text size='sm'>
+												+
+												{(row.lastReading - row.previousReading).toFixed(1)}
+											</Text>
+										),
+									},
+									{
+										key: 'status',
+										header: 'Статус',
+										render: (row) => (
+											<Badge
+												position='standalone'
+												tone={row.status === 'active' ? 'brand' : 'neutral'}
+												label={STATUS_LABEL[row.status]}
+											/>
+										),
+									},
+									{
+										key: 'lastCheckDate',
+										header: 'Проверка',
+										render: (row) => formatDate(row.lastCheckDate),
+									},
+									{
+										key: 'actions',
+										header: '',
+										render: (row) => (
+											<Flex
+												align='center'
+												width='auto'
+												gap='xs'
+											>
+												<Button
+													size='sm'
+													tone='neutral'
+													appearance='outline'
+													onClick={() => setDetailMeter(row)}
+												>
+													Детали
+												</Button>
+												<Button
+													size='sm'
+													tone='danger'
+													appearance='soft'
+													onClick={() => setDeleteTarget(row)}
+												>
+													Удалить
+												</Button>
+											</Flex>
+										),
+									},
+								]}
+								data={pageItems}
+								rowKey={(row) => row.id}
+								selectedKeys={selectedKeys}
+								onSelectionChange={setSelectedKeys}
+							/>
+						</Card.Body>
+						<Card.Footer>
+							<Flex
+								justify='between'
 								align='center'
 								gap='sm'
 							>
@@ -477,90 +573,14 @@ const WaterMeterAdminDemo = () => {
 									{selectedKeys.size}
 								</Text>
 								<Pagination
-									currentPage={Math.min(page, totalPages)}
+									page={Math.min(page, totalPages)}
 									totalPages={totalPages}
 									onPageChange={setPage}
 								>
 									<Pagination.Controls />
 								</Pagination>
-							</Split>
-						)}
-					>
-						<Table
-							aria-label='Таблица счётчиков воды'
-							columns={[
-								{
-									key: 'serialNumber',
-									header: 'Серийный №',
-									sortable: true
-								},
-								{
-									key: 'address',
-									header: 'Адрес',
-									sortable: true
-								},
-								{
-									key: 'apartment',
-									header: 'Квартира'
-								},
-								{
-									key: 'lastReading',
-									header: 'Показание, м³',
-									sortable: true,
-									render: (row) => row.lastReading.toFixed(1),
-								},
-								{
-									key: 'delta',
-									header: 'Расход',
-									render: (row) => (
-										<Text size='sm'>
-											+
-											{(row.lastReading - row.previousReading).toFixed(1)}
-										</Text>
-									),
-								},
-								{
-									key: 'status',
-									header: 'Статус',
-									render: (row) => (
-										<Chip mode='tag' variant={row.status === 'active' ? 'primary' : 'secondary'}>
-											{STATUS_LABEL[row.status]}
-										</Chip>
-									),
-								},
-								{
-									key: 'lastCheckDate',
-									header: 'Проверка',
-									render: (row) => formatDate(row.lastCheckDate),
-								},
-								{
-									key: 'actions',
-									header: '',
-									render: (row) => (
-										<Inline gap='xs'>
-											<Button
-												size='sm'
-												variant='secondary'
-												onClick={() => setDetailMeter(row)}
-											>
-												Детали
-											</Button>
-											<Button
-												size='sm'
-												variant='danger_tinted'
-												onClick={() => setDeleteTarget(row)}
-											>
-												Удалить
-											</Button>
-										</Inline>
-									),
-								},
-							]}
-							data={pageItems}
-							rowKey={(row) => row.id}
-							selectedKeys={selectedKeys}
-							onSelectionChange={setSelectedKeys}
-						/>
+							</Flex>
+						</Card.Footer>
 					</Card>
 				</div>
 			</div>
@@ -638,18 +658,23 @@ const WaterMeterAdminDemo = () => {
 								)}
 							</div>
 
-							<Inline gap='sm'>
+							<Flex
+								align='center'
+								width='auto'
+								gap='sm'
+							>
 								<Button fullWidth onClick={() => openReadingModal(detailMeter)}>
 									Внести показания
 								</Button>
 								<Button
-									variant='secondary'
+									tone='neutral'
+									appearance='outline'
 									fullWidth
 									onClick={() => setDetailMeter(null)}
 								>
 									Закрыть
 								</Button>
-							</Inline>
+							</Flex>
 						</div>
 					</Sheet.Body>
 				)}
@@ -679,7 +704,7 @@ const WaterMeterAdminDemo = () => {
 							value={readingForm.value}
 							min={0}
 							step={0.1}
-							onChange={(val) => setReadingForm((f) => ({
+							onChangeValue={(val) => setReadingForm((f) => ({
 								...f,
 								value: val ?? 0
 							}))}
@@ -687,7 +712,7 @@ const WaterMeterAdminDemo = () => {
 						<DateField
 							label='Дата снятия'
 							value={readingForm.date}
-							onChange={(date) => {
+							onChangeValue={(date) => {
 								if (!date) return;
 								setReadingForm((f) => ({
 									...f,
@@ -698,7 +723,7 @@ const WaterMeterAdminDemo = () => {
 						<TimeField
 							label='Время'
 							value={readingForm.time}
-							onChange={(time) => setReadingForm((f) => ({
+							onChangeValue={(time) => setReadingForm((f) => ({
 								...f,
 								time
 							}))}
@@ -706,14 +731,22 @@ const WaterMeterAdminDemo = () => {
 					</div>
 				</Modal.Body>
 				<Modal.Footer>
-					<Inline gap='sm'>
-						<Button variant='secondary' onClick={() => setReadingModalOpen(false)}>
+					<Flex
+						align='center'
+						width='auto'
+						gap='sm'
+					>
+						<Button
+							tone='neutral'
+							appearance='outline'
+							onClick={() => setReadingModalOpen(false)}
+						>
 							Отмена
 						</Button>
 						<Button onClick={saveReading}>
 							Сохранить
 						</Button>
-					</Inline>
+					</Flex>
 				</Modal.Footer>
 			</Modal>
 

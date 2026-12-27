@@ -1,4 +1,4 @@
-import type {ComponentPropsWithoutRef, Ref} from 'react';
+import type {ChangeEventHandler, ComponentPropsWithoutRef, Ref} from 'react';
 import type {FieldBaseProps} from '../TextField/TextField.types';
 import {type DateRangeValue} from '../Calendar/Calendar.utils';
 
@@ -14,7 +14,12 @@ export interface DateRangeFieldProps extends
 		'onChange' | 'defaultValue' | 'children' | keyof FieldBaseProps
 	> {
 	value: DateRangeValue;
-	onChange: (range: DateRangeValue) => void;
+	/** Нативное событие `change` с поля ввода. */
+	onChange?: ChangeEventHandler<HTMLInputElement>;
+	/** Диапазон без native event. */
+	onChangeValue: (range: DateRangeValue) => void;
+	/** Обязательность единственного поля или обеих границ в `split`. */
+	required?: boolean;
 	/** Общий лейбл поля диапазона. По умолчанию — `messages.dateRangeField.label`. */
 	label?: string;
 	startLabel?: string;

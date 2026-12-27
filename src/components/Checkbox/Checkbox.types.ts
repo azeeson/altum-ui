@@ -3,7 +3,7 @@ import type {
 	ComponentPropsWithoutRef,
 	Ref,
 } from 'react';
-import type {ControlSize, LabelSide} from '../../types';
+import type {ControlSize, GridColSpan, LabelSide} from '../../types';
 
 export type {LabelSide};
 
@@ -15,7 +15,7 @@ export type CheckboxMode = 'default' | 'task';
 /**
  * Свойства `Checkbox`.
  */
-export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, 'size'> {
+export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, 'size' | 'onChange'> {
 	/**
 	 * Лейбл рядом с контролом.
 	 * В `mode="task"` можно опустить (подпись снаружи) — задайте `aria-label`.
@@ -27,8 +27,12 @@ export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, '
 	 */
 	labelVisibility?: 'visible' | 'hidden';
 	readOnly?: boolean;
+	/** Непустая строка выводится в `FormMessage` и связывается через `aria-describedby`. */
+	error?: boolean | React.ReactNode;
 	/** @default 'md' */
 	size?: ControlSize;
+	/** Сколько колонок CSS Grid занимает контрол. */
+	colSpan?: GridColSpan;
 	/** Сторона лейбла. @default 'end' */
 	labelSide?: LabelSide;
 	/** Неопределённое состояние (частичный выбор) */
@@ -44,10 +48,12 @@ export interface CheckboxProps extends Omit<ComponentPropsWithoutRef<'input'>, '
 	 * @default mode=task → 'start', иначе 'center'
 	 */
 	align?: 'start' | 'center';
-	/**
-	 * Значение без native event. Native `onChange` сохраняется.
-	 */
-	onCheckedChange?: (checked: boolean) => void;
+	/** Нативное событие `change`. */
+	onChange?: React.ChangeEventHandler<HTMLInputElement>;
+	/** Значение без native event: `onChangeValue(checked)`. */
+	onChangeValue?: (checked: boolean) => void;
+	/** Видимый корневой `<label>`; не заменяет `inputRef`. */
+	rootRef?: Ref<HTMLLabelElement>;
 	/** Нативный `<input type="checkbox">`. */
 	inputRef?: Ref<HTMLInputElement>;
 }
@@ -64,10 +70,15 @@ export interface CheckboxGroupProps extends Omit<ComponentPropsWithoutRef<'field
 	}[];
 	value?: string[];
 	defaultValue?: string[];
-	onChange?: (value: string[]) => void;
+	/** Нативное событие `change` с дочернего input. */
+	onChange?: React.ChangeEventHandler<HTMLInputElement>;
+	/** Выбранные значения без native event. */
+	onChangeValue?: (value: string[]) => void;
 	orientation?: 'vertical' | 'horizontal';
 	className?: string;
 	readOnly?: boolean;
+	/** Непустая строка выводится в `FormMessage` и связывается через `aria-describedby`. */
+	error?: boolean | React.ReactNode;
 	disabled?: boolean;
 	size?: ControlSize;
 	labelSide?: LabelSide;

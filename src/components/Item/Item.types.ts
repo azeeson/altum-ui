@@ -1,5 +1,6 @@
 import type {ComponentPropsWithoutRef, ReactNode, Ref} from 'react';
-import {type BoxAs, type BoxVariant} from '../Box/Box';
+import type {AltumAppearance, AltumTone, Bleed} from '../../types';
+import {type BoxAs} from '../Box/Box';
 
 /**
  * Размер (`ItemSize`).
@@ -11,10 +12,11 @@ export type ItemSize = 'sm' | 'md' | 'lg';
  */
 export type ItemMediaVariant = 'icon' | 'image' | 'avatar';
 
-/**
- * Вариант поверхности строки (`BoxVariant`).
- */
-export type ItemVariant = BoxVariant;
+/** Семантический тон строки Altum v3.0. */
+export type ItemTone = AltumTone;
+
+/** Поверхность строки Altum v3.0. */
+export type ItemAppearance = AltumAppearance;
 
 /**
  * Свойства `Item`.
@@ -22,11 +24,10 @@ export type ItemVariant = BoxVariant;
 export interface ItemProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'> {
 	/** Плотность строки. @default 'md' */
 	size?: ItemSize;
-	/**
-	 * Вариант поверхности (`Box`).
-	 * @default 'ghost'
-	 */
-	variant?: ItemVariant;
+	/** Семантический тон. @default 'neutral' */
+	tone?: ItemTone;
+	/** Поверхность строки. @default 'ghost' */
+	appearance?: ItemAppearance;
 	/**
 	 * Интерактивная строка (hover / курсор).
 	 * При `onClick` без `as` и без `role` корень рендерится как `<button type="button">`.
@@ -34,13 +35,23 @@ export interface ItemProps extends Omit<ComponentPropsWithoutRef<'div'>, 'title'
 	 */
 	interactive?: boolean;
 	/**
+	 * Optical Bleed Hover: hover-плашка выступает за ось контента.
+	 * @default 'none'
+	 */
+	bleed?: Bleed;
+	/**
 	 * Перенос `title` и `description` на несколько строк.
 	 * Без пропа длинный текст обрезается ellipsis.
 	 * @default false
 	 */
 	wrap?: boolean;
 	/**
-	 * HTML-тег поверхности (`Box`).
+	 * Явный разделитель снизу строки.
+	 * @default false
+	 */
+	divider?: boolean;
+	/**
+	 * HTML-тег поверхности.
 	 * @default `onClick` + `interactive` → `'button'`, иначе `'div'`
 	 */
 	as?: BoxAs;

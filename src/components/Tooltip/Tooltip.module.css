@@ -11,100 +11,38 @@
   position: fixed;
   position-anchor: var(--altum-tooltip-anchor);
   position-area: var(--altum-tooltip-area);
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   inset: unset;
   z-index: var(--altum-g-z-dropdown);
 
   visibility: hidden;
   box-sizing: border-box;
   overflow: visible;
+  isolation: isolate;
 
   width: max-content;
   max-width: min(var(--altum-popover-tooltip-max-width), calc(100vw - var(--altum-g-space-4)));
 
-  margin: 0;
   padding: var(--altum-g-space-1) var(--altum-g-space-3);
 
-  border: none;
-  border-radius: var(--altum-g-radius-sm);
+  border: 1px solid var(--altum-color-border-hairline);
+  border-radius: var(--altum-radius-chip);
 
-  font-size: var(--altum-g-font-size-2xs);
-  line-height: var(--altum-g-line-height-2xs);
+  font-size: var(--altum-g-font-size-xs);
+  line-height: var(--altum-g-line-height-sm);
 
   color: var(--altum-color-tooltip-fg);
   opacity: 0;
   background-color: var(--altum-color-tooltip-bg);
   box-shadow: var(--altum-shadow-dropdown);
 
-  &::after {
-    position: absolute;
-
-    content: '';
-
-    border: 5px solid transparent;
-  }
-
-  /* Стрелка по фактической стороне: flip двигает пузырь, data-side остаётся запрошенным. */
-  &[data-arrow='top']::after {
-    bottom: -9px;
-    left: 50%;
-
-    border-top-color: var(--altum-color-tooltip-bg);
-
-    transform: translateX(-50%);
-  }
-
-  &[data-arrow='bottom']::after {
-    top: -9px;
-    left: 50%;
-
-    border-bottom-color: var(--altum-color-tooltip-bg);
-
-    transform: translateX(-50%);
-  }
-
-  &[data-arrow='left']::after {
-    top: 50%;
-    right: -9px;
-
-    border-left-color: var(--altum-color-tooltip-bg);
-
-    transform: translateY(-50%);
-  }
-
-  &[data-arrow='right']::after {
-    top: 50%;
-    left: -9px;
-
-    border-right-color: var(--altum-color-tooltip-bg);
-
-    transform: translateY(-50%);
-  }
-
   pointer-events: none;
 
   transition: opacity 120ms ease var(--altum-tooltip-close-delay, 100ms);
+}
 
-  &[data-side='top'] {
-    margin-bottom: var(--altum-overlay-offset-popover, 4px);
-  }
-
-  &[data-side='bottom'] {
-    margin-top: var(--altum-overlay-offset-popover, 4px);
-  }
-
-  &[data-side='left'],
-  &[data-side='right'] {
-    position-try-fallbacks: flip-inline, flip-block, flip-inline flip-block;
-  }
-
-  &[data-side='left'] {
-    margin-right: var(--altum-overlay-offset-popover, 4px);
-  }
-
-  &[data-side='right'] {
-    margin-left: var(--altum-overlay-offset-popover, 4px);
-  }
+/* Пока popover открыт, visibility не должна отменять closing opacity-transition. */
+.bubble[popover]:popover-open {
+  visibility: visible;
 }
 
 /*
@@ -118,10 +56,17 @@
 
   opacity: 1;
 
-  transition-delay: var(--altum-tooltip-open-delay, 200ms);
+  transition-delay: var(--altum-tooltip-open-delay, 300ms);
 }
 
-.host:has([aria-expanded='true']) > .bubble {
+/* Вложенный Tooltip: пузырь предка остаётся скрытым, пока активен дочерний. */
+.host:has(.host:is(:hover, :has(:focus-visible))) > .bubble {
+  visibility: hidden;
+
+  opacity: 0;
+}
+
+.host:has([aria-expanded='true'], [data-popover-open]) > .bubble {
   visibility: hidden;
 
   opacity: 0;
@@ -129,6 +74,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bubble[popover] {
-    transition: none;
+    transition: opacity 1ms linear 0ms;
   }
 }

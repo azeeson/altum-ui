@@ -4,15 +4,22 @@
   &[data-variant='block'],
   &[data-variant='avatar'],
   & .bar {
+    border: 0;
     border-radius: var(--altum-g-radius-sm);
 
-    background: linear-gradient(90deg, var(--altum-color-panel-border) 25%, var(--altum-color-option-hover) 50%, var(--altum-color-panel-border) 75%);
+    background-color: var(--altum-color-surface-subtle);
+    background-image: linear-gradient(
+      90deg,
+      var(--altum-color-surface-subtle) 25%,
+      var(--altum-color-surface-hover) 50%,
+      var(--altum-color-surface-subtle) 75%
+    );
     background-size: 200% 100%;
 
-    animation: skeletonShimmer 1.5s infinite;
+    animation: skeletonShimmer 1.8s ease-in-out infinite;
 
     @media (prefers-reduced-motion: reduce) {
-      background: var(--altum-color-panel-border);
+      background-image: none;
 
       animation: none;
     }
@@ -26,6 +33,8 @@
   &[data-variant='avatar'] {
     width: var(--altum-skeleton-size, 40px);
     height: var(--altum-skeleton-size, 40px);
+
+    border-radius: var(--altum-radius-control);
   }
 
   &[data-circle],
@@ -38,10 +47,6 @@
 
     width: var(--local-w);
     height: var(--local-h);
-  }
-
-  & .bar[data-head] {
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--altum-color-panel-border) 95%, black) 25%, color-mix(in srgb, var(--altum-color-option-hover) 95%, black) 50%, color-mix(in srgb, var(--altum-color-panel-border) 95%, black) 75%);
   }
 
   &[data-variant='text'],
@@ -64,10 +69,10 @@
 
     width: 100%;
 
-    border: 1px solid var(--altum-color-panel-border);
+    border: 0;
     border-radius: var(--altum-g-radius-md);
 
-    background-color: var(--altum-color-panel-bg);
+    background-color: var(--altum-color-surface);
   }
 
   &[data-variant='card'] {

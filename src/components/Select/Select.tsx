@@ -10,20 +10,16 @@ export type {
 } from './Select.types';
 
 import {
-	useCallback,
 	useId,
-	useMemo,
 	useRef,
 	useState,
-	type ChangeEvent,
 	type KeyboardEvent,
 	type MouseEvent,
-	type Ref,
 } from 'react';
 import type {DropdownPopup, DropdownTriggerSlotProps} from '../Dropdown/Dropdown';
 import {Dropdown} from '../Dropdown/Dropdown';
-import {Listbox, type ListboxHandle} from '../Listbox/Listbox';
-import {SearchField} from '../SearchField/SearchField';
+import type {ListboxHandle} from '../Listbox/Listbox';
+import {PopoverList} from '../internal/PopoverList/PopoverList';
 import {IconChevronDown} from '../../icons/icons/IconChevronDown';
 import {FieldBaseIcon, TextField} from '../TextField/TextField';
 import {useControlledState} from '../../hooks/useControlledState';
@@ -32,15 +28,15 @@ import {cn} from '../../core/utils/cn';
 import {uEvMerge} from '../../core/utils/bundle';
 import {getFormControlState} from '../../core/utils/form';
 import {hidePopover, popoverFromInvoker, showPopover} from '../../core/utils/popover';
-import {handleEnterKeyDown, handleListHighlightKeyDown, isKey} from '../../core/utils/keyboard';
+import {handleListHighlightKeyDown, isKey} from '../../core/utils/keyboard';
 import {
 	getListboxOptionDomId,
 	getListboxOptionText,
 	getListboxPath,
 	resolveSelectedOptions,
 } from '../../core/utils/listboxOptions';
-import {ruSlice as ru_customSelect} from '../../locales/slices/customSelect.ru';
-import {ruSlice as ru_select} from '../../locales/slices/select.ru';
+import {customSelectRu as ru_customSelect} from '../../locales/domains/fields';
+import {selectRu as ru_select} from '../../locales/domains/fields';
 import selectField from '../../styles/selectField.module.css';
 import styles from './Select.module.css';
 import {usePopoverFieldTrigger} from '../internal/PopoverFieldTrigger/usePopoverFieldTrigger';
@@ -74,19 +70,22 @@ function isTextTriggerAs(as: string | undefined): boolean {
 
 /**
  * Выбор из списка: одно поле и панель с опциями.
- * Печатный триггер и chips задают `SuggestField`, `AutocompleteField`, `MultiSelect` через `inputProps`.
+ * Печатный триггер и chips задают `AutocompleteField`, `MultiSelect` через `inputProps`.
  *
  * @component
  * @example
- * <Select options={options} value={city} onChange={setCity} label="Город" filterable />
+ * <Select options={options} value={city} onChangeValue={setCity} label="Город" filterable />
  */
-export const Select = ({
+export const Select = <Mode extends SelectSelectionMode = 'single'>({
 	options,
 	groups,
-	selectionMode = 'single',
+	selectionMode,
 	value: controlledValue,
 	defaultValue,
-	onChange,
+	onChangeValue,
+	onFocus,
+	onBlur,
+	open: openProp,
 	defaultOpen = false,
 	onOpenChange,
 	disabled = false,
@@ -98,6 +97,7 @@ export const Select = ({
 	onFilterQueryChange,
 	placeholder,
 	loading = false,
+	empty,
 	separator = ' / ',
 	popupRole = 'listbox',
 	filterable = false,
@@ -109,6 +109,7 @@ export const Select = ({
 	mobileRightControls,
 	panelScroll = 'overlay',
 	navigation,
+	useVirtualizer,
 	highlightedIndex,
 	onHighlightChange,
 	showCheck,
@@ -121,16 +122,21 @@ export const Select = ({
 	className = '',
 	id: providedId,
 	label,
+	labelPosition,
 	size = 'md',
-	width = 'md',
+	width = 'full',
+	colSpan,
 	prefix,
 	postfix,
 	error,
 	description,
+	highlighted,
 	onClear,
 	clearLabel,
 	'aria-label': ariaLabel,
-}: SelectProps) => {
+	'aria-labelledby': ariaLabelledBy,
+}: SelectProps<Mode>) => {
+	const mode = (selectionMode ?? 'single') as SelectSelectionMode;
 	const {t} = useLocale(localeFallback);
 	const generatedId = useId();
 	const listboxId = `${generatedId}-listbox`;
@@ -144,10 +150,6 @@ export const Select = ({
 		onFocus: inputOnFocus,
 		onBlur: inputOnBlur,
 		onPointerDown: inputOnPointerDown,
-		onMouseDown: inputOnMouseDown,
-		onPointerUp: inputOnPointerUp,
-		onPointerCancel: inputOnPointerCancel,
-		onPointerLeave: inputOnPointerLeave,
 		rootRef: inputRootRef,
 		className: inputClassName,
 		wrapperClassName: inputWrapperClassName,
@@ -155,32 +157,32 @@ export const Select = ({
 		...inputRest
 	} = inputProps ?? {};
 	const isTextTrigger = isTextTriggerAs(inputProps?.as);
+	const mergedTriggerFocus = uEvMerge(onFocus, inputOnFocus);
+	const mergedTriggerBlur = uEvMerge(onBlur, inputOnBlur);
 
 	const [rawValue, setRawValue] = useControlledState<string | string[]>(
-		controlledValue,
-		defaultValue ?? defaultEmptyValue(selectionMode),
+		controlledValue as string | string[] | undefined,
+		(defaultValue as string | string[] | undefined) ?? defaultEmptyValue(mode),
 	);
-	const valueArray = useMemo(
-		() => toValueArray(selectionMode, rawValue),
-		[rawValue, selectionMode],
-	);
+	const valueArray = toValueArray(mode, rawValue);
 	const [filterQuery, setFilterQueryState, isFilterControlled] = useControlledState(
 		controlledFilterQuery,
 		defaultFilterQuery,
 	);
 	/** `aria-expanded` для input/div-триггера: браузер ставит его только button+popovertarget. */
 	const [listOpen, setListOpen] = useState(defaultOpen);
+	const open = openProp ?? listOpen;
 
-	const shouldCloseOnSelect = closeOnSelect ?? selectionMode === 'single';
+	const shouldCloseOnSelect = closeOnSelect ?? mode === 'single';
 	const {isReadOnly, isInteractive: interactive} = getFormControlState({
 		disabled,
 		readOnly,
 	});
-	const isMultiple = selectionMode === 'multiple';
+	const isMultiple = mode === 'multiple';
 	const isComboboxTrigger = isTextTrigger || isMultiple;
 	const resolvedWidthMode = widthMode ?? (isTextTrigger ? 'trigger' : 'trigger-fit');
 	const resolvedNavigation = navigation ?? (isTextTrigger ? 'highlight' : undefined);
-	const resolvedShowCheck = showCheck ?? (isTextTrigger ? false : selectionMode === 'multiple');
+	const resolvedShowCheck = showCheck ?? !isTextTrigger;
 	/** Иначе mousedown по панели/option уводит фокус с триггера → flash blur / light-dismiss. */
 	const resolvedPreventMouseDown = preventOptionMouseDown ?? true;
 	const keepTriggerFocusOnPanelMouseDown = resolvedPreventMouseDown
@@ -202,70 +204,45 @@ export const Select = ({
 		? getListboxOptionDomId(listboxId, highlightedIndex)
 		: undefined;
 	const triggerAttrsRef = useRef<DropdownTriggerSlotProps | null>(null);
-	const openFromTrigger = useCallback((target: HTMLElement) => {
+	const openFromTrigger = (target: HTMLElement) => {
 		showPopover(popoverFromInvoker(target), target);
-	}, []);
-	const {
-		resolveRef: resolveTriggerRootRef,
-		onPointerDown: handleTriggerPointerDown,
-		onMouseDown: handleTriggerMouseDown,
-		onPointerUp: handleTriggerPointerUp,
-		onPointerCancel: handleTriggerPointerCancel,
-		onPointerLeave: handleTriggerPointerLeave,
-		onClick: openFromClick,
-		onFocus: handleTriggerFocus,
-		onBlur: handleTriggerBlur,
-		onKeyDown: resetTriggerPointer,
-	} = usePopoverFieldTrigger({
-		interactive,
-		openOnInteraction: isComboboxTrigger,
-		externalRef: inputRootRef as Ref<HTMLElement> | undefined,
-		anchorRefFirst: true,
-		onOpen: openFromTrigger,
-	});
-
-	const handleOpenChange = useCallback((next: boolean) => {
+	};
+	const handleOpenChange = (next: boolean) => {
 		setListOpen(next);
 		onOpenChange?.(next);
 		if (!next && !isFilterControlled) {
 			setFilterQueryState('');
 			onFilterQueryChange?.('');
 		}
-	}, [
-		isFilterControlled,
-		onFilterQueryChange,
-		onOpenChange,
-		setFilterQueryState,
-		setListOpen,
-	]);
+	};
 
-	const setFilterQuery = useCallback((query: string) => {
+	const setFilterQuery = (query: string) => {
 		setFilterQueryState(query);
 		onFilterQueryChange?.(query);
-	}, [onFilterQueryChange, setFilterQueryState]);
+	};
 
-	const emitValue = useCallback((nextArray: string[]) => {
-		const nextValue: string | string[] = selectionMode === 'single'
+	const emitValue = (nextArray: string[]) => {
+		const nextValue: string | string[] = mode === 'single'
 			? (nextArray[0] ?? '')
 			: nextArray;
 		setRawValue(nextValue);
-		onChange?.(nextValue);
-	}, [onChange, selectionMode, setRawValue]);
+		(onChangeValue as ((value: string | string[]) => void) | undefined)?.(nextValue);
+	};
 
-	const clearValue = useCallback(() => {
+	const clearValue = () => {
 		if (!interactive) return;
 		emitValue([]);
-	}, [emitValue, interactive]);
+	};
 
-	const selectOption = useCallback((optionValue: string) => {
+	const selectOption = (optionValue: string) => {
 		if (!interactive) return;
 
 		let next: string[];
-		if (selectionMode === 'multiple') {
+		if (mode === 'multiple') {
 			next = valueArray.includes(optionValue)
 				? valueArray.filter((item) => item !== optionValue)
 				: [...valueArray, optionValue];
-		} else if (selectionMode === 'path') {
+		} else if (mode === 'path') {
 			const path = getListboxPath(options, optionValue).map((item) => item.value);
 			next = path.length > 0 ? path : [optionValue];
 		} else {
@@ -273,25 +250,16 @@ export const Select = ({
 		}
 		emitValue(next);
 		if (shouldCloseOnSelect) popupRef.current?.hide();
-	}, [
-		emitValue,
-		interactive,
-		options,
-		selectionMode,
-		shouldCloseOnSelect,
-		valueArray,
-	]);
+	};
 
-	const selectedOptions = useMemo(
-		() => resolveSelectedOptions(options, valueArray, selectionMode !== 'path'),
-		[options, selectionMode, valueArray],
-	);
+	const selectedOptions = resolveSelectedOptions(options, valueArray, mode !== 'path');
 
 	const activeDescendantId = highlightNavigation && highlightControlled
 		? controlledDescendantId
 		: undefined;
 
-	const handleComboboxKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
+	const handleComboboxKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+		if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
 		triggerAttrsRef.current?.onKeyDown?.(event);
 		if (event.defaultPrevented || !interactive) return;
 
@@ -313,7 +281,7 @@ export const Select = ({
 		if (isKey(event, 'Enter') && expanded) {
 			event.preventDefault();
 			listboxRef.current?.selectHighlighted();
-			hidePopover(panel());
+			if (shouldCloseOnSelect) hidePopover(panel());
 			return;
 		}
 
@@ -321,15 +289,15 @@ export const Select = ({
 			event.preventDefault();
 			hidePopover(panel());
 		}
-	}, [interactive]);
+	};
 
 	const selectedOption = selectedOptions[0];
 	const hasValue = selectedOptions.length > 0;
-	const valueText = selectionMode === 'path'
+	const valueText = mode === 'path'
 		? (selectedOptions.length > 0
 			? selectedOptions.map((option) => getListboxOptionText(option)).join(separator)
 			: null)
-		: selectionMode === 'multiple'
+		: mode === 'multiple'
 			? (selectedOptions.length > 0
 				? selectedOptions.map((option) => getListboxOptionText(option)).join(', ')
 				: null)
@@ -338,73 +306,42 @@ export const Select = ({
 					? selectedOption.label
 					: getListboxOptionText(selectedOption))
 				: null);
-	const handleClear = useCallback(() => {
+	const handleClear = () => {
 		clearValue();
 		onClear?.();
-	}, [clearValue, onClear]);
-	const handleFilterChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
-		setFilterQuery(event.target.value);
-	}, [setFilterQuery]);
-	const selectFirstFilteredOption = useCallback(() => {
-		listboxRef.current?.selectHighlighted(true);
-	}, []);
-	const handleFilterKeyDown = useCallback((event: KeyboardEvent<HTMLInputElement>) => {
-		handleEnterKeyDown(event, selectFirstFilteredOption);
-	}, [selectFirstFilteredOption]);
-	const handleTriggerClick = useCallback((event: MouseEvent<HTMLElement>) => {
-		if (!interactive) event.preventDefault();
-		openFromClick(event, interactive ? triggerAttrsRef.current?.onClick : undefined);
-	}, [interactive, openFromClick]);
-	const handleTriggerKeyDown = useCallback((event: KeyboardEvent<HTMLElement>) => {
-		resetTriggerPointer();
+	};
+	const handleTriggerKeyDown = (event: KeyboardEvent<HTMLElement>) => {
 		if (!interactive) return;
 		if (highlightNavigation) {
 			handleComboboxKeyDown(event);
 			return;
 		}
 		triggerAttrsRef.current?.onKeyDown?.(event);
-	}, [
-		handleComboboxKeyDown,
-		highlightNavigation,
+	};
+	const preventTriggerClick = (event: MouseEvent<HTMLElement>) => {
+		if (!interactive) event.preventDefault();
+	};
+	const {
+		onPointerDown: triggerOnPointerDown,
+		onClick: openFromClick,
+		onFocus: triggerOnFocus,
+		onKeyDown: triggerOnKeyDown,
+	} = usePopoverFieldTrigger({
 		interactive,
-		resetTriggerPointer,
-	]);
-	const triggerOnPointerDown = useMemo(
-		() => uEvMerge(inputOnPointerDown, handleTriggerPointerDown),
-		[handleTriggerPointerDown, inputOnPointerDown],
-	);
-	const triggerOnMouseDown = useMemo(
-		() => uEvMerge(inputOnMouseDown, handleTriggerMouseDown),
-		[handleTriggerMouseDown, inputOnMouseDown],
-	);
-	const triggerOnPointerUp = useMemo(
-		() => uEvMerge(inputOnPointerUp, handleTriggerPointerUp),
-		[handleTriggerPointerUp, inputOnPointerUp],
-	);
-	const triggerOnPointerCancel = useMemo(
-		() => uEvMerge(inputOnPointerCancel, handleTriggerPointerCancel),
-		[handleTriggerPointerCancel, inputOnPointerCancel],
-	);
-	const triggerOnPointerLeave = useMemo(
-		() => uEvMerge(inputOnPointerLeave, handleTriggerPointerLeave),
-		[handleTriggerPointerLeave, inputOnPointerLeave],
-	);
-	const triggerOnClick = useMemo(
-		() => uEvMerge(inputOnClick, handleTriggerClick),
-		[handleTriggerClick, inputOnClick],
-	);
-	const triggerOnFocus = useMemo(
-		() => uEvMerge(inputOnFocus, handleTriggerFocus),
-		[handleTriggerFocus, inputOnFocus],
-	);
-	const triggerOnBlur = useMemo(
-		() => uEvMerge(inputOnBlur, handleTriggerBlur),
-		[handleTriggerBlur, inputOnBlur],
-	);
-	const triggerOnKeyDown = useMemo(
-		() => uEvMerge(inputOnKeyDown, handleTriggerKeyDown),
-		[handleTriggerKeyDown, inputOnKeyDown],
-	);
+		openOnInteraction: isComboboxTrigger,
+		onOpen: openFromTrigger,
+		externalHandlers: {
+			onPointerDown: inputOnPointerDown,
+			onClick: inputOnClick,
+			onFocus: mergedTriggerFocus,
+			onKeyDown: inputOnKeyDown,
+		},
+		onClick: preventTriggerClick,
+		onKeyDown: handleTriggerKeyDown,
+	});
+	const handleTriggerClick = (event: MouseEvent<HTMLElement>) => {
+		openFromClick(event, interactive ? triggerAttrsRef.current?.onClick : undefined);
+	};
 	const filterPlaceholderText = filterPlaceholder ?? t('customSelect.filterPlaceholder');
 	const defaultChildren = (
 		<span className={selectField.triggerText}>
@@ -419,12 +356,14 @@ export const Select = ({
 	return (
 		<Dropdown
 			rootRef={rootRef}
-			defaultOpen={defaultOpen}
+			open={openProp}
+			defaultOpen={openProp === undefined ? defaultOpen : false}
 			popupRef={popupRef}
 			onOpenChange={handleOpenChange}
+			closeOnSelect={shouldCloseOnSelect}
 			popupRole='none'
 			triggerMode={isComboboxTrigger ? 'combobox' : 'toggle'}
-			className={popupClassName}
+			panelClassName={popupClassName}
 			widthMode={resolvedWidthMode}
 			align={align}
 			mobileTitle={mobileTitle}
@@ -440,10 +379,13 @@ export const Select = ({
 					<TextField
 						id={triggerId}
 						label={label}
+						labelPosition={labelPosition}
 						size={size}
 						width={width}
+						colSpan={colSpan}
 						error={error}
 						description={description}
+						highlighted={highlighted}
 						disabled={disabled}
 						readOnly={isReadOnly}
 						prefix={prefix}
@@ -469,8 +411,9 @@ export const Select = ({
 						aria-controls={listboxId}
 						aria-haspopup={popupRole}
 						aria-label={ariaLabel}
+						aria-labelledby={ariaLabelledBy}
 						aria-activedescendant={activeDescendantId}
-						aria-expanded={isComboboxTrigger ? listOpen : triggerAttrs['aria-expanded']}
+						aria-expanded={isComboboxTrigger ? open : triggerAttrs['aria-expanded']}
 						popovertarget={triggerAttrs.popovertarget}
 						popovertargetaction={triggerAttrs.popovertargetaction}
 						{...inputRest}
@@ -482,15 +425,12 @@ export const Select = ({
 							!isTextTrigger && width !== 'full' && selectField.fitContent,
 							className,
 						)}
-						rootRef={resolveTriggerRootRef(triggerRef)}
+						rootRef={inputRootRef}
+						chromeRef={triggerRef}
 						onPointerDown={triggerOnPointerDown}
-						onMouseDown={triggerOnMouseDown}
-						onPointerUp={triggerOnPointerUp}
-						onPointerCancel={triggerOnPointerCancel}
-						onPointerLeave={triggerOnPointerLeave}
-						onClick={triggerOnClick}
+						onClick={handleTriggerClick}
 						onFocus={triggerOnFocus}
-						onBlur={triggerOnBlur}
+						onBlur={mergedTriggerBlur}
 						onKeyDown={triggerOnKeyDown}
 					>
 						{inputChildren !== undefined
@@ -500,39 +440,30 @@ export const Select = ({
 				);
 			}}
 		>
-			{filterable && !isTextTrigger ? (
-				<div className={styles.filterWrapper}>
-					<SearchField
-						data-popup-autofocus=''
-						size='sm'
-						keepPlaceholder
-						aria-label={filterPlaceholderText}
-						placeholder={filterPlaceholderText}
-						value={filterQuery}
-						autoComplete='off'
-						onChange={handleFilterChange}
-						onKeyDown={handleFilterKeyDown}
-						aria-controls={listboxId}
-					/>
-				</div>
-			) : null}
-			<Listbox
+			<PopoverList
 				controlRef={listboxRef}
 				id={listboxId}
+				className={isTextTrigger ? styles.compactList : undefined}
 				aria-label={listAriaLabel}
 				options={options}
 				groups={groups}
 				value={valueArray}
-				multiple={selectionMode === 'multiple'}
+				multiple={mode === 'multiple'}
 				showCheck={resolvedShowCheck}
 				noOptionsText={noOptionsText}
+				empty={empty}
 				disabled={!interactive}
 				navigation={resolvedNavigation}
+				useVirtualizer={useVirtualizer}
+				filterable={filterable && !isTextTrigger}
 				filterQuery={filterQuery}
+				onFilterQueryChange={setFilterQuery}
+				filterPlaceholder={filterPlaceholderText}
 				filterFn={filterFn}
 				highlightedIndex={highlightNavigation ? highlightedIndex : undefined}
 				onHighlightChange={highlightNavigation ? onHighlightChange : undefined}
 				activeDescendantTargetId={highlightNavigation ? triggerId : undefined}
+				preventOptionMouseDown={resolvedPreventMouseDown}
 				onSelect={selectOption}
 			/>
 		</Dropdown>

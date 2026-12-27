@@ -87,24 +87,12 @@
   background-color: var(--altum-color-brand);
 }
 
-.brandHover {
-  background-color: var(--altum-color-brand-hover);
-}
-
 .brandText {
   background-color: var(--altum-color-brand-text);
 }
 
-.tint {
-  background-color: var(--altum-color-brand-tint);
-}
-
 .danger {
-  background-color: var(--altum-color-danger-bg-solid);
-}
-
-.dangerTint {
-  background-color: var(--altum-color-danger-tint-bg);
+  background-color: var(--altum-color-danger);
 }
 
 .success {
@@ -124,15 +112,15 @@
 }
 
 .statusBg {
-  background-color: var(--altum-status-bg);
+  background-color: var(--_bg);
 }
 
 .input {
-  background-color: var(--altum-color-input-bg);
+  background-color: var(--altum-color-surface);
 }
 
 .link {
-  background-color: var(--altum-color-link-color);
+  background-color: var(--altum-color-link);
 }
 
 .tooltip {

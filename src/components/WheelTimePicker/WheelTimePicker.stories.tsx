@@ -3,9 +3,9 @@ import React, {useState} from 'react';
 import {WheelTimePicker, type TimeValue, type WheelTimePickerProps} from './WheelTimePicker';
 import {Card} from '../Card/Card';
 import {Button} from '../Button/Button';
-import {Inline, Stack} from '../Layout';
 import {Text} from '../Text/Text';
 import {componentParameters, story, Story} from '../../storybook/meta';
+import {Flex} from '../Flex';
 
 const formatTime = (value: TimeValue) => {
 	const hours = value.hours < 10 ? `0${value.hours}` : `${value.hours}`;
@@ -22,7 +22,7 @@ export default {
 	),
 	argTypes: {
 		value: {control: false},
-		onChange: {action: 'onChange'},
+		onChangeValue: {action: 'onChangeValue'},
 		active: {control: 'boolean'},
 		loop: {control: 'boolean'},
 		minuteStep: {
@@ -37,25 +37,26 @@ export default {
 } satisfies Meta<typeof WheelTimePicker>;
 
 export const Playground: Story<WheelTimePickerProps> = {
+	name: 'Playground',
 	render: function PlaygroundRender(args) {
 		const [val, setVal] = useState<TimeValue | null>({
 			hours: 14,
 			minutes: 30
 		});
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<WheelTimePicker
 					{...args}
 					value={val}
-					onChange={(next) => {
-						args.onChange?.(next);
+					onChangeValue={(next) => {
+						args.onChangeValue?.(next);
 						setVal(next);
 					}}
 				/>
 				<Text size='sm' color='muted'>
 					{val ? formatTime(val) : '—'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	args: {
@@ -67,53 +68,119 @@ export const Playground: Story<WheelTimePickerProps> = {
 	parameters: story('Клик по числу или прокрутка колонки сразу меняют значение.'),
 };
 
+export const CompactLoop: Story<WheelTimePickerProps> = {
+	name: 'Variants: Compact loop',
+	render: function CompactLoopRender(args) {
+		const [val, setVal] = useState<TimeValue | null>({
+			hours: 9,
+			minutes: 30
+		});
+		const [changes, setChanges] = useState<TimeValue[]>([]);
+		return (
+			<Flex direction='column' gap='sm'>
+				<WheelTimePicker
+					{...args}
+					value={val}
+					onChangeValue={(next) => {
+						args.onChangeValue?.(next);
+						setVal(next);
+						setChanges((current) => [...current, next]);
+					}}
+				/>
+				<Text
+					size='sm'
+					color='muted'
+					data-testid='wheel-time-picker-value'
+				>
+					{val ? formatTime(val) : '—'}
+				</Text>
+				<output hidden data-testid='wheel-time-picker-changes'>
+					{JSON.stringify(changes)}
+				</output>
+			</Flex>
+		);
+	},
+	args: {
+		active: true,
+		loop: true,
+		minuteStep: 1,
+		compact: true,
+	},
+	parameters: story('Компактный трёхстрочный барабан с зацикливанием: прокрутка часов и минут идёт по кругу, значение меняется кликом или прокруткой.'),
+};
+
 export const MinuteStep: Story<WheelTimePickerProps> = {
+	name: 'Variants: Minute step',
 	render: function MinuteStepRender() {
 		const [val, setVal] = useState<TimeValue | null>({
 			hours: 14,
-			minutes: 30
+			minutes: 32
 		});
 		return (
-			<Stack gap='sm'>
+			<Flex direction='column' gap='sm'>
 				<WheelTimePicker
 					value={val}
-					onChange={setVal}
+					onChangeValue={setVal}
 					minuteStep={5}
 				/>
-				<Text size='sm' color='muted'>
+				<Text
+					size='sm'
+					color='muted'
+					data-testid='wheel-time-picker-value'
+				>
 					{val ? formatTime(val) : '—'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
-	parameters: story('`minuteStep={5}` оставляет значения 00, 05, 10 и так далее.'),
+	parameters: story('`minuteStep={5}` оставляет значения 00, 05, 10 и так далее; внешнее 14:32 не нормализуется автоматически.'),
 };
 
 export const EmptyValue: Story<WheelTimePickerProps> = {
+	name: 'Edge cases: Empty value',
 	render: function EmptyValueRender() {
 		const [val, setVal] = useState<TimeValue | null>(null);
 		return (
-			<Stack gap='sm'>
-				<WheelTimePicker value={val} onChange={setVal} />
+			<Flex direction='column' gap='sm'>
+				<WheelTimePicker value={val} onChangeValue={setVal} />
 				<Text size='sm' color='muted'>
 					{val ? formatTime(val) : 'null → визуально 00:00'}
 				</Text>
-			</Stack>
+			</Flex>
 		);
 	},
 	parameters: story('Пустое значение: барабаны на `00:00`. Первый выбор отдаёт полное время.'),
 };
 
 export const ExternalSync: Story<WheelTimePickerProps> = {
-	render: function ExternalSyncRender() {
+	name: 'Compositions: External sync',
+	render: function ExternalSyncRender(args) {
 		const [val, setVal] = useState<TimeValue | null>({
 			hours: 9,
 			minutes: 15
 		});
 		return (
-			<Stack gap='sm'>
-				<WheelTimePicker value={val} onChange={setVal} />
-				<Inline gap='sm'>
+			<Flex direction='column' gap='sm'>
+				<WheelTimePicker
+					{...args}
+					value={val}
+					onChangeValue={(next) => {
+						args.onChangeValue?.(next);
+						setVal(next);
+					}}
+				/>
+				<Text
+					size='sm'
+					color='muted'
+					data-testid='wheel-time-picker-value'
+				>
+					{val ? formatTime(val) : '—'}
+				</Text>
+				<Flex
+					align='center'
+					width='auto'
+					gap='sm'
+				>
 					<Button
 						size='sm'
 						onClick={() => setVal({
@@ -143,19 +210,21 @@ export const ExternalSync: Story<WheelTimePickerProps> = {
 					</Button>
 					<Button
 						size='sm'
-						variant='ghost'
+						tone='neutral'
+						appearance='ghost'
 						onClick={() => setVal(null)}
 					>
 						null
 					</Button>
-				</Inline>
-			</Stack>
+				</Flex>
+			</Flex>
 		);
 	},
 	parameters: story('Смена `value` снаружи прокручивает оба барабана без smooth.'),
 };
 
 export const NarrowCard: Story<WheelTimePickerProps> = {
+	name: 'Edge cases: Narrow card',
 	render: function NarrowCardRender() {
 		const [val, setVal] = useState<TimeValue | null>({
 			hours: 18,
@@ -163,7 +232,7 @@ export const NarrowCard: Story<WheelTimePickerProps> = {
 		});
 		return (
 			<Card style={{width: 220}}>
-				<WheelTimePicker value={val} onChange={setVal} />
+				<WheelTimePicker value={val} onChangeValue={setVal} />
 			</Card>
 		);
 	},

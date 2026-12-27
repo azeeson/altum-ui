@@ -5,16 +5,16 @@ export type {
 	PullToRefreshProps,
 } from './PullToRefresh.types';
 
-import {useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
+import {useEffect, useRef, useState, type CSSProperties, type PointerEvent} from 'react';
 import {Spinner} from '../Spinner/Spinner';
 import styles from './PullToRefresh.module.css';
 import scroll from '../../styles/scrollable.module.css';
 import {cn} from '../../core/utils/cn';
-import {uRef} from '../../core/utils/bundle';
-import {beginPointerDrag} from '../../core/utils/dom';
+import {useJoinedRef} from '../../hooks/useJoinedRef';
+import {createDragSession} from '../../core/utils/dom';
 import {pullDistance} from '../../core/utils/math';
 import {useLocale} from '../../locales/localeContext';
-import {ruSlice as ru_pullToRefresh} from '../../locales/slices/pullToRefresh.ru';
+import {pullToRefreshRu as ru_pullToRefresh} from '../../locales/domains/feedback';
 
 const localeFallback = {
 	pullToRefresh: ru_pullToRefresh,
@@ -48,9 +48,8 @@ export const PullToRefresh = ({
 	...rest
 }: PullToRefreshProps) => {
 	const {t} = useLocale(localeFallback);
-	const localRootRef = useRef<HTMLDivElement>(null);
-	const composedRootRef = useMemo(() => uRef(rootRef, localRootRef), [rootRef]);
-	const dragDisposeRef = useRef<(() => void) | null>(null);
+	const [localRootRef, composedRootRef] = useJoinedRef(rootRef);
+	const dragSession = useRef(createDragSession()).current;
 	const currentPullRef = useRef(0);
 	const refreshingRef = useRef(false);
 	const [refreshing, setRefreshing] = useState(false);
@@ -64,7 +63,7 @@ export const PullToRefresh = ({
 		threshold,
 		onRefresh,
 	};
-	useEffect(() => () => dragDisposeRef.current?.(), []);
+	useEffect(() => () => dragSession.stop(), [dragSession]);
 
 	const atTop = () => {
 		const el = localRootRef.current;
@@ -105,40 +104,33 @@ export const PullToRefresh = ({
 		}
 	};
 
-	const endGesture = () => {
-		dragDisposeRef.current = null;
-		void finish();
+	const cancelGesture = () => {
+		setDOMPull(0);
 	};
 
 	const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
 		onPointerDown?.(event);
-		if (disabled || refreshingRef.current || dragDisposeRef.current || !atTop()) return;
+		if (disabled || refreshingRef.current || !atTop()) return;
 		if (event.pointerType === 'mouse' && event.button !== 0) return;
-		dragDisposeRef.current = beginPointerDrag({
+		setDOMPull(0);
+		dragSession.begin({
 			target: event.currentTarget,
 			pointerId: event.pointerId,
 			startX: event.clientX,
 			startY: event.clientY,
+			axis: 'y',
+			threshold: 8,
 			onMove: ({dy}) => {
 				const current = latest.current;
-				if (current.disabled || refreshingRef.current || !atTop() || dy <= 0) return;
+				if (current.disabled || refreshingRef.current || !atTop() || dy <= 0) {
+					setDOMPull(0);
+					return;
+				}
 				setDOMPull(pullDistance(dy, current.threshold));
 			},
-			onEnd: endGesture,
-			onCancel: endGesture,
+			onEnd: finish,
+			onCancel: cancelGesture,
 		});
-	};
-
-	const handlePointerMoveEvent = (event: PointerEvent<HTMLDivElement>) => {
-		onPointerMove?.(event);
-	};
-
-	const handlePointerUp = (event: PointerEvent<HTMLDivElement>) => {
-		onPointerUp?.(event);
-	};
-
-	const handlePointerCancel = (event: PointerEvent<HTMLDivElement>) => {
-		onPointerCancel?.(event);
 	};
 
 	return (
@@ -151,22 +143,16 @@ export const PullToRefresh = ({
 				...style,
 			} as CSSProperties}
 			onPointerDown={handlePointerDown}
-			onPointerMove={handlePointerMoveEvent}
-			onPointerUp={handlePointerUp}
-			onPointerCancel={handlePointerCancel}
+			onPointerMove={onPointerMove}
+			onPointerUp={onPointerUp}
+			onPointerCancel={onPointerCancel}
 			data-refreshing={refreshing ? '' : undefined}
 		>
 			<div
 				className={styles.indicator}
 				aria-hidden={refreshing ? undefined : true}
 			>
-				{refreshing ? (
-					<Spinner size={20} />
-				) : (
-					<span className={styles.arrow}>
-						↓
-					</span>
-				)}
+				<Spinner size={20} />
 				<span
 					className={styles.label}
 					data-label-pull={pullLabel ?? t('pullToRefresh.pull')}
